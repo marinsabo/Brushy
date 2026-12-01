@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shared component copy (Foundation). Feature copy goes into strings_<feature>.xml. -->
+    <string name="week_letters">PUSČPSN</string>
+    <string name="cd_close">Zatvori</string>
+    <string name="cd_back">Nazad</string>
+    <string name="back_label">Nazad</string>
+    <string name="cd_backspace">Obriši</string>
+    <string name="cd_streak">Niz</string>
+    <string name="cd_zubici">Zubići</string>
+    <string name="cd_nav_lab">Laboratorij</string>
+    <string name="cd_nav_quiz">Kvizovi</string>
+    <string name="cd_nav_timer">Brojač</string>
+    <string name="cd_nav_shop">Trgovina</string>
+    <string name="cd_nav_parent">Roditeljski panel</string>
+    <string name="cd_day_done">Opran</string>
+    <string name="cd_day_missed">Propušten</string>
+    <string name="cd_day_empty">Nije još</string>
+    <string name="cd_day_chest">Škrinja</string>
+</resources>

@@ -1,0 +1,22 @@
+package hr.brushy.app.domain.model
+
+import java.time.LocalDate
+
+/** Child profile validation (PRODUCT_SPEC §2.3). */
+object ProfileRules {
+    const val MIN_BIRTH_YEAR = 2010
+    const val NAME_MAX = 20
+    private val NAME_CHARS = Regex("^[\\p{L} \\-]+$")
+
+    /** Returns the trimmed name if valid, else null. */
+    fun normalizeName(raw: String): String? =
+        raw.trim().takeIf { it.length in 1..NAME_MAX && NAME_CHARS.matches(it) }
+
+    fun isValidBirthYear(year: Int, today: LocalDate): Boolean = year in MIN_BIRTH_YEAR..today.year
+
+    fun isValidBirthYear(raw: String, today: LocalDate): Boolean =
+        raw.length == 4 && raw.all(Char::isDigit) && isValidBirthYear(raw.toInt(), today)
+
+    /** Age ≤ 8 puts `young` quiz chapters first. */
+    fun isYoung(birthYear: Int, today: LocalDate): Boolean = today.year - birthYear <= 8
+}

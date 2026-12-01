@@ -1,0 +1,193 @@
+package hr.brushy.app.domain.timer
+
+import hr.brushy.app.core.time.Clock
+import hr.brushy.app.domain.economy.RewardRules
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import java.time.Instant
+import kotlin.time.ComparableTimeMark
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.TimeSource
+
+/** Research order (PRODUCT_SPEC §3). "Desni" = right side of the mirrored teeth image. */
+enum class Quadrant { UPPER_RIGHT, UPPER_LEFT, LOWER_RIGHT, LOWER_LEFT }
+
+sealed interface TimerState {
+    data object Idle : TimerState
+
+    /** Shared by [Running] and [Paused]. */
+    sealed interface Active : TimerState {
+        val quadrant: Quadrant
+        val completedQuadrants: Int
+        /** Time left in the whole session. */
+        val remaining: Duration
+        val total: Duration
+        /** Zubići shown in the top chip while brushing (credited only on completion). */
+        val pendingZubici: Int get() = completedQuadrants * RewardRules.PER_QUADRANT
+        /** 0..1 progress of the whole session (for the countdown ring). */
+        val progress: Float get() = 1f - (remaining / total).toFloat()
+        /** 0..1 progress of the current quadrant (for progressive cleaning). */
+        val quadrantProgress: Float get() {
+            val perQuadrant = total / RewardRules.QUADRANTS
+            val elapsedInQuadrant = (total - remaining) - perQuadrant * completedQuadrants
+            return (elapsedInQuadrant / perQuadrant).toFloat().coerceIn(0f, 1f)
+        }
+    }
+
+    data class Running(
+        override val quadrant: Quadrant,
+        override val completedQuadrants: Int,
+        override val remaining: Duration,
+        override val total: Duration,
+    ) : Active
+
+    data class Paused(
+        override val quadrant: Quadrant,
+        override val completedQuadrants: Int,
+        override val remaining: Duration,
+        override val total: Duration,
+    ) : Active
+
+    data class Completed(val result: TimerResult) : TimerState
+    data class Abandoned(val result: TimerResult) : TimerState
+}
+
+/** What the engine hands to `BrushingActivity` when a session ends either way. */
+data class TimerResult(
+    val startedAt: Instant,
+    val endedAt: Instant,
+    val brushedSec: Int,
+    val completedQuadrants: Int,
+    val completed: Boolean,
+)
+
+sealed interface TimerEvent {
+    /** A quadrant just finished: +25 pending, sparkle, haptic tick. */
+    data class QuadrantFinished(val quadrant: Quadrant, val completedQuadrants: Int) : TimerEvent
+}
+
+/**
+ * Brushing timer state machine Idle → Running(q) ⇄ Paused → Completed | Abandoned (PRODUCT_SPEC §3).
+ *
+ * Elapsed time is measured with [timeSource] (monotonic, so wall-clock/DST/zone changes don't
+ * affect a running session) and sampled every [tick]. Tests pass `testScheduler.timeSource` and
+ * `backgroundScope` to run a 2-minute session in virtual time. Wall-clock [Clock] is only used to
+ * stamp start/end instants. The engine is single-use per session; call [start] again to reuse.
+ */
+class TimerEngine(
+    private val scope: CoroutineScope,
+    private val clock: Clock,
+    private val timeSource: TimeSource.WithComparableMarks = TimeSource.Monotonic,
+    private val tick: Duration = 100.milliseconds,
+) {
+    private val _state = MutableStateFlow<TimerState>(TimerState.Idle)
+    val state: StateFlow<TimerState> = _state.asStateFlow()
+
+    private val _events = MutableSharedFlow<TimerEvent>(extraBufferCapacity = 8)
+    val events: SharedFlow<TimerEvent> = _events.asSharedFlow()
+
+    private var total: Duration = Duration.ZERO
+    private var elapsedBeforeResume: Duration = Duration.ZERO
+    private var resumedAt: ComparableTimeMark? = null
+    private var startedAt: Instant = Instant.EPOCH
+    private var job: Job? = null
+
+    /** Starts a new session of [minutes] (2 or 3). Ignored while a session is active. */
+    fun start(minutes: Int) {
+        if (_state.value is TimerState.Active) return
+        total = minutes.minutes
+        elapsedBeforeResume = Duration.ZERO
+        startedAt = clock.now()
+        resume(force = true)
+    }
+
+    fun pause() {
+        if (_state.value !is TimerState.Running) return
+        job?.cancel()
+        elapsedBeforeResume = elapsed()
+        resumedAt = null
+        _state.value = snapshot(paused = true)
+    }
+
+    fun resume() = resume(force = false)
+
+    fun togglePause() = if (_state.value is TimerState.Paused) resume() else pause()
+
+    /** X → "Prekini": records nothing here; the caller passes the result to `BrushingActivity`. */
+    fun abandon() {
+        if (_state.value !is TimerState.Active) return
+        job?.cancel()
+        elapsedBeforeResume = elapsed()
+        resumedAt = null
+        _state.value = TimerState.Abandoned(result(completed = false))
+    }
+
+    /** Back to Idle (e.g. when the screen is left after Completed/Abandoned). */
+    fun reset() {
+        job?.cancel()
+        resumedAt = null
+        _state.value = TimerState.Idle
+    }
+
+    private fun resume(force: Boolean) {
+        if (!force && _state.value !is TimerState.Paused) return
+        resumedAt = timeSource.markNow()
+        _state.value = snapshot(paused = false)
+        job?.cancel()
+        job = scope.launch {
+            while (true) {
+                delay(tick)
+                if (!advance()) break
+            }
+        }
+    }
+
+    /** Samples elapsed time; returns false once completed. */
+    private fun advance(): Boolean {
+        val before = (_state.value as? TimerState.Active)?.completedQuadrants ?: 0
+        val now = elapsed()
+        val done = quadrantsDone(now)
+        for (q in before until done) {
+            _events.tryEmit(TimerEvent.QuadrantFinished(Quadrant.entries[q], q + 1))
+        }
+        if (now >= total) {
+            elapsedBeforeResume = total
+            resumedAt = null
+            _state.value = TimerState.Completed(result(completed = true))
+            return false
+        }
+        _state.value = snapshot(paused = false)
+        return true
+    }
+
+    private fun elapsed(): Duration =
+        (elapsedBeforeResume + (resumedAt?.elapsedNow() ?: Duration.ZERO)).coerceAtMost(total)
+
+    private fun quadrantsDone(elapsed: Duration): Int =
+        ((elapsed / (total / RewardRules.QUADRANTS)).toInt()).coerceIn(0, RewardRules.QUADRANTS)
+
+    private fun snapshot(paused: Boolean): TimerState.Active {
+        val e = elapsed()
+        val done = quadrantsDone(e)
+        val q = Quadrant.entries[done.coerceAtMost(RewardRules.QUADRANTS - 1)]
+        return if (paused) TimerState.Paused(q, done, total - e, total) else TimerState.Running(q, done, total - e, total)
+    }
+
+    private fun result(completed: Boolean) = TimerResult(
+        startedAt = startedAt,
+        endedAt = clock.now(),
+        brushedSec = elapsed().inWholeSeconds.toInt(),
+        completedQuadrants = if (completed) RewardRules.QUADRANTS else quadrantsDone(elapsed()),
+        completed = completed,
+    )
+}

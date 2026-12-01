@@ -135,6 +135,23 @@ generic icon (never crash). The asset department publishes the list of available
   fake fast clock, a purchase, the PIN gate.
 - `./gradlew :app:testDebugUnitTest` must be green before any merge.
 
+Commands (after `source ~/.brushy-toolchain/env.sh`):
+
+| What | Command |
+|---|---|
+| All JVM/Robolectric unit tests (domain, Room, screenshots run in "no-op" mode) | `./gradlew :app:testDebugUnitTest` |
+| Record screenshots → `app/build/outputs/roborazzi/*.png` | `./gradlew :app:recordRoborazziDebug` |
+| Compare against recorded images (writes `*_compare.png` diffs) | `./gradlew :app:compareRoborazziDebug` |
+| Fail on visual difference | `./gradlew :app:verifyRoborazziDebug` |
+| One screenshot class only | append `--tests '*ComponentsScreenshotTest*'` |
+
+Screenshot tests live in `app/src/test/java/hr/brushy/app/ui/`; copy `ComponentsScreenshotTest`
+(Robolectric `@GraphicsMode(NATIVE)`, `@Config(qualifiers = "w390dp-h…dp-xhdpi")`, compose rule,
+`onRoot().captureRoboImage()`). Freeze animations with `compose.mainClock.autoAdvance = false`.
+Domain tests use the in-memory fakes in `app/src/test/java/hr/brushy/app/testing/Fakes.kt`
+(`FakeClock`, `FakeWorld` = every domain port + the same observer wiring as `AppContainer`); Room
+tests build `AppContainer(context, FakeClock, BrushyDatabase.inMemory(context), testDataStore)`.
+
 ## 7. Working rules for agents
 
 - Stay inside your assigned files/packages. Shared files (`Routes.kt`, `AppContainer.kt`,

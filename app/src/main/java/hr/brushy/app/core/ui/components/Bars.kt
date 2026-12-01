@@ -1,0 +1,171 @@
+package hr.brushy.app.core.ui.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import hr.brushy.app.R
+import hr.brushy.app.core.assets.AssetKeys
+import hr.brushy.app.core.ui.theme.BrushyColors
+import hr.brushy.app.core.ui.theme.BrushyDimens
+
+/**
+ * Child-area top bar (DESIGN_SPEC §2.1): cyan, X on the left (→ Dashboard), Zubići chip on the
+ * right. Draws behind the status bar (edge-to-edge).
+ */
+@Composable
+fun ChildTopBar(balance: Int, onClose: () -> Unit, modifier: Modifier = Modifier, onBalanceClick: (() -> Unit)? = null) {
+    Box(modifier.fillMaxWidth().background(BrushyColors.Cyan).windowInsetsPadding(WindowInsets.statusBars)) {
+        Row(
+            Modifier.fillMaxWidth().height(BrushyDimens.TopBarHeight + 8.dp).padding(horizontal = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                Modifier.size(BrushyDimens.MinTouch).clip(CircleShape).clickable(role = Role.Button, onClick = onClose),
+                contentAlignment = Alignment.Center,
+            ) { BrushyIcon(AssetKeys.CLOSE, Modifier.size(30.dp), stringResource(R.string.cd_close), tint = BrushyColors.Icon) }
+            ZubiciChip(balance, Modifier.padding(end = 4.dp), onBalanceClick)
+        }
+    }
+}
+
+/**
+ * Dashboard / quiz-session header (DESIGN_SPEC §2.2): cyan band with the streak chip (left) and
+ * Zubići chip (right). With [avatar] (dashboard only) a 110 dp ringed circle overlaps the band and
+ * the content below; the composable's height includes that overlap.
+ */
+@Composable
+fun DashboardHeader(
+    streak: Int,
+    balance: Int,
+    modifier: Modifier = Modifier,
+    onStreakClick: (() -> Unit)? = null,
+    onBalanceClick: (() -> Unit)? = null,
+    avatar: (@Composable BoxScope.() -> Unit)? = null,
+) {
+    Box(modifier.fillMaxWidth()) {
+        Box(Modifier.fillMaxWidth().background(BrushyColors.Cyan).windowInsetsPadding(WindowInsets.statusBars).height(BrushyDimens.HeaderBandHeight + 8.dp)) {
+            Row(
+                Modifier.fillMaxSize().padding(horizontal = 14.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                StreakChip(streak, onClick = onStreakClick)
+                ZubiciChip(balance, onClick = onBalanceClick)
+            }
+        }
+        if (avatar != null) {
+            Box(Modifier.align(Alignment.TopCenter).windowInsetsPadding(WindowInsets.statusBars).padding(top = 6.dp)) {
+                AvatarCircle(content = avatar)
+            }
+            // Reserve the overlap so following content starts below the avatar.
+            Box(Modifier.windowInsetsPadding(WindowInsets.statusBars).height(6.dp + BrushyDimens.AvatarSize + 4.dp))
+        }
+    }
+}
+
+/** White ring + cyan outer ring around a mascot crop (dashboard avatar). */
+@Composable
+fun AvatarCircle(modifier: Modifier = Modifier, size: androidx.compose.ui.unit.Dp = BrushyDimens.AvatarSize, content: @Composable BoxScope.() -> Unit) {
+    Box(
+        modifier
+            .size(size)
+            .shadow(6.dp, CircleShape)
+            .background(BrushyColors.Cyan, CircleShape)
+            .padding(3.dp)
+            .background(BrushyColors.White, CircleShape)
+            .padding(4.dp)
+            .clip(CircleShape)
+            .background(Brush.verticalGradient(listOf(BrushyColors.White, BrushyColors.CyanLight))),
+        contentAlignment = Alignment.Center,
+        content = content,
+    )
+}
+
+/** Bottom-nav slots in design order (DESIGN_SPEC §2.3). */
+enum class BottomTab(val iconKey: String) {
+    Lab(AssetKeys.NAV_LAB),
+    Quiz(AssetKeys.NAV_QUIZ),
+    Timer(AssetKeys.NAV_TIMER),
+    Shop(AssetKeys.NAV_SHOP),
+    Parent(AssetKeys.NAV_PARENT),
+}
+
+/**
+ * Child-area bottom bar: light-cyan 64 dp bar, icons only, and a 96 dp yellow 3D toothbrush button
+ * protruding 32 dp above it. Total height = protrusion + bar + navigation-bar inset; place it at
+ * the bottom of a Box and give content `bottomBarContentPadding` of bottom padding.
+ */
+@Composable
+fun BottomNavBar(selected: BottomTab?, onSelect: (BottomTab) -> Unit, modifier: Modifier = Modifier) {
+    val descriptions = mapOf(
+        BottomTab.Lab to stringResource(R.string.cd_nav_lab),
+        BottomTab.Quiz to stringResource(R.string.cd_nav_quiz),
+        BottomTab.Timer to stringResource(R.string.cd_nav_timer),
+        BottomTab.Shop to stringResource(R.string.cd_nav_shop),
+        BottomTab.Parent to stringResource(R.string.cd_nav_parent),
+    )
+    Box(modifier.fillMaxWidth()) {
+        Column(
+            Modifier
+                .padding(top = BrushyDimens.CenterButtonProtrusion)
+                .fillMaxWidth()
+                .background(BrushyColors.CyanLight),
+        ) {
+            Row(Modifier.fillMaxWidth().height(BrushyDimens.BottomBarHeight + 8.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                BottomTab.entries.forEach { tab ->
+                    if (tab == BottomTab.Timer) {
+                        Spacer(Modifier.weight(1.4f))
+                    } else {
+                        Box(
+                            Modifier
+                                .weight(1f)
+                                .height(BrushyDimens.BottomBarHeight)
+                                .semantics { this.selected = tab == selected }
+                                .clickable(role = Role.Tab) { onSelect(tab) },
+                            contentAlignment = Alignment.Center,
+                        ) { BrushyIcon(tab.iconKey, Modifier.size(40.dp), descriptions[tab]) }
+                    }
+                }
+            }
+            Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+        }
+        BrushyRoundButton(
+            onClick = { onSelect(BottomTab.Timer) },
+            modifier = Modifier.align(Alignment.TopCenter).semantics { this.selected = selected == BottomTab.Timer },
+            variant = ButtonVariant.Yellow,
+            diameter = BrushyDimens.CenterButtonSize,
+        ) { BrushyIcon(BottomTab.Timer.iconKey, Modifier.size(62.dp), descriptions[BottomTab.Timer]) }
+    }
+}
+
+/** Bottom padding screens with [BottomNavBar] should leave for their scrollable content. */
+val bottomBarContentPadding = BrushyDimens.BottomBarHeight + BrushyDimens.CenterButtonProtrusion

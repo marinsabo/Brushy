@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Temporary fallback used by AssetCatalog only until real art exists. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFA0522D" android:pathData="M3,10h18v10c0,0.6 -0.4,1 -1,1H4c-0.6,0 -1,-0.4 -1,-1z" />
+    <path android:fillColor="#FF8B4513" android:pathData="M5,4h14c1.1,0 2,0.9 2,2v4H3V6c0,-1.1 0.9,-2 2,-2z" />
+    <path android:fillColor="#FFFFC800" android:pathData="M10.5,9h3v4h-3z" />
+</vector>

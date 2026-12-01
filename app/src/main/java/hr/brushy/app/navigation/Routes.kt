@@ -1,0 +1,46 @@
+package hr.brushy.app.navigation
+
+import kotlinx.serialization.Serializable
+
+/**
+ * Every destination of PRODUCT_SPEC §1, defined once (type-safe Navigation routes).
+ * Arguments are only what a screen cannot read from repositories.
+ */
+sealed interface Route {
+    /** Nested graph holding the onboarding steps, so they can share a graph-scoped ViewModel. */
+    @Serializable data object Onboarding : Route
+    @Serializable data object Welcome : Route
+    @Serializable data object AskParent : Route
+    @Serializable data object PinSetup : Route
+    @Serializable data object PinConfirm : Route
+    @Serializable data object AddChild : Route
+    @Serializable data object NotificationPermission : Route
+
+    /** Hosts the 6-step tutorial overlay until `tutorialDone`. */
+    @Serializable data object Dashboard : Route
+    @Serializable data object StreakBroken : Route
+    @Serializable data class StreakExtended(val coinsEarned: Int) : Route
+    /** [toQuizMap]: return to the quiz map instead of the dashboard afterwards. */
+    @Serializable data class LevelUp(val level: Int, val toQuizMap: Boolean = false) : Route
+
+    @Serializable data object Timer : Route
+    @Serializable data class TimerEnd(val coinsEarned: Int, val firstCompletedToday: Boolean) : Route
+
+    @Serializable data object Lab : Route
+    @Serializable data object QuizMap : Route
+    @Serializable data class QuizSession(val levelId: String) : Route
+    @Serializable data class QuizEnd(val levelId: String, val correct: Int, val total: Int, val coinsEarned: Int) : Route
+    @Serializable data object Shop : Route
+
+    @Serializable data object ParentPinGate : Route
+    @Serializable data object ParentPanel : Route
+    @Serializable data object ChangePin : Route
+    @Serializable data object StoredData : Route
+    @Serializable data object PrivacyPolicy : Route
+
+    companion object {
+        /** Intent extra (value [OPEN_TIMER]) used by reminder notifications: tap → Timer. */
+        const val EXTRA_OPEN = "hr.brushy.app.OPEN"
+        const val OPEN_TIMER = "timer"
+    }
+}

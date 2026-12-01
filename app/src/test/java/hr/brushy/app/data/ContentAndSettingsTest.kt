@@ -1,0 +1,105 @@
+package hr.brushy.app.data
+
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import hr.brushy.app.data.content.ContentLoader
+import hr.brushy.app.data.prefs.SettingsKeys
+import hr.brushy.app.data.repo.FoodRepository
+import hr.brushy.app.data.repo.FoodSearchResult
+import hr.brushy.app.data.repo.SettingsRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.time.LocalTime
+
+class ContentAndSettingsTest {
+    @get:Rule val tmp = TemporaryFolder()
+
+    private val quizJson = """
+        { "chapters": [ {
+            "id": "ch1", "title": "Napad Šećerne Vile", "icon": "ice_cream", "extra": 1,
+            "levels": [ { "id": "ch1_l1", "title": "Upoznaj neprijatelja",
+                "questions": [ { "id": "ch1_l1_q1", "text": "Što?", "hint": "Čime?",
+                    "answers": [ { "id": "a", "label": "Četkicu", "icon": "toothbrush" }, { "id": "d", "label": "Jabuku", "icon": "apple" } ],
+                    "correct": "a", "explanation": "Trebamo četkicu, a ne {chosen}!", "source": "ADA", "difficulty": "easy" } ] } ] } ] }
+    """.trimIndent()
+
+    private val foodsJson = """
+        { "foods": [
+          { "id": "apple", "name": "Jabuka", "aliases": ["jabuke","jabuku"], "score": 10, "icon": "apple",
+            "properties": [ {"text": "Izvor vlakana", "good": true} ], "comment": "Hrskava!", "source": "ADA" },
+          { "id": "chocolate", "name": "Čokolada", "aliases": ["cokoladica"], "score": 2, "icon": "chocolate" },
+          { "id": "milk_chocolate", "name": "Mliječna čokolada", "score": 2 },
+          { "id": "juice", "name": "Sok", "score": 3, "future_field": [1,2] } ] }
+    """.trimIndent()
+
+    private fun loader(files: Map<String, String>, errors: MutableList<String> = mutableListOf()) =
+        ContentLoader({ files[it]?.byteInputStream() }, { name, _ -> errors += name })
+
+    @Test fun parsesContractAndToleratesUnknownKeys() {
+        val c = loader(mapOf("quiz.json" to quizJson, "foods.json" to foodsJson, "facts.json" to """{"facts":[{"text":"Sir je super-hrana za zube!","source":"x"}]}"""))
+        val q = c.quiz.chapters.single().levels.single().questions.single()
+        assertEquals("ice_cream", c.quiz.chapters.single().icon)
+        assertEquals("a", q.correct)
+        assertEquals("Trebamo četkicu, a ne jabuku!", q.explanationFor(q.answers[1]))
+        assertEquals(4, c.foods.foods.size)
+        assertTrue(c.foods.foods.first().isGood)
+        assertEquals(1, c.facts.facts.size)
+    }
+
+    @Test fun missingOrBrokenContentIsEmpty() {
+        val errors = mutableListOf<String>()
+        val c = loader(mapOf("foods.json" to "{ not json"), errors)
+        assertTrue(c.quiz.chapters.isEmpty())
+        assertTrue(c.foods.foods.isEmpty())
+        assertEquals(listOf("foods.json"), errors)
+    }
+
+    @Test fun foodSearchIsCaseAndDiacriticInsensitive() {
+        val foods = FoodRepository(loader(mapOf("foods.json" to foodsJson)))
+        assertEquals("chocolate", (foods.search("cokolada") as FoodSearchResult.Found).food.id)
+        assertEquals("chocolate", (foods.search(" ČOKOLADA ") as FoodSearchResult.Found).food.id)
+        assertEquals("apple", (foods.search("jabuku") as FoodSearchResult.Found).food.id)
+        assertEquals("juice", (foods.search("so") as FoodSearchResult.Found).food.id)
+        assertEquals(2, (foods.search("čok") as FoodSearchResult.Choices).foods.size)
+        assertEquals(FoodSearchResult.NotFound, foods.search("pizza"))
+        assertEquals(FoodSearchResult.NotFound, foods.search("  "))
+        assertEquals("dzem", FoodRepository.normalize("Džem"))
+        assertEquals("dumbir", FoodRepository.normalize("Đumbir"))
+    }
+
+    @Test fun pinIsStoredSaltedAndHashed() = runBlocking {
+        val store = PreferenceDataStoreFactory.create(scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)) { tmp.newFile("s.preferences_pb") }
+        val settings = SettingsRepository(store)
+        assertFalse(settings.verify("1234"))
+        settings.setPin("1234")
+        val prefs = store.data.first()
+        val hash1 = prefs[SettingsKeys.PIN_HASH]!!
+        assertFalse(hash1.contains("1234"))
+        assertEquals(64, hash1.length)
+        assertTrue(settings.verify("1234"))
+        assertFalse(settings.verify("1235"))
+        settings.setPin("1234")
+        assertNotEquals(hash1, store.data.first()[SettingsKeys.PIN_HASH]) // new salt
+        assertTrue(settings.current().hasPin)
+    }
+
+    @Test fun settingsDefaultsAndReminderTimes() = runBlocking {
+        val store = PreferenceDataStoreFactory.create(scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)) { tmp.newFile("t.preferences_pb") }
+        val settings = SettingsRepository(store)
+        val d = settings.current()
+        assertEquals(2, d.durationMin)
+        assertEquals(LocalTime.of(8, 0), d.morningReminder)
+        assertEquals(LocalTime.of(20, 0), d.eveningReminder)
+        settings.setEveningReminder(LocalTime.of(19, 45))
+        assertEquals(LocalTime.of(19, 45), settings.current().eveningReminder)
+    }
+}
