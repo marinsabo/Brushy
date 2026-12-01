@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Icons with no source art, drawn in the flat FlatIcon colour style (flat fills, one darker
-shade side, white highlight, no outline): ic_toothpaste, ic_dried_fruit.
+shade side, white highlight, no outline): ic_toothpaste, ic_dried_fruit, ic_tooth_illustrated.
 Run after make_icons.py (uses its square()/save())."""
 import sys
 from pathlib import Path
@@ -113,6 +113,49 @@ def dried_fruit():
     return Image.fromarray(img, "RGBA")
 
 
+def illustrated_tooth():
+    """White enamel with blue-grey side shading and a broad gloss highlight."""
+    def shape(layer, start, segments, color):
+        points = [start]
+        t = np.linspace(0, 1, 50, dtype=np.float32)[:, None]
+        for c1, c2, end in segments:
+            a = np.asarray(points[-1])
+            b, c, d = np.asarray([c1, c2, end])
+            points.extend((1 - t)**3 * a + 3 * (1 - t)**2 * t * b
+                          + 3 * (1 - t) * t**2 * c + t**3 * d)
+        poly(layer, np.asarray(points) * (N / 256), color)
+
+    img = np.zeros((N, N, 4), np.uint8)
+    shape(img, (42, 43), [
+        ((75, 12), (102, 39), (129, 40)),
+        ((158, 41), (180, 13), (214, 39)),
+        ((254, 71), (226, 130), (213, 160)),
+        ((197, 194), (195, 234), (173, 235)),
+        ((151, 235), (151, 168), (128, 164)),
+        ((103, 161), (106, 235), (83, 235)),
+        ((60, 235), (56, 187), (43, 159)),
+        ((23, 117), (12, 72), (42, 43)),
+    ], "#B6D7EF")
+    shape(img, (45, 43), [
+        ((76, 17), (102, 42), (127, 43)),
+        ((157, 43), (175, 20), (202, 34)),
+        ((232, 56), (215, 120), (200, 150)),
+        ((185, 184), (184, 218), (174, 221)),
+        ((163, 220), (158, 159), (132, 152)),
+        ((99, 145), (95, 220), (83, 221)),
+        ((70, 220), (68, 182), (53, 146)),
+        ((35, 106), (21, 67), (45, 43)),
+    ], "#F5FAFF")
+    shape(img, (48, 65), [
+        ((59, 39), (90, 43), (106, 52)),
+        ((112, 57), (109, 66), (99, 65)),
+        ((83, 61), (65, 68), (57, 82)),
+        ((50, 93), (41, 79), (48, 65)),
+    ], "#FFFFFF")
+    return Image.fromarray(img)
+
+
 if __name__ == "__main__":
     save(square(toothpaste()), "toothpaste")
     save(square(dried_fruit()), "dried_fruit")
+    save(square(illustrated_tooth()), "tooth_illustrated")

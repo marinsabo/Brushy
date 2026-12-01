@@ -6,13 +6,13 @@ with `docs/design/ASSET_MANIFEST.md`.
 ## HR (za prikaz u aplikaciji)
 
 **Ilustracije i ikone**
-- Lik Brushy i ilustracije zuba: generirano umjetnom inteligencijom (Gemini 3.1 Flash Image),
+- Lik Brushy, ilustracije zuba i izvorne navigacijske ikone: generirano umjetnom inteligencijom (Gemini 3.1 Flash Image),
   uređeno za aplikaciju Brushy.
 - Ikone s Flaticona (besplatna licenca uz navođenje autora):
   - dizajn: Freepik, s Flaticona (jabuka, kalendar, slatkiš, zub, čisti zub, konfeti, sladoled,
     žarulja, munja, minus, sok od naranče, štit, kružni grafikon, korisnik)
   - dizajn: Pixel perfect, s Flaticona (kvačica, kruna, postavke)
-  - dizajn: juicy_fish, s Flaticona (kućica s kvačicom)
+  - dizajn: juicy_fish, s Flaticona (potvrdni okvir)
   - dizajn: iconixar, s Flaticona (čokolada)
   - dizajn: ariefstudio, s Flaticona (zatvori)
   - dizajn: Nsit, s Flaticona (brončana i srebrna značka)
@@ -31,7 +31,7 @@ with `docs/design/ASSET_MANIFEST.md`.
 ## EN
 
 **Illustrations and icons**
-- Brushy character and teeth illustrations: AI-generated (Gemini 3.1 Flash Image), edited for
+- Brushy character, teeth illustrations, and source navigation icons: AI-generated (Gemini 3.1 Flash Image), edited for
   the Brushy app.
 - Icons from Flaticon (free licence with attribution):
   - designed by Freepik from Flaticon (apple, calendar, candy cane, tooth, clean tooth, confetti,
@@ -62,9 +62,6 @@ with `docs/design/ASSET_MANIFEST.md`.
   an "O aplikaciji / Zasluge" screen (e.g. from the parent panel → Sigurnost).
 - Derived works are allowed (store item icons recolour Nsit badges, the Pixel perfect crown,
   max.icons crystals and Muhammad_Usman sparkles — the same credits cover them).
-- The OFL requires the licence text to ship with the font if the font is redistributed; an APK
-  embedding it is fine, but keep `docs/licenses/OFL-Nunito.txt` (not yet added — Foundation may
-  copy it from https://github.com/google/fonts/blob/main/ofl/nunito/OFL.txt) if a licences
-  screen lists full texts.
-- Store icons, the shop bag, play, toothpaste and dried-fruit icons, patterns, teeth dirt and
-  sparkle were drawn for this project (no third-party credit needed).
+- The [Flaticon certificate](../assets-source/icons/FlatIcon/Licence/license.pdf) gives the credit format. The supplied filenames identify each icon's author. The asset manifest maps those filenames to Android resource names.
+- Include the upstream copyright and licence notices with redistributions of the Nunito fonts and Noto Emoji artwork. The licence texts are available upstream. [Nunito OFL](https://github.com/google/fonts/blob/main/ofl/nunito/OFL.txt), [Noto Emoji artwork licence](https://github.com/googlefonts/noto-emoji/blob/main/LICENSE)
+- Brushy-original art includes the procedural store graphics, shop bag, play, toothpaste, dried fruit, illustrated white tooth, patterns, teeth dirt and timer sparkle.

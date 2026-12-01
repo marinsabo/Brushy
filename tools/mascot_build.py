@@ -88,8 +88,8 @@ def to_img(rgba):
     return Image.fromarray((np.clip(rgba, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA")
 
 
-def save_webp(img, path, lossless=False):
-    img.save(path, "WEBP", lossless=lossless, quality=92, method=6, exact=False)
+def save_webp(img, path):
+    img.save(path, "WEBP", lossless=True, method=6)
 
 
 def head_and_base(rgba, golden=False):

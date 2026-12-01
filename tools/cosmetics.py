@@ -4,6 +4,7 @@
 The Kotlin renderer must reproduce tint() exactly (see docs/design/ASSET_MANIFEST.md,
 "Compositing recipe"). Patterns are written to res/drawable-nodpi/pattern_<name>.webp.
 """
+from functools import lru_cache
 from pathlib import Path
 import cv2
 import numpy as np
@@ -149,15 +150,21 @@ def mask_bbox(mask, thr=0.05):
     return int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1
 
 
-def colour_for(item, mask):
+@lru_cache(maxsize=None)
+def drawable_pattern(name):
+    with Image.open(DRAW / f"pattern_{name}.webp") as image:
+        return np.asarray(image.convert("RGB"), np.float32) / 255
+
+
+def colour_for(item, mask, *, pixels=pattern, bbox=None):
     """Flat colour, or the item's pattern stretched (non-uniformly) over the mask's bounding
     box — exactly what the app does with pattern_<name> and the bbox stored in anchors.json."""
     t = TINTS[item]
     if t["kind"] == "solid":
         return hex2f(t["color"])
-    x0, y0, x1, y1 = mask_bbox(mask)
+    x0, y0, x1, y1 = mask_bbox(mask) if bbox is None else bbox
     out = np.zeros(mask.shape + (3,), np.float32)
-    out[y0:y1, x0:x1] = cv2.resize(pattern(t["pattern"]), (x1 - x0, y1 - y0), interpolation=cv2.INTER_LINEAR)
+    out[y0:y1, x0:x1] = cv2.resize(pixels(t["pattern"]), (x1 - x0, y1 - y0), interpolation=cv2.INTER_LINEAR)
     return out
 
 

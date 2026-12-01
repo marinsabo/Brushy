@@ -20,9 +20,9 @@ import sys
 from pathlib import Path
 import cv2
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 sys.path.insert(0, str(Path(__file__).parent))
-from cosmetics import TINTS, tint, colour_for, hex2f, luminance, mask_bbox, _star, _gradient
+from cosmetics import TINTS, tint, colour_for, drawable_pattern, hex2f, luminance, mask_bbox, _star, _gradient
 from make_store_items import ramp, over, flame, star_rgba
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -38,14 +38,14 @@ CROWNED = {"level_7", "level_8", "golden"}   # forms with a crown painted in
 # brush: handle end (x, y), bristle end (x, y), half width of the search band
 ANCHORS = {
     "level_1": {"crown": (532, 300, 235), "belt": (575, 665, 300, -8), "brush": ((450, 708), (812, 405), 42)},
-    "level_2": {"crown": (535, 308, 245), "belt": (595, 662, 330, -8), "brush": ((250, 795), (945, 375), 62)},
+    "level_2": {"crown": (535, 308, 245), "belt": (575, 662, 280, -8), "brush": ((250, 795), (945, 375), 62)},
     "level_3": {"crown": (520, 245, 265), "belt": (595, 662, 340, -8), "brush": ((200, 795), (955, 355), 66)},
     "level_4": {"crown": (532, 258, 265), "belt": (600, 662, 340, -8), "brush": ((205, 795), (955, 355), 66)},
-    "level_5": {"crown": (525, 233, 265), "belt": (600, 662, 360, -8), "brush": ((195, 795), (955, 375), 66)},
-    "level_6": {"crown": (527, 253, 265), "belt": (615, 668, 320, -12), "brush": ((205, 795), (955, 385), 66)},
-    "level_7": {"crown": (531, 248, 318), "belt": (598, 672, 300, -14), "brush": ((195, 805), (955, 355), 66)},
-    "level_8": {"crown": (532, 248, 320), "belt": (612, 672, 300, -14), "brush": ((195, 795), (955, 385), 66)},
-    "golden": {"crown": (493, 228, 312), "belt": (557, 652, 260, -2), "brush": ((160, 795), (955, 360), 66)},
+    "level_5": {"crown": (525, 233, 265), "belt": (591, 664, 294, -7), "brush": ((195, 795), (955, 375), 66)},
+    "level_6": {"crown": (527, 253, 265), "belt": (580, 665, 294, -8), "brush": ((205, 795), (955, 385), 66)},
+    "level_7": {"crown": (531, 248, 318), "belt": (579, 664, 292, -8), "brush": ((195, 805), (955, 355), 66)},
+    "level_8": {"crown": (532, 248, 320), "belt": (584, 664, 296, -8), "brush": ((195, 795), (955, 385), 66)},
+    "golden": {"crown": (493, 228, 312), "belt": (533, 641, 292, -8), "brush": ((160, 795), (955, 360), 66)},
 }
 
 # Golden's handle is gold on a gold body, so colour cannot separate it: traced by hand on the
@@ -163,41 +163,46 @@ def brush_mask(rgba, a, form):
         if st[i, cv2.CC_STAT_AREA] > max(300, bigA * 0.02):
             keep |= lab == i
     keep = fill_holes(keep) & band & (al > 0.3)
-    a["_axis"] = (float(vx), float(vy), float(x0), float(y0), float(half))
     soft = cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 0.8)
     return np.clip(soft, 0, 1) * al
 
 
-def front_mask(rgba, brush, a):
-    """Brush + bristles + hands: the base pixels that must stay in front of the belt.
-    Hands/bristles = light regions (separated by dark outlines) touching the handle inside the
-    brush band; the tooth body itself is one huge region and is excluded."""
-    rgb, al = rgba[..., :3], rgba[..., 3]
-    if "_axis" not in a:   # golden: traced handle + hand
-        m = poly_mask(al.shape, GOLDEN_BRUSH + GOLDEN_HANDS) | (brush > 0.5)
-        return np.clip(cv2.GaussianBlur(m.astype(np.float32), (0, 0), 1.2), 0, 1) * al
-    vx, vy, x0, y0, half = a["_axis"]
-    d = np.abs((np.arange(al.shape[1])[None, :] - x0) * vy - (np.arange(al.shape[0])[:, None] - y0) * vx)
-    band = d < half * 2.2
-    lum = luminance(rgb)
-    light = ((lum > 0.62) & (al > 0.5)).astype(np.uint8)
-    n, lab, st, _ = cv2.connectedComponentsWithStats(light, 4)
-    handle = brush > 0.5
-    near = cv2.dilate(handle.astype(np.uint8), np.ones((9, 9), np.uint8)).astype(bool)
-    body_area = st[1:, cv2.CC_STAT_AREA].max() if n > 1 else 0
-    beltbox = belt_box(al.shape, a["belt"], 1.0)
-    keep = handle.copy()
-    for i in range(1, n):
-        comp = lab == i
-        area = st[i, cv2.CC_STAT_AREA]
-        if area >= body_area * 0.5:      # the tooth body
-            continue
-        inside = (comp & band).sum() / max(area, 1)
-        on_belt = (comp & beltbox).sum() / max(area, 1)   # painted buckles are not hands
-        if (comp & near).any() and inside > 0.6 and on_belt < 0.5:
-            keep |= comp
-    keep = fill_holes(cv2.morphologyEx(keep.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)))
-    return np.clip(cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 0.8), 0, 1) * al
+# Hand outlines in canvas pixels. Trace these independently of the enamel
+# colour, since the wrist and the torso can belong to the same light region.
+FRONT_HANDS = {
+    "level_1": [(510, 640), (538, 640), (555, 627), (573, 637), (592, 650),
+                (601, 663), (595, 672), (587, 673), (595, 681), (584, 692),
+                (572, 690), (571, 700), (552, 706), (527, 693), (510, 690)],
+    "level_2": [(376, 671), (391, 660), (418, 655), (434, 664), (428, 670),
+                (451, 683), (467, 703), (467, 715), (456, 723), (453, 734),
+                (439, 742), (429, 737), (422, 750), (404, 748), (383, 730), (367, 702)],
+    "level_3": [(361, 636), (383, 626), (403, 632), (410, 644), (405, 646),
+                (429, 658), (446, 679), (453, 695), (443, 707), (431, 705),
+                (427, 721), (412, 728), (400, 723), (388, 737), (374, 733), (354, 710)],
+    "level_4": [(353, 643), (381, 627), (403, 634), (410, 647), (404, 647),
+                (427, 660), (446, 679), (454, 697), (446, 711), (433, 712),
+                (425, 726), (411, 731), (400, 727), (391, 740), (375, 738), (348, 715)],
+    "level_5": [(353, 644), (381, 627), (400, 629), (411, 643), (402, 643),
+                (428, 659), (442, 674), (450, 691), (443, 706), (430, 708),
+                (425, 721), (410, 729), (397, 724), (390, 737), (375, 736), (350, 714)],
+    "level_6": [(351, 651), (379, 637), (397, 636), (411, 644), (410, 652),
+                (436, 670), (451, 687), (454, 704), (446, 713), (432, 713),
+                (426, 729), (412, 733), (400, 729), (392, 743), (374, 738), (349, 720)],
+    "level_7": [(352, 650), (381, 633), (399, 634), (413, 644), (408, 649),
+                (433, 665), (450, 684), (452, 699), (446, 709), (432, 711),
+                (426, 724), (413, 731), (402, 726), (395, 740), (376, 738), (350, 712)],
+    "level_8": [(352, 657), (360, 639), (382, 633), (401, 638), (416, 651),
+                (437, 673), (449, 691), (445, 706), (432, 715), (430, 727),
+                (417, 735), (405, 730), (394, 743), (374, 738), (353, 719)],
+}
+
+
+def front_mask(rgba, brush, form):
+    """Restore the handle and gripping hand over the accessory belt."""
+    alpha = rgba[..., 3]
+    hands = GOLDEN_HANDS if form == "golden" else [FRONT_HANDS[form]]
+    hand = poly_mask(alpha.shape, hands).astype(np.float32)
+    return np.maximum(cv2.GaussianBlur(hand, (0, 0), 1.3) * alpha, brush)
 
 
 def save_mask(m, path):
@@ -208,12 +213,9 @@ def save_mask(m, path):
     Image.fromarray(out, "RGBA").save(path, "WEBP", lossless=True, method=6, exact=False)
 
 
-def save_rgba(f, path, lossless=True):
+def save_rgba(f, path):
     img = Image.fromarray((np.clip(f, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA")
-    if lossless:
-        img.save(path, "WEBP", lossless=True, method=6, exact=False)
-    else:
-        img.save(path, "WEBP", quality=88, alpha_quality=90, method=6)
+    img.save(path, "WEBP", lossless=True, method=6)
 
 
 # ---------------------------------------------------------------- crowns
@@ -292,7 +294,7 @@ BELT_COLS = {
 
 
 def belt_sprite(item):
-    W = 1200
+    W = 1024
     H = int(W * 0.4)
     dark, mid, light = (hex2f(c) for c in BELT_COLS[item])
     img = np.zeros((H, W, 4), np.float32)
@@ -304,12 +306,11 @@ def belt_sprite(item):
     yc = np.interp(xx, xs, ycen)
     t = (yy - (yc - band_h / 2)) / band_h       # 0 top → 1 bottom of the band
     inside = (t >= 0) & (t <= 1)
-    g = _gradient([(0, "#FFFFFF"), (0.08, "#FFFFFF"), (0.12, "#000000"), (1, "#000000")], 64)  # dummy
     col = np.where((t < 0.18)[..., None], light, np.where((t > 0.78)[..., None], dark, mid))
     col = col * (1 - 0.12 * np.abs(xx - W / 2)[..., None] / (W / 2))   # darker towards the sides
     a = inside.astype(np.float32)
     a = cv2.GaussianBlur(a, (0, 0), 1.0)
-    a *= smooth(0.0, 0.06, np.minimum(xx, W - xx) / W)   # ends fade: belt wraps round the body
+    a *= smooth(0.0, 0.018, np.minimum(xx, W - xx) / W)   # ends fade: belt wraps round the body
     edge = cv2.morphologyEx((a > 0.5).astype(np.uint8), cv2.MORPH_GRADIENT, np.ones((5, 5), np.uint8))
     img[..., :3] = col
     img[edge > 0, :3] = dark * 0.8
@@ -325,7 +326,7 @@ def belt_sprite(item):
                  tuple(float(v) for v in dark) + (1.0,), 3, cv2.LINE_AA)
     # buckle: the matching store badge
     badge = Image.open(DRAW / f"item_{item}.webp").convert("RGBA")
-    bs = int(W * 0.26)
+    bs = int(W * 0.34)
     badge = np.asarray(badge.resize((bs, bs), Image.LANCZOS)).astype(np.float32) / 255
     over(img, badge, int(W / 2 - bs / 2), int(H / 2 + sag * 0.5 - bs / 2))
     if item == "belt_dijamantni":
@@ -432,7 +433,7 @@ def fx_sprites(cw, ch):
 
 # ---------------------------------------------------------------- compositing (= app recipe)
 
-def composite(base, masks, ref, anchors, items, sprites, fx):
+def composite(base, masks, ref, anchors, items, sprites, fx, bboxes):
     """Back→front: fx back, base, cape tint, belt (src-atop base), front redraw (brush tint),
     crown, fx front. Returns float RGBA on the canvas."""
     H0, W0 = base.shape[:2]
@@ -449,14 +450,17 @@ def composite(base, masks, ref, anchors, items, sprites, fx):
     out = np.zeros((H, W, 4), np.float32)
     if items.get("fx"):
         out += cv2.resize(fx[items["fx"]][0], (W, H), interpolation=cv2.INTER_LINEAR)
+    def recolour(rgb, slot):
+        x0, y0, x1, y1 = bboxes[slot]
+        bounds = (x0 + px, y0 + py, x1 + px, y1 + py)
+        ink = colour_for(items[slot], masks[slot], pixels=drawable_pattern, bbox=bounds)
+        return tint(rgb, masks[slot], ink, ref[slot])
+
     b = base.copy()
     if items.get("cape") and masks["cape"] is not None:
-        b[..., :3] = tint(b[..., :3], masks["cape"], colour_for(items["cape"], masks["cape"]), ref["cape"])
-    brush_rgb = base[..., :3]
+        b[..., :3] = recolour(b[..., :3], "cape")
     if items.get("brush") and masks["brush"] is not None:
-        brush_rgb = tint(b[..., :3], masks["brush"], colour_for(items["brush"], masks["brush"]), ref["brush"])
-        b[..., :3] = brush_rgb
-    over(out, b)
+        b[..., :3] = recolour(b[..., :3], "brush")
     if items.get("belt"):
         cx, cy, bw, ang = anchors["belt"]
         spr = sprites[items["belt"]]
@@ -464,10 +468,11 @@ def composite(base, masks, ref, anchors, items, sprites, fx):
         M = cv2.getRotationMatrix2D((spr.shape[1] / 2, spr.shape[0] / 2), -ang, s)
         M[:, 2] += (cx - spr.shape[1] / 2, cy - spr.shape[0] / 2)
         lay = cv2.warpAffine(spr, M, (W, H), flags=cv2.INTER_LINEAR, borderValue=0)
-        lay[..., 3] *= base[..., 3]                                # SRC_ATOP: only over the body
-        over(out, lay)
-        front = np.dstack([b[..., :3], base[..., 3] * masks["front"]])
-        over(out, front)                                           # brush + hands back on top
+        # SRC_ATOP inside the character buffer preserves the base alpha.
+        # The front mask restores brushed RGB in the overlapping hand/handle.
+        weight = lay[..., 3:] * (1 - masks["front"][..., None])
+        b[..., :3] = b[..., :3] * (1 - weight) + lay[..., :3] * weight
+    over(out, b)
     if items.get("crown"):
         cx, by, cw = anchors["crown"]
         spr = sprites[items["crown"]]
@@ -496,8 +501,8 @@ def main():
         save_rgba(sprites[k], DRAW / f"layer_{k}.webp")
     fx = fx_sprites(cw, ch)
     for k, (bk, fr) in fx.items():
-        save_rgba(bk, DRAW / f"layer_{k}_back.webp", lossless=False)
-        save_rgba(fr, DRAW / f"layer_{k}_front.webp", lossless=False)
+        save_rgba(bk, DRAW / f"layer_{k}_back.webp")
+        save_rgba(fr, DRAW / f"layer_{k}_front.webp")
     doc = {
         "version": 1,
         "canvas": {"width": cw, "height": ch},
@@ -510,19 +515,17 @@ def main():
         "sprites": {k: {"width": int(v.shape[1]), "height": int(v.shape[0])} for k, v in sprites.items()},
         "forms": {},
     }
-    bases, maskset, refs = {}, {}, {}
     for n in FORMS:
         a = dict(ANCHORS[n])
         base = load_form(n, (cw, ch))
         cm = cape_mask(base, a)
         bm = brush_mask(base, a, n)
-        fm = front_mask(base, bm, a)
+        fm = front_mask(base, bm, n)
         save_mask(cm, DRAW / f"mask_cape_{n}.webp")
         save_mask(bm, DRAW / f"mask_brush_{n}.webp")
         save_mask(fm, DRAW / f"mask_front_{n}.webp")
         lum = luminance(base[..., :3])
         ref = {"cape": float(lum[cm > 0.5].mean()), "brush": float(lum[bm > 0.5].mean())}
-        bases[n], maskset[n], refs[n] = base, {"cape": cm, "brush": bm, "front": fm}, ref
         cx, by, cwid = a["crown"]
         bx, byy, bw, ang = a["belt"]
         def nb(m):
@@ -539,7 +542,7 @@ def main():
         }
         print("layers", n, ref, flush=True)
     (ASSETS / "anchors.json").write_text(json.dumps(doc, indent=1))
-    proof(bases, maskset, refs, sprites, fx, cw, ch)
+    proof()
 
 
 COMBOS = [
@@ -555,26 +558,47 @@ COMBOS = [
 ]
 
 
-def proof(bases, maskset, refs, sprites, fx, cw, ch, forms=None, out=None):
-    forms = forms or ["level_1", "level_3", "level_5", "level_7", "level_8", "golden"]
-    cell = 340
-    pw, ph = cw + 2 * int(round(cw * FX_MARGIN)), ch + 2 * int(round(ch * FX_MARGIN))
-    th = int(cell * ph / pw)
-    sheet = Image.new("RGB", (cell * len(COMBOS), (th + 18) * len(forms)), "white")
+def read_rgba(name):
+    with Image.open(DRAW / f"{name}.webp") as image:
+        return np.asarray(image.convert("RGBA"), np.float32) / 255
+
+
+def proof():
+    doc = json.loads((ASSETS / "anchors.json").read_text())
+    cw, ch = (doc["canvas"][key] for key in ("width", "height"))
+    sprites = {name: read_rgba(f"layer_{name}") for name in doc["sprites"]}
+    fx = {name: tuple(read_rgba(f"layer_{name}_{side}") for side in ("back", "front"))
+          for name in FXS}
+    cell = 300
+    pw, ph = cw + 2 * round(cw * FX_MARGIN), ch + 2 * round(ch * FX_MARGIN)
+    th = round(cell * ph / pw)
+    sheet = Image.new("RGB", (cell * len(COMBOS), (th + 17) * len(FORMS)), "white")
     d = ImageDraw.Draw(sheet)
-    for r, n in enumerate(forms):
+    for r, n in enumerate(FORMS):
+        form = doc["forms"][n]
+        base = read_rgba(form["drawable"])
+        masks = {slot: read_rgba(form[slot]["mask"])[..., 3] for slot in ("cape", "brush", "front")}
+        refs = {slot: form[slot]["ref_luma"] for slot in ("cape", "brush")}
+        bboxes = {slot: tuple(round(value * side) for value, side in zip(form[slot]["bbox"], (cw, ch, cw, ch)))
+                  for slot in ("cape", "brush")}
+        waist, head = form["waist"], form["head_top"]
+        anchors = {"belt": (waist["x"] * cw, waist["y"] * ch, waist["width"] * cw, waist["angle"]),
+                   "crown": (head["x"] * cw, head["y"] * ch, head["width"] * cw)}
         for c, items in enumerate(COMBOS):
-            img = composite(bases[n], maskset[n], refs[n], ANCHORS[n], items, sprites, fx)
+            img = composite(base, masks, refs, anchors, items, sprites, fx, bboxes)
             bg = np.ones((ph, pw, 4), np.float32)
             bg[..., :3] = hex2f("#B3F1FC") if c % 2 else hex2f("#FFFFFF")
             over(bg, img)
             tile = Image.fromarray((bg[..., :3] * 255).astype(np.uint8)).resize((cell, th), Image.LANCZOS)
-            sheet.paste(tile, (c * cell, r * (th + 18)))
+            sheet.paste(tile, (c * cell, r * (th + 17)))
             label = n + " " + " ".join(v.split("_", 1)[1] for v in items.values())
-            d.text((c * cell + 3, r * (th + 18) + th + 2), label[:56], fill=(0, 0, 0))
-    sheet.save(out or (PROC / "proof_cosmetics.png"))
+            d.text((c * cell + 3, r * (th + 17) + th + 2), label[:50], fill=(0, 0, 0))
+    sheet.save(PROC / "proof_cosmetics.png")
     print("proof written")
 
 
 if __name__ == "__main__":
-    main()
+    if "--proof-only" in sys.argv:
+        proof()
+    else:
+        main()

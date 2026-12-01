@@ -69,20 +69,20 @@
    "height": 331
   },
   "belt_broncani": {
-   "width": 1200,
-   "height": 265
+   "width": 1024,
+   "height": 286
   },
   "belt_srebrni": {
-   "width": 1200,
-   "height": 265
+   "width": 1024,
+   "height": 286
   },
   "belt_zlatni": {
-   "width": 1200,
-   "height": 265
+   "width": 1024,
+   "height": 286
   },
   "belt_dijamantni": {
-   "width": 1200,
-   "height": 274
+   "width": 1024,
+   "height": 305
   }
  },
  "forms": {
@@ -133,9 +133,9 @@
     "width": 0.2393
    },
    "waist": {
-    "x": 0.5811,
+    "x": 0.5615,
     "y": 0.7364,
-    "width": 0.3223,
+    "width": 0.2734,
     "angle": -8
    },
    "cape": {
@@ -146,7 +146,7 @@
      0.5547,
      0.9055
     ],
-    "ref_luma": 0.3103
+    "ref_luma": 0.3099
    },
    "brush": {
     "mask": "mask_brush_level_2",
@@ -247,10 +247,10 @@
     "width": 0.2588
    },
    "waist": {
-    "x": 0.5859,
-    "y": 0.7364,
-    "width": 0.3516,
-    "angle": -8
+    "x": 0.5771,
+    "y": 0.7386,
+    "width": 0.2871,
+    "angle": -7
    },
    "cape": {
     "mask": "mask_cape_level_5",
@@ -260,7 +260,7 @@
      0.5557,
      0.8888
     ],
-    "ref_luma": 0.314
+    "ref_luma": 0.3139
    },
    "brush": {
     "mask": "mask_brush_level_5",
@@ -285,10 +285,10 @@
     "width": 0.2588
    },
    "waist": {
-    "x": 0.6006,
-    "y": 0.743,
-    "width": 0.3125,
-    "angle": -12
+    "x": 0.5664,
+    "y": 0.7397,
+    "width": 0.2871,
+    "angle": -8
    },
    "cape": {
     "mask": "mask_cape_level_6",
@@ -323,10 +323,10 @@
     "width": 0.3105
    },
    "waist": {
-    "x": 0.584,
-    "y": 0.7475,
-    "width": 0.293,
-    "angle": -14
+    "x": 0.5654,
+    "y": 0.7386,
+    "width": 0.2852,
+    "angle": -8
    },
    "cape": {
     "mask": "mask_cape_level_7",
@@ -336,7 +336,7 @@
      0.5557,
      0.8921
     ],
-    "ref_luma": 0.3265
+    "ref_luma": 0.3264
    },
    "brush": {
     "mask": "mask_brush_level_7",
@@ -361,10 +361,10 @@
     "width": 0.3125
    },
    "waist": {
-    "x": 0.5977,
-    "y": 0.7475,
-    "width": 0.293,
-    "angle": -14
+    "x": 0.5703,
+    "y": 0.7386,
+    "width": 0.2891,
+    "angle": -8
    },
    "cape": {
     "mask": "mask_cape_level_8",
@@ -399,10 +399,10 @@
     "width": 0.3047
    },
    "waist": {
-    "x": 0.5439,
-    "y": 0.7253,
-    "width": 0.2539,
-    "angle": -2
+    "x": 0.5205,
+    "y": 0.713,
+    "width": 0.2852,
+    "angle": -8
    },
    "cape": {
     "mask": "mask_cape_golden",
@@ -412,7 +412,7 @@
      0.5186,
      0.8732
     ],
-    "ref_luma": 0.255
+    "ref_luma": 0.2549
    },
    "brush": {
     "mask": "mask_brush_golden",
