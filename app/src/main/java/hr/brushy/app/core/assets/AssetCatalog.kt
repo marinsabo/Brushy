@@ -88,7 +88,11 @@ class AssetCatalog(private val resources: Resources, private val packageName: St
     )
 
     @DrawableRes
-    fun mascotDoctor(thumbsUp: Boolean): Int = if (thumbsUp) mascot("mascot_doctor_thumbs").orElse { mascot(MascotMood.DOCTOR) } else mascot(MascotMood.DOCTOR)
+    fun mascotDoctor(thumbsUp: Boolean): Int = if (thumbsUp) drawableOrZero("mascot_doctor_thumbs").orElse { mascot(MascotMood.DOCTOR) } else mascot(MascotMood.DOCTOR)
+
+    /** Laboratorij: worried doctor for a bad Zubi Score / unknown food; falls back to the plain doctor. */
+    @DrawableRes
+    fun mascotDoctorWorried(): Int = drawableOrZero("mascot_doctor_worried").orElse { mascot(MascotMood.DOCTOR) }
 
     @DrawableRes
     fun mascotParent(): Int = mascot("mascot_parent")

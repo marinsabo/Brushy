@@ -1,0 +1,303 @@
+package hr.brushy.app.feature.quiz
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import hr.brushy.app.LocalAppContainer
+import hr.brushy.app.R
+import hr.brushy.app.core.assets.AssetKeys
+import hr.brushy.app.core.ui.components.Brushy3DSurface
+import hr.brushy.app.core.ui.components.BrushyButton
+import hr.brushy.app.core.ui.components.BrushyIcon
+import hr.brushy.app.core.ui.components.BrushyRoundButton
+import hr.brushy.app.core.ui.components.ButtonSize
+import hr.brushy.app.core.ui.components.ButtonVariant
+import hr.brushy.app.core.ui.components.DashboardHeader
+import hr.brushy.app.core.ui.mascot.MascotRenderer
+import hr.brushy.app.core.ui.theme.BrushyColors
+import hr.brushy.app.core.ui.theme.BrushyShapes
+import hr.brushy.app.core.ui.theme.BrushyType
+import hr.brushy.app.data.content.QuizAnswer
+import hr.brushy.app.domain.mascot.MascotForm
+import hr.brushy.app.domain.mascot.MascotMood
+
+/** Soft blue-white quiz background (DESIGN_SPEC §1.1 "quiz question"). */
+internal val QuizBackground = Brush.verticalGradient(listOf(Color(0xFFE1EDFA), Color(0xFFEEF9FF), Color(0xFFE6F6FE)))
+
+/**
+ * A quiz session (DESIGN_SPEC §3.14–3.16). On the last answer the attempt is credited through
+ * `quizActivity` and [onFinished] gets the credited Zubići. [onQuit] = X / "Izađi" without saving.
+ */
+@Composable
+fun QuizSessionScreen(levelId: String, onQuit: () -> Unit, onFinished: (correct: Int, total: Int, coinsEarned: Int) -> Unit) {
+    val container = LocalAppContainer.current
+    val vm: QuizSessionViewModel = viewModel(
+        key = "quiz-$levelId",
+        factory = container.vmFactory { QuizSessionViewModel(levelId, quizRepository.level(levelId), quizRepository, quizActivity) },
+    )
+    val state by vm.state.collectAsState()
+    val balance by container.economyRepository.balance.collectAsState(initial = 0)
+    val streak by container.brushingRepository.streak.collectAsState(initial = null)
+
+    LaunchedEffect(state.finished) { state.finished?.let { onFinished(it.correct, it.total, it.coinsEarned) } }
+    // An empty or unknown level has nothing to play.
+    LaunchedEffect(state.total) { if (state.total == 0) onQuit() }
+    BackHandler { if (state.paused) vm.resume() else vm.pause() }
+
+    QuizSessionContent(
+        state = state,
+        streak = streak?.current ?: 0,
+        balance = balance,
+        onAnswer = vm::answer,
+        onNext = vm::continueAfterWrong,
+        onPause = vm::pause,
+        onResume = vm::resume,
+        onQuit = { vm.quit(); onQuit() },
+    )
+}
+
+/** Stateless session UI (also used by screenshot tests). */
+@Composable
+fun QuizSessionContent(
+    state: QuizSessionUiState,
+    streak: Int,
+    balance: Int,
+    onAnswer: (String) -> Unit,
+    onNext: () -> Unit,
+    onPause: () -> Unit,
+    onResume: () -> Unit,
+    onQuit: () -> Unit,
+) {
+    val question = state.question
+    Box(Modifier.fillMaxSize().background(QuizBackground)) {
+        Column(Modifier.fillMaxSize()) {
+            DashboardHeader(streak = streak, balance = balance)
+            Spacer(Modifier.height(15.dp))
+            QuizProgressBar(state.progress, Modifier.padding(horizontal = 16.dp))
+            Box(Modifier.fillMaxWidth().height(231.dp).padding(horizontal = 24.dp), contentAlignment = Alignment.Center) {
+                when (state.phase) {
+                    AnswerPhase.ANSWERING -> Text(
+                        question?.text.orEmpty(),
+                        style = BrushyType.QuizQuestion.copy(fontSize = 22.sp, lineHeight = 34.sp),
+                        textAlign = TextAlign.Center,
+                    )
+                    // Brushy replaces the question: winking on correct, standing on wrong.
+                    AnswerPhase.CORRECT -> MascotRenderer(MascotForm.Level(1), Modifier.size(width = 230.dp, height = 175.dp), mood = MascotMood.ENCOURAGING)
+                    AnswerPhase.WRONG -> MascotRenderer(MascotForm.Level(1), Modifier.size(width = 230.dp, height = 185.dp).offset(y = 8.dp), mood = MascotMood.HAPPY)
+                }
+            }
+            if (question != null) {
+                Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                    question.answers.chunked(2).forEach { row ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                            row.forEach { answer ->
+                                AnswerCard(
+                                    answer = answer,
+                                    look = cardLook(state, answer.id, question.correct),
+                                    celebrate = state.phase == AnswerPhase.CORRECT,
+                                    onClick = { onAnswer(answer.id) },
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(22.dp))
+            Box(Modifier.fillMaxWidth().height(56.dp), contentAlignment = Alignment.Center) {
+                when {
+                    state.phase == AnswerPhase.ANSWERING && !question?.hint.isNullOrBlank() -> HintPill(question!!.hint)
+                    state.phase == AnswerPhase.CORRECT && state.rewardPill -> RewardPill(5)
+                }
+            }
+        }
+        Row(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 12.dp, vertical = 18.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            FadedRoundButton(onQuit, ButtonVariant.Blue, AssetKeys.CLOSE, stringResource(R.string.cd_close))
+            FadedRoundButton(onPause, ButtonVariant.Yellow, AssetKeys.PAUSE, stringResource(R.string.cd_quiz_pause))
+        }
+        if (state.phase == AnswerPhase.WRONG && question != null) {
+            WrongSheet(question.explanationFor(state.chosenAnswer ?: question.answers.first()), onNext, Modifier.align(Alignment.BottomCenter))
+        }
+        if (state.paused) PauseOverlay(onResume, onQuit)
+    }
+}
+
+internal enum class CardLook { Plain, Correct, Wrong }
+
+private fun cardLook(state: QuizSessionUiState, id: String, correct: String) = when (state.phase) {
+    AnswerPhase.ANSWERING -> CardLook.Plain
+    AnswerPhase.CORRECT -> if (id == state.chosen) CardLook.Correct else CardLook.Plain
+    AnswerPhase.WRONG -> when (id) {
+        correct -> CardLook.Correct
+        state.chosen -> CardLook.Wrong
+        else -> CardLook.Plain
+    }
+}
+
+@Composable
+private fun QuizProgressBar(progress: Float, modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxWidth().height(26.dp).clip(BrushyShapes.Pill).background(BrushyColors.YellowLight)) {
+        if (progress > 0f) Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).fillMaxHeight().clip(BrushyShapes.Pill).background(BrushyColors.Yellow))
+    }
+}
+
+private val AnswerShape = RoundedCornerShape(20.dp)
+
+@Composable
+private fun AnswerCard(answer: QuizAnswer, look: CardLook, celebrate: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val (fill, border) = when (look) {
+        CardLook.Plain -> BrushyColors.White to null
+        CardLook.Correct -> BrushyColors.GreenLight to BrushyColors.Green
+        CardLook.Wrong -> BrushyColors.RedLight to BrushyColors.Red
+    }
+    Box(modifier.height(152.dp)) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .shadow(6.dp, AnswerShape, ambientColor = Color.Black.copy(alpha = 0.18f), spotColor = Color.Black.copy(alpha = 0.18f))
+                .background(fill, AnswerShape)
+                .then(if (border != null) Modifier.border(2.dp, border, AnswerShape) else Modifier)
+                .clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onClick)
+                .padding(top = 14.dp, bottom = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            BrushyIcon(answer.icon, Modifier.size(88.dp))
+            Spacer(Modifier.weight(1f))
+            Text(answer.label, style = BrushyType.Body.copy(fontSize = 19.sp, lineHeight = 23.sp), textAlign = TextAlign.Center, maxLines = 2)
+        }
+        if (look == CardLook.Correct && celebrate) {
+            // Confetti bursts on the top corners (Quiz_correct-answer.webp).
+            BrushyIcon("confetti", Modifier.size(54.dp).align(Alignment.TopStart).offset(x = (-10).dp, y = (-28).dp))
+            BrushyIcon("confetti", Modifier.size(54.dp).align(Alignment.TopEnd).offset(x = 10.dp, y = (-28).dp))
+        }
+    }
+}
+
+@Composable
+private fun HintPill(text: String) {
+    Box(
+        Modifier
+            .padding(horizontal = 32.dp)
+            .fillMaxWidth()
+            .height(43.dp)
+            .background(BrushyColors.White, BrushyShapes.Pill)
+            .border(1.5.dp, BrushyColors.Yellow, BrushyShapes.Pill)
+            .padding(horizontal = 12.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text, style = BrushyType.Caption.copy(fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 15.sp), textAlign = TextAlign.Center, maxLines = 2)
+    }
+}
+
+@Composable
+private fun RewardPill(amount: Int) {
+    Row(
+        Modifier
+            .height(56.dp)
+            .shadow(4.dp, BrushyShapes.Pill, ambientColor = Color.Black.copy(alpha = 0.15f), spotColor = Color.Black.copy(alpha = 0.15f))
+            .background(BrushyColors.White, BrushyShapes.Pill)
+            .border(2.dp, BrushyColors.YellowLight, BrushyShapes.Pill)
+            .padding(start = 22.dp, end = 26.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BrushyIcon(AssetKeys.ZUBICI, Modifier.size(40.dp))
+        Text("+$amount", style = BrushyType.Numeric.copy(fontSize = 27.sp, lineHeight = 30.sp), color = BrushyColors.Yellow)
+    }
+}
+
+/** The quiz's X / pause buttons look muted in the design (they are secondary to the answers). */
+@Composable
+private fun FadedRoundButton(onClick: () -> Unit, variant: ButtonVariant, icon: String, description: String) {
+    BrushyRoundButton(onClick, Modifier.alpha(0.6f), variant = variant, diameter = 58.dp) {
+        BrushyIcon(icon, Modifier.size(28.dp), description, tint = BrushyColors.White)
+    }
+}
+
+@Composable
+private fun WrongSheet(explanation: String, onNext: () -> Unit, modifier: Modifier = Modifier) {
+    Column(
+        modifier
+            .fillMaxWidth()
+            .background(BrushyColors.Red, BrushyShapes.Sheet)
+            .clickable(remember { MutableInteractionSource() }, indication = null) { }
+            .windowInsetsPadding(WindowInsets.navigationBars)
+            .padding(start = 22.dp, end = 22.dp, top = 18.dp, bottom = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(Modifier.width(58.dp).height(4.dp).background(BrushyColors.White, BrushyShapes.Pill))
+        Spacer(Modifier.height(34.dp))
+        Text(stringResource(R.string.quiz_wrong_title), style = BrushyType.Title.copy(fontSize = 22.sp), color = BrushyColors.White, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(22.dp))
+        Text(explanation, style = BrushyType.Body.copy(fontSize = 18.sp, lineHeight = 28.sp), color = BrushyColors.White, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(14.dp))
+        Brushy3DSurface(onNext, BrushyColors.White, Color(0xFFCFD8DC), Modifier.width(204.dp), edge = 3.dp, minHeight = 31.dp) {
+            Text(stringResource(R.string.quiz_next), style = BrushyType.Label.copy(fontSize = 19.sp, lineHeight = 21.sp), color = BrushyColors.BrushyBlue)
+        }
+    }
+}
+
+@Composable
+private fun PauseOverlay(onResume: () -> Unit, onExit: () -> Unit) {
+    Box(
+        Modifier.fillMaxSize().background(BrushyColors.Scrim).clickable(remember { MutableInteractionSource() }, indication = null, onClick = onResume),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            Modifier
+                .padding(horizontal = 40.dp)
+                .fillMaxWidth()
+                .background(BrushyColors.White, BrushyShapes.Card)
+                .clickable(remember { MutableInteractionSource() }, indication = null) { }
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Text(stringResource(R.string.quiz_pause_title), style = BrushyType.Headline)
+            BrushyButton(stringResource(R.string.quiz_pause_continue), onResume, Modifier.fillMaxWidth(), size = ButtonSize.Medium)
+            BrushyButton(stringResource(R.string.quiz_pause_exit), onExit, Modifier.fillMaxWidth(), variant = ButtonVariant.Blue, size = ButtonSize.Medium)
+        }
+    }
+}

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Kvizovi (PRODUCT_SPEC §7, DESIGN_SPEC §3.12–3.17) -->
+    <string name="quiz_chapter_number">Poglavlje %1$d</string>
+    <string name="quiz_chapters_title">Poglavlja</string>
+    <string name="quiz_start">POČNI +%1$d</string>
+    <string name="quiz_replay">PONOVI</string>
+    <string name="quiz_wrong_title">Ups! Nije točno.</string>
+    <string name="quiz_next">DALJE</string>
+    <string name="quiz_pause_title">Pauza</string>
+    <string name="quiz_pause_continue">Nastavi</string>
+    <string name="quiz_pause_exit">Izađi</string>
+    <string name="quiz_end_bravo">BRAVO!!!</string>
+    <string name="quiz_end_good_try">DOBAR POKUŠAJ!</string>
+    <string name="quiz_end_zubici">Zubići</string>
+    <string name="quiz_end_genius">Genije!</string>
+    <string name="quiz_end_great">Odlično!</string>
+    <string name="quiz_end_try_again">Probaj opet!</string>
+    <string name="quiz_end_score">%1$d/%2$d</string>
+    <string name="quiz_continue">NASTAVI</string>
+    <string name="cd_quiz_level_done">Riješena razina</string>
+    <string name="cd_quiz_level_current">Sljedeća razina</string>
+    <string name="cd_quiz_level_locked">Zaključana razina</string>
+    <string name="cd_quiz_chapter_locked">Zaključano poglavlje</string>
+    <string name="cd_quiz_pause">Pauza</string>
+</resources>

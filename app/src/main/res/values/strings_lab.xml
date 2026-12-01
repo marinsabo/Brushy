@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Laboratorij (PRODUCT_SPEC §8, DESIGN_SPEC §3.10–3.11) -->
+    <string name="lab_quick_search">BRZA PRETRAGA</string>
+    <string name="lab_quick_chocolate">ČOKOLADA</string>
+    <string name="lab_quick_apple">JABUKA</string>
+    <string name="lab_quick_juice">SOK</string>
+    <string name="lab_type_food">UTIPKAJ HRANU</string>
+    <string name="lab_search">PRETRAŽI</string>
+    <string name="lab_did_you_know">JESTE LI ZNALI</string>
+    <string name="lab_choose">Koju hranu misliš?</string>
+    <string name="lab_not_found">Hmm, tu hranu još ne poznajem. Probaj nešto drugo!</string>
+    <string name="lab_zubi_score">ZUBI SCORE</string>
+    <string name="lab_score_value">%1$d/10</string>
+    <string name="cd_lab_food_field">Upiši hranu</string>
+    <string name="cd_lab_back_to_search">Natrag na pretragu</string>
+</resources>
