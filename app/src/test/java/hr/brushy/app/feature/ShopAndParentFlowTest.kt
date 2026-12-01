@@ -1,0 +1,264 @@
+package hr.brushy.app.feature
+
+import android.content.Context
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import hr.brushy.app.AppContainer
+import hr.brushy.app.data.db.BrushyDatabase
+import hr.brushy.app.data.repo.PurchaseResult
+import hr.brushy.app.domain.activity.ActivityResult
+import hr.brushy.app.domain.economy.LedgerReason
+import hr.brushy.app.domain.mascot.CosmeticCategory
+import hr.brushy.app.domain.mascot.ShopCatalog
+import hr.brushy.app.domain.parent.DayRing
+import hr.brushy.app.domain.timer.TimerResult
+import hr.brushy.app.feature.parent.ChangePinStep
+import hr.brushy.app.feature.parent.ChangePinViewModel
+import hr.brushy.app.feature.parent.DeleteStep
+import hr.brushy.app.feature.parent.ParentGateViewModel
+import hr.brushy.app.feature.parent.ParentPanelViewModel
+import hr.brushy.app.feature.parent.RepairMessage
+import hr.brushy.app.feature.shop.ItemAction
+import hr.brushy.app.feature.shop.ShopUiState
+import hr.brushy.app.feature.shop.ShopViewModel
+import hr.brushy.app.reminders.ReminderScheduler
+import hr.brushy.app.testing.FakeClock
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withTimeout
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+
+/** Store and parent-panel ViewModels over the real container (Room in memory, DataStore in a temp file). */
+@OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(AndroidJUnit4::class)
+class ShopAndParentFlowTest {
+    @get:Rule val tmp = TemporaryFolder()
+
+    private val context: Context = ApplicationProvider.getApplicationContext()
+    private val clock = FakeClock.at(LocalDateTime.parse("2026-11-20T09:00"))
+    private val storeScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val reminders = RecordingReminders()
+    private lateinit var db: BrushyDatabase
+    private lateinit var c: AppContainer
+
+    private class RecordingReminders : ReminderScheduler {
+        var scheduled: Pair<LocalTime, LocalTime>? = null
+        var cancelled = 0
+        override fun schedule(morning: LocalTime, evening: LocalTime) { scheduled = morning to evening }
+        override fun cancelAll() { cancelled++ }
+    }
+
+    @Before fun setUp() {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+        db = BrushyDatabase.inMemory(context)
+        val store = PreferenceDataStoreFactory.create(scope = storeScope) { tmp.newFile("settings.preferences_pb") }
+        c = AppContainer(context, clock, db, store, reminders)
+    }
+
+    @After fun tearDown() {
+        db.close()
+        storeScope.cancel()
+        Dispatchers.resetMain()
+    }
+
+    private suspend fun <T> StateFlow<T>.await(predicate: (T) -> Boolean): T = withTimeout(5_000) { first(predicate) }
+
+    private suspend fun brush(date: String) {
+        clock.setLocal(LocalDateTime.parse("${date}T08:00"))
+        val start = clock.now()
+        assertTrue(c.brushingActivity.execute(TimerResult(start, start.plusSeconds(120), 120, 4, true)) is ActivityResult.Done)
+    }
+
+    // ---------------------------------------------------------------- store
+
+    @Test fun concurrentPurchasesNeverOverspend() = runBlocking {
+        c.economyRepository.post(600, LedgerReason.QUIZ, "seed")
+        val commons = ShopCatalog.items.filter { it.price == 500 }
+        val results = commons.map { item -> async(Dispatchers.IO) { c.shopRepository.purchase(item) } }.awaitAll()
+        assertEquals(1, results.count { it == PurchaseResult.Purchased })
+        assertTrue(results.filterNot { it == PurchaseResult.Purchased }.all { it is PurchaseResult.NotEnough })
+        assertEquals(100, c.economyRepository.balance())
+        assertEquals(1, c.shopRepository.owned.first().size)
+    }
+
+    @Test fun sheetActionFollowsBalanceAndOwnership() {
+        val iskrice = ShopCatalog.item("fx_iskrice")!!
+        assertEquals(ItemAction.NeedMore(500, 150), ShopUiState(balance = 350).action(iskrice))
+        assertEquals(ItemAction.Buy(500), ShopUiState(balance = 500).action(iskrice))
+        assertEquals(ItemAction.Equip, ShopUiState(owned = setOf(iskrice.id)).action(iskrice))
+        val worn = ShopUiState(owned = setOf(iskrice.id), loadout = hr.brushy.app.domain.mascot.Loadout().equip(iskrice))
+        assertEquals(ItemAction.Unequip, worn.action(iskrice))
+    }
+
+    @Test fun previewBuyEquipUnequip() = runBlocking {
+        c.economyRepository.post(700, LedgerReason.QUIZ, "seed")
+        val vm = ShopViewModel(c.shopRepository, c.mascotRepository, c.economyRepository.balance)
+        val crown = ShopCatalog.item("crown_cvijece")!!
+        vm.state.await { it.balance == 700 }
+
+        // Preview: the candidate is worn in the sheet only; cancelling changes nothing.
+        vm.select(crown)
+        val previewing = vm.state.await { it.selected == crown }
+        assertEquals(crown.id, previewing.previewLoadout.slot(CosmeticCategory.CROWN).item?.id)
+        assertNull(previewing.loadout.slot(CosmeticCategory.CROWN).item)
+        vm.dismiss()
+        assertNull(vm.state.await { it.selected == null }.loadout.slot(CosmeticCategory.CROWN).item)
+        assertEquals(700, c.economyRepository.balance())
+        assertTrue(c.shopRepository.owned.first().isEmpty())
+
+        vm.select(crown)
+        vm.act() // KUPI
+        vm.state.await { crown.id in it.owned && it.balance == 200 }
+        vm.act() // OPREMI
+        vm.state.await { it.isEquipped(crown) }
+        assertEquals(crown.id, c.shopRepository.loadout.first().slot(CosmeticCategory.CROWN).item?.id)
+        vm.act() // SKINI
+        vm.state.await { !it.isEquipped(crown) }
+        assertNull(c.shopRepository.loadout.first().slot(CosmeticCategory.CROWN).item)
+
+        // Not enough Zubići: the button does nothing.
+        val rare = ShopCatalog.item("crown_klasicna")!!
+        vm.select(rare)
+        assertEquals(ItemAction.NeedMore(1_500, 1_300), vm.state.await { it.selected == rare }.action(rare))
+        vm.act()
+        assertEquals(200, c.economyRepository.balance())
+        assertFalse(rare.id in c.shopRepository.owned.first())
+    }
+
+    // ---------------------------------------------------------------- parent
+
+    private suspend fun unlockedPanel(): ParentPanelViewModel {
+        c.settingsRepository.setPin("2468")
+        c.parentSettings.unlock("2468")
+        return ParentPanelViewModel(c.parentSettings, c.settingsRepository, c.profileRepository, clock)
+    }
+
+    @Test fun gateLocksOutAfterFiveWrongPins() = runBlocking {
+        c.settingsRepository.setPin("2468")
+        val vm = ParentGateViewModel(c.parentSettings)
+        "0000".forEach(vm.pin::digit)
+        assertEquals(4, vm.pin.state.await { it.attemptsLeft != null }.attemptsLeft)
+        repeat(4) { "0000".forEach(vm.pin::digit); vm.pin.state.await { it.digits.isEmpty() } }
+        assertEquals(30L, vm.pin.state.await { it.locked }.lockSeconds)
+        "2468".forEach(vm.pin::digit) // ignored while locked
+        assertFalse(vm.granted.value)
+        clock.advance(java.time.Duration.ofSeconds(31))
+        assertEquals(0L, c.parentSettings.lockoutSecondsLeft())
+    }
+
+    @Test fun parentRepairsOneRedDayPerWeek() = runBlocking {
+        c.profileRepository.save("Ana", 2018) // created 2026-11-20
+        brush("2026-11-27")
+        brush("2026-11-30")
+        brush("2026-12-02")
+        clock.setLocal(LocalDateTime.parse("2026-12-03T19:00"))
+        val vm = unlockedPanel()
+        val loaded = vm.state.await { it.days.isNotEmpty() }
+        assertEquals(2026, loaded.month.year)
+        assertEquals(DayRing.RED, loaded.days.first { it.date == LocalDate.of(2026, 12, 1) }.ring)
+
+        vm.repair()
+        assertEquals(RepairMessage.PickADay, vm.state.await { it.message != null }.message)
+
+        vm.select(loaded.days.first { it.date == LocalDate.of(2026, 12, 1) })
+        vm.repair()
+        val repaired = vm.state.await { it.message is RepairMessage.Repaired && it.days.any { d -> d.repaired } }
+        assertTrue(repaired.days.first { it.date == LocalDate.of(2026, 12, 1) }.repaired)
+        assertEquals(3, c.brushingRepository.streak.first().current)
+
+        // A second approval in the same ISO week is refused.
+        vm.previousMonth()
+        val november = vm.state.await { it.month.monthValue == 11 }
+        vm.select(november.days.first { it.date == LocalDate.of(2026, 11, 29) })
+        vm.repair()
+        assertEquals(RepairMessage.WeeklyLimit, vm.state.await { it.message == RepairMessage.WeeklyLimit }.message)
+    }
+
+    @Test fun settingsChangesRescheduleReminders() = runBlocking {
+        val vm = unlockedPanel()
+        vm.setDuration(3)
+        vm.setMorning(LocalTime.of(7, 15))
+        vm.setEvening(LocalTime.of(19, 45))
+        val s = vm.state.await { it.durationMin == 3 && it.evening == LocalTime.of(19, 45) }
+        assertEquals(LocalTime.of(7, 15), s.morning)
+        withTimeout(5_000) { while (reminders.scheduled?.second != LocalTime.of(19, 45)) kotlinx.coroutines.delay(10) }
+        assertEquals(LocalTime.of(7, 15) to LocalTime.of(19, 45), reminders.scheduled)
+    }
+
+    @Test fun changePinOldNewConfirm() = runBlocking {
+        c.settingsRepository.setPin("2468")
+        c.parentSettings.unlock("2468")
+        val vm = ChangePinViewModel(c.parentSettings)
+        "1111".forEach(vm::digit)
+        assertEquals(4, vm.oldEntry.state.await { it.attemptsLeft != null }.attemptsLeft)
+        "2468".forEach(vm::digit)
+        vm.state.await { it.step == ChangePinStep.NEW }
+        "1357".forEach(vm::digit)
+        vm.state.await { it.step == ChangePinStep.CONFIRM }
+        "1350".forEach(vm::digit)
+        assertTrue(vm.state.await { it.step == ChangePinStep.NEW }.mismatch)
+        "1357".forEach(vm::digit)
+        vm.state.await { it.step == ChangePinStep.CONFIRM }
+        "1357".forEach(vm::digit)
+        vm.state.await { it.step == ChangePinStep.DONE }
+        assertTrue(c.settingsRepository.verify("1357"))
+        assertFalse(c.settingsRepository.verify("2468"))
+    }
+
+    @Test fun deleteNeedsBothConfirmationsAndWipesEverything() = runBlocking {
+        c.profileRepository.save("Ana", 2018)
+        brush("2026-11-20")
+        c.economyRepository.post(600, LedgerReason.QUIZ, "seed")
+        c.shopRepository.purchase(ShopCatalog.item("fx_iskrice")!!)
+        c.settingsRepository.setOnboardingDone()
+        val vm = unlockedPanel()
+
+        vm.startDelete()
+        assertEquals(DeleteStep.CONFIRM, vm.state.value.deleteStep)
+        vm.cancelDelete()
+        assertEquals(DeleteStep.NONE, vm.state.value.deleteStep)
+        vm.startDelete()
+        vm.confirmDelete()
+        assertEquals(DeleteStep.PIN, vm.state.value.deleteStep)
+        "9999".forEach(vm.deletePin::digit)
+        vm.deletePin.state.await { it.attemptsLeft != null }
+        assertFalse(vm.deleted.value)
+        assertEquals("Ana", c.profileRepository.get()?.name)
+
+        "2468".forEach(vm.deletePin::digit)
+        vm.deleted.await { it }
+        assertNull(c.profileRepository.get())
+        assertEquals(0, c.economyRepository.balance())
+        assertTrue(c.shopRepository.owned.first().isEmpty())
+        assertEquals(0, c.brushingRepository.completedSessionCount.first())
+        val s = c.settingsRepository.current()
+        assertFalse(s.onboardingDone)
+        assertFalse(s.hasPin)
+        assertEquals(1, reminders.cancelled)
+        assertFalse(c.parentSettings.isAuthorized)
+    }
+}

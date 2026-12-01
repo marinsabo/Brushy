@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Roditeljski panel (DESIGN_SPEC §3.20–3.21, PRODUCT_SPEC §11). -->
+    <string name="parent_gate_title">Unesite PIN</string>
+    <string name="parent_gate_subtitle">PIN sprječava neovlašten pristup postavkama</string>
+    <string name="parent_pin_wrong">Pogrešan PIN. Preostalo pokušaja: %1$d</string>
+    <string name="parent_pin_locked">Previše pogrešnih pokušaja. Pokušajte ponovno za %1$d s.</string>
+
+    <string name="parent_analytics">Analitika</string>
+    <string name="parent_repair_text">Dijete nije bilo u mogućnosti zabilježiti jedan od dana? Nema problema.</string>
+    <string name="parent_repair_button">Popravi niz</string>
+    <string name="parent_repair_hint">Odaberite crveni dan u kalendaru.</string>
+    <string name="parent_repair_done">Dan %1$s je popravljen. Niz je vraćen.</string>
+    <string name="parent_repair_weekly_limit">Ovaj tjedan već ste popravili jedan dan. Novi popravak moguć je od ponedjeljka.</string>
+    <string name="parent_repair_not_allowed">Taj dan nije moguće popraviti.</string>
+    <string-array name="parent_months">
+        <item>siječanj</item><item>veljača</item><item>ožujak</item><item>travanj</item>
+        <item>svibanj</item><item>lipanj</item><item>srpanj</item><item>kolovoz</item>
+        <item>rujan</item><item>listopad</item><item>studeni</item><item>prosinac</item>
+    </string-array>
+    <string name="cd_prev_month">Prethodni mjesec</string>
+    <string name="cd_next_month">Sljedeći mjesec</string>
+    <string name="cd_day_repaired">popravljen</string>
+    <string name="cd_day_selected">odabran</string>
+
+    <string name="parent_controls">Kontrole</string>
+    <string name="parent_duration">Trajanje pranja zubi</string>
+    <string name="parent_duration_2">2 min</string>
+    <string name="parent_duration_3">3 min</string>
+    <string name="parent_morning">Jutarnji podsjetnik</string>
+    <string name="parent_evening">Večernji podsjetnik</string>
+    <string name="parent_change_pin">Promijeni PIN</string>
+
+    <string name="parent_security">Sigurnost</string>
+    <string name="parent_stored_data">Spremljeni podaci</string>
+    <string name="parent_privacy">Politika privatnosti</string>
+    <string name="parent_delete">Obriši korisnički račun i sve podatke</string>
+
+    <string name="parent_delete_confirm_title">Obrisati sve podatke?</string>
+    <string name="parent_delete_confirm_body">Bit će obrisani profil djeteta, sva pranja zubi, niz, zubići, kupljeni predmeti, napredak u kvizovima i postavke. Ovo se ne može poništiti.</string>
+    <string name="parent_delete_continue">Nastavi</string>
+    <string name="parent_cancel">Odustani</string>
+    <string name="parent_delete_pin_title">Potvrdite brisanje</string>
+    <string name="parent_delete_pin_subtitle">Unesite PIN za brisanje svih podataka</string>
+
+    <string name="change_pin_old">Unesite trenutni PIN</string>
+    <string name="change_pin_new">Unesite novi PIN</string>
+    <string name="change_pin_confirm">Ponovite novi PIN</string>
+    <string name="change_pin_subtitle">PIN sprječava neovlašten pristup postavkama</string>
+    <string name="change_pin_mismatch">PIN-ovi se ne podudaraju</string>
+    <string name="change_pin_done">PIN je promijenjen.</string>
+
+    <!-- Spremljeni podaci -->
+    <string name="stored_title">Spremljeni podaci</string>
+    <string name="stored_intro">Brushy na ovom uređaju sprema samo ovo:</string>
+    <string name="stored_child">Ime djeteta: %1$s</string>
+    <string name="stored_birth_year">Godina rođenja: %1$s</string>
+    <string name="stored_created">Datum izrade profila</string>
+    <string name="stored_sessions">Pranja zubi: %1$d završenih (vrijeme početka i kraja, trajanje, jutro ili večer)</string>
+    <string name="stored_streak">Niz: popravljeni dani i prikazane obavijesti o prekinutom nizu</string>
+    <string name="stored_quiz">Napredak u kvizovima: najbolji rezultat za svaku odigranu razinu</string>
+    <string name="stored_zubici">Zubići: popis zarađenih i potrošenih zubića (stanje: %1$d)</string>
+    <string name="stored_items">Predmeti iz trgovine: %1$d kupljenih i koji su opremljeni</string>
+    <string name="stored_lab">Laboratorij: koje je namirnice dijete pregledalo i kada (za tjedni zadatak)</string>
+    <string name="stored_tasks">Tjedni zadaci: preuzete nagrade</string>
+    <string name="stored_settings">Postavke: roditeljski PIN (samo kao zaštićeni sažetak, nikad sam PIN), trajanje pranja, vrijeme podsjetnika, jesu li upute već prikazane</string>
+    <string name="stored_nothing_leaves">Svi podaci ostaju samo na ovom uređaju. Aplikacija nema pristup internetu, ne koristi analitiku ni oglase i ništa ne šalje izvan uređaja. Podaci se ne uključuju u sigurnosne kopije u oblaku.</string>
+    <string name="stored_delete_hint">Sve podatke možete obrisati u Roditeljskom panelu: Sigurnost → Obriši korisnički račun i sve podatke.</string>
+    <string name="stored_empty">—</string>
+
+    <!-- Politika privatnosti -->
+    <string name="privacy_title">Politika privatnosti</string>
+    <string name="privacy_updated">Posljednja izmjena: prosinac 2026.</string>
+    <string name="privacy_h_who">Za koga je Brushy</string>
+    <string name="privacy_p_who">Brushy je aplikacija koja djeci od 7 do 11 godina pomaže steći naviku pranja zubi. Aplikaciju postavlja roditelj ili skrbnik, koji je zaštićuje PIN-om.</string>
+    <string name="privacy_h_offline">Sve ostaje na uređaju</string>
+    <string name="privacy_p_offline">Brushy radi potpuno bez interneta. Aplikacija nema dopuštenje za pristup internetu, nema korisničkih računa na poslužitelju, ne koristi analitiku, oglase ni usluge trećih strana. Nikome ne šaljemo i nikome ne prodajemo nikakve podatke.</string>
+    <string name="privacy_h_what">Koje podatke spremamo</string>
+    <string name="privacy_p_what">Samo ono što je potrebno za rad aplikacije: ime i godinu rođenja djeteta, povijest pranja zubi, niz, zubiće, kupljene predmete, napredak u kvizovima, pregledane namirnice u Laboratoriju i postavke. Točan popis nalazi se u Roditeljskom panelu pod „Spremljeni podaci”. Godina rođenja služi samo za prilagodbu redoslijeda kvizova dobi djeteta.</string>
+    <string name="privacy_h_pin">Roditeljski PIN</string>
+    <string name="privacy_p_pin">PIN se ne sprema kao takav, nego samo kao zaštićeni sažetak (SHA-256 sa slučajnom „soli”). Bez PIN-a dijete ne može mijenjati postavke ni brisati podatke.</string>
+    <string name="privacy_h_notifications">Podsjetnici</string>
+    <string name="privacy_p_notifications">Ako to dopustite, aplikacija u odabrano vrijeme prikazuje lokalni podsjetnik za pranje zubi. Podsjetnike stvara sam uređaj; ne šalju se putem interneta.</string>
+    <string name="privacy_h_rights">Vaša prava (GDPR)</string>
+    <string name="privacy_p_rights">Budući da su svi podaci samo na Vašem uređaju, Vi imate potpunu kontrolu nad njima. U Roditeljskom panelu možete u svakom trenutku vidjeti što je spremljeno i trajno obrisati sve podatke („Obriši korisnički račun i sve podatke”). Brisanjem aplikacije s uređaja također se brišu svi podaci. Podaci se ne prenose u sigurnosne kopije u oblaku ni na drugi uređaj.</string>
+    <string name="privacy_h_children">Zaštita djece</string>
+    <string name="privacy_p_children">Aplikacija ne sadrži oglase, kupnje pravim novcem, poveznice na vanjske stranice ni mogućnost komunikacije s drugim osobama. „Zubići” su bodovi unutar aplikacije i nemaju novčanu vrijednost.</string>
+    <string name="privacy_h_changes">Izmjene</string>
+    <string name="privacy_p_changes">Ako se ova politika promijeni, nova verzija bit će dostupna u aplikaciji.</string>
+
+    <string name="credits_title">Autori i licence</string>
+    <string name="credits_h_art">Ilustracije i ikone</string>
+    <string name="credits_p_art">Lik Brushy i ilustracije zuba: generirano umjetnom inteligencijom (Gemini 3.1 Flash Image), uređeno za aplikaciju Brushy.\n\nIkone s Flaticona (besplatna licenca uz navođenje autora):\n• dizajn: Freepik, s Flaticona (jabuka, kalendar, slatkiš, zub, čisti zub, konfeti, sladoled, žarulja, munja, minus, sok od naranče, štit, kružni grafikon, korisnik)\n• dizajn: Pixel perfect, s Flaticona (kvačica, kruna, postavke)\n• dizajn: juicy_fish, s Flaticona (kućica s kvačicom)\n• dizajn: iconixar, s Flaticona (čokolada)\n• dizajn: ariefstudio, s Flaticona (zatvori)\n• dizajn: Nsit, s Flaticona (brončana i srebrna značka)\n• dizajn: edt.im, s Flaticona (pribor za jelo)\n• dizajn: max.icons, s Flaticona (ledeni kristali)\n• dizajn: Roundicons, s Flaticona (strelica natrag)\n• dizajn: Ina Mella, s Flaticona (čaša soka)\n• dizajn: inkubators, s Flaticona (pauza)\n• dizajn: Vitaly Gorbachev, s Flaticona (cvijet trešnje)\n• dizajn: Muhammad_Usman, s Flaticona (iskrice)\n\nEmoji ikone: Noto Emoji, Google (licenca Apache 2.0).</string>
+    <string name="credits_h_font">Font</string>
+    <string name="credits_p_font">Nunito, autor Vernon Adams i suradnici (SIL Open Font License 1.1).</string>
+</resources>

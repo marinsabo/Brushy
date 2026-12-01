@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Trgovina (DESIGN_SPEC §3.18–3.19, PRODUCT_SPEC §10). -->
+    <string name="shop_section_effects">Efekti</string>
+    <string name="shop_section_belts">Pojasevi</string>
+    <string name="shop_section_crowns">Krune</string>
+    <string name="shop_section_capes">Plaštevi</string>
+    <string name="shop_section_brushes">Četkice</string>
+    <string name="shop_buy">KUPI (%1$d</string>
+    <string name="shop_buy_close">)</string>
+    <string name="shop_equip">OPREMI</string>
+    <string name="shop_unequip">SKINI</string>
+    <string name="shop_need_more">Treba ti još %1$d</string>
+    <string name="shop_owned">Kupljeno</string>
+    <string name="shop_equipped">Opremljeno</string>
+    <string name="cd_shop_sheet_handle">Zatvori pregled</string>
+</resources>
