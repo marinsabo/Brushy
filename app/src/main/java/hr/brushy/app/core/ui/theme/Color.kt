@@ -44,8 +44,8 @@ object BrushyColors {
     val RarityRare = Color(0xFF4FC3F7)
     val RarityEpic = Color(0xFF9C27B0)
     val RarityLegendary = Color(0xFFFFC800)
-    /** ~55% black dim behind the tutorial. */
-    val Scrim = Color(0x8C000000)
+    /** Dim behind the tutorial (~70% black, sampled from Dashboard_instruction-*.webp). */
+    val Scrim = Color(0xB3000000)
 
     /** Welcome / onboarding background. */
     val SkyGradient = Brush.verticalGradient(listOf(SkyGradientTop, SkyGradientBottom))

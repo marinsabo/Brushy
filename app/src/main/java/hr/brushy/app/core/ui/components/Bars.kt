@@ -30,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import hr.brushy.app.R
 import hr.brushy.app.core.assets.AssetKeys
@@ -69,25 +70,31 @@ fun DashboardHeader(
     modifier: Modifier = Modifier,
     onStreakClick: (() -> Unit)? = null,
     onBalanceClick: (() -> Unit)? = null,
+    /** Extra modifiers for the chips / avatar (e.g. tutorial spotlight anchors). */
+    streakChipModifier: Modifier = Modifier,
+    balanceChipModifier: Modifier = Modifier,
+    avatarModifier: Modifier = Modifier,
+    bandHeight: Dp = BrushyDimens.HeaderBandHeight + 8.dp,
+    avatarSize: Dp = BrushyDimens.AvatarSize,
     avatar: (@Composable BoxScope.() -> Unit)? = null,
 ) {
     Box(modifier.fillMaxWidth()) {
-        Box(Modifier.fillMaxWidth().background(BrushyColors.Cyan).windowInsetsPadding(WindowInsets.statusBars).height(BrushyDimens.HeaderBandHeight + 8.dp)) {
+        Box(Modifier.fillMaxWidth().background(BrushyColors.Cyan).windowInsetsPadding(WindowInsets.statusBars).height(bandHeight)) {
             Row(
                 Modifier.fillMaxSize().padding(horizontal = 14.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                StreakChip(streak, onClick = onStreakClick)
-                ZubiciChip(balance, onClick = onBalanceClick)
+                StreakChip(streak, streakChipModifier, onClick = onStreakClick)
+                ZubiciChip(balance, balanceChipModifier, onClick = onBalanceClick)
             }
         }
         if (avatar != null) {
             Box(Modifier.align(Alignment.TopCenter).windowInsetsPadding(WindowInsets.statusBars).padding(top = 6.dp)) {
-                AvatarCircle(content = avatar)
+                AvatarCircle(avatarModifier, size = avatarSize, content = avatar)
             }
             // Reserve the overlap so following content starts below the avatar.
-            Box(Modifier.windowInsetsPadding(WindowInsets.statusBars).height(6.dp + BrushyDimens.AvatarSize + 4.dp))
+            Box(Modifier.windowInsetsPadding(WindowInsets.statusBars).height(6.dp + avatarSize + 4.dp))
         }
     }
 }

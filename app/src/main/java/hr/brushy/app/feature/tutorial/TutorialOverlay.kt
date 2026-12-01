@@ -1,10 +1,170 @@
 package hr.brushy.app.feature.tutorial
 
+import androidx.annotation.StringRes
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import hr.brushy.app.R
+import hr.brushy.app.core.assets.rememberAssetCatalog
+import hr.brushy.app.core.ui.components.BubbleTail
+import hr.brushy.app.core.ui.components.SpeechBubbleCard
+import hr.brushy.app.core.ui.theme.BrushyColors
+import hr.brushy.app.domain.mascot.MascotMood
+import kotlin.math.roundToInt
+
+/** Dashboard elements the tutorial can spotlight. [corner] = hole corner radius (dp); null = circle. */
+enum class TutorialAnchor(val corner: Float?) {
+    AVATAR(null),
+    WEEK_CARD(22f),
+    TASKS_CARD(22f),
+    ZUBICI_CHIP(100f),
+    STREAK_CHIP(100f),
+}
+
+/** Bounds (in root coordinates) of the dashboard's anchor elements, written by the dashboard, read by the overlay. */
+@Stable
+class TutorialAnchors {
+    val bounds = mutableStateMapOf<TutorialAnchor, Rect>()
+}
+
+/** Records this element's bounds as [anchor] (no-op when [anchors] is null). */
+fun Modifier.tutorialAnchor(anchors: TutorialAnchors?, anchor: TutorialAnchor): Modifier =
+    if (anchors == null) this else onGloballyPositioned { anchors.bounds[anchor] = it.boundsInRoot() }
+
+private enum class BubblePlacement { Below, Above }
+private enum class Peek { None, Left, Right }
+
+private data class TutorialStep(
+    val anchor: TutorialAnchor,
+    @StringRes val title: Int?,
+    @StringRes val body: Int,
+    val placement: BubblePlacement,
+    val tail: BubbleTail?,
+    val peek: Peek,
+)
+
+/** DESIGN_SPEC §3.5 — exact order, copy and anchors of `Dashboard_instruction-1…6.webp`. */
+private val STEPS = listOf(
+    TutorialStep(TutorialAnchor.AVATAR, null, R.string.tutorial_1_body, BubblePlacement.Below, BubbleTail.TopStart, Peek.None),
+    TutorialStep(TutorialAnchor.WEEK_CARD, R.string.tutorial_2_title, R.string.tutorial_2_body, BubblePlacement.Below, BubbleTail.TopEnd, Peek.Left),
+    TutorialStep(TutorialAnchor.TASKS_CARD, R.string.tutorial_3_title, R.string.tutorial_3_body, BubblePlacement.Above, BubbleTail.BottomEnd, Peek.Left),
+    TutorialStep(TutorialAnchor.ZUBICI_CHIP, R.string.tutorial_4_title, R.string.tutorial_4_body, BubblePlacement.Below, BubbleTail.TopEnd, Peek.Left),
+    TutorialStep(TutorialAnchor.STREAK_CHIP, R.string.tutorial_5_title, R.string.tutorial_5_body, BubblePlacement.Below, BubbleTail.TopStart, Peek.Right),
+    TutorialStep(TutorialAnchor.AVATAR, R.string.tutorial_6_title, R.string.tutorial_6_body, BubblePlacement.Below, null, Peek.None),
+)
+
+const val TUTORIAL_STEP_COUNT = 6
 
 /**
- * Placeholder for the 6-step tutorial overlay (DESIGN_SPEC §3.5), drawn over the dashboard while
- * `AppSettings.tutorialDone` is false. Call [onFinish] after "Završi" (the nav host persists it).
+ * The 6-step tutorial over the dashboard (DESIGN_SPEC §3.5): ~55% scrim with the current anchor
+ * left un-dimmed, a speech bubble pointing at it, and a small winking Brushy peeking over the
+ * bubble on steps 2–5. Shown while `AppSettings.tutorialDone` is false; [onFinish] after "Završi"
+ * (the nav host persists it). Touches outside the bubble are swallowed.
  */
 @Composable
-fun TutorialOverlay(onFinish: () -> Unit) = Unit
+fun TutorialOverlay(anchors: TutorialAnchors, onFinish: () -> Unit, initialStep: Int = 0) {
+    var index by rememberSaveable { mutableIntStateOf(initialStep) }
+    val step = STEPS[index.coerceIn(STEPS.indices)]
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    val density = LocalDensity.current
+    val hole = anchors.bounds[step.anchor]?.translate(-origin)
+    // Bubbles under the header sit below the avatar, as in the design.
+    val headerBottom = anchors.bounds[TutorialAnchor.AVATAR]?.translate(-origin)?.bottom
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .onGloballyPositioned { origin = it.positionInRoot() }
+            .clickable(remember { MutableInteractionSource() }, indication = null) { },
+    ) {
+        Canvas(Modifier.fillMaxSize().graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)) {
+            drawRect(BrushyColors.Scrim)
+            if (hole != null) {
+                val r = step.anchor.corner?.dp?.toPx() ?: (hole.minDimension / 2)
+                drawRoundRect(Color.Black, hole.topLeft, hole.size, CornerRadius(r), blendMode = BlendMode.Clear)
+            }
+        }
+        if (hole == null) return@Box
+
+        val inHeader = step.anchor != TutorialAnchor.WEEK_CARD && step.anchor != TutorialAnchor.TASKS_CARD
+        // Below a card the peeking Brushy needs room; under the header it overlaps the avatar's bottom edge.
+        val gap = with(density) { (if (step.peek == Peek.None) 14.dp else if (inHeader) 0.dp else 52.dp).toPx() }
+        val below = maxOf(hole.bottom, if (inHeader) headerBottom ?: 0f else 0f)
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .layout { measurable, constraints ->
+                    val p = measurable.measure(constraints)
+                    layout(p.width, p.height) {
+                        val y = when (step.placement) {
+                            BubblePlacement.Below -> below + gap
+                            BubblePlacement.Above -> hole.top - with(density) { 64.dp.toPx() } - p.height
+                        }
+                        p.place(0, y.roundToInt())
+                    }
+                },
+        ) {
+            val last = index == STEPS.lastIndex
+            SpeechBubbleCard(
+                body = stringResource(step.body),
+                buttonText = stringResource(if (last) R.string.tutorial_finish else R.string.tutorial_next),
+                onButton = { if (last) onFinish() else index++ },
+                tail = step.tail ?: BubbleTail.TopCenter,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                title = step.title?.let { stringResource(it) },
+                showTail = step.tail != null,
+            )
+            if (step.peek != Peek.None) PeekingBrushy(step.peek == Peek.Right, step.tail?.edge == hr.brushy.app.core.ui.components.TailEdge.Top)
+        }
+    }
+}
+
+/** Small winking Brushy (ENCOURAGING pose) sitting on the bubble's top corner. */
+@Composable
+private fun androidx.compose.foundation.layout.BoxScope.PeekingBrushy(right: Boolean, tailOnTop: Boolean) {
+    val art = rememberAssetCatalog().mascot(MascotMood.ENCOURAGING)
+    Image(
+        painterResource(art),
+        contentDescription = null,
+        contentScale = ContentScale.Fit,
+        modifier = Modifier
+            .align(if (right) Alignment.TopEnd else Alignment.TopStart)
+            .offset { IntOffset(if (right) (-18).dp.roundToPx() else 0, (if (tailOnTop) -44 else -60).dp.roundToPx()) }
+            .size(84.dp),
+    )
+}

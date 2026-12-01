@@ -55,8 +55,8 @@ fun PinDots(filled: Int, modifier: Modifier = Modifier, length: Int = 4, error: 
 @Composable
 fun PinPad(onDigit: (Char) -> Unit, onBackspace: () -> Unit, modifier: Modifier = Modifier) {
     Column(
-        modifier.fillMaxWidth().background(BrushyColors.Keypad).padding(horizontal = 6.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(7.dp),
+        modifier.fillMaxWidth().background(BrushyColors.Keypad).padding(start = 6.dp, end = 6.dp, top = 23.dp, bottom = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         listOf("123", "456", "789", " 0<").forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -71,7 +71,7 @@ fun PinPad(onDigit: (Char) -> Unit, onBackspace: () -> Unit, modifier: Modifier 
                         else -> Box(
                             keyModifier.clip(BrushyShapes.Key).background(BrushyColors.White).clickable(role = Role.Button) { onDigit(c) },
                             contentAlignment = Alignment.Center,
-                        ) { Text(c.toString(), style = BrushyType.Body.copy(fontSize = 25.sp, fontWeight = FontWeight.Normal)) }
+                        ) { Text(c.toString(), style = BrushyType.Body.copy(fontSize = 23.sp, fontWeight = FontWeight.SemiBold)) }
                     }
                 }
             }
