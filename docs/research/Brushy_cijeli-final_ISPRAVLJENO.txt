@@ -1,0 +1,869 @@
+SVEUČILIŠTE JOSIPA JURJA STROSSMAYERA U OSIJEKU
+FAKULTET ZA DENTALNU MEDICINU I ZDRAVSTVO
+FAKULTET ELEKTROTEHNIKE, RAČUNARSTVA I INFORMACIJSKIH TEHNOLOGIJA
+Kiara Lemac i Marin Sabo
+Brushy:
+Razvoj edukativne aplikacije za unaprjeđenje znanja i navika djece
+PRIMIJENJENI ZNANSTVENO-ISTRAŽIVAČKI RAD
+OSIJEK, 2026.
+SVEUČILIŠTE JOSIPA JURJA STROSSMAYERA U OSIJEKU
+FAKULTET ZA DENTALNU MEDICINU I ZDRAVSTVO
+FAKULTET ELEKTROTEHNIKE, RAČUNARSTVA I INFORMACIJSKIH TEHNOLOGIJA
+Kiara Lemac i Marin Sabo
+Brushy:
+Razvoj edukativne aplikacije za unaprjeđenje znanja i navika djece
+PRIMIJENJENI ZNANSTVENO-ISTRAŽIVAČKI RAD
+OSIJEK, 2026.
+Rad je ostvaren u/na: 
+Fakultetu za dentalnu medicinu i zdravstvo Osijek
+Fakultetu elektrotehnike, računarstva i informacijskih tehnologija Osijek
+Osnovna škola Mitnica, Vukovar
+Studenti:
+Kiara Lemac – studentica 2. godine Sveučilišnog integriranog prijediplomskog i 
+                         diplomskog studija Dentalna medicina Fakulteta za dentalnu medicinu  
+                         i zdravstvo Osijek
+Marin Sabo – student 2. godine Sveučilišnog prijediplomskog studija Računarstvo 
+                       izborni blok Programsko inženjerstvo Fakulteta elektrotehnika, 
+                       računarstva i informacijskih tehnologija Osijek
+Mentori rada:
+doc. dr. sc. Stjepanka Lešić, dr. med. dent. – Fakultet za dentalnu medicinu i zdravstvo
+izv. prof. dr. sc. Zrinka Ivanišević, dr. med. dent. – Fakultet za dentalnu medicinu i 
+   zdravstvo
+doc. dr. sc. Bruno Zorić – Fakultet elektrotehnike, računarstva i informacijskih 
+       tehnologija
+Rad sadrži 100 listova, 5 tablica, 49 slika, 16 grafikona i 2 priloga.
+ZAHVALA
+Zahvalu upućujemo našim mentoricama s Fakulteta za dentalnu medicinu i zdravstvo Osijek, doc. dr. sc. Stjepanki Lešić, dr. med. dent. i izv. prof. dr. sc. Zrinki Ivanišević, dr. med. dent.  te mentoru doc. dr. sc. Bruni Zoriću s Fakulteta elektrotehnike, računarstva i informacijskih tehnologija Osijeka na stručnom vodstvu, savjetima i kontinuiranoj podršci tijekom izrade ovog rada. 
+Posebnu zahvalnost upućujemo i Osnovnoj školi Mitnica na dobroj volji i suradnji za provođenje ankete koja je bila neizostavan dio ovog rada. 
+Također zahvaljujemo i svima koji su na bilo koji način doprinijeli izradi ovog rada, njegovu lektoriranju ili pružali podršku istraživačima.
+Sadržaj
+1. Uvod1
+2. Teorijski i klinički aspekti oralnog zdravlja djece4
+2.1. Klinički razvoj denticije i ranjivost dječjih zuba4
+2.2. Karijes mliječnih zuba i posljedice na trajnu denticiju5
+2.3. Faktori rizika i etiopatogeneza karijesa u djece5
+2.4. Psihološki razvoj djeteta i formiranje higijenskih navika6
+2.5. Edukacija djece u prevenciji oralnih bolesti: mogućnosti i ograničenja7
+2.6. Digitalna tehnologija u životu djece8
+2.7. Mobilne zdravstvene aplikacije u promociji oralne higijene djece9
+3. Hipoteze istraživanja10
+4. Ciljevi istraživanja11
+5. Ispitanici i metode12
+5.1. Ustroj studije12
+5.2. Ispitanici12
+5.3. Instrumenti istraživanja14
+5.3.1. HU-DBI upitnik prilagođen za djecu14
+5.3.2. TPB upitnik14
+5.3.3. Kombinirani upitnik15
+5.4. Statističke metode15
+5.5. Etička načela15
+6. Rezultati17
+6.1. Učestalost pranja zuba i usvojenost higijenske rutine17
+6.2. Razlozi propuštanja pranja zuba18
+6.3. Razina samostalnosti i korištena sredstva18
+6.4. Karijesno iskustvo i posjeti stomatologu19
+6.5. Razlozi i motivacija za pranje zuba21
+6.6. Znanje o utjecaju prehrane na oralno zdravlje22
+6.7. Stavovi prema oralnom zdravlju i samoprocjena22
+6.8. Interes za digitalne edukacijske alate26
+7. Razvoj aplikacije Brushy27
+7.1. Uvod u razvoj aplikacije27
+7.2. Analiza ciljne korisničke skupine27
+7.3. Dizajn usmjeren na korisnika28
+7.4 Analiza postojećih rješenja28
+7.4.1. Brush DJ29
+7.4.2. Colgate Magik30
+7.4.3. Oral-B App31
+7.4.4. Interpretacija analize31
+7.5. Arhitektura i navigacijska struktura aplikacije32
+7.6. Opis funkcionalnosti i dizajna korisničkog sučelja32
+7.6.1. Postavljanje profila i uvod u aplikaciju32
+7.6.2. Interaktivni brojač za pranje zubi35
+7.6.3. Edukativni modul o prehrani (Laboratorij)36
+7.6.4. Sustav igrifikacije: Zubići, Niz i Tjedni zadaci37
+7.6.5. Kvizovi i edukativni sadržaj38
+7.6.6. Brushy i sustav napredovanja39
+7.6.7. Virtualna Trgovina i ekonomija Zubića40
+7.6.8. Roditeljski nadzorni panel i sigurnost podataka42
+7.7. Vizualni identitet i principi dizajna43
+7.8. Ograničenja prototipa i plan daljnjeg razvoja44
+8. Programska arhitektura aplikacije Brushy46
+8.1. Oblikovni obrasci i kriteriji odabira46
+8.2. Propagacija događaja igrifikacijskog sustava47
+8.3. Jedinstveni tijek aktivnosti koje donose Zubiće49
+8.4. Hijerarhijska struktura kvizova50
+8.5. Prikaz i personalizacija maskote Brushy52
+8.6. Kontrola pristupa roditeljskom nadzornom panelu53
+8.7. Pohrana i obnova stanja tjednog niza55
+8.8. Razmotreni, a neprimijenjeni obrasci57
+8.9. Pregled primijenjenih obrazaca i ograničenja predloženog rješenja58
+9. Rasprava60
+9.1. Rasprava o rezultatima istraživanja60
+9.1.1. Učestalost pranja zuba i usvojenost rutine60
+9.1.2. Razlozi propuštanja pranja zuba: nesuglasje između znanja i ponašanja61
+9.1.3. Razina samostalnosti i motorička sposobnost61
+9.1.4. Karijesno iskustvo i stavovi prema preventivnoj dentalnoj skrbi62
+9.1.5. Motivacija za pranje zuba: estetika nasuprot zdravlju62
+9.1.6. Predznanje o utjecaju prehrane na oralno zdravlje63
+9.1.7. Stavovi prema oralnom zdravlju, samoprocjena i socijalna motivacija64
+9.1.8. Interes za digitalne edukacijske alate64
+9.2. Rasprava o razvoju i dizajnu prototipa aplikacije Brushy65
+9.2.1. Utemeljenost dizajnerskih odluka u rezultatima istraživanja65
+9.2.2. Igrifikacija kao mehanizam formiranja navike66
+9.2.3. Pedagoški agent Brushy i kognitivno opterećenje67
+9.2.4. Usporedba s dostupnim rješenjima67
+9.2.5. Roditeljski nadzorni panel68
+9.2.6. Dobna prilagođenost dizajna69
+9.3. Provjera hipoteza69
+9.4. Ograničenja istraživanja70
+9.5. Smjernice za budući razvoj i istraživanje71
+10. Zaključak73
+Sažetak74
+Summary75
+Životopisi77
+Literatura79
+Prilozi86
+POPIS TABLICA
+Tablica 1. Usporedba značajki promatranih aplikacija29
+Tablica 2. Razine rijetkosti predmeta u Virtualnoj Trgovini41
+Tablica 3. Izvori zarade Zubića i procijenjeni dnevni prihodi41
+Tablica 4. Ponuda Virtualne Trgovine42
+Tablica 5. Pregled oblikovnih obrazaca primijenjenih u arhitekturi aplikacije Brushy58
+POPIS SLIKA
+Slika 7.1. Brush DJ brojač29
+Slika 7.2. Brush DJ savjeti29
+Slika 7.3. Brush DJ video upute29
+Slika 7.4. Colgate Magik brojač30
+Slika 7.5. Colgate Magik savjeti30
+Slika 7.6. Colgate Magik Trgovina30
+Slika 7.7. Oral-B brojač31
+Slika 7.8. Oral-B pregled pranja31
+Slika 7.9. Oral-B statistika31
+Slika 7.10. Odabir uloge33
+Slika 7.11. Postavljanje PIN-a33
+Slika 7.12. Dodavanje djeteta33
+Slika 7.13. Upoznavanje s      Brushyjem34
+Slika 7.14. Pojašnjenje tjednog niza34
+Slika 7.15. Prikaz tjednih zadataka34
+Slika 7.16. Prikaz sustava Zubića34
+Slika 7.17. Prikaz sustava niza34
+Slika 7.18. Kraj uputa34
+Slika 7.19. Brojač u tijeku36
+Slika 7.20. Kraj pranja36
+Slika 7.21. Laboratorij – pretraživanje namirnica37
+Slika 7.22. Rezultat pretrage: jabuka37
+Slika 7.23. Kontrolna ploča38
+Slika 7.24. „Niz je pukao!“38
+Slika 7.25. „Blistavo!“38
+Slika 7.26. Karta razina39
+Slika 7.27. Pretpregled kviza39
+Slika 7.28. Pitanje kviza39
+Slika 7.29. Točan odgovor39
+Slika 7.30. Netočan odgovor39
+Slika 7.31. Završetak kviza39
+Slika 7.32. Razina 140
+Slika 7.33. Razina 240
+Slika 7.34. Razina 340
+Slika 7.35. Razina 440
+Slika 7.36. Razina 540
+Slika 7.37. Razina 640
+Slika 7.38. Razina 740
+Slika 7.39. Razina 840
+Slika 7.40. Trgovina – kategorije s predmetima41
+Slika 7.41. Pretpregled odabranog predmeta41
+Slika 7.42. Zaslon za unos PIN-a43
+Slika 7.43. Roditeljski panel43
+Slika 8.1. Struktura obrasca Promatrač u igrifikacijskom sustavu aplikacije Brushy48
+Slika 8.2. Struktura obrasca Metoda predložak za aktivnosti koje donose Zubiće50
+Slika 8.3. Struktura obrasca Kompozit u organizaciji edukativnog sadržaja51
+Slika 8.4. Struktura obrazaca Dekorater i Null objekt u prikazu maskote Brushy53
+Slika 8.5. Struktura obrasca Proxy u pristupu roditeljskom nadzornom panelu54
+Slika 8.6. Struktura obrasca Memento u mehanizmu popravka tjednog niza56
+POPIS GRAFIKONA
+Grafikon 1. Rezultati pitanja &quot;Koliko često pereš zube?&quot;17
+Grafikon 2. Rezultati pitanja &quot;Kada pereš zube?&quot;17
+Grafikon 3. Rezultati pitanja &quot;Zašto ponekad ne opereš zube?&quot;18
+Grafikon 4. Rezultati pitanja &quot;Tko ti pomaže da opereš zube?&quot;18
+Grafikon 5. Rezultati pitanja &quot;Koristim običnu/električnu četkicu za zube.&quot;19
+Grafikon 6. Rezultati pitanja &quot;Imao sam karijes (rupu u zubu) bar jednom u životu&quot;.19
+Grafikon 7. Rezultati pitanja &quot;Koliko puta u jednoj godini moraš posjetiti zubara?&quot;20
+Grafikon 8. Rezultati pitanja &quot;Zašto je važno prati zube?&apos;&quot;21
+Grafikon 9. Rezultati pitanja &quot;Što najviše šteti zubima i uzrokuje karijes (rupe u zubima)?&quot;22
+Grafikon 10. Rezultati pitanja &quot;Volim ići kod zubara.&quot;22
+Grafikon 11. Rezultati pitanja &quot;Sviđa mi se moj osmijeh.&quot;23
+Grafikon 12. Rezultati pitanja &quot;Brine me što će drugi reći ako ne operem zube?&quot;24
+Grafikon 13. Rezultati pitanja &quot;Pazim da operem svaki zub.&quot;24
+Grafikon 14. Rezultati pitanja &quot;Mislim da mogu očistiti zube i bez paste za zube.&quot;25
+Grafikon 15. Rezultati pitanja &quot;Pranje zubi je dosadno.&quot;25
+Grafikon 16. Rezultati pitanja &quot;Što bi tebi učinilo pranje zubi zanimljivim?&quot;26
+1. Uvod
+Oralno zdravlje sastavni je i nezaobilazni dio cjelokupnog zdravlja čovjeka. Svjetska zdravstvena organizacija (WHO) još 1965. godine definirala ga je kao stanje u kojemu su zubi i njihova potporna tkiva, kao i svi dijelovi usne šupljine koji sudjeluju u žvakanju, zdravi i sposobni za funkciju (1).  Ono ima važnu ulogu zbog utjecaja na gotovo svaki vid našega života; od vlastite percepcije samoga sebe i razine samopouzdanja koju njegujemo, do zdravstvenih čimbenika rizika za razvoj raznih sistemskih bolesti i općenite kvalitete života (2). 
+Zubni karijes najčešća je kronična, multifaktorijalna bolest usne šupljine koja pogađa između 60% i 90% djece školske dobi diljem svijeta te ostaje vodeći uzrok boli i gubitka zuba u djetinjstvu (3). Hrvatska pri tome nije iznimka; KEP indeks (zbroj karioznih, ekstrahiranih i plombiranih zuba u trajnoj denticiji pojedinca) (4) za 12-godišnju djecu u Republici Hrvatskoj 2015. godine iznosio je 4,18. Ova vrijednost Hrvatsku svrstava među europske zemlje s visokom prevalencijom karijesa koja daleko premašuje prosjek zapadnoeuropskih zemalja (5). 
+Opće je poznato da se karijes u velikoj mjeri može spriječiti preventivnim ponašanjem usmjerenim na poboljšanje oralne higijene, te odgovarajućom uporabom fluorida i pravilnom prehranom (6), međutim dosadašnji mehanizmi edukacije sve češće se pokazuju kao nedostatni za rješavanje ovog globalnog problema. 
+WHO je još 2003. godine preporučila „da djeca trebaju prati zube i desni najmanje dva puta dnevno odnosno nakon doručka i prije spavanja u trajanju od minimalno dvije minute“ kako bi se postigao željeni zdravstveni učinak i održalo opće stanje pojedinca (7).  Iako se brojnost posjeta stomatologu povećala u svim dobnim, rasnim i geografskim kategorijama svijeta, razlike i manjkavosti još uvijek postoje, a značajan dio djece i odraslih ni danas nema pristup adekvatnoj stomatološkoj skrbi (8).
+Najosjetljivije životno razdoblje za formiranje higijenskih navika zasigurno je djetinjstvo. Navike usvojene u ranoj dobi imaju tendenciju zadržavanja kroz cijeli život, što djetinjstvo čini nezamjenjivim prozorom preventivnog djelovanja (9). Djeca u razvoju, u primarnom su okruženju obitelji i škole, a roditelji kao glavni skrbnici i edukatori igraju ključnu ulogu u oblikovanju zdravstvenih stavova i ponašanja djeteta. 
+Istraživanja dosljedno pokazuju kako su stajališta, znanje i ponašanje roditelja prema oralnoj higijeni najsnažniji pokazatelji oralno higijenskih navika djece. Djeca roditelja s lošim higijenskim navikama i niskom razinom oralne zdravstvene pismenosti češće prakticiraju neadekvatnu brigu o usnoj šupljini (10,11). Nerijetko se događa i da roditelji, osim vlastitih navika, na svoje dijete prenose i vlastite neosnovane strahove, a da pri tome nemaju pravu sliku o psihološkoj korisnosti za samo dijete. Stručnjaci, s druge strane, iako informiraju djecu i njihove roditelje na točniji i adekvatniji način o pravilnom održavanju oralne higijene, često to čine na nedovoljno prilagođen, zanimljiv i interaktivan način (12). Sustavni pregledi upućuju na to da bi poboljšanje kvalitete i interaktivnosti obrazovnog sadržaja o oralnoj higijeni moglo pozitivno utjecati na motivaciju djece za brigu o usnoj šupljini (13).
+Između tih dviju struja informacija, roditeljske i stručne, mobilne aplikacije pojavljuju se kao novi i obećavajući oblik posredovanog, personaliziranog vodstva. Porast dostupnosti pametnih telefona u kućanstvima s djecom školske i predškolske dobi otvara prostor za digitalne zdravstvene intervencije (mHealth, engl. mobile health) koje su sposobne pružiti podršku u realnom vremenu, prilagoditi sadržaj korisniku i koristiti se elementima igrifikacije kako bi zadržale motivaciju i potakle formiranje navika (14) u ključnim trenutcima funkcionalnog razvoja djeteta. Ovaj pristup pokazao se posebno učinkovitim u promicanju zdravstvenih navika u dječjoj populaciji, budući da se koristi intrinzičnim načinom motiviranja djece, dok igra i nagrađivanje pozitivnih ponašanja olakšavaju proces učenja i čine ga zanimljivijim i privlačnijim (15).
+Usprkos zabilježenom potencijalu, tržište mHealth aplikacija usmjerenih na dentalnu higijenu i dalje je oskudno, a rijetke dostupne aplikacije ne pružaju spoj igrifikacije i edukacije potreban da se ostvari opipljiv napredak u održavanju dentalne higijene. Većina dostupnih aplikacija napravljena je kao potpora specifičnom modelu četkice, odnosno cilj im nije poboljšati dentalnu higijenu ciljne skupine nego ih potaknuti na kupnju specifičnog modela, što zdravlje korisnika stavlja u drugi plan. Uz to, spomenute aplikacije uglavnom su oblikovane za odraslu populaciju ili ciljaju stariju djecu i adolescente, zanemarujući specifičnosti kognitivnog razvoja i motivacijske čimbenike karakteristične za djecu mlađe školske dobi (16). 
+Upravo iz opisanog nesuglasja između visoke prevalencije karijesa, nedostatnosti postojećih edukacijskih metoda i neiskorištenog potpunog potencijala digitalnih alata prilagođenih djeci, nastao je ovaj istraživački projekt. Kao odgovor na identificirane nedostatke, u suradnji Fakulteta za dentalnu medicinu i zdravstvo Osijek i Fakulteta elektrotehnike, računarstva i informacijskih tehnologija Osijek, pristupilo se razvoju prototipa edukativne mobilne aplikacije Brushy; aplikacije osmišljene za djecu u dobi od 7 do 11 godina, koja kroz gamificirane interaktivne sadržaje potiče usvajanje pravilnih navika oralne higijene i povećava zdravstvenu pismenost djece.
+2. Teorijski i klinički aspekti oralnog zdravlja djece 
+2.1. Klinički razvoj denticije i ranjivost dječjih zuba
+Razvoj zuba složen je biološki proces koji počinje još u fetalnom razdoblju; mineralizacija mliječne denticije započinje oko četrnaestog tjedna intrauterinog života, dok se trajni sjekutići i prvi trajni kutnjaci počinju mineralizirati oko poroda (17). Mliječna denticija, poznata i kao primarna ili decidualna denticija, sastoji se od 20 zuba koji niču između šestog i tridesetog mjeseca života djeteta. Erupcija mliječnih sjekutića obično počinje između šestog i osmog mjeseca, a mliječna denticija kompletira se s 29 do 33 mjeseca starosti (18).
+U dobi od oko šeste godine života počinje faza mješovite denticije; razdoblje u kojemu u usnoj šupljini istovremeno koegzistiraju mliječni i trajni zubi. Ova faza traje do otprilike 12. godine života, kada su svi mliječni zubi zamijenjeni trajnima (18). Mješovita denticija iznimno je klinički osjetljivo razdoblje jer novoniknutim trajnim zubima nedostaje potpuna zrelost cakline. Caklina novoniknutih trajnih zuba prolazi kroz proces posteruptivnog sazrijevanja, postupnog akumuliranja fluorida iz sline i okoliša, povećanja mineralne gustoće i smanjenja poroznosti (18). Klinički podaci dosljedno pokazuju da su zubi najranjiviji za karijesne lezije upravo u prve dvije do četiri godine nakon erupcije, prije negoli sazrijevanje cakline dosegne optimalan stupanj (18).
+Posebno visoku karijesnu podložnost pokazuju prvi trajni kutnjaci (mandibularni 36,46), koji niču oko šeste godine života. Oni u ustima provedu najduži predmaturacijski period u uvjetima visoke izloženosti različitim kariogenim čimbenicima. Na njegovu visoku karijesnu podložnost utječe i složena okluzalna morfologija s dubokim fisurama, otežano čišćenje zbog distalne pozicije u zubnom luku, nezrela caklina te nedovoljna razvijenost manualnih vještina četkanja u toj dobi (19). 
+Caklina mliječnih zuba morfološki se razlikuje od cakline trajnih; tanja je, manje je mineralizirana i ima slabije organiziranu kristalnu strukturu hidroksiapatita što je čini osjetljivijom na demineralizaciju i brže napredovanje karijesnih lezija (20). Brže napredovanje kariogenog procesa u mliječnoj denticiji klinički je dobro dokumentirano i zahtijeva rano prepoznavanje i intervenciju, što čini zanemarivanje oralne higijene u mlađoj dobi posebno rizičnim.
+2.2. Karijes mliječnih zuba i posljedice na trajnu denticiju
+Karijes ranog djetinjstva (engl. Early Childhood Caries, ECC) definira se kao prisutnost jedne ili više karijesnih, ekstrahiranih ili plombiranih površina u primarnoj denticiji djeteta mlađeg od 71 mjeseca (20). Prema podacima iz 2021. godine, globalna prevalencija ECC-a iznosi oko 46 % u primarnoj denticiji, dok prevalencija karijesa u trajnoj denticiji u školske djece dostiže 53,8 % (21). Ovi podaci smještaju karijes u kategoriju najčešćih kroničnih bolesti djetinjstva.
+Dugotrajna klinička pretpostavka je da karijes mliječnih zuba može imati negativne posljedice na razvoj trajnih nasljednika. Sustavni pregled i meta-analiza iz 2022. godine, koji su obuhvatili deset kohortnih studija, pokazali su da djeca s ECC-om imaju trostruko veću vjerojatnost razvoja karijesa na trajnim zubima, posebice kada su karijesne lezije prisutne na mliječnim kutnjacima i prodiru u dentin (22).
+Mehanizmi kojima karijes mliječnih zuba može narušiti razvoj trajnog nasljednika višestruki su: kronična upala u periapikalnom prostoru uslijed pulpnih komplikacija može oštetiti Hertwigovu epitelnu ovojnicu i interferirati s mineralizacijom cakline trajnog zuba (23). Kohortna istraživanja pokazala su i da karijes gornjih mliječnih sjekutića udvostručuje vjerojatnost pojave demarciranih opaciteta (jasno ograničeno područje promijenjene translucencije cakline bijele, žute ili smeđe boje koje nastaje zbog hipomineralizacije) (2) na trajnim nasljednicima, čak i nakon korekcije i izloženosti fluoridima (23).
+Prijevremeni gubitak mliječnih zuba uslijed karijesa nosi i dodatne ortodontske komplikacije. Mliječni zubi funkcioniraju kao &quot;vodiči&quot; za erupciju trajnih nasljednika, a njihov preuranjen gubitak može dovesti do malpozicije trajnih zuba, smanjenja duljine zubnog luka i otežanog čišćenja zbog zbijanja, što takve zube dodatno čini podložnijima karijesu (18). Karijes i gubitak zuba u ranoj dobi negativno utječu i na žvačnu funkciju, razvoj govora i žvačne muskulature, nutritivni status, ali i na psihosocijalni razvoj djeteta; djeca s vidljivim oralnim problemima često pokazuju snižen školski uspjeh i narušenu kvalitetu života (25).
+2.3. Faktori rizika i etiopatogeneza karijesa u djece
+Karijes je multifaktorijalna infektivna bolest čija patogeneza prema Keyes-Millerovom modelu podrazumijeva istovremeno djelovanje triju čimbenika: kariogenih mikroorganizama (primarno Streptococcus mutans i laktobacila), podloge u obliku fermentabilnih ugljikohidrata te osjetljivog domaćina. Faktor vremena izloženosti temeljni je uvjet napredovanja lezije (20). Oralni mikrobiom djeteta formira se vertikalnim prijenosom mikroorganizama od majke ili primarnog skrbnika, a rana kolonizacija S. mutans u prvih 24 do 31 mjeseca života značajno utječe na kasniji teži karijesni status (20).
+Prehrambeni čimbenici, posebice učestalost konzumacije slobodnih šećera, također su važni rizični čimbenici. WHO-ov sustavni pregled utjecaja nezdrave prehrane na karijes u djece pokazao je da je učestala izloženost slobodnim šećerima, onima koji se prirodno nalaze u medu, sokovima i voću, te svim dodanim šećerima, snažno i dosljedno povezana s karijesnom prevalencijom (26). Istovremeno, karijostatska hrana poput sira, vode i hrane bogate vlaknima djeluje protektivno prilagodbom pH vrijednosti plaka i stimulacijom salivacije (26).
+Dentalni plak (biofilm), nakupina je strukturiranih mikrobnih zajednica na površini zuba. Predstavlja neposredan uzrok karijesne demineralizacije cakline i dentina metaboličkim produktima bakterijske razgradnje šećera. Istraživanja su pokazala da je kritično razdoblje za akumulaciju plaka upravo faza parcijalne erupcije; na novoniknutim zubima koji još nisu dostigli okluzalnu razinu plak se nakuplja u mnogo većim količinama na okluzalnim površinama nego što je to slučaj kod potpuno eruptiranih zuba (27).
+2.4. Psihološki razvoj djeteta i formiranje higijenskih navika
+Razumijevanje kognitivnog i psihosocijalnog razvoja djeteta je neophodno za oblikovanje učinkovitih zdravstveno-edukacijskih intervencija. Prema Piagetovoj teoriji kognitivnog razvoja, djeca u dobi od 7 do 11 godina nalaze se u fazi konkretnih operacija, u kojoj su sposobna razumjeti uzročno-posljedične veze i logički razmišljati o konkretnim, opipljivim situacijama, ali apstraktno i hipotetsko mišljenje još nije potpuno razvijeno (28). Iz toga je proizašla ključna pedagoška smjernica koja nalaže da edukativni sadržaji za ovu dob moraju biti vizualno konkretni, kontekstualno relevantni i trenutno razumljivi bez potrebe za apstraktnim zaključivanjem.
+Formiranje navika u djetinjstvu odvija se mehanizmima operantnog kondicioniranja. Ono tvrdi da ponašanja koja nose neposrednu pozitivnu povratnu informaciju ili nagradu imaju veću vjerojatnost ponavljanja i internalizacije u rutinu (29). Istraživanja formiranja navika pokazuju da prosječno treba oko 66 dana svakodnevnog ponavljanja ponašanja da ono postane automatsko, uz značajan individualni raspon od 18 do 254 dana (29). To znači da kratkotrajna jednokratna edukacija, tipična za stomatološke ordinacije, statistički nije dostatna za formiranje trajnih higijenskih navika.
+Teorija planiranog ponašanja (engl. Theory of Planned Behaviour, TPB), koja se oslanja na trijadu stavova, subjektivnih normi i percipirane kontrole ponašanja, pokazala se teorijski korisnim okvirom za razumijevanje i predviđanje oralnih higijenskih ponašanja u djece (12). Djeca su posebno osjetljiva na utjecaj socijalnih normi; percepcija da njihovi vršnjaci ili članovi obitelji redovito peru zube pozitivno mijenja vlastitu namjeru za tim ponašanjem. Nasuprot tomu, odsutnost redovitih uzora ili pozitivnog pojačanja navike značajan je rizični čimbenik za njezin izostanak (10).
+Djeca od 7 do 11 godina nalaze se na razvojnom raskrižju u kojemu su dovoljno samostalna da mogu samostalno prati zube, ali još nedovoljno motorički i motivacijski zrela da to čine dosljedno i tehnički ispravno bez vanjske potpore. Neka recentnija istraživanja pokazala su da djeca koja su kasnije počela prakticirati oralnu higijenu, četkaju zube neredovito i posjećuju stomatologa samo u slučaju boli, što upućuje na jasnu razvojnu ranjivost u ovom periodu i potrebu za sustavnom potporom formiranja rutine (21).
+2.5. Edukacija djece u prevenciji oralnih bolesti: mogućnosti i ograničenja
+Sustavni pregledi literature dosljedno potvrđuju da je edukacija o oralnom zdravlju učinkovita u promjeni znanja i stavova, ali je njezin utjecaj na dugoročne bihevioralne promjene i klinički mjerljive ishode (indeks plaka, KEP indeks) skromniji (13). Ovo nesuglasje između znanja i ponašanja (engl. knowledge-attitude-practice gap) jedan je od temeljnih izazova preventivne stomatologije.
+Tradicionalni edukacijski formati poput jednokratnih radionica u školama, informativnih letaka ili kratkog upućivanja u stomatološkoj ordinaciji imaju nekoliko strukturalnih ograničenja:
+ne prate dijete u kritičnom trenutku kada treba primijeniti naučeno ponašanje 
+(navečer pred odlazak na spavanje)
+ne pružaju mehanizam podsjetnika ni povratne informacije
+ne prilagođavaju sadržaj individualnom predznanju
+nisu oblikovani sukladno kognitivnim specifičnostima ciljne dobi (13). 
+Kao učinkovitiji pristup u literaturi se ističe kombinirani model koji uključuje ponavljanje edukativnog sadržaja, interaktivne komponente, personalizaciju i mehanizme poticanja (13).
+2.6. Digitalna tehnologija u životu djece
+U posljednjem desetljeću svjedočimo ubrzanoj digitalizaciji djetinjstva, a djeca u sve mlađoj dobi počinju koristiti pametne telefone i tablete. Prema podacima EU Kids Online istraživanja za Hrvatsku iz 2025. godine, pametni telefoni prisutni su u golemom postotku kućanstava s djecom školske dobi, a djeca ih počinju koristiti sve ranije, nerijetko još u predškolskoj dobi (30).
+Američka akademija za pedijatriju (AAP) i WHO preporučuju minimalno do nikakvo izlaganje zaslonu za djecu mlađu od dvije godine te ograničeno, nadzirano korištenje zaslona za djecu od dvije do pet godina, dok za stariju djecu naglasak se stavlja na kvalitetu sadržaja i balansiranje digitalnog i nedigitalnog vremena (31).
+Prekomjerno i nekontrolirano korištenje pametnih telefona u adolescenata pokazalo je i neizravne negativne učinke na oralno zdravlje. Korejska populacijska studija na uzorku adolescenata iz 2022. godine pokazala je da ispitanici koji koriste pametni telefon više od šest sati tjedno imaju 28 % veću vjerojatnost iskustva karijesnih simptoma, pri čemu je poveznica pripisana povećanoj konzumaciji zašećerenih kariogenih napitaka, smanjenju tjelesne aktivnosti i smanjenju učestalosti četkanja zuba (32). Ovi podaci naglašavaju kako je pitanje digitalnih uređaja u kontekstu oralnog zdravlja djece dvosmjerno: s jedne strane, neadekvatno korištenje može posredno narušiti higijenske navike; s druge strane, pravilno osmišljene digitalne intervencije mogu biti upravo snažan alat za njihovo poboljšanje.
+Istodobno, zamjena tradicionalnih pasivnih zaslona (televizije) interaktivnim uređajima otvara didaktičke mogućnosti koje nisu bile dostupne prethodnim generacijama. Mogućnost personaliziranog sadržaja, trenutačne povratne informacije, adaptivnog učenja i igrificiranih mehanizama koji su prirodno privlačni djeci (15) otvara potpuno novi smjer u području preventivne medicine i preventivne stomatologije. Upravo ta dvostruka narav digitalnih uređaja, rizik i prilika, temeljni je argument za razvoj stručno osmišljenih, dokazima potkrijepljenih edukativnih aplikacija koje tehnologiju koriste konstruktivno.
+2.7. Mobilne zdravstvene aplikacije u promociji oralne higijene djece
+Mobilne zdravstvene aplikacije (mHealth) definirane su kao digitalne zdravstvene intervencije isporučene putem pametnih telefona, tableta ili nosive tehnologije (engl. wearables) s ciljem prevencije, monitoringa ili liječenja zdravstvenih stanja (33). U kontekstu oralne higijene, mHealth aplikacije dijele se u nekoliko funkcionalnih kategorija: 
+aplikacije za mjerenje vremena četkanja
+edukativne aplikacije
+aplikacije za podsjetnike i praćenje navika
+igrificirane aplikacije s elementima nagrade (33).
+Meta-analiza na petnaest studija pokazala je da mHealth intervencije rezultiraju značajnim poboljšanjem indeksa plaka i gingivnog krvarenja u usporedbi s kontrolnim skupinama (34). Najnovija sustavna analiza mHealth intervencija provedena u 2025. godini od dojenačke dobi do adolescencije potvrdila je statistički značajne pozitivne učinke mHealth-a na indekse plaka i gingivitisa kod djece, dok je učinak na adolescente bio slabiji, što naglašava specifičnu korist ovih intervencija upravo u mlađoj dobnoj skupini (35).
+Unatoč evidentnom potencijalu, sustavni pregled iz 2023. godine koji je analizirao aplikacije usmjerene na prevenciju ECC-a identificirao je kritičan nedostatak: ne postoji niti jedna aplikacija koja je eksplicitno i sustavno dizajnirana za roditelje male djece s ciljem prevencije ECC-a, a tržišno dostupne aplikacije imaju značajne metodološke nedostatke u dizajnu i nedostatnu evaluaciju kliničke učinkovitosti (36). Pregledna studija iz 2023. potvrđuje trend rasta korištenja aplikacija u oralnom zdravlju, posebice u dječjoj i adolescentnoj populaciji, ali upozorava da je razina dokaza o dugoročnoj učinkovitosti i dalje slaba zbog dominacije kratkoročnih istraživanja bez kontrolnih skupina (33).
+Sve navedeno upućuje prema jednom zaključku: postoji jasna, stručno prepoznata terapeutska i preventivna praznina; potreba za besplatnom, stručno osmišljenom aplikacijom, prilagođenom za djecu mlađe školske dobi koja integrira edukativni sadržaj, igrificirane mehanizme formiranja navike i roditeljski nadzor. Upravo tu prazninu nastoji popuniti aplikacija Brushy, čiji je razvoj i preliminarno vrednovanje predmet ovog istraživanja. 
+3. Hipoteze istraživanja
+Potaknuti pregledom dostupne literature, definirane su sljedeće hipoteze:
+1.Djeca ciljne dobne skupine nisu sigurna u postupak pravilnog održavanja oralne higijene ili ne shvaćaju njegovu punu zdravstvenu važnost.
+2.Zbog varijabilnosti izvora informacija; roditelja, škole i stomatologa, razina predznanja o oralnoj higijeni, a time i razvijenost higijenskih navika, nije jednaka kod svih ispitanih pojedinaca.
+3.Djeca koja budu koristila aplikaciju Brushy bit će motiviranija i bolje educirana o pravilnom održavanju oralne higijene u usporedbi s onim dijelom populacije koji je ne bude koristio.
+4. Ciljevi istraživanja
+Glavni cilj ovog istraživanja bio je ispitati znanje, stavove i navike djece dobi 7 do 11 godina o održavanju oralne higijene te na temelju prikupljenih podataka razviti prototip edukativne mobilne aplikacije Brushy koja kroz igrifikaciju i interaktivne sadržaje unapređuje znanje i navike djece o oralnoj higijeni.
+Specifični ciljevi istraživanja bili su:
+1.Ispitati i analizirati predznanje, stavove i navike djece ciljne dobne skupine (7–11 godina) primjenom kombiniranog validiranog upitnika
+2.Identificirati ključne nedostatke u razumijevanju i provođenju oralne higijene te prema njima oblikovati edukativne sadržaje koji se bave konkretnim problemima populacije 
+3.Dizajnirati elemente igrifikacije koji potiču dosljednost i formiranje rutine; sustav bodovanja virtualnom valutom, nagrade, avatar-vodič, tajmer 
+4.Izraditi funkcionalni interaktivni prototip aplikacije, dizajniran sukladno potrebama i kognitivnim karakteristikama ispitane populacije
+5.Planirati testiranje uporabljivosti i privlačnosti prototipa na uzorku ciljne populacije te provesti edukaciju u lokalnoj zajednici o važnosti pravilnog održavanja oralne higijene
+5. Ispitanici i metode
+5.1. Ustroj studije
+Provedena je presječna opservacijska studija (engl. cross-sectional study) na prigodnom uzorku djece u dobi od 7 do 11 godina. Presječni ustroj odabran je kao prikladan pristup za procjenu prevalencije specifičnih ponašanja, stavova i razine predznanja u definiranoj populaciji u jednome vremenskom presjeku (37). Istraživanje je provedeno u siječnju 2026. godine u Osnovnoj školi Mitnica u Vukovaru, u populaciji od 2. do 4. razreda osnovne škole.
+5.2. Ispitanici
+U istraživanje je bilo uključeno ukupno 70 učenika Osnovne škole Mitnica u Vukovaru, u dobi od 7 do 11 godina. Dobna skupina 7–11 godina odabrana je sukladno Piagetovoj fazi konkretnih operacija, u kojoj djeca posjeduju dovoljno razvijene kognitivne kapacitete za razumijevanje uzročno-posljedičnih odnosa relevantnih za oralnu higijenu, ali su pritom i dalje u kritičnom razvojnom prozoru za oblikovanje higijenskih navika (28). Navedena dobna skupina podudara se i s fazom mješovite denticije, što je s kliničkog stajališta posebno osjetljivo razdoblje u kontekstu karijesne ranjivosti (18).
+Kriteriji uključivanja bili su: pohađanje osnovne škole, dob između 7 i 11 godina te pisani informirani pristanak roditelja ili zakonskog zastupnika za sudjelovanje u istraživanju. Iz istraživanja su isključeni učenici koji nisu imali potpisan pristanak roditelja/skrbnika.
+U svojstvu ispitanika sudjelovala je i kritična masa učenika s teškoćama u učenju, razvrstanih prema orijentacijskoj listi vrsta teškoća sukladno Pravilniku o osnovnoškolskom i srednjoškolskom odgoju i obrazovanju učenika s teškoćama.
+U istraživanje su bili uključeni učenici sa sljedećim teškoćama:
+Razredi – uzrast 7-9 godina
+2 učenika, oba s višestrukim teškoćama i pomoćnikom u nastavi te pohađaju nastavu po prilagođenom programu
+Identificirane teškoće kod oba učenika:
+Teškoće u učenju
+Poremećaji u ponašanju i osjećanju
+Poremećaj pažnje
+Identificirane teškoće kod jednog učenika:
+Poremećaj glasa
+Jezične teškoće
+Poremećaj govora
+Komunikacijske teškoće
+Razredi – uzrast 8-9 godina
+Sudjelovao je jedan učenik s identificiranim jezičnim teškoćama koji pohađa nastavu po individualiziranom programu
+Razredi – uzrast 10-11 godina
+Sudjelovala su četiri učenika s teškoćama
+Dvoje učenika pohađa nastavu po prilagođenom, a dvoje po individualiziranom programu od čega jedan učenik pohađa nastavu uz asistenciju pomoćnika u nastavi.
+Jedan učenik upisan je s odgodom od godinu dana, dok svi imaju identificirane višestruke teškoće:
+Poremećaj pažnje
+Jezične teškoće
+Poremećaji govora
+Uz navedene teškoće jedan učenik posjeduje i oštećenje središnjeg živčanog sustava
+5.3. Instrumenti istraživanja
+Za prikupljanje podataka korišten je kombinirani anketni upitnik sastavljen od prilagođenih i skraćenih verzija dvaju psihometrijski validiranih instrumenata prevedenih na hrvatski književni jezik.
+5.3.1. HU-DBI upitnik prilagođen za djecu
+Hiroshima University - Dental Behavioural Inventory (HU-DBI) originalno je razvijen u Japanu kao instrument za mjerenje oralno-higijenskih stavova, ponašanja i poveznica između ponašanja roditelja i djeteta (38). U izvornom obliku upitnik se sastoji od 20 dihotomnih tvrdnji (slaganje/neslaganje) koje ispituju navike četkanja, percepciju oralnog zdravlja i stavove prema dentalnoj skrbi. HU-DBI je ekstenzivno validiran u populacijama u više od 17 zemalja i pokazao je zadovoljavajuće psihometrijske karakteristike u pogledu pouzdanosti i valjanosti (39). Za potrebe ovog istraživanja korištena je verzija upitnika prilagođena za djecu dobi 8–10 godina, koja je validirana specifično za tu ciljnu skupinu, uzimajući u obzir karakteristike dječjeg jezičnog izražavanja i razumijevanja svijeta.
+5.3.2. TPB upitnik
+Drugi korišteni instrument u ovom istraživanju bio je modificirana verzija upitnika temeljenog na Teoriji planiranog ponašanja (engl. Theory of Planned Behaviour, TPB) koji je razvijen 2019. godine specifično za populaciju djece osnovnoškolske dobi (40).
+TPB upitnik obuhvaća četiri ključne dimenzije:
+stav prema četkanju zuba
+subjektivne norme - percipirana očekivanja roditelja, vršnjaka i stomatologa
+percipiranu kontrolu ponašanja - samoefikasnost u provođenju higijene
+namjeru za četkanjem zuba
+Upitnik koristi vizualne Likertove ljestvice s emoji ikonama umjesto numeričkih vrijednosti, što ga čini prikladnim za ispitivanu dobnu skupinu te za ograničenu populaciju uključenih ispitanika s teškoćama u radu i učenju.
+5.3.3. Kombinirani upitnik
+Skraćene i prilagođene verzije navedenih instrumenata spojene su u jedinstven kombinirani upitnik koji je u konačnoj formi sadržavao pitanja raspoređena u sljedeće tematske cjeline:
+Navike održavanja oralne higijene - učestalost pranja zubi, vremenski rasporedi, korištena sredstva i razina samostalnosti pri pranju zubi
+Predznanje o oralnoj higijeni - razlozi pranja zubi, karijesno iskustvo, percepcija prehrane i njezina utjecaja na zube
+Stavovi prema dentalnoj skrbi - strahovi od stomatologa, mišljenje o učestalosti posjeta, zadovoljstvo vlastitim osmijehom
+Percipirana kontrola i namjera – samoprocjena sposobnosti održavanja higijene, motivacijski čimbenici
+Preferencije prema edukacijskim alatima – interes za interaktivnim digitalnim sadržajima.
+Upitnik je primijenjen uz prethodno prikupljene suglasnosti roditelja/skrbnika, a provedbu su nadzirali istraživači kako bi se osiguralo pravilno razumijevanje upitnika od strane ispitanika.
+5.4. Statističke metode
+Prikupljeni podaci obrađeni su metodama deskriptivne statistike. Kategorijalne varijable prikazane su apsolutnim frekvencijama (n) i relativnim udjelima (%). Za grafički prikaz rezultata korišten je program Microsoft Excel, a za tekstualnu obradu podataka program Microsoft Word.
+5.5. Etička načela
+Istraživanje je provedeno u skladu s etičkim načelima Helsinške deklaracije o istraživanjima na ljudima (41). Sudjelovanje je bilo dobrovoljno i anonimno, uz prethodnu suglasnost Osnovne škole Mitnica koju svi pohađaju (prilog 1). Svaki sudionik sudjelovao je uz pisani informirani pristanak roditelja ili zakonskog zastupnika. Podaci su prikupljeni i pohranjeni isključivo u istraživačke svrhe, u skladu s odredbama Opće uredbe o zaštiti podataka (GDPR) (54). Identitet ispitanika ni u jednom trenutku nije bio poznat istraživačima ni trećim stranama.
+Istraživanje je odobrilo Etičko povjerenstvo Fakulteta za dentalnu medicinu i zdravstvo u Osijeku na svojoj 5. sjednici održanoj od 12. do 14. siječnja 2026. godine, odlukom (prilog 2) izdanom pod sljedećim podacima: KLASA: 602-01/26-12/07, URBROJ: 2158/97-97-10-26-10.
+6. Rezultati
+U istraživanju je sudjelovalo ukupno 70 učenika osnovne škole u dobi od 7 do 11 godina. U nastavku su prikazani rezultati prema tematskim cjelinama upitnika.
+6.1. Učestalost pranja zuba i usvojenost higijenske rutine
+Grafikon 1. Rezultati pitanja „Koliko često pereš zube?“
+Najveći udio ispitanika, 62 % pere zube dva puta na dan, što je u skladu s preporukom WHO-a o minimalnoj učestalosti četkanja (7). Manji dio ispitanika 20 % pere zube više od dva puta dnevno, što ukazuje na visoko razvijenu higijensku svijest, dok 17 % ispitanika pere zube samo jednom dnevno. Zanemarivo mali udio [1 %] izjavio je kako ne pere zube svakodnevno.
+Grafikon 2. Rezultati pitanja „Kada pereš zube?“
+Analizom vremenskog rasporeda pranja, ovim pitanjem s višestrukim odgovorima utvrđeno je da prevladava jutarnje i večernje pranje zuba - navika koje uklanja noćni plak i ostatke hrane nakon dnevnih obroka. Pranje zuba nakon jela pokazalo se najslabije usvojenom navikom [21 %], što upućuje na prostor za daljnju edukaciju o znakovitosti i prednostima postprandijalne higijene.
+6.2. Razlozi propuštanja pranja zuba
+Grafikon 3. Rezultati pitanja „Zašto ponekad ne opereš zube?“
+U ovom pitanju ispitanici su također mogli odabrati više ponuđenih odgovora te su kao najčešće uzroke propuštenog pranja zuba navodili zaboravljanje [39 %] i umor [37 %]. Ovi nalazi konzistentni su s literaturom koja opisuje jaz između znanja i ponašanja; djeca razumiju važnost pranja zuba, ali propuštaju ga zbog nedovoljno uspostavljene dnevne rutine (13). Prisutnost umora kao razloga posebno je indikativna za večernje sate, što je ključna navika za uklanjanje kariogenog plaka prije spavanja.
+6.3. Razina samostalnosti i korištena sredstva
+Grafikon 4. Rezultati pitanja „Tko ti pomaže da opereš zube?“
+Gotovo cjelokupna ispitivana populacija [97 %] navela je kako peru zube samostalno, bez vođene pomoći roditelja ili starijih članova obitelji. Ovaj podatak klinički je značajan jer istraživanja pokazuju da djeca u dobi od 7 do 11 godina još uvijek nisu motorički u potpunosti osposobljena za tehnički ispravno četkanje svih površina zuba bez nadzora (18), posebice retroincizalnih površina donjih sjekutića i distalnih površina posljednjih eruptiranih zuba.
+Grafikon 5. Rezultati pitanja „Koristim običnu/električnu četkicu za zube.“
+Najveći udio ispitanika, 60 % koristi običnu (manualnu) četkicu za zube, dok 32 % koristi električnu četkicu, a čak 8 % naizmjenice koristi obje vrste. S obzirom na raznolikost korištenih sredstava, edukativni sadržaji namijenjeni ovoj populaciji moraju biti formulirani neovisno o tipu četkice, čime se osigurava primjenjivost savjeta za svakog ispitanika.
+6.4. Karijesno iskustvo i posjeti stomatologu
+Grafikon 6. Rezultati pitanja „Imao sam karijes (rupu u zubu) bar jednom u životu.“
+Velika većina ispitivane populacije [61 %] navela je da je u životu barem jednom imala iskustvo zubnog karijesa i bila podvrgnuta stomatološkom zahvatu. Ovaj podatak ilustrira visoku prevalenciju karijesa u dječjoj populaciji, konzistentno s podacima iz literature o globalnoj prevalenciji karijesa u trajnoj denticiji od 53,8 % (21) i visokim KEP indeksom u Republici Hrvatskoj (5).
+Grafikon 7. Rezultati pitanja „Koliko puta u jednoj godini moraš posjetiti zubara?“
+Posebno zabrinjavajući podatak jest da je značajan udio ispitanika [41 %] izjavio kako smatra da se stomatologu treba ići isključivo u slučaju boli. Suprotno tomu, tek manji udio ispitanika [29 %] pravilno je identificirao preventivne preglede kao primaran razlog odlaska stomatologu. Ovi rezultati pokazuju potrebu za sustavnom edukacijom o preventivnom pristupu dentalnoj skrbi, čemu u prilog govori i pozitivna korelacija između redovitih preventivnih pregleda i nižeg karijesnog opterećenja dokumentirana u literaturi (21).
+Pritom je zabilježeno da ispitanici koji su imali višekratna karijesna iskustva nerijetko smatraju kako posjeti stomatologu moraju biti izrazito česti (svaki mjesec), što ukazuje na deficit znanja o preporučenoj učestalosti preventivnih kontrola (svakih 6 mjeseci).
+6.5. Razlozi i motivacija za pranje zuba
+Grafikon 8. Rezultati pitanja „Zašto je važno prati zube?“
+Analizom motivacijskih čimbenika pranja zuba utvrđeno je da je estetika – posjedovanje čistih i bijelih zuba – najčešće navođena motivacija [72 %], što prethodi zdravstvenim razlozima. Ovaj nalaz konzistentan je s psihološkim istraživanjima koja potvrđuju kako djeca kao primarni motivacijski faktor prepoznaju vizualno-estetski ishod, koji je konkretniji i neposredniji od apstraktnog koncepta prevencije buduće bolesti (28). Zdravstvene posljedice loše higijene kao motivator navelo je 70 % ispitanika, a izbjegavanje boli 61 %. 
+Visok udio ispitanika koji pranje zuba motivacijski povezuju s izbjegavanjem boli potvrđuje da djeca imaju neposredno iskustvo bolnih stomatoloških intervencija, što negativnom povratnom spregom može pojačati strah od stomatologa kao važan psihosocijalni čimbenik u oralnom zdravlju.
+6.6. Znanje o utjecaju prehrane na oralno zdravlje
+Grafikon 9. Rezultati pitanja „Što najviše šteti zubima i uzrokuje karijes (rupe u zubima)?“
+Velik udio ispitanika [85 %] pravilno je identificirao slatkiše i gazirana pića kao kariogene čimbenike. Međutim, zamjetan dio ispitivane populacije pokazao je nesigurnost ili netočna uvjerenja o utjecaju pojedinih namirnica poput voća, povrća, mlijeka i kruha na zdravlje usne šupljine. Ovi rezultati upućuju na selektivno predznanje; djeca su svjesna jasno kariogenih namirnica, ali im nedostaje širi kontekst razumijevanja kariostatskih i kariogenih svojstava hrane.
+6.7. Stavovi prema oralnom zdravlju i samoprocjena
+Grafikon 10. Rezultati pitanja „Volim ići kod zubara.“
+Većina ispitanika [62 %] pokazala je pozitivan stav prema odlasku stomatologu, što indicira pozitivno ozračje i otvorenost za oralnu edukaciju i u stomatološkim ambulantama. Ovaj rezultat posebno je vrijedan jer istraživanja potvrđuju da je prihvaćanje stomatološke skrbi bez straha pozitivno korelirano s boljim terapijskim ishodima i nižim karijesnim indeksom (21).
+Grafikon 11. Rezultati pitanja „Sviđa mi se moj osmijeh.“
+Ispitanici su u visokom udjelu [80 %] izrazili zadovoljstvo vlastitim osmijehom, što predstavlja pozitivan motivacijski čimbenik za buduće higijenske intervencije. Pozitivna samoprocjena i estetska osviještenost mogu biti dobra polazna točka za oblikovanje motivacijskih poruka usmjerenih na očuvanje osmjeha kao primarnog poticaja za higijensku brigu.
+Grafikon 12. Rezultati pitanja „Brine me što će drugi reći ako ne operem zube?“
+Gotovo trećina ispitanika izrazila je zabrinutost zbog percepcije okoline u slučaju lošeg održavanja oralne higijene, dok je 36 % zauzelo neutralan stav, a 34 % se s tvrdnjom ne slaže. Ovaj rezultat ukazuje na prisutnost socijalne motivacije u održavanju oralne higijene te je ovaj aspekt također dobra polazišna točka u daljnjem formiranju poticajnih pozitivnih edukacijskih smjernica i intervencija.
+Grafikon 13. Rezultati pitanja „Pazim da operem svaki zub.“
+Iznimno visok udio ispitanika [88 %] izjavio je da pazi na temeljitost pranja svakog pojedinog zuba, što upućuje na pozitivan stav prema kvaliteti higijenske rutine. Međutim, ovaj podatak potrebno je interpretirati s oprezom zbog potencijalnog utjecaja socijalnog pritiska u kontekstu poželjnog ponašanja za samoprocjenu; stvarna tehnika može se razlikovati od opisane. 
+Grafikon 14. Rezultati pitanja „Mislim da mogu očistiti zube i bez paste za zube.“
+Većina ispitanika [85 %] ne slaže se s tvrdnjom da se zubi mogu adekvatno očistiti bez paste, što pokazuje dobru razinu predznanja o važnosti fluoridirane paste kao temeljnog sredstva prevencije karijesa. Ipak 8 % ispitanika smatra da pasta nije neophodna, što otvara prostor za ciljanu edukaciju o mehanizmima djelovanja fluorida i remineralizaciji cakline. Ovi rezultati potvrđuju da su djeca načelno osviještena o važnosti pravilnih higijenskih alata, no kako razlike u znanju ipak postoje.
+Grafikon 15. Rezultati pitanja „Pranje zubi je dosadno.“
+Više od polovice ispitanika [53 %] aktivno se ne slaže s tvrdnjom da je pranje zuba dosadno, što indicira pozitivan ili neutralan stav prema samoj aktivnosti u većine djece. Ipak, 27 % ispitanika pranje zuba doživljava kao dosadnu aktivnost, što je relevantan podatak jer percipirana monotonija jedan je od ključnih čimbenika koji, prema literaturi, pridonose nedosljednoj higijenskoj rutini. 
+6.8. Interes za digitalne edukacijske alate
+Grafikon 16. Rezultati pitanja „Što bi tebi učinilo pranje zubi zanimljivim?“
+Izrazito velik udio ispitanika [25] kao željenu vrstu edukacijskog alata naveo je interaktivnu aplikaciju s tajmerom za pranje zuba i vodič za pravilan postupak četkanja, te je izrazio interes za podsjetnicima i igrificiranim sadržajima.
+7. Razvoj aplikacije Brushy
+7.1. Uvod u razvoj aplikacije
+Razvoj aplikacije Brushy odvijao se kroz četiri  faze temeljene na podacima iz ankete među djecom školskog uzrasta, čiji su rezultati bili glavna motivacija za dizajnerske i funkcionalne odluke. Na temelju analize prikupljenih podataka, u drugoj je fazi izrađen interaktivni prototip u alatu Figma, koji vizualizira korisničko iskustvo, navigacijski tok i sve planirane funkcionalnosti aplikacije. Treću i četvrtu fazu, koje slijede po završetku evaluacije prototipa, čine tehničko testiranje prototipa na uzorku ciljne populacije i implementacija aplikacije u programskom jeziku Kotlin unutar razvojnog okruženja Android Studio.
+Odabir mobilnih uređaja kao medija za interakciju motiviran je visokom stopom zastupljenosti pametnih telefona u kućanstvima s djecom školskog uzrasta (30), kao i pogodnim značajkama njihova korištenja: dostupnošću u svako doba dana, mogućnošću implementacije podsjetnika u stvarnom vremenu, pohranom podataka o navikama i personalizacijom korisničkog iskustva. Edwards i suradnici su u svom istraživanju 2016. godine (14) istaknuli kako svega 4% svih promatranih zdravstvenih aplikacija u sebi sadrži elemente igrifikacije (engl. gamification), što ukazuje na manjak igrificiranih rješenja u mHealth (mobilno zdravstvo) kontekstu.
+7.2. Analiza ciljne korisničke skupine
+Primarna ciljna skupina aplikacije Brushy su djeca u dobi od 7 do 11 godina, što prema Piagetovoj teoriji kognitivnog razvoja (28) odgovara razvojnoj fazi konkretnih operacija. U ovoj dobi djeca razumiju uzročno-posljedične veze i logički razmišljaju o konkretnim situacijama, ali još uvijek su im potrebni vizualni prikazi prilikom usvajanja novih vještina. Apstraktno i hipotetsko razmišljanje, koje je karakteristično za starije uzraste, u ovoj dobi još nije u potpunosti razvijeno.
+S obzirom na navedene karakteristike, dizajn aplikacije mora zadovoljiti nekoliko ključnih kriterija. Jezik unutar aplikacije treba biti jednostavan i izravan, bez složenih rečenica ili stručnih termina. Naglasak je na ikonama i vizualnim elementima kao mediju komunikacije, a ne na riječima. Vizualni elementi trebaju biti jasni i stvarati emocionalnu povezanost s djetetom. Sučelje aplikacije treba biti intuitivno, s minimalnim brojem koraka potrebnih za izvršavanje radnji, a povratna informacija mora biti trenutačna.
+Sekundarna ciljna skupina su roditelji djece navedene dobi, koji imaju ulogu posrednika u korištenju aplikacije. Roditeljska sučelja stoga su dizajnirana s naglaskom na preglednost analitičkih podataka i kontrolu postavki, pri čemu su zaštićena PIN-om kako bi se spriječilo neovlašteno mijenjanje postavki. Uključenost roditelja prepoznata je u literaturi kao važan čimbenik u dizajnu mobilnih zdravstvenih aplikacija za djecu (42). 
+7.3. Dizajn usmjeren na korisnika
+Razvoj korisničkog sučelja i iskustva aplikacije Brushy slijedio je metodologiju dizajna usmjerenog na korisnika (engl. User-Centered Design, UCD), čije su temeljne principe opisali Norman i Draper (1986.) (43). UCD metodologija podrazumijeva da se sve dizajnerske i funkcionalne odluke temelje na stvarnim potrebama i sposobnostima korisnika, a ne na tehničkim ograničenjima ili dizajnerskim preferencijama.
+U praktičnoj primjeni ovoga pristupa, razvoj aplikacije prolazio je kroz četiri faze: 
+istraživanje korisnika - provedena anketa među djecom ciljne dobi,
+definiranje zahtjeva - analiza rezultata ankete i utvrđivanje ključnih obrazaca ponašanja i motivacijskih čimbenika, 
+izrada prototipa - vizualno i interakcijsko oblikovanje sučelja u alatu Figma,
+testiranje - planirana evaluacija prototipa na uzorku ciljne populacije.
+Alat Figma odabran je kao rješenje za UI/UX (User Interface/User Experience) dizajn koji omogućuje izradu vizualnih prototipa bez pisanja programskog koda, čime se stvara jasna podjela između dizajna i razvoja aplikacije. Takav pristup razvoju aplikacije omogućuje da dizajn prati stvarne potrebe korisnika, ne eventualna tehnička ograničenja koja mogu nastati pri pisanju koda.
+7.4 Analiza postojećih rješenja
+Iako skromno, tržište mHealth aplikacija usmjerenih na dentalnu higijenu nudi nekoliko etabliranih opcija. Već i površan pregled otkriva kako trenutna rješenja nude osnovne funkcionalnosti poput vremenskih brojača za pranje zubi, no propuštaju integrirati druge funkcionalnosti koje mogu doprinijeti poboljšanju dentalne higijene. Za potrebe ovog istraživanja analizirane su tri mHealth aplikacije čija je primarna funkcionalnost održavanje dentalnog zdravlja: Brush DJ, Colgate Magik i Oral-B App. Tablica 1 prikazuje kratak pregled navedenih aplikacija.
+Tablica 1. Usporedba značajki promatranih aplikacija
+Značajka
+Brush DJ
+Colgate Magik
+Oral-B App
+Brushy
+Platforma
+iOS/Android
+iOS/Android
+iOS/Android
+Android
+Brojač     
+Da
+Da
+Da
+Da
+Igrifikacija     
+Minimalna
+Da
+Minimalna
+Da
+Edukativni sadržaj
+Ne
+Ne
+Ne
+Da
+Roditeljski panel
+Ne
+Da
+Da
+Da
+Praćenje navike
+Da
+Da
+Da
+Da
+Pedagoški agent
+Ne
+Ne
+Ne
+Da
+Offline rad
+Da
+Ne
+Ne
+Da
+7.4.1. Brush DJ
+Brush DJ je nagrađivana, besplatna aplikacija za mjerenje vremena pranja zubi koja pušta dvije minute glazbe preuzete s korisničkog uređaja kako bi se potaknulo pranje zuba u preporučenom trajanju (44). Vizualni identitet aplikacije, koji je prikazan slikama 7.1 – 7.3, a temelji se pretežno na tipografiji i minimalnoj ikonografiji bez animiranih likova, ne zadovoljava kriterije dizajna za dječju dobnu skupinu opisane u potpoglavlju 7.2.
+Slika 7.1. Brush DJ brojač
+Slika 7.2. Brush DJ savjeti
+Slika 7.3. Brush DJ video upute
+Aplikacija prati dnevni niz pranja, što predstavlja osnovni element igrifikacije. Interaktivni elementi ograničeni su na brojač i reprodukciju glazbe, bez edukativnog sadržaja prilagođenog djeci. Na platformi Google Play aplikacija bilježi ocjenu 4,3 uz više od 100 000 preuzimanja, a na App Storeu ocjenu 4,6 na temelju 2 300 recenzija (45).
+7.4.2. Colgate Magik
+Colgate Magik aplikacija koristi kameru mobilnog uređaja za implementaciju proširene stvarnosti (AR) u brojač pranja zubi. Funkcionalnosti aplikacije dostupne su isključivo uz korištenje Colgate Magik četkice, što aplikaciju čini beskorisnom za populaciju koja ne posjeduje specifični model četkice. Aplikacija nije dostupna u Republici Hrvatskoj ni u brojnim drugim regijama, zbog čega nije bilo moguće provesti izravno testiranje. Analiza se stoga temelji na javno dostupnim informacijama i novinarskoj recenziji (46). Vizualni identitet aplikacije prikazan je slikama 7.4 – 7.6.
+Slika 7.4. Colgate Magik brojač
+Slika 7.5. Colgate Magik savjeti
+Slika 7.6. Colgate Magik Trgovina
+Igrifikacijski elementi uključuju AR brojač, trgovinu s mogućnošću personalizacije i sustav osvajanja nagrada. Recenzije korisnika ukazuju na tehničke nedostatke AR pristupa: aplikacija ne registrira pokrete u određenim dijelovima vidnog polja kamere, što rezultira izostankom nagrade za pranje zubi unatoč ispravnom izvođenju. Zabilježena je i iznimno visoka potrošnja baterije - do 10% za dvije minute korištenja na uređaju iPhone 7 Plus.
+7.4.3. Oral-B App
+Oral-B aplikacija namijenjena je korisnicima Oral-B SmartSeries pametnih četkica za zube. Četkica bilježi podatke o trajanju pranja, pritisku i pokrivenosti kvadranata koji se prikazuju unutar aplikacije, a neke od funkcionalnosti prikazane su slikama 7.7 – 7.9. Registracijom u aplikaciju korisnik pristaje na prikupljanje zdravstvenih podataka koji se koriste za personalizirano oglašavanje i dijele s partnerskim tvrtkama (47). Privatnost podataka korisnika bila je predmet sudskih postupaka 2021. godine kada je podnesena tužba koja tvrdi da aplikacija prikuplja biometrijske podatke o geometriji lica bez izričitog pristanka korisnika (48). Aplikacija nema eksplicitno definiranu dječju dobnu skupinu.
+Slika 7.7. Oral-B brojač
+Slika 7.8. Oral-B pregled pranja
+Slika 7.9. Oral-B statistika
+Igrifikacijski elementi ograničeni su na praćenje dnevnog niza i prikaz postotka uspješnosti pranja temeljenog na senzorima četkice. Na platformi Google Play aplikacija bilježi više od 5 milijuna preuzimanja uz ocjenu 4,5, a na App Storeu ocjenu 4,8 na temelju 193 000 recenzija (49).
+7.4.4. Interpretacija analize
+Analiza navedenih triju aplikacija otkriva nekoliko učestalih obrazaca. Aplikacije Brush DJ i Oral-B nemaju definiranu ciljnu dobnu skupinu, a njihov su dizajn i sadržaj primarno usmjereni prema odraslim korisnicima. Colgate Magik implementira tehnologiju proširene stvarnosti kao mehanizam igrifikacije namijenjen djeci, no aplikacija je geografski ograničena i uvjetovana kupnjom odgovarajuće četkice za zube, što je čini nedostupnom značajnom dijelu ciljane populacije.
+Nijedna od analiziranih aplikacija ne kombinira edukativni sadržaj prilagođen djeci s funkcionalnim pedagoškim agentom i roditeljskim nadzorom u besplatan proizvod koji nije vezan uz kupnju četkice za zube. Igrifikacijski sustavi u promatranim aplikacijama uglavnom se svode na praćenje niza ili prikaz postotka uspješnosti, bez dodatnog modela koji bi motivirao učestalo ponavljanje ponašanja dovoljno dugo da se navika ustali. Osim manjka igrifikacije, u pitanje se dovodi i privatnost podataka. Navedeni primjeri dodatno naglašavaju važnost pohrane svih podataka isključivo na uređaju korisnika, bez prijenosa trećim stranama, što je princip kojemu svakako treba težiti.
+Brushy se sukladno tome postavlja kao jedina besplatna aplikacija u analiziranom prostoru koja je eksplicitno dizajnirana za dobnu skupinu 7–11 godina, koja integrira pedagoškog agenta s višestrukim emocionalnim stanjima, koja sadrži edukativni sadržaj o utjecaju prehrane na oralno zdravlje (Laboratorij), te čiji je igrifikacijski ekonomski sustav projektiran s ciljem održavanja motivacije dovoljno dugo da se formira trajna navika pranja zubi.
+7.5. Arhitektura i navigacijska struktura aplikacije
+Aplikacija Brushy strukturirana je prema dvostrukom korisničkom modelu koji razdvaja iskustvo djeteta od nadzornog sučelja roditelja. Pri prvom pokretanju aplikacije, od korisnika se zahtijeva odabir uloge (roditelj ili dijete) te se na temelju odabira pristupa daljnjem postavljanju korisničkog profila. U početnoj fazi potrebna je suradnja roditelja kako bi ispunili informacije o djetetu i pristali na uvjete korištenja aplikacije.
+Roditeljski profil, zaštićen četveroznamenkastim PIN-om, pruža pristup analitičkim podacima, prilagodbi podsjetnika i postavkama trajanja pranja zubi. Sučelje aplikacije organizirano je oko pet navigacijskih kategorija dostupnih putem navigacijske trake: Trgovina, Kvizovi, Brojač za pranje zubi, Laboratorij te Roditeljski panel. Nadzorna ploča dostupna je izvan navigacijske trake, jedan korak od glavnog zaslona.
+7.6. Opis funkcionalnosti i dizajna korisničkog sučelja
+7.6.1. Postavljanje profila i uvod u aplikaciju
+Pri prvom pokretanju aplikacije korisnika dočekuje ekran dobrodošlice s pitanjem o ulozi (Slika 7.10.). Odabirom uloge roditelja slijedi ekran za postavljanje četveroznamenkastog roditeljskog PIN-a, te ekran za unos djetetovog imena i godine rođenja (Slika 7.11., Slika 7.12.). Oba podatka koriste se za personalizaciju korisničkog iskustva - ime za oslovljavanje tijekom specifičnih aktivnosti unutar aplikacije, a godina rođenja za prilagodbu edukativnog sadržaja.
+Slika 7.10. Odabir uloge
+Slika 7.11. Postavljanje PIN-a
+Slika 7.12. Dodavanje djeteta
+Pri prvom pokretanju aplikacije, nakon inicijalnog postavljanja, pedagoški agent Brushy (u daljnjem tekstu: Brushy) provodi dijete kroz aplikaciju u šest koraka objašnjavajući sve ključne elemente aplikacije (Slika 7.13.–7.18.). Upute se prikazuju samo jednom, a sastoje se od sljedećih koraka: uvodni pozdrav maskote i najava uputa, objašnjenje Tjednog niza i važnosti svakodnevnog pranja, prikaz Tjednih zadataka i uputa za osvajanje nagrada, uvod u sustav Zubića i Virtualnu Trgovinu, objašnjenje brojača niza (engl. streak counter) u zaglavlju, te završna poruka poticaja. Ovakav prvi kontakt s aplikacijom smanjuje kognitivno opterećenje pri prvom korištenju i osigurava da dijete razumije svrhu svakog elementa prije nego samostalno počne koristiti aplikaciju.
+Slika 7.13. Upoznavanje s      Brushyjem
+Slika 7.14. Pojašnjenje tjednog niza
+Slika 7.15. Prikaz tjednih zadataka
+Slika 7.16. Prikaz sustava Zubića
+Slika 7.17. Prikaz sustava niza
+Slika 7.18. Kraj uputa
+7.6.2. Interaktivni brojač za pranje zubi
+Brojač za pranje zubi je funkcionalno najvažnija komponenta aplikacije Brushy, osmišljena kao odgovor na rezultate ankete prema kojima je interaktivni brojač s uputama bio najpoželjnija opcija za povećanje privlačnosti pranja zubi. Trajanje pranja zubi je početno podešeno na 2 minute, sukladno preporukama ADA (American Dental Association) (50), s mogućnošću izmjene na 3 minute od roditelja putem kontrolnog panela. 
+Sučelje brojača organizirano je oko vizualnog prikaza usne šupljine koja je podijeljena na četiri kvadranta (gornji desni, gornji lijevi, donji desni, donji lijevi). Na početku aktivnosti, zubi su prekriveni plakom i prljavštinom, a kako vrijeme odmiče zubi se čiste kvadrant po kvadrant, što signalizira jasan napredak i osjećaj postignuća. Svaki završeni kvadrant nagrađuje se virtualnom valutom Zubića i animiranom potvrdom, a kružni brojač na dnu zaslona pruža kontinuiranu vizualnu povratnu informaciju. Po uspješnom završetku sesije prikazuje se ekran pohvale s blistavim prikazom čistih zuba i tekstom pohvale (Slika 7.19., Slika 7.20.).
+Ovakav dizajn trenutačne nagrade u skladu je s istraživanjima koja potvrđuju da elementi igrifikacije i trenutačna povratna informacija pomažu zadržati korisnike motiviranima i uključenima u proces. Edwards i suradnici (2016.) u sustavnom pregledu 64 zdravstvene aplikacije utvrdili su da su praćenje ponašanja, nespecifična nagrada i postavljanje ciljeva ključni igrifikacijski mehanizmi (14).
+Slika 7.19. Brojač u tijeku
+Slika 7.20. Kraj pranja
+7.6.3. Edukativni modul o prehrani (Laboratorij)
+Edukativni modul (Laboratorij) o prehrani osmišljen je kao odgovor na nalaz ankete prema kojemu 85% ispitanika ispravno prepoznaje slatkiše i gazirana pića kao uzroke karijesa, ali znatan udio djece pokazuje nesigurnost ili netočna uvjerenja o utjecaju ostalih, manje očiglednih namirnica na oralno zdravlje. Sučelje modula organizirano je oko polja za pretraživanje namirnica, s maskotom Brushy u ulozi doktora u bijeloj kuti kao vizualnim vodičem.
+Rezultat pretraživanja prikazuje Zubi Score koji predstavlja numeričku ocjenu od 0 do 10 s bojom indikatora (zelena = dobro za zube, crvena = štetno), te listu specifičnih svojstava odabrane namirnice. Ocjene namirnica u Laboratoriju dodijeljene su prema karijesnom potencijalu temeljenom na smjernicama ADA za prehranu i oralno zdravlje (51) te nalazima sustavnog pregleda naručenog od WHO-a (World Health Organization) o utjecaju nezdrave prehrane na karijes u djece (26). Namirnice visokoga sadržaja slobodnih šećera ili kiseline ocijenjene su nižim Zubi Scoreom, dok namirnice s karijostatskim svojstvima (npr. sir i voda) dobivaju više ocjene. Brze prečice (čokolada, jabuka, sok) olakšavaju pretraživanje najčešće konzumiranih namirnica. Na dnu zaslona stalno je dostupna kartica „Jeste li znali?“ sa zanimljivim činjenicama o oralnom zdravlju i prehrani koje se nasumično mijenjaju (Slika 7.21., Slika 7.22.).
+Slika 7.21. Laboratorij – pretraživanje namirnica
+Slika 7.22. Rezultat pretrage: jabuka
+7.6.4. Sustav igrifikacije: Zubići, Niz i Tjedni zadaci
+Igrifikacijski sustav aplikacije Brushy projektiran je u skladu s istraživanjima koja potvrđuju učinkovitost mehanizama igre u promicanju zdravstvenih navika kod djece. Bas-Sarmiento i suradnici (2025.) ističu da su obilježja evaluacije igre, izazova i jasnih ciljeva prisutna u svim analiziranim uspješnim igrificiranim zdravstvenim intervencijama za pedijatrijsku populaciju (15).
+Centralna valuta sustava su Zubići - virtualni novčići u obliku zuba koji se zarađuju pranjem zubi, rješavanjem kvizova i završavanjem tjednih zadataka, a troše u virtualnoj Trgovini na kozmetičke nadogradnje Brushyja. Sustav praćenja kontinuiteta navike implementiran je kroz Tjedni niz (engl. streak) ostvaren vizualnim prikazom sedam dana u tjednu s pokazateljima uspjeha. U slučaju prekida niza, sučelje prikazuje tužnog Brushyja uz opciju „Popravi niz“, koja za 200 Zubića omogućuje nastavak niza. Uloga tog mehanizma je smanjenje osjećaja gubitka i poticanje na nastavak korištenja aplikacije. Tjedni zadaci primjenjuju princip vremenski ograničenih ciljeva s definiranom nagradom (Slika 7.23., Slika 7.24., Slika 7.25.).
+Slika 7.23. Kontrolna ploča
+Slika 7.24. „Niz je pukao!“
+Slika 7.25. „Blistavo!“
+Unatoč navedenim prednostima, dio literature dovodi u pitanje dugoročnu učinkovitost igrifikacijskih rješenja. Lister i suradnici (2014.) upozoravaju da se početni entuzijazam korisnika često ne zadržava dugoročno jer motivacija može opasti čim početno uzbuđenje splasne - tzv. novelty effect (52). Kako bi se taj rizik smanjio, Brushy implementira sustav bonusa koji se ostvaruju tjednim nizom i predmetima različitih rijetkosti u Trgovini koji zahtijevaju tjedne do mjesece učestalog korištenja, čime se osigurava dovoljan vremenski period za usvajanje navike. Pored toga, vremenski ograničeni Tjedni zadaci osiguravaju da korisnik uvijek ima novi kratkoročni cilj, čime se suprotstavlja monotoniji koja je čest uzrok opadanja motivacije.
+7.6.5. Kvizovi i edukativni sadržaj
+Kvizovi su organizirani u povezana poglavlja (primjerice, Poglavlje 1: Napad Šećerne Vile) sa stablastom strukturom razina, koja se pokazala kao dobro rješenje u brojnim aplikacijama koje u sebi sadrže igrifikacijske elemente (npr. Duolingo). Svako poglavlje kviza sastoji se od kratkih pitanja s ponuđenim vizualnim odgovorima. Točan odgovor donosi zelenu pozadinu kartice, animaciju i nagradu u Zubićima (+5 po pitanju, +10 bonus za savršen rezultat), dok netočan odgovor prikazuje crvenu ploču s objašnjenjem. Format vizualnih odgovora minimizira potrebu za čitanjem, čime postaje pristupačan i djeci s nižom razinom čitalačke pismenosti, u skladu s principima teorije kognitivnog opterećenja (53) (Slika 7.26.-7.31.).
+Slika 7.26. Karta razina
+Slika 7.27. Pretpregled kviza
+Slika 7.28. Pitanje kviza
+Slika 7.29. Točan odgovor
+Slika 7.30. Netočan odgovor
+Slika 7.31. Završetak kviza
+7.6.6. Brushy i sustav napredovanja
+Pedagoški agent jedna je od ključnih komponenti aplikacije Brushy jer predstavlja virtualnog partnera koji doprinosi korisničkom iskustvu aplikacije putem vođenih uputa, podsjetnika i mogućnosti personalizacije. Evolucija Brushyja odvija se automatski dolaskom na novu razinu, čime se postiže opipljivi osjećaj napretka koji potiče na daljnji razvoj kako bi se otključale ostale evolucije.
+Sustav se sastoji od osam razina napredovanja koje vizualiziraju transformaciju maskote Brushy (Slika 7.32.–7.39.).
+Slika 7.32. Razina 1
+Slika 7.33. Razina 2
+Slika 7.34. Razina 3
+Slika 7.35. Razina 4
+Slika 7.36. Razina 5
+Slika 7.37. Razina 6
+Slika 7.38. Razina 7
+Slika 7.39. Razina 8
+Uz automatsku evoluciju, djeca mogu dodatno personalizirati Brushyja putem predmeta dostupnih u Trgovini, što povećava osjećaj vlasništva nad Brushyjem i potiče na dugoročni angažman.
+7.6.7. Virtualna Trgovina i ekonomija Zubića
+Virtualna Trgovina (engl. Store) centralno je mjesto razmjene virtualne valute Zubića za nadogradnje Brushyja. Zaslon Trgovine organiziran je po kategorijama (Efekti, Pojasevi, Krune, Plaštevi i Četkice), pri čemu se unutar svake kategorije predmeti pregledavaju vodoravnim klizanjem po zaslonu (engl. scroll). Odabirom predmeta otvara se pretpregled kartica koja prikazuje maskotu Brushy s opremljenim predmetom, naziv predmeta i gumb za kupnju s cijenom u Zubićima - čime dijete može vizualno procijeniti predmet na Brushyju prije nego što potroši zarađene Zubiće (Slika 7.40., Slika 7.41.).
+Slika 7.40. Trgovina – kategorije s predmetima
+Slika 7.41. Pretpregled odabranog predmeta
+Svi dostupni predmeti raspoređeni su u četiri razine rijetkosti (engl. rarity) koje se vizualno razlikuju bojom obruba kartice i određuju cijenu. Tablica 2 prikazuje strukturu razina rijetkosti s cijenama i procijenjenim vremenom štednje za prosječnog korisnika koji dosljedno koristi aplikaciju.
+Tablica 2. Razine rijetkosti predmeta u Virtualnoj Trgovini
+Rijetkost
+Boja obruba
+Cijena
+Čekanje (dnevni korisnik)
+Common
+Siva
+500 Zubića
+~2 dana
+Rare
+Plava
+1.500 Zubića
+~6 dana
+Epic
+Ljubičasta
+4.000 Zubića
+~17 dana (~2.5 tjedna)
+Legendary
+Zlatna
+10.000 Zubića
+~42 dana (~6 tjedana)
+Ekonomski sustav Zubića projektiran je s ciljem motiviranja korisnika, na način da postoje dovoljno brze nagrade za kratkoročni angažman i dovoljno dugi ciljevi za dugoročno zadržavanje korisnika. Tablica 3 prikazuje sve izvore zarade Zubića s procijenjenim dnevnim prihodima.
+Tablica 3. Izvori zarade Zubića i procijenjeni dnevni prihodi
+Aktivnost
+Zubića
+Učestalost
+Dnevno (prosjek)
+Jutarnje pranje (4 × 25)
+100
+1× dnevno
+100
+Večernje pranje (4 × 25)
+100
+1× dnevno
+100
+Kviz (5 pitanja × 5 + bonus 10)
+35
+~svaka 2 dana
+~17
+Tjedni zadaci
+~120 tjedno
+3 zadatka/tjedan
+~17
+Bonus za ostvareni niz (dan 7)
++25
+1× tjedno
+~4
+Ukupno (prosjek)
+~238 / dan
+Uz dnevnu zaradu od prosječno ~238 Zubića, dijete koje redovito pere zube može si priuštiti Common predmet za dva dana aktivnog korištenja, dok Legendary predmeti zahtijevaju oko šest tjedana učestalog korištenja. Istraživanja formiranja navika pokazuju da prosječno treba oko 66 dana svakodnevnog ponavljanja ponašanja kako bi ono postalo automatsko, uz značajni raspon od 18 do 254 dana koji ovisi o pojedincu (29). Iako se navedeno istraživanje temeljilo na odrasloj populaciji, vremenski okvir od 66 dana uzet je kao referentna točka za dizajn ekonomije Zubića i dugoročno zadržavanje mlađih korisnika. Ekonomija Zubića projektirana je u skladu s tom spoznajom - Legendary predmeti koji zahtijevaju oko 42 dana štednje premašuju minimalni prag potreban da se navika ustali. Bonusi za ostvareni niz dodatno nagrađuju učestalost na način da korisnik koji ne propusti nijedan dan u tjednu prima +25 Zubića na dan 7, +50 na dan 14 i +100 na dan 30. Tablica 4 prikazuje cjelovitu ponudu Trgovine po kategorijama i razinama rijetkosti.
+Tablica 4. Ponuda Virtualne Trgovine
+Kategorija
+Common (500)
+Rare (1.500)
+Epic (4.000)
+Legendary (10.000)
+Efekti
+Iskrice
+Ledeni prah
+Vatreni prsten
+Rainbow aura
+Pojasevi
+Brončani
+Srebrni
+Zlatni
+Dijamantni
+Krune
+Cvijeće
+Klasična kruna
+Ledena kruna
+Dijamantna kruna
+Plašt
+Plavi, Zeleni
+Zvjezdani
+Vatreni
+Galaktički
+Četkica
+Električna
+Ledena
+Vatrena
+Rainbow
+7.6.8. Roditeljski nadzorni panel i sigurnost podataka
+Roditeljski panel aplikacije Brushy zaštićen je četveroznamenkastim PIN-om i sadrži tri ključna elementa: analitiku, kontrole i sigurnosne postavke. Analitika omogućuje pregled kalendara pranja zubi za tekući mjesec. Kalendar je semantički označen: zeleni obrub označava da su zubi oprani barem dva puta na dan, žuti označava jedno pranje, a crveni ukazuje na to da je dan preskočen. Uz kalendar, prisutna je i opcija „Popravi niz“, kojom roditelji mogu odobriti preskočen dan (i na taj način izbjeći gubitak niza) u slučaju izvanrednih okolnosti.
+Unutar postavki je moguće prilagoditi trajanje pranja zubi (2 ili 3 minute) te vremena jutarnjeg i večernjeg podsjetnika. Odjeljak sigurnosti i privatnosti podataka uključuje opciju brisanja svih pohranjenih podataka, što je u skladu s načelima Opće uredbe o zaštiti podataka (GDPR) (54) i posebno važno s obzirom na to da su ciljna korisnička skupina maloljetnici (Slika 7.42., Slika 7.43.).
+Slika 7.42. Zaslon za unos PIN-a
+Slika 7.43. Roditeljski panel
+7.7. Vizualni identitet i principi dizajna
+Vizualni identitet aplikacije temelji se na dizajnerskim odlukama koje su motivirane karakteristikama i preferencijama ciljne korisničke skupine.
+Paleta boja - prevladavaju plave nijanse koje asociraju na svježinu, čistoću i vodu, dok su zlatno-žuti naglasci rezervirani za sve elemente nagrađivanja i postignuća. Bijela boja koristi se kao pozadinska boja, dok zelena i crvena imaju semantičku ulogu (uspjeh / pogreška) i ne koriste se izvan tog konteksta.
+Tipografija je zaobljena, s visokim kontrastom i dovoljnom veličinom slova koja osigurava čitljivost na mobilnim uređajima bez dodatnog napora korisnika. Zaobljenost elemenata sučelja - kartica, gumba i navigacijskih ikona - odabrana je sukladno načelima dizajna za djecu koja naglašavaju izbjegavanje oštrih uglova.
+Ikonografija korištena u aplikaciji potječe iz dvaju izvora. Dio ikona preuzet je s platforme Flaticon (www.flaticon.com) pod besplatnom licencom koja zahtijeva atribuciju; autori korištenih ikona su: Freepik, Pixel Perfect, Juicy_fish, Iconixar, Ariefstudio, Nsit, edt.im, max.icons, Roundicons, Ina Mella, inkubators, Vitaly Gorbachev i Muhammed Usman. Određene ikone i vizuali, uključujući maskotu Brushy, generirani su pomoću generativne umjetne inteligencije, konkretno, Googleovog modela Gemini 3.1 Flash Image (55).
+Brushy funkcionira kao pedagoški agent – integriran je u obrazovno okruženje radi usmjeravanja korisnika i podizanja motivacije. Schroeder i suradnici (2024.) proveli su pregled sustavnih pregleda (engl. umbrella review) koji je obuhvatio 17 sustavnih pregleda i meta-analiza te utvrdili da pedagoški agenti imaju mjerljive pozitivne učinke na ishode učenja i motivacijske varijable (56). Meta-analiza K-12 populacije pokazala je da pedagoški agenti poboljšavaju učenje i motivaciju (57).  Brushy se pojavljuje u više emocionalnih stanja: sretan (uspjeh), tužan (prekinut niz), uzbuđen (nagrade), ohrabrujući (kvizovi) i u ulozi doktora (laboratorij).
+Ipak, dio literature dovodi u pitanje učinkovitost pedagoških agenata. Iako su Lester i suradnici (1997.) uveli persona effect kao izrazito pozitivan faktor (58), drugi istraživači, oslanjajući se na opaske Richarda E. Clarka, upozoravaju da izričito vizualni format ne garantira dugoročno učenje (59). Taj rizik ublažen je integracijom pedagoškog agenta u funkcionalne dijelove aplikacije: Brushy u ulozi doktora aktivno vodi korisnika kroz Laboratorij, u kvizovima reagira na točne i netočne odgovore, a tužna ekspresija pri prekinutom nizu nosi neposrednu emocionalnu poruku. Ovakva funkcionalna, a ne isključivo dekorativna uloga maskote usklađena je s preporukom Schroeder i suradnika da pedagoški agenti moraju imati aktivnu ulogu kako bi ostvarili mjerljiv učinak (56).
+7.8. Ograničenja prototipa i plan daljnjeg razvoja
+Ishod druge faze istraživanja je interaktivni prototip razvijen u alatu Figma koji vizualizira korisničko iskustvo, navigacijski tok i sve identificirane funkcionalnosti aplikacije. Prototip omogućuje simulaciju stvarnog korisničkog iskustva bez implementirane programske logike ili pozadinske infrastrukture.
+Ograničenja prototipa u odnosu na finalnu aplikaciju uključuju: 
+podaci su statični, unaprijed definirani, bez dinamičkih promjena 
+nedostatak baze podataka - napredak korisnika ne pohranjuje se između sesija 
+nefunkcionalnost podsjetnika – potisne (engl. push) obavijesti nisu implementirane
+nedostatak edukativnih sadržaja - prikazani primjeri ilustriraju koncept, a ne čine cjelovitu ponudu. Potrebno je provesti dodatna istraživanja koja bi utvrdila koji je sadržaj pogodan za kvizove te je potrebno generirati veliki broj kvizova i sadržaja unutar aplikacije.
+Plan daljnjeg tehničkog razvoja uključuje razvoj aplikacije u programskom jeziku Kotlin unutar razvojnog okruženja Android Studio, te pažljivo oblikovanje baze podataka kako bi se postigla maksimalna sigurnost i privatnost podataka korisnika. Osim tehničkih ograničenja prototipa, valja uzeti u obzir i šira istraživačka ograničenja: Edwards i suradnici (2016.) ističu kritičan nedostatak evaluacije igrificiranih aplikacija kroz randomizirana kontrolirana ispitivanja (RCT), što znači da trenutno ne postoje čvrsti klinički dokazi o dugoročnoj učinkovitosti ovakvog pristupa (14). Upravo taj nedostatak informacija predstavlja i najvažniji smjer budućeg istraživanja primjene aplikacije Brushy na stvarnoj korisničkoj populaciji - tek kontroliranim ispitivanjem moći će se utvrditi u kojoj mjeri igrificirani pristup oralnoj higijeni rezultira mjerljivim i trajnim promjenama ponašanja kod djece.
+8. Programska arhitektura aplikacije Brushy
+Poglavlje 7 opisalo je funkcionalnosti i korisničko sučelje prototipa razvijenog u alatu Figma, a potpoglavlje 7.8 najavilo je implementaciju aplikacije u programskom jeziku Kotlin unutar razvojnog okruženja Android Studio kao sljedeću fazu razvoja. Prije pisanja programskog koda potrebno je odrediti kako će opisane funkcionalnosti biti raspoređene po klasama i kakvi će odnosi među njima postojati. Ovo poglavlje stoga daje pregled planirane programske arhitekture aplikacije Brushy na razini oblikovnih obrazaca, bez ulaska u pojedinosti programske izvedbe.
+8.1. Oblikovni obrasci i kriteriji odabira
+Oblikovni obrazac (engl. design pattern) općenito je i ponovljivo rješenje za uobičajene probleme objektno orijentiranog dizajna. Obrasci nisu isječci programskog koda, nego nacrti koji određuju klase i objekte, njihove odnose i veze te raspodjelu odgovornosti, a prilagođavaju se konkretnim potrebama i specifičnim situacijama (60). Svaki se obrazac opisuje imenom, problemom koji rješava, motivacijom za odabir upravo tog rješenja, strukturom klasa koje čine rješenje, posljedicama primjene i odnosom prema drugim obrascima (60). Prema namjeni dijele se na obrasce stvaranja, obrasce strukture i obrasce ponašanja (60).
+Prednosti primjene obrazaca su provjereno i učinkovito rješenje za dani problem, manja vjerojatnost uvođenja pogrešaka i uvođenje zajedničkog jezika među razvojnim inženjerima. S druge strane, obrasci ne dovode do izravne ponovne uporabe koda, varljivo su jednostavni, a lako može doći do zasićenja i pretjerivanja s obrascima, pri čemu njihova doslovna primjena predstavlja dogmatski pristup (60).
+Upravo zbog te opasnosti od pretjerivanja, obrasci opisani u ovom poglavlju odabrani su prema trima kriterijima. Prvi je da u promatranoj funkcionalnosti postoji stvaran problem raspodjele odgovornosti, a ne tek prilika za primjenu obrasca. Drugi je da mjesto primjene odgovara dijelu sustava za koji se očekuje da će se mijenjati ili proširivati. Treći je da korist od obrasca nadmašuje njegovu cijenu, koja se u pravilu očituje u povećanju broja klasa. Funkcionalnosti za koje nijedan obrazac nije zadovoljio sva tri kriterija bit će implementirane izravno, a obrasci koji su razmotreni, ali odbačeni, navedeni su u potpoglavlju 8.8.
+Arhitektura aplikacije zamišljena je kao trosloj: prezentacijski sloj čine zasloni opisani u potpoglavlju 7.6, domenski sloj obuhvaća pravila igrifikacije, kvizova, napredovanja maskote i roditeljskog nadzora, a sloj pohrane brine se za trajno pohranjivanje podataka. Budući da se svi podaci, sukladno zaključcima iz potpoglavlja 7.4.4 i 7.6.8, pohranjuju isključivo na uređaju korisnika i ne prenose trećim stranama, sloj pohrane je jednostavan i ne zahtijeva posebne obrasce. Obrasci opisani u potpoglavljima 8.2 – 8.7 primjenjuju se stoga u domenskom sloju, koji je ujedno i dio sustava s najviše međusobnih ovisnosti.
+8.2. Propagacija događaja igrifikacijskog sustava
+Jedna korisnička radnja u aplikaciji Brushy gotovo nikad ne mijenja samo jedno stanje. Dovršena sesija pranja zubi opisana u potpoglavlju 7.6.2 istodobno uvećava stanje Zubića, produljuje tjedni niz, pomiče napredak tjednih zadataka, može podignuti razinu maskote i upisuje se u kalendar roditeljske analitike. Isti se skup posljedica, u drukčijim kombinacijama, javlja i po završetku kviza te pri kupnji u Virtualnoj Trgovini. Kad bi zaslon brojača izravno pozivao svaku od tih komponenti, morao bi poznavati cijeli igrifikacijski sustav, a svako naknadno proširenje, primjerice nova vrsta statistike u roditeljskom panelu, zahtijevalo bi izmjenu koda brojača, kvizova i Trgovine.
+Navedeni problem rješava Promatrač, obrazac ponašanja koji definira odnos jedan naprema više, u kojem svi objekti ovisni o nekom objektu bivaju obaviješteni kada se njegovo stanje izmijeni (61). Sudionici obrasca su subjekt, koji zna sve o svojim promatračima i pruža sučelje za njihovu prijavu i odjavu; konkretan subjekt, koji pamti stanje zanimljivo promatračima i šalje obavijest kada se to stanje promijeni; promatrač, koji definira sučelje za obavještavanje; te konkretan promatrač, koji to sučelje implementira i tako održava vlastito stanje konzistentnim sa subjektovim (61). U aplikaciji Brushy ulogu konkretnog subjekta ima evidencija dovršenih aktivnosti, dok su konkretni promatrači novčanik Zubića, tjedni niz, evidencija tjednih zadataka, napredovanje maskote i roditeljska analitika (Slika 8.1.).
+Slika 8.1. Struktura obrasca Promatrač u igrifikacijskom sustavu aplikacije Brushy
+Obrazac se preporučuje kada promjene stanja jednog objekta mogu zahtijevati promjene u drugim objektima, ali te ovisnosti nisu poznate prije izvođenja ili se dinamički mijenjaju, kao i kada neki objekti trebaju promatrati druge samo određeno vremensko razdoblje (61). Oba uvjeta vrijede za Brushy: roditeljska analitika prijavljuje se kao promatrač samo dok je nadzorni panel otvoren, čime se izbjegava zadržavanje viseće reference (61). Alternativa u kojoj bi izvor događaja izravno pozivao svaku komponentu bila bi jednostavnija za pisanje, ali bi svaku novu funkcionalnost vezala uz izmjenu postojećeg koda. Primjenom obrasca subjekt i promatrači mijenjaju se neovisno, subjekt ne poznaje konkretne promatrače, moguće ih je prijaviti i odjaviti tijekom izvođenja, a obavijest se odašilje svima odjednom (61). Cijena obrasca je to što promatrači primaju obavijesti proizvoljnim redoslijedom (61), pa se ovisnosti koje traže određeni redoslijed – primjerice pripisivanje bonusa za ostvareni niz u novčanik – moraju razriješiti unutar samog subjekta, a ne oslanjanjem na redoslijed obavještavanja.
+8.3. Jedinstveni tijek aktivnosti koje donose Zubiće
+Zubići se, prema Tablici 3, zarađuju na tri načina: pranjem zubi, rješavanjem kvizova i dovršavanjem tjednih zadataka. Iako se te aktivnosti korisniku prikazuju vrlo različito, sve tri slijede isti slijed koraka: provjeru je li aktivnost u danom trenutku uopće dopuštena, primjerice je li jutarnje pranje već evidentirano; izvođenje same aktivnosti; vrednovanje uspješnosti; izračun nagrade; te bilježenje ishoda i objavu događaja opisanu u prethodnom potpoglavlju. Razlikuju se samo dva koraka: način izvođenja i pravilo izračuna nagrade. Kad bi svaka aktivnost samostalno provodila cijeli slijed, isti bi se kod ponavljao tri puta, a propust jednog koraka u jednoj od njih, poput izostanka objave događaja, očitovao bi se kao teško uočljiva nekonzistentnost sustava.
+Obrazac Metoda predložak određuje kostur algoritma neke radnje, ali tako da se dio koraka prepusti podklasama, čime se uklanjaju i duplicirani kod i odabir implementacije opsežnim uvjetima (62). Sudionici su apstraktna klasa, koja implementira predložak metode i time definira kostur algoritma te propisuje apstrakcije osnovnih operacija, i konkretna klasa, koja provodi korake specifične za sebe (62). U aplikaciji Brushy apstraktnu klasu čini nagradiva aktivnost čija je metoda predloška zaštićena od prepisivanja, a konkretne klase su sesija pranja zubi, sesija kviza i tjedni zadatak (Slika 8.2.).
+Slika 8.2. Struktura obrasca Metoda predložak za aktivnosti koje donose Zubiće
+Obrazac se koristi kada postoji nekoliko klasa koje rade sličnu stvar uz male međusobne razlike te kada podklase moraju moći izmijeniti dio osnovnog algoritma bez izmjene njegove strukture (62), što točno opisuje odnos triju aktivnosti u Brushyju. Prirodna je alternativa Strategija, koja isti cilj postiže kompozicijom umjesto nasljeđivanjem (62). Ovdje je odabrano nasljeđivanje jer se ne želi omogućiti zamjena slijeda koraka tijekom izvođenja, nego upravo suprotno, osigurati da slijed ostane nepromjenjiv i jednak za sve tri aktivnosti, budući da o njemu ovisi ispravnost cjelokupne ekonomije Zubića opisane u potpoglavlju 7.6.7. Obrazac smanjuje dupliciranje koda i razdvaja algoritam u manje korake zaštićene od promjena, ali osnovni algoritam istodobno nameće ograničenje podklasama, a s porastom broja koraka održavanje postaje teže (62); zato je slijed namjerno sveden na pet koraka.
+8.4. Hijerarhijska struktura kvizova
+Edukativni sadržaj opisan u potpoglavlju 7.6.5 organiziran je u poglavlja sa stablastom strukturom razina, pri čemu svaka razina sadrži niz pitanja. Karta razina, pretpregled kviza i roditeljska analitika moraju za bilo koji čvor te strukture moći prikazati postotak dovršenosti i ukupan broj osvojenih Zubića, neovisno o tome je li riječ o pojedinom pitanju, o razini ili o cijelom poglavlju. Kad bi pitanja, razine i poglavlja bili modelirani kao međusobno nepovezane klase, svaki bi klijent prije obrade morao ispitivati tip elementa, a upiti o tipu prije obrade izvor su ozbiljnih problema u održavanju (63).
+Obrazac Kompozit omogućuje slaganje objekata u strukture nalik stablu i dopušta klijentima da se prema kompoziciji odnose kao prema pojedinačnim objektima (63). Sudionici su komponenta, koja deklarira sučelje za objekte u kompoziciji i sučelje za pristup djeci; list, koji predstavlja objekt bez vlastite djece; i kompozit, koji pohranjuje djecu i implementira operacije vezane uz njih (63). U aplikaciji Brushy komponenta je element kviza sa svega dvjema upitnim operacijama – napretkom i zbrojem Zubića – list je pitanje, a kompoziti su razina i poglavlje kviza (Slika 8.3.). Kompozit delegira posao svojoj djeci, spaja rezultate obrade i vraća ih pozivatelju, dok klijent sve elemente rabi isključivo kroz sučelje komponente (63).
+Slika 8.3. Struktura obrasca Kompozit u organizaciji edukativnog sadržaja
+Uvjeti za primjenu obrasca, postojanje strukture nalik stablu i potreba da klijent ima uniformno ponašanje i prema složenim i prema jednostavnim objektima (63),  u ovom su slučaju ispunjeni u cijelosti. Dodatna je prednost što obrazac olakšava dodavanje novih tipova komponenti, što je osobito važno s obzirom na to da je proširenje broja kvizova i edukativnih sadržaja u potpoglavlju 7.8 navedeno kao jedno od glavnih ograničenja prototipa. Poznato je ograničenje obrasca da je ponekad teško definirati zajedničko sučelje za klase čija se funkcionalnost previše razlikuje (63); taj je rizik ovdje smanjen namjernim svođenjem sučelja na najmanji zajednički skup operacija, dok se prikaz pojedine vrste elementa prepušta prezentacijskom sloju. Budući da se razine otključavaju redom, redoslijed obilaska djece (63) definiran je kao dio ugovora komponente.
+8.5. Prikaz i personalizacija maskote Brushy
+Izgled maskote nastaje spajanjem dvaju neovisnih izvora. Prvi je automatska evolucija kroz osam razina opisana u potpoglavlju 7.6.6, a drugi su kozmetički predmeti iz pet kategorija Virtualne Trgovine: efekti, pojasevi, krune, plaštevi i četkice (Tablica 4). Predmeti se opremaju i skidaju tijekom izvođenja i međusobno se kombiniraju, pa broj mogućih izgleda maskote daleko premašuje broj razina i kategorija. Modeliranje svake kombinacije zasebnom klasom očito nije provedivo, a nasljeđivanje ovdje ne pomaže jer se odnosi na cijelu klasu, a ne na pojedinačni objekt tijekom izvođenja (63).
+Obrazac Dekorater omogućuje dinamičko dodavanje novog ponašanja ili odgovornosti postojećim objektima tako što se oni dodaju u omotače koji to ponašanje sadrže (63). Sudionici su komponenta, koja definira sučelje objekata kojima je moguće dodati odgovornosti; konkretna komponenta, kojoj se odgovornost dodaje; dekorater, koji ima referencu na objekt komponente i sučelje jednako njezinu; te konkretan dekorater, koji u komponentu dodaje odgovornost (63). U aplikaciji Brushy komponenta je prikaz maskote, konkretna komponenta je osnovni Brushy na trenutnoj razini evolucije, a konkretni dekorateri su kruna, plašt, pojas, efekt i četkica (Slika 8.4.).
+Većina slotova opreme u početku je prazna, a prazan slot ne smije prekinuti lanac omotača. Umjesto null reference stoga se koristi obrazac Null objekt, u kojem izostanak objekta predstavlja implementacija koja poštuje sučelje, ali ne radi ništa (64). Prazan ukras prosljeđuje zahtjev za iscrtavanjem bez izmjene prikaza, čime se izbjegavaju stalne provjere za null koje su nezgrapne i opterećuju kod (64). Cijena je uvođenje još jedne klase (64), što je u odnosu na provjere raspršene kroz cijeli lanac prihvatljivo.
+Slika 8.4. Struktura obrazaca Dekorater i Null objekt u prikazu maskote Brushy
+Obrazac se primjenjuje kada je ponašanje potrebno dodati dinamički, bez narušavanja klijentskog koda, i kada su potrebne kombinacije ponašanja koje je moguće i ukloniti (63). Upravo to opisuje pretpregled predmeta u Trgovini iz potpoglavlja 7.6.7, u kojem dijete vidi maskotu s odabranim predmetom prije nego što potroši zarađene Zubiće: pretpregled je privremeno dodan dekorater koji se odustajanjem od kupnje jednostavno uklanja, bez ikakve promjene stanja same maskote. Alternativa bi bila jedinstvena klasa maskote s poljem za svaku kategoriju opreme i uvjetnim iscrtavanjem, no takvo bi rješenje pri svakom dodavanju nove kategorije predmeta zahtijevalo izmjenu same klase maskote.
+8.6. Kontrola pristupa roditeljskom nadzornom panelu
+Roditeljski panel opisan u potpoglavlju 7.6.8 objedinjuje radnje bitno različitih posljedica: izmjenu trajanja pranja zubi, podešavanje vremena podsjetnika, odobravanje preskočenog dana, pregled mjesečne analitike i brisanje svih pohranjenih podataka. Pristup panelu zaštićen je četveroznamenkastim PIN-om. Kad bi svaki zaslon sam provjeravao PIN prije poziva odgovarajuće radnje, provjera bi bila raspršena po prezentacijskom sloju i propust na jednome mjestu otvorio bi cijeli panel. Alternativno smještanje provjere u klasu koja obavlja izmjene učinilo bi tu klasu odgovornom i za izmjene i za autorizaciju, čime bi se narušilo načelo jedinstvene odgovornosti.
+Obrazac Proxy uvodi nadomjestak koji služi za kontrolu pristupa drugom objektu (65). Sudionici su subjekt, koji definira zajedničko sučelje za stvarni subjekt i proxy; stvarni subjekt, koji predstavlja objekt kojemu se pristupa; te proxy, koji drži referencu na stvarni subjekt, prema van pruža jednako sučelje pa ga može zamijeniti, i kontrolira pristup njemu (65). U aplikaciji Brushy subjekt je sučelje roditeljskih postavki, stvarni subjekt njihova je izvedba nad lokalnom pohranom, a proxy je zaštićeni pristup koji prije svakog delegiranja provjerava je li trenutna sesija autorizirana unosom PIN-a (Slika 8.5.).
+Slika 8.5. Struktura obrasca Proxy u pristupu roditeljskom nadzornom panelu
+Među razlozima za primjenu obrasca izrijekom se navode kontrola pristupa, bilježenje zahtjeva prema nekoj usluzi i lijena inicijalizacija, primjerice učitavanje podataka iz trajne pohrane (65). Sva su tri razloga ovdje korisna: brisanje svih podataka, kao nepovratna radnja nad podacima maloljetnika koju nalaže usklađenost s Općom uredbom o zaštiti podataka (54), bilježi se u istome sloju u kojem se i autorizira, dok se mjesečni kalendar analitike učitava tek pri prvom pristupu. Obrazac Dekorater ima gotovo istovjetnu strukturu, ali drukčiji cilj: dekorater dodaje odgovornost objektu, dok proxy kontrolira subjekt (65). Fasada bi također mogla poslužiti kao pristupna točka podsustavu, no ona mijenja sučelje (65), a ovdje je poželjno da sučelje ostane nepromijenjeno kako bi zamjena stvarnog subjekta zaštićenim bila potpuno prozirna za prezentacijski sloj.
+8.7. Pohrana i obnova stanja tjednog niza
+Tjedni niz iz potpoglavlja 7.6.4 nositelj je najvećeg dijela motivacije za svakodnevno korištenje aplikacije, pa je i njegovo stanje najosjetljivije. Aplikacija predviđa dva mehanizma povrata prekinutog niza: opciju „Popravi niz“, koja dijete stoji 200 Zubića, i roditeljsko odobrenje preskočenog dana iz nadzornog panela. Oba zahtijevaju vraćanje niza na stanje neposredno prije prekida, što uključuje duljinu niza, evidenciju pojedinačnih dana u tjednu i već ostvarene bonuse. To se stanje ne može pouzdano naknadno preračunati jer bonusi ovise o povijesti korištenja, a otvaranje atributa niza javnim metodama za postavljanje vrijednosti narušilo bi njegovu enkapsulaciju.
+Obrazac Memento omogućuje da se stanje objekta zabilježi i pohrani izvan njega, bez narušavanja enkapsulacije, te da mu se to stanje kasnije vrati (66). Sudionici su izvornik, koji stvara memento sa slikom svojega trenutnog unutarnjeg stanja i koristi ga da bi vratio to stanje; memento, koji pohranjuje unutarnje stanje izvornika; te skrbnik, zadužen za čuvanje mementa, koji s njim nikada ne radi niti čita njegov sadržaj (66). U aplikaciji Brushy izvornik je tjedni niz, memento je nepromjenjiva snimka njegova stanja čiji se atributi postavljaju isključivo kroz konstruktor, a skrbnik je usluga popravka niza koja zna kada zatražiti novu snimku, na kraju svakog uspješno dovršenog dana, i kada je iskoristiti za vraćanje stanja (Slika 8.6.) (66).
+Slika 8.6. Struktura obrasca Memento u mehanizmu popravka tjednog niza
+Uvjeti za primjenu obrasca, potreba da se zabilježi slika objekta i da mu se stanje vrati na stanje slike te činjenica da izravan pristup stanju narušava enkapsulaciju (66), ovdje su ispunjeni. Kao jednostavnija alternativa u određenim situacijama navodi se Prototip (66), no kopiranje cjelokupnog objekta niza obuhvatilo bi i podatke koje nije poželjno vraćati unatrag, poput ukupnog broja dovršenih sesija koji ulazi u roditeljsku analitiku, pa je snimka ograničenog opsega prikladnije rješenje. Time je i odgovornost jasno podijeljena: niz zna kako se vratiti u prethodno stanje, ali ne zna kada; usluga popravka zna kada, ali ne poznaje sadržaj snimke.
+8.8. Razmotreni, a neprimijenjeni obrasci
+Kako bi odabir obrazaca bio u cijelosti razvidan, u nastavku se navode obrasci koji su tijekom oblikovanja arhitekture razmotreni, ali nisu primijenjeni jer nisu zadovoljili sva tri kriterija navedena u potpoglavlju 8.1.
+Singleton bi mogao osigurati postojanje samo jedne instance lokalne pohrane, no on narušava načelo jedinstvene odgovornosti, može skrivati loš dizajn i zahtjevan je kod testiranja (60). Budući da se jedinstvenost te instance može osigurati načinom na koji se ovisnosti sastavljaju pri pokretanju aplikacije, obrazac bi donio navedene nedostatke bez stvarnog dobitka.
+Metoda tvornica i Apstraktna tvornica primjenjuju se kada klasa ne može predvidjeti klase objekata koje mora stvoriti ili kada sustav treba biti konfiguriran jednom od više porodica proizvoda (67). Brushy je namijenjen jednoj platformi i ima jedan, unaprijed poznat skup vrsta sadržaja, pa porodice proizvoda ne postoje.
+Graditelj se koristi kada algoritam stvaranja složenog objekta treba biti neovisan o njegovim dijelovima i omogućiti različite reprezentacije objekta (68). Objekti u domeni Brushyja (pitanje, predmet Trgovine ili dan niza) jednostavni su i nastaju iz unaprijed određenih definicija, pa ni Graditelj ni Prototip nisu potrebni.
+Most razdvaja sučelje komponente od njezine implementacije kada obje trebaju varirati neovisno (69); u Brushyju svako sučelje ima točno jednu izvedbu.
+Adapter prilagođava postojeće sučelje sučelju koje klijent očekuje (69). Kako se svi podaci pohranjuju lokalno i ne koriste se vanjske usluge, nema sučelja koje bi trebalo prilagoditi. Ako bi se Laboratorij iz potpoglavlja 7.6.3 u budućnosti povezao s vanjskom bazom podataka o namirnicama, Adapter bi postao prirodan izbor.
+Flyweight ima smisla tek kod ogromnog broja objekata čije se stanje može podijeliti na unutarnje i vanjsko (64). Brushy barata s nekoliko desetaka predmeta i pitanja, pa bi ušteda memorije bila zanemariva u odnosu na porast ukupne složenosti sustava.
+Lanac odgovornosti primjenjuje se kada nije unaprijed poznato kakav će se zahtjev pojaviti u sustavu (62); vrste aktivnosti u Brushyju konačne su i unaprijed poznate, a pokriva ih Metoda predložak.
+Naredba se koristi kada je radnje potrebno rasporediti u red ili kada se želi podržati poništavanje prethodnih radnji (70). Osim popravka niza, koji je riješen Mementom, aplikacija ne predviđa poništavanje radnji.
+Stanje bi se moglo primijeniti na brojač pranja zubi, no obrazac može biti pretjeran ako postoji tek nekolicina stanja ili se ona rijetko mijenjaju (70), a brojač prolazi kroz mali broj jednostavnih i unaprijed određenih prijelaza.
+Fasada bi mogla poslužiti kao jedinstvena pristupna točka igrifikacijskom podsustavu, no budući da je propagacija promjena već riješena Promatračem, prezentacijski sloj ne poziva komponente tog podsustava izravno. Dodatni bi sloj stoga uveo rizik prerastanja u božanski objekt (65) bez stvarnog smanjenja spregnutosti.
+Iterator, Posrednik i Posjetitelj rješavaju probleme skrivanja složene podatkovne strukture pri obilasku, posredovanja među brojnim međusobno ovisnim komponentama i dodavanja novih operacija nad postojećom hijerarhijom (61, 70), a nijedan od tih problema u domeni ovog opsega ne postoji.
+8.9. Pregled primijenjenih obrazaca i ograničenja predloženog rješenja
+Tablica 5 daje sažeti pregled obrazaca odabranih za arhitekturu aplikacije Brushy, skupine kojoj pripadaju, funkcionalnosti na koju se odnose i ključne posljedice njihove primjene.
+Tablica 5. Pregled oblikovnih obrazaca primijenjenih u arhitekturi aplikacije Brushy
+Obrazac
+Skupina
+Funkcionalnost
+Ključna posljedica
+Promatrač
+Ponašanja
+Propagacija događaja igrifikacijskog sustava
+Neovisna izmjena subjekta i promatrača, podrška za istodobno obavještavanje
+Metoda predložak
+Ponašanja
+Aktivnosti koje donose Zubiće
+Uklonjeno dupliciranje koda uz zaštićen kostur algoritma
+Kompozit
+Strukture
+Poglavlja, razine i pitanja kvizova
+Uniformno postupanje prema jednostavnim i složenim elementima
+Dekorater
+Strukture
+Kozmetička personalizacija maskote
+Dinamičko dodavanje i uklanjanje ponašanja bez nasljeđivanja
+Null objekt
+Ponašanja
+Prazni slotovi opreme maskote
+Uklonjene provjere za null u lancu prikaza
+Proxy
+Strukture
+PIN-zaštita roditeljskog nadzornog panela
+Kontrola pristupa odvojena od poslovne logike
+Memento
+Ponašanja
+Popravak prekinutog tjednog niza
+Vraćanje stanja bez narušavanja enkapsulacije
+Svim je odabranim obrascima zajedničko to da enkapsuliraju upravo onaj aspekt sustava za koji se očekuje da će se mijenjati (70): vrste posljedica jedne aktivnosti, pravila nagrađivanja, opseg edukativnog sadržaja, ponudu predmeta u Trgovini i uvjete pristupa roditeljskim postavkama. To su ujedno i dijelovi aplikacije za koje su u potpoglavlju 7.8 najavljena proširenja.
+Predloženo rješenje ima i svoja ograničenja. Ono je rezultat projektiranja, a ne implementacije, pa se dio posljedica navedenih uz pojedine obrasce, u prvom redu porast broja klasa i s njim povezan porast složenosti, može pouzdano procijeniti tek u trećoj i četvrtoj fazi razvoja opisanoj u potpoglavlju 7.1. Osim toga, obrasci su nacrti, a ne gotova rješenja, i varljivo su jednostavni (60); pri prijenosu u programski jezik Kotlin očekuje se da će pojedine strukture biti prilagođene mogućnostima jezika i razvojnog okruženja, uz zadržavanje raspodjele odgovornosti opisane u ovome poglavlju.
+9. Rasprava
+Ovo istraživanje imalo je dvostruki cilj: ispitati znanje, stavove i navike djece dobi 7 do 11 godina o oralnoj higijeni te na temelju dobivenih podataka razviti prototip edukativne mobilne aplikacije Brushy koja kroz igrifikaciju i interaktivne sadržaje nastoji unaprijediti higijenske navike i zdravstvenu pismenost te populacije. 
+Dobiveni rezultati u velikoj mjeri potvrđuju postavljene hipoteze i odgovaraju nalazima u relevantnim istraživanjima u ovom području.
+9.1. Rasprava o rezultatima istraživanja
+9.1.1. Učestalost pranja zuba i usvojenost rutine
+Rezultati istraživanja pokazuju da je 62 % ispitane djece navelo pranje zuba dva puta dnevno, što je u skladu s preporukom Svjetske zdravstvene organizacije o minimalnoj učestalosti četkanja (7). Istovremeno, 17 % ispitanika pere zube samo jednom dnevno, a 1 % ne pere ih svakodnevno. Ovi rezultati djelomično su ohrabrujući jer ukazuju na to da je veći dio djece uspješno usvojio navike pravilnog održavanja osnovne higijene. Istovremeno upućuju i na prisutnost populacijske heterogenosti u usvojenosti navike, što je u skladu s drugom postavljenom hipotezom istraživanja.
+U kontekstu literature, razina usvojenosti higijenske rutine u ispitivanom uzorku nešto je viša nego što je to dokumentirano u pojedinim međunarodnim istraživanjima na sličnim uzrastima. Rezultati dosljedno opisuju nesuglasje između preporučenog i stvarnog ponašanja u dječjoj populaciji (13), što nas dovodi do zaključka da su ispitanici u ovom istraživanju možda odgovarali u skladu s percipiranim poželjnim ponašanjem, a ne nužno stvarnim navikama. 
+Ova sklonost pretjerivanja u samoprocjeni specifičan je metodološki izazov u istraživanjima provedenima s djecom, posebno pri upitničkim metodama koje uključuju socijalne norme (40). Navedena ograničenja nisu spriječila izvođenje relevantnih zaključaka, ali ih svakako treba uzeti u obzir pri interpretaciji podataka.
+Analiza vremenskog rasporeda pranja pokazala je da je postprandijalno pranje zuba (nakon jela) najslabije usvojena navika [21 % ispitanika], što je klinički relevantan nalaz s obzirom na dokumentiranu ulogu postprandijalnog kiseloga napada u demineralizaciji cakline. 
+Ovaj nalaz odgovara dostupnoj literaturi koja opisuje veću sklonost djece prema jutarnjoj i večernjoj rutini uvjetovanoj roditeljskim nadzorom, dok se pranje nakon obroka teže uvodi u rutinu bez vanjskog podsjetnika (10). Upravo ovaj uvid dao je empirijsku osnovu za uvođenje fleksibilnog sustava podsjetnika u aplikaciju Brushy, kojim roditelji mogu putem roditeljskog panela prilagoditi termin jutarnjeg i večernjeg podsjetnika prema ritmu obitelji.
+9.1.2. Razlozi propuštanja pranja zuba: nesuglasje između znanja i ponašanja
+Kao najčešće razloge propuštenog pranja zuba ispitanici su navodili zaborav [39 %] i umor [37 %]. Ovi nalazi konzistentni su s literaturom koja opisuje jaz između znanja i ponašanja; djeca razumiju važnost pranja zuba, ali propuštaju ga zbog nedovoljno uspostavljene dnevne rutine (13). Prisutnost umora kao razloga posebno je značajna u večernjim satima, što je kritično vrijeme za uklanjanje kariogenog plaka prije spavanja (18).
+S teorijskog stajališta, ovi rezultati potvrđuju osnovno ograničenje klasičnih edukacijskih metoda; jednokratna edukacija, tipična za stomatološke ordinacije ili školske radionice, nije dostatna za formiranje trajnih higijenskih navika (13, 29). Istraživanja formiranja navika pokazuju da prosječno treba oko 66 dana svakodnevnog ponavljanja ponašanja da ono postane automatsko, uz značajan individualni raspon od 18 do 254 dana (29). Ovaj podatak izravno je ugrađen u dizajn ekonomskog sustava aplikacije Brushy; Legendary predmeti u Virtualnoj Trgovini zahtijevaju oko 42 dana redovitog korištenja, što premašuje minimalni prag potreban za automatizaciju navike, dok Tjedni zadaci i bonus za kontinuitet niza osiguravaju kratkoročne motivacijske poticaje koji premošćuju taj kritični period.
+9.1.3. Razina samostalnosti i motorička sposobnost
+Gotovo cjelokupna ispitivana populacija [97 %] navela je kako pere zube samostalno, bez vođene pomoći roditelja ili starijih članova obitelji. Ovaj podatak klinički je značajan jer istraživanja pokazuju da djeca u dobi od 7 do 11 godina još uvijek nisu motorički i emotivno u potpunosti osposobljena za tehnički ispravno četkanje svih površina zuba bez nadzora (18), posebice retroincizalnih površina donjih sjekutića i distalnih površina posljednjih eruptiranih zuba u fazi mješovite denticije.
+Visoka samoprocjenjena samostalnost stoga vjerojatno ne odražava tehničku ispravnost četkanja. Istraživanja koja kombiniraju samoprocjenu i objektivne kliničke mjere (indeks plaka) dosljedno dokumentiraju neslaganje između percipiranog i stvarnog kvaliteta higijene u djece školske dobi (34). Ovaj nalaz pruža argument za uvođenje animiranog vodiča kroz četkanje u aplikaciju Brushy u obliku interaktivnog brojača po kvadrantima. Vizualni prikaz usne šupljine podijeljene na četiri kvadranta, pri čemu se zubi čiste vođenim redoslijedom, izravno educira dijete o sustavnom pristupu četkanju, gotovo u potpunosti uklanja motoričku nesigurnost i pruža konkretan vizualni model ispravne tehnike bez verbalnih instrukcija koje bi bile kognitivno opterećujuće za ciljanu dob (17).
+9.1.4. Karijesno iskustvo i stavovi prema preventivnoj dentalnoj skrbi
+Velika većina ispitivane populacije (61 %) navela je da je u životu barem jednom imala iskustvo zubnog karijesa. Ovaj podatak ilustrira visoku prevalenciju karijesa u dječjoj populaciji, konzistentno s globalnim podacima o prevalenciji karijesa u trajnoj denticiji od 53,8 % (21) i visokim KEP indeksom u Republici Hrvatskoj koji iznosi 4,18 te Hrvatsku svrstava među europske zemlje s visokom prevalencijom (5).
+Posebno zabrinjavajući nalaz jest da 41 % ispitanika smatra kako se stomatologu treba ići isključivo u slučaju boli, dok tek 29 % ispitanika pravilno identificira preventivne preglede kao primarni razlog odlaska stomatologu. Ovaj nedostatak znanja o preventivnom pristupu dentalnoj skrbi dosljedan je s nalazima literature (8) i izravno potvrđuje prvu postavljenu hipotezu istraživanja; djeca ciljne dobne skupine ne shvaćaju u potpunosti zdravstvenu važnost pravilnog održavanja oralne higijene. 
+Pozitivna korelacija između redovitih preventivnih pregleda i nižeg karijesnog opterećenja dobro je dokumentirana u literaturi (21), no ta je spoznaja djeci sasvim nepoznata, što jasno naglašava potrebu za sustavnom edukacijom.
+Zanimljiv je i podatak da ispitanici koji su imali višekratna karijesna iskustva nerijetko smatraju kako posjete stomatologu moraju biti izrazito česte (svaki mjesec), što ukazuje na iskrivljenu percepciju koja može nastati kao reakcija na negativna iskustva, ali ne odražava preporučenu učestalost preventivnih kontrola (svakih 6 mjeseci). Ovaj nalaz upućuje na potencijalnu vrijednost edukativnih kvizova u aplikaciji Brushy koji, u poglavljima poput &quot;Napad Šećerne Vile&quot;, mogu adresirati upravo takve konkretne i česte pogrešne predodžbe te ih korigirati kroz interaktivni materijal koji je kognitivno pristupačan dječjoj dobi (28).
+9.1.5. Motivacija za pranje zuba: estetika nasuprot zdravlju
+Analizom motivacijskih čimbenika utvrđeno je da je estetika, posjedovanje čistih i bijelih zuba, najčešće navođena motivacija [72 %], što prethodi zdravstvenim razlozima [70 %] i izbjegavanju boli [61 %]. Ovaj nalaz konzistentan je s psihološkim istraživanjima koja potvrđuju kako djeca kao primarni motivacijski faktor prepoznaju vizualno-estetski ishod, koji je konkretniji od apstraktnog koncepta prevencije buduće bolesti (28). Djeca se nalaze u Piagetovoj fazi konkretnih operacija u kojoj apstraktno i hipotetsko mišljenje još nije u potpunosti razvijeno, što objašnjava prevagu estetske nad zdravstvenom motivacijom (28).
+Ovaj nalaz pruža jasne smjernice za oblikovanje edukativnih poruka u aplikaciji. Poruke formulirane vizualnim prikazom čistih, sjajnih zuba na ekranu pohvale pri završetku sesije pranja u skladu su s motivacijskim profilom ispitivane populacije. 
+Pristup koji koristi primarne motivacijske čimbenike djece, umjesto apstraktnih zdravstvenih argumenata, dokazano je učinkovitiji u promjeni ponašanja kod mlađe populacije (13, 15). Suvremena istraživanja igrificiranih zdravstvenih intervencija u dječjoj populaciji (15) potvrđuju da su vizualni prikazi postignuća i neposredne nagrade ključni elementi koji zadržavaju motivaciju.
+9.1.6. Predznanje o utjecaju prehrane na oralno zdravlje
+Velik udio ispitanika (85 %) pravilno je identificirao slatkiše i gazirana pića kao kariogene čimbenike, što upućuje na zadovoljavajuću razinu predznanja o najočiglednijem kariogenom riziku. Međutim, zamjetan dio ispitivane populacije pokazao je nesigurnost ili netočna uvjerenja o utjecaju pojedinih namirnica poput voća, povrća, mlijeka i kruha na zdravlje usne šupljine. Ovi rezultati upućuju na selektivno predznanje; djeca su svjesna jasno kariogenih namirnica, ali im nedostaje širi kontekst razumijevanja kariostatskih i kariogenih svojstava hrane.
+Spoznaja o kariostatskim svojstvima pojedinih namirnica (sir, voda, hrana bogata vlaknima) i njihovoj ulozi u prilagodbi pH vrijednosti plaka i stimulaciji salivacije dokumentirana je u literaturi (26), no djeci nije dostupna kroz standardne edukacijske kanale. 
+Upravo taj konceptualni jaz bio je izravan poticaj za razvoj edukativnog modula Laboratorij u aplikaciji Brushy. Laboratorij omogućuje djeci pretraživanje namirnica i dobivanje Zubi Scorea koji numerički i vizualno ocjenjuje kariogeni potencijal namirnice, pri čemu su ocjene temeljene na smjernicama Američke stomatološke udruge (ADA) za prehranu i oralno zdravlje (13) te WHO-ovom sustavnom pregledu o utjecaju nezdrave prehrane na karijes u djece (14). Ovakav pristup, neposredna, konkretna povratna informacija o specifičnoj namirnici, kompatibilan je s kognitivnim karakteristikama ciljne dobi i pristupačniji je od apstraktnih prehrambenih preporuka (17).
+9.1.7. Stavovi prema oralnom zdravlju, samoprocjena i socijalna motivacija
+Većina ispitanika (62 %) pokazala je pozitivan stav prema odlasku stomatologu, što je vrijedan nalaz jer istraživanja potvrđuju da je prihvaćanje stomatološke skrbi bez straha pozitivno povezano s boljim terapijskim ishodima i nižim karijesnim indeksom (21). Istovremeno, podatak da je 27 % ispitanika pranje zuba opisalo kao dosadnu aktivnost relevantan je nalaz, jer je percipirana monotonija jedan od ključnih čimbenika koji, prema literaturi, pridonosi nedosljednoj higijenskoj rutini i odustajanju od navike (16).
+Gotovo trećina ispitanika izrazila je zabrinutost zbog percepcije okoline u slučaju lošeg održavanja oralne higijene. Ovaj rezultat ukazuje na prisutnost socijalne motivacije u održavanju oralne higijene, dosljedno s opisanim tezama Teorije planiranog ponašanja (TPB). Djeca su posebno osjetljiva na utjecaj socijalnih normi; percepcija da njihovi vršnjaci ili članovi obitelji redovito peru zube pozitivno mijenja vlastitu namjeru za tim ponašanjem (12, 40). Implementacija Tjednih zadataka, koji između ostalog mogu sadržavati socijalno orijentirane izazove, potiče i ovaj motivacijski kanal.
+Visok udio ispitanika [88 %] koji je izjavio da pazi na temeljitost pranja svakog pojedinog zuba, kao i podatak da 85 % ne smatra da se zubi mogu adekvatno očistiti bez paste za zube, potvrđuje solidnu razinu temeljnog znanja o alatima higijene. Međutim, navedene podatke potrebno je interpretirati s oprezom zbog poznatog učinka socijalne poželjnosti u samoprocjenama djece (40). 
+Stvarna tehnika četkanja može se razlikovati od opisane, što klinički indeksi plaka dosljedno dokumentiraju (34). Visok udio ispitanika koji izražava zadovoljstvo vlastitim osmijehom (80 %) pruža pozitivan motivacijski smjer za buduće higijenske intervencije; pozitivna samoprocjena i estetska osviještenost mogu biti dobra polazna točka za oblikovanje motivacijskih poruka usmjerenih na očuvanje osmjeha.
+9.1.8. Interes za digitalne edukacijske alate
+Izrazito velik udio ispitanika kao željenu vrstu edukacijskog alata naveo je interaktivnu aplikaciju s mjeračem vremena za pranje zuba i vodičem za pravilan postupak četkanja te izrazio interes za podsjetnicima i igrificiranim sadržajima. Ovaj nalaz potvrđuje treću hipotezu istraživanja i pruža empirijsku osnovu za temeljnu pretpostavku projekta; djeca su motivirana i otvorena za digitalne alate te ih percipiraju kao privlačniji medij od pasivnih edukacijskih metoda.
+U kontekstu literature, porast dostupnosti pametnih telefona u kućanstvima s djecom školske dobi (30) i dokumentirana sklonost djece prema interaktivnim digitalnim sadržajima (31) čine mHealth intervencije logičnim odgovorom na identificirane deficite. Meta-analize mHealth intervencija dosljedno pokazuju statistički značajne pozitivne učinke na indekse plaka i gingivitisa kod djece (34, 35), s tim da je novija sustavna analiza iz 2025. godine posebno istaknula specifičnu korist upravo u mlađoj dobnoj skupini (35). Izraženi interes ispitanika za konkretno taj tip alata ne samo da opravdava razvoj aplikacije Brushy, već pruža i dobar znak prihvaćanja aplikacije u ciljanoj populaciji.
+9.2. Rasprava o razvoju i dizajnu prototipa aplikacije Brushy
+9.2.1. Utemeljenost dizajnerskih odluka u rezultatima istraživanja
+Jedna od temeljnih snaga prototipa Brushy je smislena funkcionalnost. Svaka funkcionalnost aplikacije može se izravno povezati s konkretnim nalazom provedenog istraživanja. 
+Visok udio djece koja zaboravljaju prati zube [39 %] utjecao je na implementaciju podsjetnika. Motorička nesigurnost pri četkanju umanjena je animiranim brojačem koji navodi dijete da u datom trenutku četka određeni kvadrant zuba. Selektivno predznanje o kariogenom potencijalu namirnica rezultiralo je razvojem Labaratorija, koji osim pružanja informacija, to radi na način prikladan djeci. Izražena dosada prilikom pranja zuba [27 %] utjecala je  na razvoj kompleksnog igrifikacijskog sustava koji seže od ekonomije Zubića do Niza i Tjednih zadataka.
+Ovakav pristup, koji koristi podatke kao osnovu za dizajn, u skladu je s metodologijom dizajna usmjerenog na korisnika (engl. User-Centered Design, UCD), a koja nalaže da se sve dizajnerske i funkcionalne odluke temelje na stvarnim potrebama i sposobnostima korisnika, a ne na tehničkim ograničenjima ili dizajnerskim preferencama. Svega 4% svih zdravstvenih aplikacija u sebi sadrži elemente igrifikacije (2), a znatno manji broj njih kombinira gamifikaciju s edukativnim sadržajem i to u formatu prikladnim za djecu. 
+9.2.2. Igrifikacija kao mehanizam formiranja navike
+Igrifikacijski sustav aplikacije Brushy temelji se na tri osnovna mehanizmima: virtualnoj valuti (Zubići), praćenju kontinuiteta navike (Niz) i vremenski ograničenim ciljevima (Tjedni zadaci). 
+Ovakav višeslojni pristup motivaciji konzistentan je s preporukama istraživanja igrificiranih zdravstvenih intervencija koja potvrđuju da su obilježja evaluacije igre, izazova i jasnih ciljeva prisutna u svim analiziranim uspješnim igrificiranim zdravstvenim edukacijama za pedijatrijsku populaciju (15). U sustavnom pregledu 64 zdravstvene aplikacije iz 2016. godine utvrđeno je da su praćenje ponašanja, nespecifična nagrada i postavljanje ciljeva ključni igrifikacijski mehanizmi koji potiču promjenu ponašanja (2).
+Iako je igrifikacija u mHealth kontekstu pokazala statistički značajne pozitivne učinke (34, 35), dio literature dovodi u pitanje njezinu dugoročnu učinkovitost. Dostupna literatura upozorava da se početni entuzijazam korisnika često ne zadržava dugoročno te da motivacija može opasti čim početno uzbuđenje splasne; tzv. novelty effect (16). Zato nije dovoljno implementirati velik broj igrifikacijskih elemenata, nego je potrebno razviti kompleksniji sustav koji potiče dosljednost korisnika u dovoljnom vremenskom intervalu da se stekne navika.
+Kako bi se rizik pada motivacije smanjio, Brushy implementira predmete različitih razina rijetkosti u Virtualnoj Trgovini koji zahtijevaju od dva dana do šest tjedana redovitog korištenja, čime se osigurava dovoljan vremenski period za usvajanje navike i smanjen rizik od brzog opadanja motivacije. Vremenski ograničeni Tjedni zadaci osiguravaju da korisnik uvijek ima novi kratkoročni cilj, čime se suprotstavlja monotoniji.
+Mehanizam &quot;Popravi niz&quot; (koji za 200 Zubića omogućuje nastavak prekinutog niza) ističe se kao vrhunski dizajnerski element koji se ne nalazi ni u jednoj od analiziranih konkurentskih aplikacija, a osmišljen je nakon duže analize rezultata ankete i proučavanja psihologije djece. Psihološka istraživanja dokumentiraju da je strah od gubitka snažniji motivator od iščekivanja dobitka; gubitak ostvarenog niza može izazvati snažniji osjećaj razočaranja koji može dovesti do odustajanja od aplikacije (29). Uvođenjem opcije oporavka niza Brushy uklanja taj psihološki rizik na način koji zadržava motivaciju umjesto da kažnjava propust.
+9.2.3. Pedagoški agent Brushy i kognitivno opterećenje
+Pedagoški agent Brushy jedna je od ključnih komponenti aplikacije jer predstavlja virtualnog partnera koji doprinosi korisničkom iskustvu putem vođenih uputa, podsjetnika i mogućnosti personalizacije. U sustavnom pregledu koji je obuhvatio 17 sustavnih pregleda i meta-analiza iz 2024. godine utvrđeno je da pedagoški agenti imaju mjerljive pozitivne učinke na ishode učenja i motivacijske varijable (21). 
+Brushy se pojavljuje u više emocionalnih stanja; sretan pri uspjehu, tužan pri prekinutom nizu, uzbuđen pri nagradama, ohrabrujući u kvizovima i u ulozi sveznajućeg doktora u Laboratoriju. Ovakva višestrukost emocionalnih stanja u skladu je s persona efektom (23), koji naglašava pozitivan afektivni doprinos animiranih pedagoških agenata u obrazovnom procesu. Ipak, u literaturi pronalazimo i upozorenje da izričito vizualni format ne garantira dugoročno učenje (24), što je razlog zbog kojeg je Brushy integriran u funkcionalne, a ne isključivo dekorativne segmente aplikacije. Ovakva funkcionalna uloga maskote usklađena je s preporukom da pedagoški agenti moraju imati aktivnu ulogu kako bi ostvarili mjerljiv učinak (21).
+Format kvizova s vizualnim odgovorima smanjuje potrebu za čitanjem, čime postaje pristupačan i djeci s nižom razinom čitalačke pismenosti. U istraživanom uzorku bila je prisutna kritična masa učenika s teškoćama u učenju i jezičnim teškoćama, što čini pristupačnost i inkluzivnost posebno relevantnim kriterijem dizajna. Princip teorije kognitivnog opterećenja (17) nalaže da edukativni sadržaj treba biti oblikovan tako da minimizira kognitivni napor potreban za razumijevanje, čime se oslobađa kapacitet radne memorije za učenje; upravo to postiže vizualni format kvizova u aplikaciji Brushy.
+9.2.4. Usporedba s dostupnim rješenjima
+Analiza tržišno dostupnih mHealth aplikacija za dentalnu higijenu (Brush DJ, Colgate Magik, Oral-B App) otkriva nekoliko učestalih ograničenja koja Brushy nastoji prevladati. Brush DJ i Oral-B nemaju definiranu dječju ciljnu skupinu, a njihov dizajn primarno je usmjeren prema odraslim korisnicima. Colgate Magik implementira tehnologiju proširene stvarnosti, ali je geografski ograničena i uvjetovana kupnjom specifičnog modela četkice, što je čini nedostupnom značajnom dijelu ciljne populacije. 
+Sustavni pregled iz 2023. godine koji je analizirao aplikacije usmjerene na prevenciju karijesa ranog djetinjstva identificirao je kritičan nedostatak: ne postoji niti jedna aplikacija koja je eksplicitno i sustavno dizajnirana za roditelje male djece s ciljem prevencije, a tržišno dostupne aplikacije imaju značajne metodološke nedostatke u dizajnu i nedostatnu evaluaciju kliničke učinkovitosti (36). Niti jedna od analiziranih aplikacija ne kombinira edukativni sadržaj prilagođen djeci s funkcionalnim pedagoškim agentom i roditeljskim nadzorom u besplatan proizvod koji nije vezan uz kupnju četkice. 
+Brushy se sukladno tome pozicionira kao jedina aplikacija u analiziranom prostoru koja eksplicitno cilja dobnu skupinu od 7 do 11 godina, integrira pedagoškog agenta s višestrukim emocionalnim stanjima, sadrži edukativni modul o utjecaju prehrane na oralno zdravlje (Laboratorij) te čiji je igrifikacijski ekonomski sustav projektiran s ciljem formiranja trajne navike. Uz to, planirana pohrana svih podataka isključivo na uređaju korisnika, bez prijenosa trećim stranama, uklanja ozbiljna pitanja privatnosti koje su zabilježile konkurentske aplikacije (10), te nije uvjetovan kupnjom specifične četkice za zube, što Brushy čini dostupnim za svu djecu širem svijeta.
+9.2.5. Roditeljski nadzorni panel
+Uključenost roditelja prepoznata je u literaturi kao važan čimbenik u dizajnu mobilnih zdravstvenih aplikacija za djecu (4). Istraživanja dosljedno pokazuju kako su stajališta, znanje i ponašanje roditelja prema oralnoj higijeni najsnažniji pokazatelji oralno higijenskih navika djece (10, 11), a djeca roditelja s lošim higijenskim navikama i niskom razinom oralne zdravstvene pismenosti češće prakticiraju neadekvatnu brigu o usnoj šupljini. Brushy roditeljski panel uklanja upravo ovaj čimbenik, pružajući roditeljima transparentan pregled djetetovih higijenskih navika (semantički označen kalendar pranja) i mogućnost prilagodbe podsjetnika, aplikacija posredno potiče aktivno roditeljsko sudjelovanje u formiranju djetetove rutine.
+Zaštita roditeljskog panela četveroznamenkastim PIN-om odgovor je na specifičan izazov u dizajnu aplikacija za djecu; djeca s razvojem digitalne pismenosti brzo postaju sposobna modificirati postavke ili zaobići ograničenja roditelja (30). Ovakav pristup dosljedan je s preporukama etičkih smjernica za razvoj digitalnih alata za djecu i mlađe adolescente koji zahtijevaju razumno razdvajanje korisničkog i roditeljskog iskustva. Uz to, opcija brisanja svih pohranjenih podataka unutar sigurnosnih postavki u skladu je s načelima Opće uredbe o zaštiti podataka (GDPR) (54), što je posebno važno s obzirom na to da su ciljna korisnička skupina maloljetnici.
+9.2.6. Dobna prilagođenost dizajna
+Ciljana dobna skupina 7–11 godina odabrana je sukladno Piagetovoj fazi konkretnih operacija, u kojoj djeca posjeduju dovoljno razvijene kognitivne kapacitete za razumijevanje uzročno-posljedičnih odnosa relevantnih za oralnu higijenu, ali su pritom i dalje u kritičnom razvojnom prozoru za oblikovanje higijenskih navika (28). Navedena dobna skupina podudara se i s fazom mješovite denticije, što je s kliničkog stajališta posebno osjetljivo razdoblje u kontekstu karijesne ranjivosti novoniknutih trajnih zuba (18). Klinički podaci dosljedno pokazuju da su zubi najranjiviji za karijesne lezije upravo u prve dvije do četiri godine nakon erupcije, prije negoli sazrijevanje cakline dosegne optimalan stupanj (18), što dodatno naglašava hitnost preventivnih intervencija upravo u ovom dobnom prozoru.
+Vizualni identitet aplikacije, u kojemu prevladavaju plave nijanse koje asociraju na svježinu i čistoću, zaobljeni elementi sučelja, visokokontrastna tipografija i pedagoški agent s višestrukim emocionalnim stanjima, projektiran je u skladu s iskustvenim principima dizajna za djecu koji naglašavaju izbjegavanje oštrih uglova, primjenu emocionalno rezonantnih likova i minimiziranje kognitivne složenosti sučelja (17, 28). Jezik unutar aplikacije jednostavan je i izravan, bez složenih rečenica ili stručnih termina, a naglasak je na ikonama i vizualnim elementima kao mediju komunikacije. Sustav osam razina napredovanja maskote Brushy implementira i element personalizacije i opipljiv osjećaj napredka koji je u psihologiji igre prepoznat kao snažan motivator dugoročnog angažmana.
+9.3. Provjera hipoteza
+Rezultati istraživanja u velikoj mjeri potvrđuju prvu i drugu postavljenu hipotezu, dok treća hipoteza u ovoj fazi istraživanja zahtijeva dodatno kliničko testiranje prototipa (v. obrazloženje u nastavku). Prva hipoteza, da djeca ciljne dobne skupine nisu sigurna u postupak pravilnog održavanja oralne higijene ili ne shvaćaju njegovu punu zdravstvenu važnost, potvrđena je nizom nalaza: 41 % ispitanika smatra da se stomatologu ide samo zbog boli, 27 % pranje zuba doživljava kao dosadnu aktivnost, a znatan udio pokazuje selektivno predznanje o kariogenom potencijalu namirnica. Selektivno razumijevanje zdravstvene važnosti oralne higijene posebno je uočljivo u dominantnoj estetskoj motivaciji [72 %], koja je jača od zdravstvene motivacije, što sugerira da djeca motivacijski reagiraju na konkretan i neposredan ishod, a ne na apstraktnu zdravstvenu korist (28).
+Druga hipoteza, da razina predznanja o oralnoj higijeni i razvijenost higijenskih navika nisu jednake kod svih ispitanika zbog varijabilnosti izvora informacija, potvrđena je heterogenošću u učestalosti pranja (od nikada do više od dva puta dnevno), razlozima propuštanja i stavovima prema preventivnoj dentalnoj skrbi. Ova varijabilnost u skladu je s literaturom koja dokumentira jaku roditeljsku ulogu u edukaciji i prenošenju znanja i navika (10, 11), te sa sustavnim pregledima koji pokazuju da je kvaliteta i interaktivnost obrazovnog sadržaja o oralnoj higijeni ključna odrednica motivacije djece (13).
+Treća hipoteza, da će djeca koja koriste aplikaciju biti motiviranija i bolje educirana, u ovoj fazi istraživanja još nije mogla biti izravno testirana jer prototip nije bio klinički evaluiran na uzorku ciljne populacije. Međutim, visok udio ispitanika, koji je kao preferiran edukacijski alat naveo interaktivnu aplikaciju s tajmerom i igrificiranim sadržajima, pruža indirektan argument za njezinu prihvatljivost u ciljanoj populaciji. Planirana faza testiranja prototipa na uzorku ciljne populacije, kao treća faza razvojnog procesa, omogućit će izravnu evaluaciju treće hipoteze.
+9.4. Ograničenja istraživanja
+Ovo istraživanje ima nekoliko metodoloških ograničenja koja je potrebno razmotriti pri interpretaciji rezultata. Kao prvo, istraživanje je provedeno na prigodnom uzorku od 70 učenika jedne osnovne škole u Vukovaru, što ograničava mogućnost generalizacije nalaza na širu populaciju. Geografska i socioekonomska homogenost uzorka može odražavati specifičan lokalni kontekst koji se razlikuje od urbane ili ruralne populacije, kao i od djece različitih socioekonomskih profila. Presječni ustroj studije, prikladan za procjenu prevalencije i distribucije stavova, ne omogućuje izvođenje uzročno-posljedičnih zaključaka (37).
+Također, metoda prikupljanja podataka, samoprocjenski upitnik primijenjen na djecu, podložna je poznatom efektu socijalne poželjnosti (40). Djeca su sklona davati odgovore za koje percipiraju da su ispravni ili poželjni, posebice u školskom okruženju i u prisutnosti istraživača. Ovaj metodološki izazov donekle je ublažen primjenom vizualnih Likertovih ljestvica s emoji ikonama iz TPB upitnika (40), koje su manje percipirane kao testiranje od numeričkih skala, kao i HU-DBI upitnikom koji je ekstenzivno validiran u populacijama u više od 17 zemalja i pokazao zadovoljavajuće psihometrijske karakteristike (39).
+Prototip aplikacije Brushy u ovoj fazi razvoja je interaktivni prototip razvijen u alatu Figma koji vizualizira korisničko iskustvo i navigacijski tok, ali ne uključuje implementiranu programsku logiku ni pozadinsku infrastrukturu. Svi podaci statični su i unaprijed definirani, napredak korisnika ne pohranjuje se između sesija, a potisne obavijesti nisu funkcionalne. Ova ograničenja znače da procjena privlačnosti i upotrebljivosti prototipa ne može biti u potpunosti ekvivalentna procjeni funkcionalne aplikacije, što je važno ograničenje kod planiranog testiranja upotrebljivosti.
+9.5. Smjernice za budući razvoj i istraživanje
+Rezultati ovog istraživanja i razvojni proces prototipa otvaraju nekoliko konkretnih smjernica za buduće istraživanje i razvoj. Plan daljnjeg tehničkog razvoja uključuje implementaciju aplikacije u programskom jeziku Kotlin unutar razvojnog okruženja Android Studio te pažljivo oblikovanje baze podataka s naglaskom na maksimalnu sigurnost i privatnost podataka korisnika, u skladu s odredbama Opće uredbe o zaštiti podataka (GDPR) (54). Pohrana svih podataka isključivo na uređaju korisnika, bez prijenosa trećim stranama, temeljni je sigurnosni princip koji je posebno važan s obzirom na to da su ciljna korisnička skupina maloljetnici.
+Provedba testiranja upotrebljivosti i privlačnosti prototipa na uzorku ciljne populacije, planirana kao treća faza istraživanja, nužan je korak za validaciju dizajnerskih odluka i identifikaciju mogućih poboljšanja sučelja. Klinička evaluacija funkcionalne aplikacije kroz randomizirano kontrolirano ispitivanje (RCT) s mjerljivim ishodima jedini je metodološki pristup koji bi pružio čvrste dokaze o učinkovitosti ovakvog pristupa. Ovaj korak neophodan je za buduće pozicioniranje aplikacije Brushy kao dokazima potkrijepljene preventivne intervencije u oralnoj medicini djeteta.
+Proširenje edukativnog sadržaja u Kvizovima i Laboratoriju, temeljeno na sustavnom pregledu recentne pedijatrijsko-stomatološke literature, preporučena je aktivnost koja bi povećala edukativnu vrijednost aplikacije i osigurala kliničku točnost prezentiranih informacija. Suradnja s pedijatrima, dječjim stomatolozima i dječjim psiholozima pri validaciji sadržaja primjerena je metoda za osiguranje kvalitete edukativnog aspekta. Nadogradnja aplikacije elementima koji adresiraju identificiranu socijalnu motivaciju ispitanika, poput mogućnosti dijeljenja postignuća s vršnjacima ili zajedničkih obiteljskih izazova, mogla bi potencijalno pojačati učinak vršnjačkih normi na formiranje navike (12, 40).
+Konačno, proširenje ciljnih platformi na iOS (trenutno je prototip zamišljen za Android platformu) i potencijalni prijevod aplikacije na više jezika preporučeni su kao dugoročni razvojni ciljevi koji bi proširili dostupnost aplikacije i njezin preventivni potencijal na širu populaciju. S obzirom na zabrinjavajuće visok KEP indeks u Republici Hrvatskoj i dokazano neučinkovite dosadašnje metode edukacije o oralnoj higijeni, aplikacija Brushy predstavlja stručno utemeljenu, empirijski informiranu i troškovno prihvatljivu intervenciju čija je klinička evaluacija prioritetan smjer budućeg istraživanja.
+10. Zaključak
+Zaključno, provedeno istraživanje pruža sveobuhvatan uvid u znanje, stavove i navike djece u dobi od 7 do 11 godina, vezane uz oralnu higijenu te istovremeno pruža iskustveno utemeljenu osnovu za daljnji razvoj inovativnog digitalnog rješenja u obliku mobilne aplikacije Brushy. Dobiveni rezultati ukazuju na djelomično usvojene higijenske navike, ali i na značajne nedostatke u razumijevanju preventivne uloge oralne higijene, što potvrđuje potrebu za novim, učinkovitijim edukacijskim pristupom.
+Iako većina djece navodi redovito pranje zuba, prisutna je heterogenost u učestalosti i kvaliteti provođenja higijene, kao i izraženo nesuglasje između znanja i stvarnog ponašanja. Razlozi propuštanja održavanja pravilne higijene poput zaborava i umora jasno ukazuju na nedovoljno automatiziranu rutinu, dok visoka razina samoprocjene samostalnosti ne održava nužno tehničku ispravnost četkanja. Dodatno, značajan udio djece povezuje odlazak stomatologu isključivo s boli, što upućuje na nedostatno razumijevanje preventivne skrbi. Takvi rezultati potvrđuju kako tradicionalni modeli edukacije više nisu dovoljni za razvoj trajnih higijenskih navika moderne djece.
+Razvoj prototipa aplikacije Brushy izravno odgovara na identificirane potrebe ispitane populacije. Integracijom podsjetnika, vizualno vođenog četkanja, edukativnih modela i igrifikacijskih elemenata aplikacija uklanja ključne prepreke u formiranju navika.
+Posebna vrijednost leži u primjeni principa dizajna usmjerenog na korisnika, pri čemu su sve funkcionalnosti izvedene iz konkretnih rezultata istraživanja. Igrifikacija, kao središnji motivacijski mehanizam, omogućuje održavanje interesa i potiče kontinuitet ponašanja, dok pedagoški agent dodatno olakšava usvajanje znanja kroz emocionalno i vizualno prilagođenu interakciju.
+U konačnici, aplikacija Brushy predstavlja obećavajući primjer suvremenog, digitalnog pristupa edukaciji djece o oralnoj higijeni. Njezina detaljna razrada i validacija mogu doprinijeti razvoju učinkovitih preventivnih strategija te dugoročno unaprijediti oralno zdravlje dječje populacije. 
+Sažetak
+Najosjetljivija populacija za stvaranja zdravih navika oralne higijene su djeca. Unatoč činjenici da je karijes visoko preventabilna bolest, KEP indeks u Hrvatskoj 2015. godine iznosio je 4,18, što ukazuje na nedostatnost postojećih edukacijskih metoda. Djecu primarno educiraju roditelji, koji često prenose osobne strahove i navike, dok stomatolozi prilikom preventivnih intervencija rijetko koriste pristupe prilagođene djeci. Edukativne mobilne aplikacije stoga se nameću kao prilagođen alat za usvajanje pravilne oralne higijene.
+Cilj istraživanja bio je upoznati navike, stavove i znanja djece te razviti prototip edukativne mobilne aplikacije Brushy.
+Istraživanje je provedeno u siječnju 2026. godine, anketiranjem 70 učenika u dobi od 7 do 11 godina primjenom kombiniranog validiranog upitnika, čime su prikupljeni podaci o njihovom predznanju, stavovima i navikama o održavanju oralne higijene. 
+Rezultati su pokazali da većina djece pere zube barem dva puta dnevno i svjesna je važnosti održavanja oralne higijene. Kao najčešće razloge nepravilnog održavanja oralne higijene naveli su zaboravljanje i umor, što ukazuje na nedovoljno usvojenu dnevnu rutinu. Većina djece susrela se sa zubnim karijesom, a posjete stomatologu uglavnom poistovjećuju s boli. Zabilježen je i interes za interaktivnim digitalnim alatima koji bi im pomogli u pravilnom održavanju oralne higijene.
+Rezultati velikim dijelom potvrđuju postavljene hipoteze (uz iznimku treće hipoteze, koja zahtijeva dodatnu kliničku evaluaciju prototipa) te upućuju na potrebu za novim, zanimljivijim metodama edukacije djece o oralnoj higijeni. Razvoj edukativnih mobilnih aplikacija s elementima gamifikacije poput ove može predstavljati vrijedan alat u poticanju higijenskih navika i doprinijeti strategijama očuvanja oralnog zdravlja djece.
+Ključne riječi: djeca; mobilne aplikacije; oralna higijena; preventivna stomatologija
+Summary
+Brushy:
+Development of an Educational Application for 
+Improving Children&apos;s Knowledge and Habits
+The most sensitive population for developing healthy oral hygiene habits are children. Although dental caries is a highly preventable disease, the DMFT index in Croatia in 2015 was 4.18, indicating the insufficiency of existing educational methods. Children are primarily educated by their parents, who often transmit their own fears and habits, while dentists, during preventive interventions, rarely use approaches adapted to children. Therefore, educational mobile applications emerge as an appropriate tool for acquiring proper oral hygiene habits.
+The aim of this study was to examine the habits, attitudes, and knowledge of children and to develop a prototype of an educational mobile application, Brushy.
+The study was conducted in January 2026 by surveying 70 students aged 7 to 11 years using a combined validated questionnaire, through which data on their prior knowledge, attitudes, and oral hygiene habits were collected.
+The results showed that most children brush their teeth at least twice a day and are aware of the importance of maintaining oral hygiene. The most common reasons for inadequate oral hygiene were forgetfulness and tiredness, indicating an insufficiently established daily routine. Most children have experienced dental caries, and they generally associate dental visits with pain. An interest in interactive digital tools that could help children maintain proper oral hygiene was also observed.
+The results largely confirm the proposed hypotheses (with the exception of the third hypothesis, which requires further clinical evaluation of the prototype) and indicate the need for new, more engaging methods of educating children about oral hygiene. The development of educational mobile applications with gamification elements, such as this one, may represent a valuable tool in encouraging hygiene habits and contribute to strategies for preserving children&apos;s oral health.
+Key words: child; mobile applications; oral hygiene; preventive dentistry
+Životopisi
+Literatura
+World Health Organization. Constitution of the World Health Organization. Geneva: WHO; 1948.
+Cavalle E, Dhoble A, Duygu I, Ben Yaya I, Takashi I, Roth K. Live Mouth Smart Toolkit. Geneva: FDI World Dental Federation; 2016.
+Petersen PE. The World Oral Health Report 2003: continuous improvement of oral health in the 21st century — the approach of the WHO Global Oral Health Programme. Community Dent Oral Epidemiol. 2003;31 Suppl 1:3-23.
+World Health Organization. Oral Health Surveys: Basic Methods. 5. izd. Geneva: WHO; 2013.
+Radić M, Benjak T, Dečković Vukres V, Rotim Ž, Filipović Zore I. Prikaz kretanja KEP indeksa u Hrvatskoj i Europi. Acta Stomatol Croat. 2015;49(4):275-284.
+Chen R, Santo K, Wong G, Sohn W, Spallek H, Chow C, Irving M. Mobile Apps for Dental Caries Prevention: Systematic Search and Quality Evaluation. JMIR Mhealth Uhealth. 2021;9(1):e19958. doi: 10.2196/19958.
+World Health Organization. Oral health promotion through schools. WHO Information Series on School Health, Document 11. Geneva: WHO; 2003.
+Krol DM, Whelan K; American Academy of Pediatrics Section on Oral Health. Maintaining and Improving the Oral Health of Young Children. Pediatrics. 2023;151(1):e2022060417.
+Hooley M, Skouteris H, Boganin C, Satur J, Kilpatrick N. Parental influence and the development of dental caries in children aged 0–6 years: a systematic review of the literature. J Dent. 2012;40(10):787-872.
+Castilho AR, Mialhe FL, Barbosa Tde S, Puppin-Rontani RM. Influence of family environment on children&apos;s oral health: a systematic review. J Pediatr (Rio J). 2013;89(2):116-23.
+Alzahrani AY, El Meligy O, Bahdila D, Aljawi R, Bamashmous NO, Almushayt A. The influence of parental oral health literacy on children&apos;s oral health: a scoping review. J Clin Pediatr Dent. 2024;48(4):16-25. doi:10.22514/jocpd.2024.074.
+Karimy M, Higgs P, Solayman Abadi S, Armoon B, Araban M, Rouhani MR, i sur. Oral health behavior among school children aged 11-13 years in Saveh, Iran: an evaluation of a theory-driven intervention. BMC Pediatr. 2020;20:476. doi:10.1186/s12887-020-02381-6.
+Nakre PD, Harikiran AG. Effectiveness of oral health education programs: a systematic review. J Int Soc Prev Community Dent. 2013;3(2):103-15.
+Edwards EA, Lumsden J, Rivas C, Steed L, Edwards LA, Thiyagarajan A. Gamification for health promotion: systematic review of behaviour change techniques in smartphone apps. BMJ Open. 2016;6(10):e012447.
+Bas-Sarmiento P, Julián-López C, Fernández-Gutiérrez M, Poza-Méndez M, Marín-Paz AJ. Gamified eHealth interventions for health promotion and disease prevention in children and adolescents: a scoping review. Humanit Soc Sci Commun. 2025;12:397.
+Scheerman JFM, van Meijel B, van Empelen P, et al. The effect of using a mobile application (&quot;WhiteTeeth&quot;) on improving oral hygiene: a randomised controlled trial. Int J Dent Hyg. 2020;18(1):73-83.
+Nanci A. Ten Cate&apos;s oral histology: development, structure, and function. 8th ed. St. Louis: Mosby; 2013.
+Lynch RJM. The primary and mixed dentition, post-eruptive enamel maturation and dental caries: a review. Int Dent J. 2013;63(Suppl 2):3-13.
+Anghel OC, Maftei CA, Dobrescu MA, et al. Dental caries in the first permanent molar during the mixed dentition stage. Medicina (Kaunas). 2023;59(8):1468. doi:10.3390/medicina59081468.
+Anil S, Anand PS. Early childhood caries: prevalence, risk factors, and prevention. Front Pediatr. 2017;5:157. doi:10.3389/fped.2017.00157.
+Kazeminia M, Abdi A, Shohaimi S, et al. Dental caries in primary and permanent teeth in children worldwide, 1995 to 2019: a systematic review and meta-analysis. Head Face Med. 2020;16(1):22. doi:10.1186/s13005-020-00237-z.
+Lam PPY, Chua H, Ekambaram M, Lo ECM, Yiu CKY. Does early childhood caries increase caries development among school children and adolescents? A systematic review and meta-analysis. Int J Environ Res Public Health. 2022;19(20):13459. doi:10.3390/ijerph192013459.
+Slayton RL, Warren JJ, Levy SM, Kanellis MJ, Wefel JS. Frequency of reported toothbrushing, plaque scores, and caries experience in an Iowa cohort of children. Pediatr Dent. 2001;23(4):331-6.
+Weerheijm KL, Duggal M, Mejare I, Papagiannoulis L, Koch G, Martens LC, et al. Judgement criteria for molar incisor hypomineralisation (MIH). Eur J Paediatr Dent. 2003;4(3):110-3.
+Uribe SE, Innes N, Maldupa I. The global prevalence of early childhood caries: a systematic review with meta-analysis using the WHO diagnostic criteria. Int J Paediatr Dent. 2021;31(6):817-30. doi:10.1111/ipd.12783.
+Large JF, Madigan C, Pradeilles R, et al. Impact of unhealthy food and beverage consumption on children’s risk of dental caries: a systematic review. Nutr Rev. 2024;82(11):1539-55. doi:10.1093/nutrit/nuad147.
+Hermanson HVS, Tinanoff N. Clinical report on plaque formation, distribution and maturation within the primary, mixed and permanent dentitions. Quintessence Int. 2010;41(2):e9-16.
+Piaget J. The Psychology of Intelligence. London: Routledge; 1950.
+Lally P, van Jaarsveld CHM, Potts HWW, Wardle J. How are habits formed: modelling habit formation in the real world. Eur J Soc Psychol. 2010;40(6):998-1009. doi:10.1002/ejsp.674.
+EU Kids Online. Pregled rezultata međunarodnog istraživanja EU Kids Online 2025 — Hrvatska. Zagreb: EU Kids Online; 2025. [Na mreži]. Dostupno na: https://tocno.hr/pregled-rezultata-medunarodnog-istrazivanja-eu-kids-online-2025 [Pristupljeno: 27.03.2026.]
+Chaibal S, Chaiyakul S. The association between smartphone and tablet usage and children development. Acta Psychol (Amst). 2022;228:103646. doi:10.1016/j.actpsy.2022.103646.
+Ryu SH, Kwon HJ, Wang ZL, Kim SJ, Cho HJ. Adolescents smartphone screen time and its association with caries symptoms experience from the Korea youth risk behavior web-based survey 2020–2021. Sci Rep. 2024;14:26277. doi:10.1038/s41598-024-77528-x.
+Väyrynen E, Hakola S, Keski-Salmi A, et al. The use of patient-oriented mobile phone apps in oral health: scoping review. JMIR Mhealth Uhealth. 2023;11:e46143. doi:10.2196/46143.
+Toniazzo MP, Nodari D, Muniz FWMG, Weidlich P. Effect of mHealth in improving oral hygiene: a systematic review with meta-analysis. J Clin Periodontol. 2019;46(3):297-309. doi:10.1111/jcpe.13083.
+Almeida A, Moura C, Correia A, Melo P. Effect of mHealth interventions on oral hygiene and oral health behavior in children from infancy to adolescence: a systematic review and meta-analysis. Int J Dent Hyg. 2025. doi:10.1111/idh.12897.
+Ajay K, Azevedo LB, Haste A, et al. App-based oral health promotion interventions on modifiable risk factors associated with early childhood caries: a systematic review. Front Oral Health. 2023;4:1125070. doi:10.3389/froh.2023.1125070.
+Sackett DL, Haynes RB, Guyatt GH, Tugwell P. Clinical Epidemiology: A Basic Science for Clinical Medicine. 2. izd. Boston: Little, Brown; 1991.
+Kawamura M. Dental behavioral science. The relationship between perceptions of oral health and oral status in adults. Hiroshima Daigaku Shigaku Zasshi. 1988;20:273-286.
+Komabayashi T, Kwan SYL, Hu DY, i sur. A comparative study of oral health attitudes and behaviour using the Hiroshima University – Dental Behavioural Inventory (HU-DBI) between dental students in Britain and China. J Oral Sci. 2005;47(1):1-7. doi:10.2334/josnusd.47.1.
+Davison J, McLaughlin M, Giles M. Factors influencing children&apos;s tooth brushing intention: an application of the Theory of Planned Behaviour. Health Psychol Bull. 2019;3(1):58-66. doi:10.5334/hpb.8.
+World Medical Association. Declaration of Helsinki: Ethical Principles for Medical Research Involving Human Subjects. JAMA. 2013;310(20):2191-2194. doi:10.1001/jama.2013.281053.
+Johnson RW, White BK, Gucciardi DF, Gibson N, Williams SA. Intervention Mapping of a Gamified Therapy Prescription App for Children With Disabilities: User-Centered Design Approach. JMIR Pediatr Parent. 2022;5(3):e34588. doi:10.2196/34588.
+Norman DA, Draper SW, ur. User Centered System Design: New Perspectives on Human-Computer Interaction. Hillsdale: Lawrence Erlbaum Associates; 1986.
+Underwood B. Brush DJ. Brush DJ Ltd. Dostupno na adresi: https://www.brushdj.com. Datum pristupa: 14.03.2026.
+Google Play / Apple App Store. Brush DJ - ocjene i preuzimanja. Dostupno na adresi: https://play.google.com/store/apps/details?id=uk.co.appware.brushdj&amp;hl=en-US; https://apps.apple.com/us/app/brush-dj/id475739913. Datum pristupa: 14.03.2026.
+Jacobsson Purewal S. Colgate Magik Review. PCMag, 29. svibnja 2020. Dostupno na adresi: https://www.pcmag.com/reviews/colgate-magik. Datum pristupa: 14.03.2026.
+Procter &amp; Gamble. P&amp;G Privacy Policy. privacypolicy.pg.com. Dostupno na adresi: https://privacypolicy.pg.com/en-US/. Datum pristupa: 14.03.2026.
+ClassAction.org. Biometric Privacy: Oral-B &apos;Smart&apos; Toothbrush Collects Facial Geometry Without Consent, Class Action Claims, 28. listopada 2021. Dostupno na adresi: https://www.classaction.org/news/biometric-privacy-oral-b-smart-toothbrush-collects-facial-geometry-without-consent-class-action-claims. Datum pristupa: 14.03.2026.
+Google Play / Apple App Store. Oral-B - ocjene i preuzimanja. Dostupno na adresi: https://play.google.com/store/apps/details?id=com.pg.oralb.oralbapp&amp;hl=en-US; https://apps.apple.com/us/app/oral-b/id698092608. Datum pristupa: 14.03.2026.
+American Dental Association Council on Scientific Affairs. Home Oral Care. ADA Oral Health Topics. 2017. Dostupno na adresi: https://www.ada.org/resources/ada-library/oral-health-topics/home-care. Datum pristupa: 18.02.2026.
+American Dental Association. Nutrition and Oral Health. ADA Oral Health Topics. Dostupno na adresi: https://www.ada.org/resources/ada-library/oral-health-topics/nutrition-and-oral-health. Datum pristupa: 18.02.2026.
+Lister C, West JH, Cannon B, Sax T, Brodegard D. Just a fad? Gamification in health and fitness apps. JMIR Serious Games. 2014;2(2):e9. doi:10.2196/games.3413.
+Sweller J. Cognitive load during problem solving: Effects on learning. Cogn Sci. 1988;12(2):257–285. doi:10.1207/s15516709cog1202_4.
+Opća uredba o zaštiti podataka (GDPR), Uredba (EU) 2016/679 Europskog parlamenta i Vijeća od 27. travnja 2016., Službeni list Europske unije, L 119, 4. svibnja 2016., str. 1–88. Dostupno na adresi: https://eur-lex.europa.eu/eli/reg/2016/679/oj. Datum pristupa: 16.02.2026
+Google. Gemini 3.1 Flash Image Preview. Google AI for Developers. Dostupno na adresi: https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-image-preview. Datum pristupa: 14.03.2026.
+Schroeder NL, Davis RO, Yang E. Designing and Learning With Pedagogical Agents: An Umbrella Review. J Educ Comput Res. 2024;62(8):1907–1936. doi:10.1177/07356331241288476.
+Zhang S, Jaldi CD, Schroeder NL, López AA, Gladstone JR, Heidig S. Pedagogical agent design for K-12 education: A systematic review. Comput Educ. 2024;208:105165. doi:10.1016/j.compedu.2024.105165.
+Lester JC, Converse SA, Kahler SE, Barlow ST, Stone BA, Bhogal R. The persona effect: affective impact of animated pedagogical agents. U: Proceedings of ACM CHI 97 Human Factors in Computing Systems Conference; 1997 Mar 22–27; Atlanta, GA. New York: ACM; 1997. str. 359–366.
+Clark RE. Media will never influence learning. Educ Technol Res Dev. 1994;42(2):21–29. doi:10.1007/BF02299088.
+Razvoj programske podrške objektno orijentiranim načelima. Predavanje 2: Uvod u obrasce i obrasci stvaranja – Singleton [nastavni materijali]. Osijek: Fakultet elektrotehnike, računarstva i informacijskih tehnologija Osijek; 2026.
+Razvoj programske podrške objektno orijentiranim načelima. Predavanje 10: Obrasci ponašanja – Promatrač, iterator [nastavni materijali]. Osijek: Fakultet elektrotehnike, računarstva i informacijskih tehnologija Osijek; 2026.
+Razvoj programske podrške objektno orijentiranim načelima. Predavanje 11: Obrasci ponašanja – Metoda predložak, lanac odgovornosti [nastavni materijali]. Osijek: Fakultet elektrotehnike, računarstva i informacijskih tehnologija Osijek; 2026.
+Razvoj programske podrške objektno orijentiranim načelima. Predavanje 6: Obrasci strukture – Kompozit, dekorater [nastavni materijali]. Osijek: Fakultet elektrotehnike, računarstva i informacijskih tehnologija Osijek; 2026.
+Razvoj programske podrške objektno orijentiranim načelima. Predavanje 8: Obrasci strukture – Flyweight; Obrasci ponašanja – Null objekt [nastavni materijali]. Osijek: Fakultet elektrotehnike, računarstva i informacijskih tehnologija Osijek; 2026.
+Razvoj programske podrške objektno orijentiranim načelima. Predavanje 7: Obrasci strukture – Fasada, proxy [nastavni materijali]. Osijek: Fakultet elektrotehnike, računarstva i informacijskih tehnologija Osijek; 2026.
+Razvoj programske podrške objektno orijentiranim načelima. Predavanje 9: Obrasci ponašanja – Strategija, memento [nastavni materijali]. Osijek: Fakultet elektrotehnike, računarstva i informacijskih tehnologija Osijek; 2026.
+Razvoj programske podrške objektno orijentiranim načelima. Predavanje 3: Obrasci stvaranja – Metoda tvornica, apstraktna tvornica [nastavni materijali]. Osijek: Fakultet elektrotehnike, računarstva i informacijskih tehnologija Osijek; 2026.
+Razvoj programske podrške objektno orijentiranim načelima. Predavanje 4: Obrasci stvaranja – Graditelj, prototip [nastavni materijali]. Osijek: Fakultet elektrotehnike, računarstva i informacijskih tehnologija Osijek; 2026.
+Razvoj programske podrške objektno orijentiranim načelima. Predavanje 5: Obrasci strukture – Most, adapter [nastavni materijali]. Osijek: Fakultet elektrotehnike, računarstva i informacijskih tehnologija Osijek; 2026.
+Razvoj programske podrške objektno orijentiranim načelima. Predavanje 12: Obrasci ponašanja – Posjetitelj i ostali obrasci ponašanja [nastavni materijali]. Osijek: Fakultet elektrotehnike, računarstva i informacijskih tehnologija Osijek; 2026.
+Prilozi
+Prilog 1 – Suglasnost za provođenje istraživanja u Osnovnoj školi Mitnica, Vukovar
+Prilog 2 – Odluka Etičkog povjerenstva Fakulteta za dentalnu medicinu i zdravstvo Osijek o etičnosti istraživanja, 2 stranice

@@ -1,0 +1,497 @@
+Brushy
+Educational Oral-Hygiene App for Children Aged 7–11
+Phase 1 – Android Development Plan
+Technology: Kotlin · Android Studio · Jetpack Compose
+Based on: “Brushy: Razvoj edukativne aplikacije za unaprjeđenje znanja i navika djece” – applied research study and completed Figma UI/UX prototype
+June 2026
+Table of Contents
+1. Executive Summary
+This document is the Phase 1 (Android) development plan for Brushy, a gamified educational mobile application that helps children aged 7–11 build a lasting tooth-brushing habit. The plan is derived directly from the completed applied research study (survey of 7–11-year-olds at OŠ Mitnica, Vukovar), the competitive analysis (Brush DJ, Colgate Magik, Oral-B App), and the finished interactive Figma prototype covering all screens and flows.
+The plan assumes a single developer profile: a 2nd-year Computer Science undergraduate who has completed an Android academy course (basic knowledge of Kotlin, Activities/Fragments or basic Compose, simple networking and storage). All complexity ratings and time estimates in this document are calibrated to that profile and therefore include realistic learning-curve overhead, not just raw coding time.
+Total estimated effort: ≈ 540–660 focused hours for the complete Phase 1 scope, of which ≈ 260–320 hours form a usable MVP.
+Recommended stack: Kotlin, Jetpack Compose, MVVM + Repository, Room, DataStore, WorkManager/AlarmManager, Lottie. 100% on-device storage, no backend (GDPR-by-design, as required by the study).
+Delivery strategy: 5 milestones – Foundation → Core Habit Loop (MVP) → Engagement Layer → Education Layer → Polish &amp; Release.
+2. Scope of Phase 1
+2.1. In scope (from the study, chapter 7)
+Onboarding: role selection (parent/child), parental PIN setup, child profile (name, birth year), terms acceptance.
+Six-step guided tutorial delivered by the Brushy pedagogical agent on first launch.
+Brushing timer: 2-minute default (parent-adjustable to 3), four-quadrant mouth visualisation that cleans progressively, circular countdown, per-quadrant Zubići rewards, praise screen.
+Gamification engine: Zubići virtual currency, weekly streak with “Repair streak” (200 Zubići), streak bonuses (+25 on day 7, +50 on day 14, +100 on day 30), weekly tasks with rewards.
+Quizzes: chapter-based level map (Duolingo-style), visual answer cards, +5 Zubića per correct answer, +10 perfect-score bonus, explanation on wrong answers.
+Laboratorij: food search with Zubi Score (0–10, green/red indicator), property lists per food, quick shortcuts, rotating “Jeste li znali?” facts card.
+Brushy mascot: 8 evolution levels tied to progression, 5 emotional states (happy, sad, excited, encouraging, doctor), cosmetic personalisation.
+Virtual Store: 5 categories (Effects, Belts, Crowns, Capes, Brushes), 4 rarity tiers, item preview on the mascot, purchase and equip.
+Parental panel: PIN-protected; monthly brushing calendar (green/yellow/red days), “Repair streak” approval, brushing duration setting, morning/evening reminder times, GDPR data-deletion option.
+Local reminders: morning and evening push notifications (identified in the study as a missing prototype feature).
+2.2. Out of scope for Phase 1
+iOS version, any backend/cloud sync, accounts, multi-device profiles.
+AR brushing detection (explicitly rejected in the study based on Colgate Magik’s technical failures and battery drain).
+Multiple child profiles per device (recommended for Phase 2).
+Analytics/telemetry to third parties – deliberately excluded; the study mandates on-device-only data.
+3. Technology Stack and Architecture
+3.1. Stack
+Layer
+Choice
+Why (for this app and this developer)
+Language
+Kotlin
+Mandated by the study; taught in the Android academy course.
+UI
+Jetpack Compose + Material 3
+The Figma prototype maps almost 1:1 to composables; far less boilerplate than XML for the heavy custom UI (quadrant timer, level map, mascot layers). Modern standard worth learning now.
+Architecture
+MVVM + Repository (single module)
+Industry default, well documented, ideal scale for one junior developer.
+Local DB
+Room (SQLite)
+Brushing sessions, currency ledger, inventory, quiz progress, food database – all relational and on-device.
+Preferences
+Jetpack DataStore
+PIN hash, reminder times, brushing duration, tutorial-seen flag.
+Async
+Coroutines + Flow
+Reactive UI updates (streak, balance) with minimal code.
+Reminders
+AlarmManager + BroadcastReceiver (WorkManager fallback)
+Exact daily morning/evening notifications; handles reboot and Android 13+ notification permission.
+Navigation
+Navigation Compose
+Five-tab bottom bar + nested flows (onboarding, quiz session, PIN gate).
+DI
+Manual DI via an AppContainer (Hilt optional later)
+Keeps the learning curve flat; can migrate to Hilt once comfortable.
+Animation
+Compose animation APIs + Lottie
+Quadrant cleaning, reward pops, mascot emotional states exported from design assets.
+Testing
+JUnit + Turbine (unit), Compose UI tests for critical flows
+Focus tests on the gamification engine where bugs hurt most.
+3.2. High-level architecture
+A single-module, three-layer architecture, strictly offline:
+UI layer: Compose screens + ViewModels (one per screen/feature). ViewModels expose immutable UiState via StateFlow; screens send events upward.
+Domain layer: plain Kotlin classes holding the game rules – GamificationEngine (currency, streaks, bonuses), QuizGrader, ZubiScoreProvider, MascotProgression. No Android imports, therefore fully unit-testable.
+Data layer: Room database (sessions, ledger, inventory, quiz progress, foods, tasks), DataStore (settings), repositories as the single source of truth. Quiz questions and the food catalogue ship as bundled JSON/pre-seeded Room database, so dental experts can edit content without touching code.
+This separation matters pedagogically as well: the hardest logic (streak rollover at midnight, bonus scheduling, ledger consistency) lives in pure Kotlin, where a 2nd-year student can debug it with simple unit tests instead of on-device trial and error.
+3.3. Data model (core Room entities)
+Entity
+Key fields / purpose
+ChildProfile
+name, birthYear – personalises copy and content difficulty.
+BrushingSession
+startedAt, durationSec, completedQuadrants, completed – feeds calendar, streak and rewards.
+CoinTransaction
+amount (+/−), reason (BRUSHING, QUIZ, TASK, STREAK_BONUS, PURCHASE, STREAK_REPAIR), timestamp – an append-only ledger; balance is always derivable, which prevents corruption bugs.
+StreakState
+currentStreak, lastCountedDate, longestStreak.
+WeeklyTask
+type, target, progress, rewardAmount, weekId.
+QuizProgress
+chapterId, levelId, stars/perfect flag, completedAt.
+FoodItem
+name, zubiScore (0–10), properties list, isShortcut – pre-seeded, searchable.
+ShopItem / OwnedItem / EquippedLoadout
+category (EFFECT, BELT, CROWN, CAPE, BRUSH), rarity, price; what the child owns and what Brushy currently wears.
+Settings (DataStore)
+pinHash + salt, brushingDurationMin (2/3), morningReminder, eveningReminder, tutorialCompleted.
+4. Feature-by-Feature Development Plan
+Complexity is rated for the target developer – a 2nd-year CS student with basic Android academy knowledge – on a scale: ★ trivial, ★★ easy, ★★★ moderate (new concepts, manageable), ★★★★ hard (multiple new concepts, edge cases), ★★★★★ very hard. Estimates are in focused hours and already include learning, debugging and integration time. Each feature lists the object-oriented design patterns to apply (detailed in chapter 5).
+4.1. Project Foundation &amp; Design System
+Complexity (junior)
+Estimate
+Primary patterns
+★★
+30–40 h
+Singleton (Application/AppContainer, Room DB), Facade (theme/design-system object)
+Set up the Android Studio project, Git repository, package structure (ui / domain / data), navigation skeleton with the five-tab bottom bar (Store, Quizzes, Timer, Laboratorij, Parental panel) and translate the Figma design tokens into a Compose theme.
+Work items:
+Compose theme: colour palette, typography and shape system extracted from Figma; large touch targets and minimal-text components per the study’s age-appropriateness criteria (§7.2).
+Reusable components: primary button, Zubići balance chip, streak header counter, card, dialog – built once, used everywhere.
+Navigation Compose graph with placeholder screens for every destination; PIN-gated route for the parental panel.
+Manual AppContainer wiring (database, repositories) exposed via the Application class.
+Watch out: Resist over-engineering. A junior’s biggest week-1 risk is fighting Gradle and DI frameworks instead of shipping screens – hence manual DI.
+4.2. Local Persistence Layer
+Complexity (junior)
+Estimate
+Primary patterns
+★★★
+35–45 h
+Repository, Singleton (database), DAO (a domain-specific Adapter over SQL), Observer (Flow)
+Implement the Room database with the entities from §3.3, DAOs returning Flow, DataStore for settings, and one repository per aggregate (ProfileRepository, BrushingRepository, EconomyRepository, QuizRepository, FoodRepository, ShopRepository, SettingsRepository). Seed the food catalogue and shop inventory from bundled JSON on first run.
+Work items:
+Append-only CoinTransaction ledger with a balance query (SUM) – simpler and safer than mutating a single balance field.
+Database seeding via RoomDatabase.Callback or createFromAsset() with the pre-built food/shop/quiz content.
+PIN stored as salted SHA-256 hash in DataStore – never plaintext.
+GDPR wipe: a single clearAllData() that drops Room tables and clears DataStore (used by the parental panel).
+Watch out: Date handling. Store timestamps as epoch millis plus the IANA zone; every streak bug in this app will trace back to “what counts as today”. Decide day-boundary rules here, once.
+4.3. Onboarding &amp; Profile Setup
+Complexity (junior)
+Estimate
+Primary patterns
+★★
+18–24 h
+State pattern (onboarding step machine), Template Method (shared step scaffold)
+Welcome screen with role selection, parental PIN creation (4 digits, confirm step), child name + birth year entry, and terms acceptance – exactly the flow in Figma slides 7.10–7.12.
+Work items:
+Linear onboarding nav-graph that cannot be skipped; on completion sets a DataStore flag so the app boots straight to the dashboard afterwards.
+Custom PIN pad composable (reused later by the parental panel gate).
+Input validation with friendly, child-free wording (this part is parent-facing).
+4.4. Guided 6-Step Tutorial (Brushy Walkthrough)
+Complexity (junior)
+Estimate
+Primary patterns
+★★★
+20–28 h
+Iterator over step definitions, State (current step), Builder (step definition)
+First-run tour in which the mascot explains the weekly streak, weekly tasks, Zubići, the Store and the header streak counter (Figma 7.13–7.18), shown exactly once.
+Work items:
+Overlay system: semi-transparent scrim + spotlight cut-out anchored to the real dashboard elements (obtain coordinates via onGloballyPositioned).
+Tutorial steps modelled as an ordered list of data objects (anchor, mascot pose, text) – adding a step later is a data change, not a code change.
+Persist completion flag; add a hidden “replay tutorial” entry in the parental panel for testing.
+Watch out: Anchoring overlays to composables is fiddly; budget time for it. Fallback: full-screen illustrated cards (loses the spotlight effect but preserves all content).
+4.5. Home Dashboard
+Complexity (junior)
+Estimate
+Primary patterns
+★★★
+30–40 h
+Observer (combined Flows), Facade (DashboardViewModel over multiple repositories)
+The hub screen: greeting with the child’s name, Brushy in his current evolution + cosmetics, weekly streak strip (7 day indicators), weekly task cards with progress, header with Zubići balance and streak counter, and entry points to all modules.
+Work items:
+DashboardViewModel combining flows from Economy, Brushing, Task and Shop repositories into one UiState.
+Sad-Brushy state with the “Popravi niz” (repair streak, 200 Zubića) call-to-action when the streak is broken.
+Empty/first-day states so the screen looks alive before any data exists.
+4.6. Brushing Timer (Core Feature)
+Complexity (junior)
+Estimate
+Primary patterns
+★★★★
+55–70 h
+State (timer lifecycle), Observer (StateFlow), Strategy (reward calculation), Command (queued reward operations)
+The functionally most important component per the study (§7.6.2): a 2–3 minute session showing a mouth split into four quadrants that get cleaned one by one, a circular countdown, per-quadrant Zubići + animation, and a praise screen with sparkling clean teeth at the end.
+Work items:
+TimerEngine in the domain layer: a coroutine-driven state machine (Idle → Running(quadrant 1–4) → Paused → Completed / Abandoned) exposing StateFlow&lt;TimerState&gt;; UI is a pure renderer of that state.
+Quadrant visualisation: layered images (dirty/clean per quadrant) cross-faded as each quadrant completes; circular progress via Canvas drawArc.
+Lifecycle handling: keep screen on (FLAG_KEEP_SCREEN_ON); survive rotation via ViewModel; define abandonment rules (e.g. leaving the app &gt;10 s cancels the session) so kids can’t farm coins.
+Reward hand-off: on completion the engine emits a result object; the GamificationEngine – not the UI – converts it into ledger entries, streak updates and task progress.
+Praise screen with confetti/Lottie and total earned summary (Figma 7.19–7.20).
+Watch out: This is the first feature where UI, animation, coroutines and domain logic all meet. Build the engine with unit tests first (a fake clock makes the 2-minute test run in milliseconds), then attach UI.
+4.7. Gamification Engine (Zubići, Streak, Weekly Tasks)
+Complexity (junior)
+Estimate
+Primary patterns
+★★★★
+45–60 h
+Strategy (earning/bonus rules), Observer (domain events), Singleton (engine instance), Memento (streak snapshot for repair)
+The economic and motivational core (§7.6.4): earning rules tuned to ≈238 Zubića/day of average activity, the weekly streak with repair option, continuity bonuses (+25/+50/+100 at days 7/14/30) and rotating weekly tasks – all designed in the study around the 66-day habit-formation window.
+Work items:
+GamificationEngine (pure Kotlin): award(source), evaluateStreakOn(date), applyRepair(), rolloverWeek() – every rule from Tables 2–4 of the study encoded in one tested place.
+Streak evaluation on app start and after each session: compare lastCountedDate to today, handle the missed-day → broken state, gate “Repair” on a 200-Zubića balance, support the parent-approved free repair from the panel.
+Streak bonus milestones as a Strategy table (day → bonus) so dental mentors can re-tune the economy without code changes.
+WeeklyTaskGenerator: deterministic tasks per ISO week (e.g. “brush 10× this week”, “finish 2 quizzes”), progress fed by domain events from timer/quiz modules.
+Unit-test suite covering midnight rollover, timezone change, week boundary, double-brushing in one day, repair-after-repair.
+Watch out: Highest defect-density area of the whole app. A child losing a 29-day streak to a date bug is exactly the demotivation the study warns about – invest the testing hours here.
+4.8. Quiz Module
+Complexity (junior)
+Estimate
+Primary patterns
+★★★★
+40–55 h
+Factory Method (question rendering by type), Strategy (scoring), State (session flow), Repository (content)
+Chapter-based quizzes with a Duolingo-style level map (§7.6.5, Figma 7.26–7.31): visual answer cards, instant green/red feedback, explanations on errors, +5 per correct answer and +10 perfect bonus.
+Work items:
+Content pipeline: chapters/levels/questions in bundled JSON → Room; the dental-medicine co-author can author content in a spreadsheet exported to JSON.
+Level-map screen: vertical winding path with locked/unlocked/completed node states driven by QuizProgress.
+Quiz session: QuizSessionViewModel holds an immutable session state (index, answers, score); answer cards use images over text per the cognitive-load findings.
+Feedback layer: correct = green card + coin animation; wrong = red panel with the stored explanation; completion screen routes rewards through the GamificationEngine.
+Support one question type first (single-choice picture cards); the model leaves room for more types later.
+4.9. Laboratorij (Food Education Module)
+Complexity (junior)
+Estimate
+Primary patterns
+★★★
+28–36 h
+Repository, Strategy (score-to-colour mapping), Flyweight (shared food assets)
+Search-driven food explorer with Zubi Score 0–10 and colour indicator, property lists, quick shortcuts (chocolate, apple, juice) and the rotating “Jeste li znali?” fact card, with doctor-Brushy as guide (§7.6.3).
+Work items:
+Pre-seeded FoodItem table (target ≥ 80–100 foods scored per ADA/WHO guidance, supplied by the dental team); accent-insensitive LIKE search with debounce.
+Result card: large score dial (Canvas arc, green→red gradient), child-friendly property chips.
+Fact card: random rotation from a bundled fact list, changing on screen entry and on tap.
+Empty-result state with a friendly mascot message (kids will type creatively).
+Watch out: The engineering is moderate; the real dependency is content. Lock the food list and scores with the dental mentors before this sprint starts.
+4.10. Brushy Mascot &amp; Progression System
+Complexity (junior)
+Estimate
+Primary patterns
+★★★★
+45–60 h
+Decorator (cosmetics layered on the base mascot – the textbook example), State (emotions), Factory (asset lookup), Observer (level-up events)
+The pedagogical agent itself: 8 evolution levels reached automatically through progression (Figma 7.32–7.39), 5 emotional states (happy, sad, excited, encouraging, doctor), and cosmetic layering for owned Store items.
+Work items:
+MascotRenderer composable: layered Box stacking base evolution → belt → cape → crown → brush → effect, each layer a parameterised asset; one renderer reused on dashboard, store preview, tutorial, timer and quizzes.
+Progression model: XP-like level derived from cumulative activity (sessions, quizzes, tasks) with thresholds in a config table; evolution celebration screen on level-up.
+Emotional state resolved from app context (streak broken → sad; reward → excited; quiz → encouraging; Laboratorij → doctor) via a single MascotStateResolver.
+Asset pipeline: export every evolution × state and every cosmetic as aligned, same-canvas PNGs/Lotties from the design files – alignment discipline here saves weeks.
+Watch out: Complexity is asset-driven: 8 evolutions × 5 states plus cosmetics is a large matrix. Reduce it by drawing emotion only on the face layer where possible.
+4.11. Virtual Store &amp; Inventory
+Complexity (junior)
+Estimate
+Primary patterns
+★★★
+32–42 h
+Repository, Decorator (preview = mascot decorated with candidate item), Command (atomic purchase), Observer (balance)
+Five horizontally-scrolling categories with rarity tiers, a preview card showing Brushy wearing the selected item, and purchase with Zubići (§7.6.7, Figma 7.40–7.41).
+Work items:
+Store screen: LazyColumn of category sections, each a LazyRow of item cards with rarity styling (Common→Legendary).
+Preview bottom sheet/dialog: MascotRenderer with the candidate item temporarily applied; buy button with price, disabled state and “not enough Zubića” feedback.
+Purchase as one atomic Room transaction: ledger debit + OwnedItem insert (prevents the pay-without-receiving bug).
+Equip/unequip from inventory; persist the loadout; owned items marked in the store.
+4.12. Parental Panel &amp; Security
+Complexity (junior)
+Estimate
+Primary patterns
+★★★★
+38–50 h
+Proxy (PIN gate guarding the panel), Facade (settings over DataStore + alarm rescheduling), Observer
+PIN-gated parent area (§7.6.8, Figma 7.42–7.43): monthly brushing calendar with green (≥2 brushes), yellow (1) and red (0) day coding, parent-approved streak repair, brushing-duration setting (2/3 min), reminder-time pickers and GDPR delete-all-data.
+Work items:
+PIN gate reusing the onboarding PIN pad; verify against the salted hash; small attempt-throttling delay.
+Calendar: custom month grid composable fed by a per-day aggregation query over BrushingSession; month navigation.
+Parent “Approve missed day” action invoking GamificationEngine.applyRepair(free = true).
+Settings writes to DataStore; reminder changes immediately reschedule alarms.
+Delete-all-data with double confirmation → clearAllData() → restart into onboarding.
+Watch out: The calendar grid plus correct aggregation is the time sink; everything else is standard forms.
+4.13. Reminders &amp; Notifications
+Complexity (junior)
+Estimate
+Primary patterns
+★★★
+24–32 h
+Builder (NotificationCompat), Observer, Adapter (wrapping AlarmManager behind a ReminderScheduler interface for testability)
+Morning and evening local reminders – the feature the study lists as missing from the prototype and empirically justified by the survey (children only brush reliably when prompted).
+Work items:
+Daily repeating alarms via AlarmManager (setExactAndAllowWhileIdle, rescheduled after each fire) at the parent-configured times.
+BOOT_COMPLETED receiver to restore alarms after restart; Android 13+ POST_NOTIFICATIONS runtime permission requested in the parental flow.
+Notification content: friendly Brushy copy + icon, deep link straight to the timer screen.
+Smart skip: suppress the reminder if a completed session already exists in that time window.
+Watch out: OEM battery optimisations (Xiaomi, Samsung) silently kill alarms – test on real devices, not just the emulator.
+4.14. Polish, Animation, Localisation &amp; Accessibility
+Complexity (junior)
+Estimate
+Primary patterns
+★★★
+30–40 h
+– (cross-cutting)
+The layer that makes it feel like the Figma prototype rather than a student project.
+Work items:
+Micro-interactions: coin fly-to-balance animation, streak flame pulse, button press scale, screen transitions.
+Sound effects (toggleable): quadrant complete, coin earn, quiz correct/incorrect, evolution fanfare.
+Croatian as the primary locale with all strings in resources from day one (English optional later).
+Accessibility pass: content descriptions, ≥ 48 dp touch targets, colour-blind-safe semantics on the calendar (icons in addition to colour).
+4.15. Testing, Hardening &amp; Play Store Release
+Complexity (junior)
+Estimate
+Primary patterns
+★★★★
+50–65 h
+– (verification of all patterns above)
+Quality assurance proportional to the audience: a children’s health app must not lose streaks, coins or data.
+Work items:
+Unit tests: GamificationEngine (date edge cases), TimerEngine, QuizGrader, purchase transaction – target high coverage on domain layer only.
+Compose UI tests for the three critical flows: onboarding, complete brushing session, purchase.
+Manual test matrix: small/large screens, Android 8–15, kill-app-mid-session, date change, low storage.
+Pilot build (internal testing track) for the planned technical testing with the target population (study phase 3).
+Release engineering: app signing, ProGuard/R8, Play listing in Croatian, Data Safety form (easy to fill: no data leaves the device), Families policy compliance and content rating – mandatory for a kids-targeted app.
+Buffer for bug-fixing from pilot feedback.
+Watch out: Google Play’s Families/Teacher-approved policies add review time for child-directed apps – read them before the listing, not after a rejection.
+4.16. Effort Summary
+Feature
+Complexity
+Hours
+MVP?
+1. Foundation &amp; design system
+★★
+30–40
+Yes
+2. Persistence layer
+★★★
+35–45
+Yes
+3. Onboarding &amp; profiles
+★★
+18–24
+Yes
+4. Guided tutorial
+★★★
+20–28
+No
+5. Home dashboard
+★★★
+30–40
+Yes
+6. Brushing timer
+★★★★
+55–70
+Yes
+7. Gamification engine
+★★★★
+45–60
+Yes (core rules)
+8. Quiz module
+★★★★
+40–55
+No
+9. Laboratorij
+★★★
+28–36
+No
+10. Mascot &amp; progression
+★★★★
+45–60
+Partial (1 evolution, 3 states)
+11. Store &amp; inventory
+★★★
+32–42
+No
+12. Parental panel
+★★★★
+38–50
+Yes
+13. Reminders
+★★★
+24–32
+Yes
+14. Polish &amp; localisation
+★★★
+30–40
+Partial
+15. Testing &amp; release
+★★★★
+50–65
+Yes (scaled)
+Total – full Phase 1
+≈ 540–660 h
+Total – MVP subset
+≈ 260–320 h
+Calendar translation for a student developer:
+Alongside studies, ~12 h/week: MVP in ≈ 5–6 months; full scope in ≈ 11–13 months.
+Intensive (summer), ~30 h/week: MVP in ≈ 9–11 weeks; full scope in ≈ 4.5–5.5 months.
+Recommended path: build the MVP over one semester, run the planned pilot test with children, then complete the engagement and education layers informed by real usage – mirroring the study’s own phased methodology.
+5. Object-Oriented Design Patterns – Where and Why
+Patterns below are chosen because Brushy genuinely needs them, and each maps to a concrete class the developer will write. Using them is also the best way for a 2nd-year student to convert textbook OOP knowledge into instinct.
+5.1. Architectural patterns
+MVVM (Model–View–ViewModel)
+Every screen gets a ViewModel exposing a single immutable UiState through StateFlow; composables render state and emit events. This survives rotation (critical mid-brushing-session), keeps logic testable, and is the pattern the developer will meet in every Android job afterwards.
+Repository
+Each repository (BrushingRepository, EconomyRepository, …) is the single source of truth for one aggregate, hiding Room/DataStore behind plain suspend functions and Flows. ViewModels never see a DAO. Benefit for Brushy: when Phase 2 adds cloud sync or multiple profiles, only repositories change.
+Observer (Flow / StateFlow)
+The reactive backbone: the Zubići balance chip, streak header and dashboard all observe database Flows. Buying an item in the Store updates the balance everywhere with zero manual wiring – the canonical Observer payoff.
+5.2. Behavioural patterns
+State
+Two textbook applications. (1) The brushing timer: Idle, Running(quadrant), Paused, Completed, Abandoned – each state defines what transitions and UI are legal, eliminating if-soup around a ticking clock. (2) Brushy’s emotional states: a MascotStateResolver maps app context to Happy/Sad/Excited/Encouraging/Doctor, so emotion logic lives in one class instead of being sprinkled across screens.
+Strategy
+All economy rules – coins per quadrant, quiz scoring (+5/+10), streak bonus ladder (+25/+50/+100), Zubi-Score-to-colour mapping – are injected RewardStrategy/ScoringStrategy objects. The study’s dental authors will inevitably re-tune the economy after the pilot; with Strategy that is a constants change, and the strategies are trivially unit-testable.
+Command
+Wrap economy mutations (AwardCoins, PurchaseItem, RepairStreak) as command objects executed by the engine inside a transaction. Gives atomicity, a natural audit log (the CoinTransaction ledger is effectively persisted commands), and an easy hook for undo in development.
+Template Method
+Onboarding steps and quiz question screens share a skeleton (header, content slot, primary action, validation hook); subclasses/slots fill the variable part. Keeps the six onboarding screens consistent without copy-paste.
+Memento
+Before breaking a streak, snapshot its state; “Popravi niz” restores the memento (paid with 200 Zubića, or free when parent-approved). Cleanly separates “what was lost” from “how repair is paid for”.
+Iterator
+The 6-step tutorial and quiz sessions walk ordered collections through a simple iterator-style cursor – content becomes data, flow code stays generic.
+5.3. Structural patterns
+Decorator – the signature pattern of this app
+Cosmetic items decorate the base mascot: render(base) → with belt → with cape → with crown → with effect. Each owned item adds a visual layer without modifying the mascot class, and the Store preview is simply the mascot decorated with a not-yet-owned item. This is the clearest real-world Decorator a student can implement, and it directly serves the study’s ownership-and-personalisation engagement mechanism.
+Facade
+GamificationEngine.onBrushingCompleted(session) is a facade over a multi-step ritual: award coins, update streak, check bonuses, advance weekly tasks, maybe trigger evolution. Screens call one method; the choreography lives in one tested place.
+Proxy
+The parental panel is reached through a PinGate that checks the salted PIN hash before exposing the real destination – a protection Proxy. The same gate guards data deletion.
+Adapter
+Wrap platform services behind small interfaces: ReminderScheduler over AlarmManager, Clock over System.currentTimeMillis(). The Clock adapter is what makes streak unit tests possible (inject a fake date, simulate midnight, week boundaries, DST).
+Flyweight
+Mascot/cosmetic bitmaps are shared via an asset cache rather than re-decoded per composable – relevant because the mascot renders on five different screens.
+5.4. Creational patterns
+Singleton
+Room database, DataStore and the AppContainer are process-wide singletons (via the Application class – the idiomatic Android form, preferable to Kotlin object for anything needing Context).
+Factory Method
+QuestionCardFactory maps a question’s type to its composable renderer. Phase 1 ships one type (single-choice image cards); when drag-and-drop or true/false questions arrive, they plug in without touching the session flow.
+Builder
+Used where the platform already provides it (NotificationCompat.Builder, Room) and for tutorial-step definitions – a gentle, practical exposure to the pattern.
+Pattern
+Concrete Brushy use
+MVVM + Repository + Observer
+Whole app skeleton; reactive balance/streak everywhere
+State
+Timer lifecycle; mascot emotions
+Strategy
+Coin rewards, quiz scoring, streak bonuses, Zubi Score colours
+Decorator
+Cosmetics layered on the mascot; store preview
+Facade
+GamificationEngine entry points; settings panel
+Proxy
+PIN gate before parental panel and data deletion
+Command
+Atomic purchase / award / repair operations (ledger)
+Adapter
+ReminderScheduler over AlarmManager; injectable Clock
+Factory Method
+Quiz question renderers by type
+Memento
+Streak snapshot for “Popravi niz”
+Singleton
+Database, DataStore, AppContainer
+Template Method / Iterator / Builder / Flyweight
+Onboarding &amp; quiz scaffolds; tutorial steps; notifications; mascot asset cache
+6. Milestones and Delivery Order
+Order is chosen so something demonstrable exists early and the riskiest logic is validated first.
+M
+Theme
+Contents (features from ch. 4)
+Hours (cum.)
+M1
+Foundation
+F1 setup &amp; design system, F2 persistence, F3 onboarding
+83–109
+M2
+Core habit loop = MVP
+F6 timer, F7 gamification core, F5 dashboard, F12 parental panel, F13 reminders, scaled F10/F14/F15
+≈ 260–320
+M3
+Engagement layer
+F10 full mascot &amp; evolutions, F11 store, F4 tutorial
+≈ 390–470
+M4
+Education layer
+F8 quizzes, F9 Laboratorij
+≈ 460–560
+M5
+Polish &amp; release
+F14 full polish, F15 full testing, pilot with target population, Play release
+≈ 540–660
+Definition of done for the MVP (end of M2): a child can onboard, get reminded, brush with the quadrant timer, earn Zubići, keep and repair a streak, and a parent can review the calendar and change settings – i.e. the complete habit loop the research identifies as the active ingredient. Quizzes, store and Laboratorij amplify it but are not required to start the pilot.
+7. Risks and Mitigations
+Risk
+Impact
+Mitigation
+Date/streak logic bugs
+Children unfairly lose streaks → demotivation the study explicitly warns about
+Pure-Kotlin engine + injected Clock + edge-case unit tests before any UI; generous “repair” affordances
+Asset matrix explosion (8 evolutions × 5 states × cosmetics)
+Mascot work balloons
+Face-layer-only emotions; ship 1 evolution + 3 states in MVP; strict export template from design files
+Scope creep for a solo junior
+Nothing ships
+MVP gate at M2; everything after M2 is additive; weekly mentor check-ins (FERIT mentor already engaged)
+OEM alarm throttling
+Reminders silently fail on popular devices
+Test on Samsung/Xiaomi hardware; reschedule-on-fire pattern; in-app fallback banner
+Google Play Families policy
+Listing rejected for a kids app
+No ads, no tracking (already by design); read policy at M2; complete Data Safety honestly (all data on device)
+Content readiness (quiz questions, 80–100 scored foods)
+M4 blocked
+Dental co-author delivers content in spreadsheets during M2–M3; JSON pipeline decouples content from code
+Learning curve (Compose, coroutines, Room)
+Early estimates slip
+Estimates already include it; foundation milestone deliberately gentle; official codelabs assigned per feature
+Closing note: the study has already done the hard product work – validated demand, a complete screen-by-screen design, and an economy tuned to habit-formation research. Phase 1 is therefore unusually low-ambiguity for a student project: the plan above turns it into a sequence of bounded, individually testable engineering tasks, each of which doubles as practice for a named, industry-standard design pattern.
