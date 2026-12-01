@@ -60,8 +60,8 @@ fun ValueChip(
     onClick: (() -> Unit)? = null,
 ) {
     PillChip(modifier, onClick = onClick) {
-        BrushyIcon(iconKey, Modifier.size(30.dp), contentDescription)
-        Text(value, style = BrushyType.Label.copy(fontSize = 19.sp), color = valueColor, maxLines = 1)
+        BrushyIcon(iconKey, Modifier.size(38.dp), contentDescription)
+        Text(value, style = BrushyType.Label.copy(fontSize = 21.sp), color = valueColor, maxLines = 1)
     }
 }
 

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Welcome / role (DESIGN_SPEC §3.1) -->
+    <string name="welcome_title">Bok! Moje ime je Brushy</string>
+    <string name="welcome_who">Tko koristi aplikaciju?</string>
+    <string name="welcome_parent">Ja sam roditelj</string>
+    <string name="welcome_child">Ja sam dijete</string>
+
+    <!-- Ask a parent (PRODUCT_SPEC §2.1) -->
+    <string name="ask_parent_title">Pozovi roditelja! 👋</string>
+    <string name="ask_parent_body">Roditelj treba postaviti aplikaciju prije nego krenemo.</string>
+    <string name="ask_parent_button">Roditelj je tu</string>
+
+    <!-- PIN (DESIGN_SPEC §3.2) -->
+    <string name="pin_setup_title">Postavite roditeljski PIN</string>
+    <string name="pin_setup_subtitle">PIN sprječava slučajne izmjene postavki</string>
+    <string name="pin_confirm_title">Ponovite PIN</string>
+    <string name="pin_mismatch">PIN-ovi se ne podudaraju</string>
+
+    <!-- Add child (DESIGN_SPEC §3.3) -->
+    <string name="add_child_title">Dodajmo Vaše dijete!</string>
+    <string name="add_child_caption">(moguće je dodati jedno dijete po uređaju)</string>
+    <string name="add_child_name_label">Ime djeteta:</string>
+    <string name="add_child_year_label">Godina rođenja:</string>
+    <string name="add_child_terms_prefix">"Prihvaćam "</string>
+    <string name="add_child_terms_link">uvjete korištenja i politiku privatnosti</string>
+    <string name="add_child_save">Spremi profil</string>
+    <string name="add_child_name_error">Samo slova, razmaci i crtica (do 20 znakova).</string>
+    <string name="add_child_year_error">Unesite godinu između 2010. i %1$d.</string>
+    <string name="cd_name_field">Ime djeteta</string>
+    <string name="cd_year_field">Godina rođenja</string>
+
+    <!-- Notification permission step (PRODUCT_SPEC §2.3, parent-facing) -->
+    <string name="notifications_title">Podsjetnici za pranje zubi</string>
+    <string name="notifications_body">Brushy može ujutro u 08:00 i navečer u 20:00 podsjetiti dijete na pranje zubi. Vrijeme možete promijeniti u roditeljskom panelu.\n\nObavijesti se stvaraju samo na ovom uređaju — ništa se ne šalje na internet.</string>
+    <string name="notifications_allow">Uključi podsjetnike</string>
+    <string name="notifications_continue">Dalje</string>
+    <string name="notifications_skip">Ne sada</string>
+
+    <!-- Privacy policy (shared with the parent panel) -->
+    <string name="privacy_policy_title">Politika privatnosti</string>
+    <string name="privacy_policy_close">Zatvori</string>
+    <string name="privacy_policy_text">Brushy je aplikacija za djecu koja radi potpuno na ovom uređaju.\n\nKoje podatke spremamo: ime djeteta, godinu rođenja, zapise o pranju zubi, napredak u kvizovima, pregledane namirnice, Zubiće, kupljene predmete i postavke (uključujući roditeljski PIN, koji se sprema samo u zaštićenom, šifriranom obliku).\n\nGdje se podaci nalaze: isključivo u memoriji ovog uređaja. Aplikacija nema pristup internetu, ne koristi analitiku, oglase ni korisničke račune i ne dijeli podatke s trećim stranama.\n\nZašto ih spremamo: kako bi aplikacija mogla pratiti niz pranja, dodjeljivati nagrade, prilagoditi kvizove dobi djeteta i slati podsjetnike koje ste uključili.\n\nVaša prava: u roditeljskom panelu (Sigurnost) možete vidjeti koji su podaci spremljeni i u svakom ih trenutku trajno obrisati opcijom „Obriši korisnički račun i sve podatke”. Brisanjem aplikacije također se brišu svi podaci.\n\nUvjeti korištenja: aplikacija je namijenjena djeci od 7 do 11 godina uz nadzor roditelja i ne zamjenjuje savjet stomatologa.</string>
+</resources>

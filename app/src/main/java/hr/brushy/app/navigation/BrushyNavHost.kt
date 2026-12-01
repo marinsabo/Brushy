@@ -7,6 +7,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,6 +35,7 @@ import hr.brushy.app.feature.onboarding.NotificationPermissionScreen
 import hr.brushy.app.feature.onboarding.PinConfirmScreen
 import hr.brushy.app.feature.onboarding.PinSetupScreen
 import hr.brushy.app.feature.onboarding.WelcomeScreen
+import hr.brushy.app.feature.onboarding.onboardingViewModel
 import hr.brushy.app.feature.parent.ChangePinScreen
 import hr.brushy.app.feature.parent.ParentPanelScreen
 import hr.brushy.app.feature.parent.ParentPinGateScreen
@@ -48,6 +50,7 @@ import hr.brushy.app.feature.streak.StreakBrokenScreen
 import hr.brushy.app.feature.streak.StreakExtendedScreen
 import hr.brushy.app.feature.timer.TimerEndScreen
 import hr.brushy.app.feature.timer.TimerScreen
+import hr.brushy.app.feature.tutorial.TutorialAnchors
 import hr.brushy.app.feature.tutorial.TutorialOverlay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -91,21 +94,21 @@ fun BrushyNavHost(
             composable<Route.AskParent> {
                 AskParentScreen(onParentHere = { navController.navigate(Route.PinSetup) }, onBack = navController::popBackStack)
             }
-            composable<Route.PinSetup> {
-                PinSetupScreen(onNext = { navController.navigate(Route.PinConfirm) }, onBack = navController::popBackStack)
+            composable<Route.PinSetup> { entry ->
+                PinSetupScreen(onboardingViewModel(navController, entry), onNext = { navController.navigate(Route.PinConfirm) }, onBack = navController::popBackStack)
             }
-            composable<Route.PinConfirm> {
-                PinConfirmScreen(onConfirmed = { navController.navigate(Route.AddChild) }, onBack = navController::popBackStack)
+            composable<Route.PinConfirm> { entry ->
+                PinConfirmScreen(onboardingViewModel(navController, entry), onConfirmed = { navController.navigate(Route.AddChild) }, onBack = navController::popBackStack)
             }
-            composable<Route.AddChild> {
+            composable<Route.AddChild> { entry ->
                 AddChildScreen(
+                    onboardingViewModel(navController, entry),
                     onSaved = { navController.navigate(Route.NotificationPermission) },
                     onBack = navController::popBackStack,
-                    onOpenPrivacy = { navController.navigate(Route.PrivacyPolicy) },
                 )
             }
-            composable<Route.NotificationPermission> {
-                NotificationPermissionScreen(onDone = {
+            composable<Route.NotificationPermission> { entry ->
+                NotificationPermissionScreen(onboardingViewModel(navController, entry), onDone = {
                     scope.launch {
                         container.settingsRepository.setOnboardingDone()
                         navController.navigate(Route.Dashboard) { popUpTo(Route.Onboarding) { inclusive = true } }
@@ -123,11 +126,12 @@ fun BrushyNavHost(
                 }
                 onPauseOrDispose { job.cancel() }
             }
+            val anchors = remember { TutorialAnchors() }
             ChildArea(selected = null, navController) {
-                DashboardScreen(onOpenShop = { navController.navigateTab(Route.Shop) })
+                DashboardScreen(onOpenShop = { navController.navigateTab(Route.Shop) }, anchors = anchors)
             }
             if (settings?.tutorialDone == false) {
-                TutorialOverlay(onFinish = { scope.launch { container.settingsRepository.setTutorialDone() } })
+                TutorialOverlay(anchors, onFinish = { scope.launch { container.settingsRepository.setTutorialDone() } })
             }
         }
         composable<Route.StreakBroken> {

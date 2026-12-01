@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -27,6 +28,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import hr.brushy.app.core.ui.theme.BrushyColors
+import hr.brushy.app.core.ui.theme.BrushyShapes
 import hr.brushy.app.core.ui.theme.BrushyType
 
 enum class TailEdge { Top, Bottom }
@@ -69,22 +71,22 @@ class BubbleShape(
     }
 }
 
-/** White speech bubble with a tail (tutorial, Brushy remarks). Content gets padding clear of the tail. */
+/** White speech bubble with a tail (tutorial, Brushy remarks); [tail] null = plain rounded card. Content gets padding clear of the tail. */
 @Composable
 fun SpeechBubble(
-    tail: BubbleTail,
+    tail: BubbleTail?,
     modifier: Modifier = Modifier,
     color: Color = BrushyColors.White,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val shape = BubbleShape(tail)
+    val shape = if (tail != null) BubbleShape(tail) else BrushyShapes.Bubble
     Box(
         modifier
             .shadow(8.dp, shape, ambientColor = Color.Black.copy(alpha = 0.3f))
             .background(color, shape)
             .padding(
-                top = if (tail.edge == TailEdge.Top) 16.dp else 0.dp,
-                bottom = if (tail.edge == TailEdge.Bottom) 16.dp else 0.dp,
+                top = if (tail?.edge == TailEdge.Top) 16.dp else 0.dp,
+                bottom = if (tail?.edge == TailEdge.Bottom) 16.dp else 0.dp,
             )
             .padding(horizontal = 20.dp, vertical = 18.dp),
         contentAlignment = Alignment.Center,
@@ -101,16 +103,20 @@ fun SpeechBubbleCard(
     tail: BubbleTail,
     modifier: Modifier = Modifier,
     title: String? = null,
+    showTail: Boolean = true,
 ) {
-    SpeechBubble(tail, modifier.widthIn(max = 360.dp)) {
+    SpeechBubble(tail.takeIf { showTail }, modifier.widthIn(max = 360.dp)) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             if (title != null) {
-                Text(title, style = BrushyType.Title.copy(fontSize = 18.sp), textAlign = TextAlign.Center)
+                Text(title, style = BrushyType.Title.copy(fontSize = 19.sp, fontWeight = FontWeight.Black), textAlign = TextAlign.Center)
                 Spacer(Modifier.height(10.dp))
             }
-            Text(body, style = BrushyType.Body, textAlign = TextAlign.Center)
+            Text(body, style = BrushyType.Body.copy(fontWeight = FontWeight.ExtraBold), textAlign = TextAlign.Center)
             Spacer(Modifier.height(14.dp))
-            BrushyButton(buttonText, onButton, variant = ButtonVariant.Cyan, size = ButtonSize.Small, modifier = Modifier.widthIn(min = 116.dp))
+            // Dark label on cyan, as in Dashboard_instruction-*.webp.
+            BrushyPill(onButton, Modifier.widthIn(min = 116.dp), variant = ButtonVariant.Cyan, size = ButtonSize.Small) {
+                Text(buttonText, style = BrushyType.Label.copy(fontSize = 15.sp), color = BrushyColors.TextPrimary, maxLines = 1)
+            }
         }
     }
 }
