@@ -1,0 +1,123 @@
+package hr.brushy.app.feature.quiz
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import hr.brushy.app.LocalAppContainer
+import hr.brushy.app.R
+import hr.brushy.app.core.assets.AssetKeys
+import hr.brushy.app.core.ui.components.Brushy3DSurface
+import hr.brushy.app.core.ui.components.BrushyIcon
+import hr.brushy.app.core.ui.components.Confetti
+import hr.brushy.app.core.ui.components.DashboardHeader
+import hr.brushy.app.core.ui.mascot.MascotRenderer
+import hr.brushy.app.core.ui.theme.BrushyColors
+import hr.brushy.app.core.ui.theme.BrushyType
+import hr.brushy.app.domain.mascot.MascotForm
+import hr.brushy.app.domain.mascot.MascotMood
+import hr.brushy.app.domain.quiz.QuizScoring
+import hr.brushy.app.domain.quiz.QuizVerdict
+
+/** Quiz end (DESIGN_SPEC §3.17, PRODUCT_SPEC §7 texts). The level was already credited by the session. */
+@Composable
+fun QuizEndScreen(levelId: String, correct: Int, total: Int, coinsEarned: Int, onContinue: () -> Unit) {
+    val container = LocalAppContainer.current
+    val balance by container.economyRepository.balance.collectAsState(initial = 0)
+    val streak by container.brushingRepository.streak.collectAsState(initial = null)
+    BackHandler(onBack = onContinue)
+    QuizEndContent(correct, total, coinsEarned, streak?.current ?: 0, balance, onContinue)
+}
+
+@Composable
+fun QuizEndContent(correct: Int, total: Int, coinsEarned: Int, streak: Int, balance: Int, onContinue: () -> Unit, animate: Boolean = true) {
+    val bravo = QuizScoring.isBravo(correct, total)
+    val verdict = QuizScoring.verdict(correct, total)
+    Column(Modifier.fillMaxSize().background(BrushyColors.White), horizontalAlignment = Alignment.CenterHorizontally) {
+        DashboardHeader(streak = streak, balance = balance)
+        Box(Modifier.fillMaxWidth().height(270.dp), contentAlignment = Alignment.Center) {
+            if (bravo) Confetti(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 16.dp), count = 40, animate = animate)
+            MascotRenderer(MascotForm.Level(1), Modifier.size(width = 290.dp, height = 230.dp), mood = if (bravo) MascotMood.EXCITED else MascotMood.ENCOURAGING)
+        }
+        Spacer(Modifier.height(48.dp))
+        Text(
+            stringResource(if (bravo) R.string.quiz_end_bravo else R.string.quiz_end_good_try),
+            style = BrushyType.Display.copy(fontSize = if (bravo) 44.sp else 36.sp, lineHeight = 50.sp),
+            color = BrushyColors.Yellow,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(48.dp))
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            ResultCard(stringResource(R.string.quiz_end_zubici), BrushyColors.Yellow, Modifier.weight(1f)) {
+                BrushyIcon(AssetKeys.ZUBICI, Modifier.size(56.dp))
+                Text("+$coinsEarned", style = BrushyType.Numeric.copy(fontSize = 37.sp, lineHeight = 40.sp), color = BrushyColors.Yellow)
+            }
+            val (label, color) = when (verdict) {
+                QuizVerdict.GENIUS -> R.string.quiz_end_genius to BrushyColors.Green
+                QuizVerdict.GREAT -> R.string.quiz_end_great to BrushyColors.Green
+                QuizVerdict.TRY_AGAIN -> R.string.quiz_end_try_again to BrushyColors.BrushyBlue
+            }
+            ResultCard(stringResource(label), color, Modifier.weight(1f)) {
+                if (bravo) BrushyIcon("check_box", Modifier.size(46.dp))
+                Text(
+                    stringResource(R.string.quiz_end_score, correct, total),
+                    style = BrushyType.Numeric.copy(fontSize = 37.sp, lineHeight = 40.sp),
+                    color = BrushyColors.TextPrimary,
+                )
+            }
+        }
+        Spacer(Modifier.weight(1f))
+        Brushy3DSurface(
+            onContinue,
+            BrushyColors.Yellow,
+            BrushyColors.YellowShadow,
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp).windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = 54.dp),
+            edge = 6.dp,
+            minHeight = 60.dp,
+        ) { Text(stringResource(R.string.quiz_continue), style = BrushyType.Display.copy(fontSize = 30.sp, lineHeight = 34.sp), color = BrushyColors.White) }
+    }
+}
+
+private val ResultShape = RoundedCornerShape(20.dp)
+
+/** White card on a coloured header strip ("Zubići" yellow, verdict green). */
+@Composable
+private fun ResultCard(title: String, color: Color, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Column(
+        modifier
+            .shadow(8.dp, ResultShape, ambientColor = Color.Black.copy(alpha = 0.2f), spotColor = Color.Black.copy(alpha = 0.2f))
+            .background(color, ResultShape),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(title, style = BrushyType.Label.copy(fontSize = 17.sp), color = BrushyColors.White, modifier = Modifier.padding(top = 4.dp, bottom = 5.dp))
+        Row(
+            Modifier.fillMaxWidth().height(92.dp).background(BrushyColors.White, ResultShape),
+            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) { content() }
+    }
+}
