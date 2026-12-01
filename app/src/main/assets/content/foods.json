@@ -1,0 +1,2756 @@
+{
+  "foods": [
+    {
+      "id": "apple",
+      "name": "Jabuka",
+      "aliases": [
+        "jabuke",
+        "jabuku",
+        "jabuci",
+        "jabukom"
+      ],
+      "score": 10,
+      "icon": "apple",
+      "properties": [
+        {
+          "text": "Izvor vlakana",
+          "good": true
+        },
+        {
+          "text": "Bogato vitaminima",
+          "good": true
+        },
+        {
+          "text": "Jača zube",
+          "good": true
+        }
+      ],
+      "comment": "Hrskava jabuka čisti zube dok je grickaš!",
+      "source": "ADA; WHO 2017 (Moynihan)"
+    },
+    {
+      "id": "pear",
+      "name": "Kruška",
+      "aliases": [
+        "kruska",
+        "kruške",
+        "kruske",
+        "krušku",
+        "krusku",
+        "kruški",
+        "kruski"
+      ],
+      "score": 9,
+      "icon": "u1f350",
+      "properties": [
+        {
+          "text": "Izvor vlakana",
+          "good": true
+        },
+        {
+          "text": "Bogato vitaminima",
+          "good": true
+        },
+        {
+          "text": "Šećer skriven u vlaknima",
+          "good": true
+        }
+      ],
+      "comment": "Sočna kruška super je užina uz obrok.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "banana",
+      "name": "Banana",
+      "aliases": [
+        "banane",
+        "bananu",
+        "banani"
+      ],
+      "score": 7,
+      "icon": "u1f34c",
+      "properties": [
+        {
+          "text": "Izvor vlakana",
+          "good": true
+        },
+        {
+          "text": "Bogato vitaminima",
+          "good": true
+        },
+        {
+          "text": "Mekano, malo se lijepi",
+          "good": false
+        }
+      ],
+      "comment": "Banana je zdrava, ali mekana je i malo se lijepi, pa poslije popij vodu.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "orange",
+      "name": "Naranča",
+      "aliases": [
+        "naranca",
+        "naranče",
+        "narance",
+        "naranču",
+        "narancu",
+        "narandža",
+        "narandza"
+      ],
+      "score": 7,
+      "icon": "u1f34a",
+      "properties": [
+        {
+          "text": "Bogato vitaminima",
+          "good": true
+        },
+        {
+          "text": "Izvor vlakana",
+          "good": true
+        },
+        {
+          "text": "Malo kiselo",
+          "good": false
+        }
+      ],
+      "comment": "Naranča je puna vitamina, a najbolje ju je jesti uz obrok.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "mandarin",
+      "name": "Mandarina",
+      "aliases": [
+        "mandarine",
+        "mandarinu",
+        "mandarini"
+      ],
+      "score": 7,
+      "icon": "u1f34a",
+      "properties": [
+        {
+          "text": "Bogato vitaminima",
+          "good": true
+        },
+        {
+          "text": "Izvor vlakana",
+          "good": true
+        },
+        {
+          "text": "Malo kiselo",
+          "good": false
+        }
+      ],
+      "comment": "Mandarine su fine, ali su malo kisele pa poslije popij vodu.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "lemon",
+      "name": "Limun",
+      "aliases": [
+        "limuna",
+        "limunu",
+        "limunom"
+      ],
+      "score": 4,
+      "icon": "u1f34b",
+      "properties": [
+        {
+          "text": "Bogato vitaminima",
+          "good": true
+        },
+        {
+          "text": "Kiselo za caklinu",
+          "good": false
+        }
+      ],
+      "comment": "Limun je jako kiseo, pa ga nemoj sisati i grickati.",
+      "source": "ADA – Dental erosion; WHO 2015"
+    },
+    {
+      "id": "grapes",
+      "name": "Grožđe",
+      "aliases": [
+        "grozde",
+        "grožđa",
+        "grozda",
+        "grozdje",
+        "grozd"
+      ],
+      "score": 7,
+      "icon": "u1f347",
+      "properties": [
+        {
+          "text": "Bogato vitaminima",
+          "good": true
+        },
+        {
+          "text": "Šećer skriven u vlaknima",
+          "good": true
+        },
+        {
+          "text": "Prirodno slatko",
+          "good": false
+        }
+      ],
+      "comment": "Grožđe je slatko voće, pa ga jedi uz obrok, a ne cijeli dan.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "strawberry",
+      "name": "Jagode",
+      "aliases": [
+        "jagoda",
+        "jagodu",
+        "jagodama"
+      ],
+      "score": 8,
+      "icon": "u1f353",
+      "properties": [
+        {
+          "text": "Bogato vitaminima",
+          "good": true
+        },
+        {
+          "text": "Izvor vlakana",
+          "good": true
+        },
+        {
+          "text": "Šećer skriven u vlaknima",
+          "good": true
+        }
+      ],
+      "comment": "Jagode su pune vitamina i odlične su uz obrok.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "watermelon",
+      "name": "Lubenica",
+      "aliases": [
+        "lubenice",
+        "lubenicu",
+        "lubenici"
+      ],
+      "score": 8,
+      "icon": "u1f349",
+      "properties": [
+        {
+          "text": "Gasi žeđ",
+          "good": true
+        },
+        {
+          "text": "Bogato vitaminima",
+          "good": true
+        },
+        {
+          "text": "Šećer skriven u vlaknima",
+          "good": true
+        }
+      ],
+      "comment": "Lubenica je puna vode i gasi žeđ ljeti.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "peach",
+      "name": "Breskva",
+      "aliases": [
+        "breskve",
+        "breskvu",
+        "breskvi"
+      ],
+      "score": 8,
+      "icon": "u1f351",
+      "properties": [
+        {
+          "text": "Bogato vitaminima",
+          "good": true
+        },
+        {
+          "text": "Izvor vlakana",
+          "good": true
+        },
+        {
+          "text": "Šećer skriven u vlaknima",
+          "good": true
+        }
+      ],
+      "comment": "Sočna breskva je fina užina za tvoje zube.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "cherries",
+      "name": "Trešnje",
+      "aliases": [
+        "tresnje",
+        "trešnja",
+        "tresnja",
+        "trešnju",
+        "tresnju",
+        "višnje",
+        "visnje"
+      ],
+      "score": 8,
+      "icon": "u1f352",
+      "properties": [
+        {
+          "text": "Bogato vitaminima",
+          "good": true
+        },
+        {
+          "text": "Izvor vlakana",
+          "good": true
+        },
+        {
+          "text": "Šećer skriven u vlaknima",
+          "good": true
+        }
+      ],
+      "comment": "Trešnje su slatke, a vlakna pomažu zubima.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "kiwi",
+      "name": "Kivi",
+      "aliases": [
+        "kivija",
+        "kiviju"
+      ],
+      "score": 7,
+      "icon": "u1f95d",
+      "properties": [
+        {
+          "text": "Bogato vitaminima",
+          "good": true
+        },
+        {
+          "text": "Izvor vlakana",
+          "good": true
+        },
+        {
+          "text": "Malo kiselo",
+          "good": false
+        }
+      ],
+      "comment": "Kivi ima puno vitamina C, ali je malo kiseo.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "pineapple",
+      "name": "Ananas",
+      "aliases": [
+        "ananasa",
+        "ananasu"
+      ],
+      "score": 6,
+      "icon": "u1f34d",
+      "properties": [
+        {
+          "text": "Bogato vitaminima",
+          "good": true
+        },
+        {
+          "text": "Kiselo za caklinu",
+          "good": false
+        }
+      ],
+      "comment": "Ananas je kiseo, pa ga jedi uz obrok i poslije popij vodu.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "blueberries",
+      "name": "Borovnice",
+      "aliases": [
+        "borovnica",
+        "borovnicu"
+      ],
+      "score": 8,
+      "icon": "u1fad0",
+      "properties": [
+        {
+          "text": "Bogato vitaminima",
+          "good": true
+        },
+        {
+          "text": "Izvor vlakana",
+          "good": true
+        },
+        {
+          "text": "Šećer skriven u vlaknima",
+          "good": true
+        }
+      ],
+      "comment": "Borovnice su male vitaminske bombice bez dodanog šećera.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "dried_fruit",
+      "name": "Suho voće",
+      "aliases": [
+        "suho voce",
+        "suhog voća",
+        "suhog voca",
+        "suhim voćem",
+        "suhim vocem",
+        "grožđice",
+        "grozdice",
+        "suhe šljive",
+        "suhe sljive",
+        "suhe marelice",
+        "datulje",
+        "suhe smokve"
+      ],
+      "score": 3,
+      "icon": "u1f347",
+      "properties": [
+        {
+          "text": "Puno šećera",
+          "good": false
+        },
+        {
+          "text": "Lijepi se za zube",
+          "good": false
+        },
+        {
+          "text": "Izvor vlakana",
+          "good": true
+        }
+      ],
+      "comment": "Suho voće lijepi se za zube kao bombon, pa ga jedi uz obrok.",
+      "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
+    },
+    {
+      "id": "carrot",
+      "name": "Mrkva",
+      "aliases": [
+        "mrkve",
+        "mrkvu",
+        "mrkvi",
+        "mrkvom"
+      ],
+      "score": 10,
+      "icon": "u1f955",
+      "properties": [
+        {
+          "text": "Hrskavo",
+          "good": true
+        },
+        {
+          "text": "Potiče slinu",
+          "good": true
+        },
+        {
+          "text": "Bogato vitaminima",
+          "good": true
+        }
+      ],
+      "comment": "Hrskava mrkva tjera slinu da pere tvoje zube!",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "cucumber",
+      "name": "Krastavac",
+      "aliases": [
+        "krastavca",
+        "krastavci",
+        "krastavce"
+      ],
+      "score": 10,
+      "icon": "u1f952",
+      "properties": [
+        {
+          "text": "Hrskavo",
+          "good": true
+        },
+        {
+          "text": "Bez šećera",
+          "good": true
+        },
+        {
+          "text": "Gasi žeđ",
+          "good": true
+        }
+      ],
+      "comment": "Krastavac je hrskav, pun vode i nema šećera.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "broccoli",
+      "name": "Brokula",
+      "aliases": [
+        "brokule",
+        "brokulu",
+        "brokoli"
+      ],
+      "score": 10,
+      "icon": "u1f966",
+      "properties": [
+        {
+          "text": "Izvor vlakana",
+          "good": true
+        },
+        {
+          "text": "Bogato vitaminima",
+          "good": true
+        },
+        {
+          "text": "Bez šećera",
+          "good": true
+        }
+      ],
+      "comment": "Brokula je zeleno drvce puno vitamina za cijelo tijelo.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "pepper",
+      "name": "Paprika",
+      "aliases": [
+        "paprike",
+        "papriku",
+        "paprici"
+      ],
+      "score": 10,
+      "icon": "u1fad1",
+      "properties": [
+        {
+          "text": "Hrskavo",
+          "good": true
+        },
+        {
+          "text": "Bogato vitaminima",
+          "good": true
+        },
+        {
+          "text": "Bez šećera",
+          "good": true
+        }
+      ],
+      "comment": "Hrskava paprika ima više vitamina C nego naranča.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "tomato",
+      "name": "Rajčica",
+      "aliases": [
+        "rajcica",
+        "rajčice",
+        "rajcice",
+        "rajčicu",
+        "rajcicu",
+        "paradajz",
+        "pomidor",
+        "pomidori"
+      ],
+      "score": 9,
+      "icon": "u1f345",
+      "properties": [
+        {
+          "text": "Bogato vitaminima",
+          "good": true
+        },
+        {
+          "text": "Bez šećera",
+          "good": true
+        },
+        {
+          "text": "Malo kiselo",
+          "good": false
+        }
+      ],
+      "comment": "Rajčica je zdrava i nema dodanog šećera.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "lettuce",
+      "name": "Zelena salata",
+      "aliases": [
+        "salata",
+        "salatu",
+        "salate",
+        "zelenu salatu"
+      ],
+      "score": 10,
+      "icon": "u1f96c",
+      "properties": [
+        {
+          "text": "Izvor vlakana",
+          "good": true
+        },
+        {
+          "text": "Bez šećera",
+          "good": true
+        },
+        {
+          "text": "Potiče slinu",
+          "good": true
+        }
+      ],
+      "comment": "Salata se dugo žvače, a žvakanje pomaže slini.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "salad",
+      "name": "Miješana salata",
+      "aliases": [
+        "mijesana salata",
+        "miješanu salatu",
+        "mijesanu salatu",
+        "salata od povrća",
+        "salata od povrca"
+      ],
+      "score": 10,
+      "icon": "u1f957",
+      "properties": [
+        {
+          "text": "Izvor vlakana",
+          "good": true
+        },
+        {
+          "text": "Bogato vitaminima",
+          "good": true
+        },
+        {
+          "text": "Bez šećera",
+          "good": true
+        }
+      ],
+      "comment": "Šarena salata od povrća pravi je prijatelj tvojih zuba.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "corn",
+      "name": "Kukuruz",
+      "aliases": [
+        "kukuruza",
+        "kukuruzu",
+        "klip"
+      ],
+      "score": 8,
+      "icon": "u1f33d",
+      "properties": [
+        {
+          "text": "Izvor vlakana",
+          "good": true
+        },
+        {
+          "text": "Malo se lijepi",
+          "good": false
+        }
+      ],
+      "comment": "Kukuruz je dobar, samo poslije provjeri ima li ga između zuba.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "potato",
+      "name": "Krumpir",
+      "aliases": [
+        "krumpira",
+        "krompir",
+        "kuhani krumpir",
+        "pire"
+      ],
+      "score": 7,
+      "icon": "u1f954",
+      "properties": [
+        {
+          "text": "Dobro uz obrok",
+          "good": true
+        },
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        }
+      ],
+      "comment": "Kuhani krumpir je dobar dio ručka.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "peas",
+      "name": "Grašak",
+      "aliases": [
+        "grasak",
+        "graška",
+        "graska",
+        "grašku",
+        "grasku"
+      ],
+      "score": 9,
+      "icon": "u1fadb",
+      "properties": [
+        {
+          "text": "Izvor vlakana",
+          "good": true
+        },
+        {
+          "text": "Izvor bjelančevina",
+          "good": true
+        },
+        {
+          "text": "Bez šećera",
+          "good": true
+        }
+      ],
+      "comment": "Grašak je malen, ali pun snage!",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "beans",
+      "name": "Grah",
+      "aliases": [
+        "graha",
+        "grahom",
+        "varivo od graha"
+      ],
+      "score": 9,
+      "icon": "u1fad8",
+      "properties": [
+        {
+          "text": "Izvor vlakana",
+          "good": true
+        },
+        {
+          "text": "Izvor bjelančevina",
+          "good": true
+        },
+        {
+          "text": "Bez šećera",
+          "good": true
+        }
+      ],
+      "comment": "Grah daje snagu i nema dodanog šećera.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "olives",
+      "name": "Masline",
+      "aliases": [
+        "maslina",
+        "maslinu"
+      ],
+      "score": 9,
+      "icon": "u1fad2",
+      "properties": [
+        {
+          "text": "Bez šećera",
+          "good": true
+        },
+        {
+          "text": "Zdrave masnoće",
+          "good": true
+        },
+        {
+          "text": "Puno soli",
+          "good": false
+        }
+      ],
+      "comment": "Masline nemaju šećera, ali su slane, pa ih jedi malo.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "cheese",
+      "name": "Sir",
+      "aliases": [
+        "sira",
+        "siru",
+        "sirom",
+        "tvrdi sir",
+        "gauda"
+      ],
+      "score": 10,
+      "icon": "u1f9c0",
+      "properties": [
+        {
+          "text": "Jača zube",
+          "good": true
+        },
+        {
+          "text": "Neutralizira kiseline",
+          "good": true
+        },
+        {
+          "text": "Puno kalcija",
+          "good": true
+        }
+      ],
+      "comment": "Sir neutralizira kiseline i vraća kalcij tvojim zubima!",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "cottage_cheese",
+      "name": "Svježi sir",
+      "aliases": [
+        "svjezi sir",
+        "svježeg sira",
+        "svjezeg sira",
+        "posni sir"
+      ],
+      "score": 10,
+      "icon": "u1f9c0",
+      "properties": [
+        {
+          "text": "Puno kalcija",
+          "good": true
+        },
+        {
+          "text": "Izvor bjelančevina",
+          "good": true
+        },
+        {
+          "text": "Bez šećera",
+          "good": true
+        }
+      ],
+      "comment": "Svježi sir s vrhnjem odličan je za zube.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "milk",
+      "name": "Mlijeko",
+      "aliases": [
+        "mlijeka",
+        "mlijekom",
+        "mlijeku",
+        "mleko"
+      ],
+      "score": 9,
+      "icon": "u1f95b",
+      "properties": [
+        {
+          "text": "Puno kalcija",
+          "good": true
+        },
+        {
+          "text": "Jača zube",
+          "good": true
+        },
+        {
+          "text": "Bez dodanog šećera",
+          "good": true
+        }
+      ],
+      "comment": "Obično mlijeko je dobro za zube, ali nakon večernjeg pranja pij samo vodu.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "yogurt",
+      "name": "Jogurt",
+      "aliases": [
+        "jogurta",
+        "jogurtom",
+        "tekući jogurt",
+        "tekuci jogurt",
+        "grčki jogurt",
+        "grcki jogurt"
+      ],
+      "score": 9,
+      "icon": "u1f963",
+      "properties": [
+        {
+          "text": "Puno kalcija",
+          "good": true
+        },
+        {
+          "text": "Jača zube",
+          "good": true
+        },
+        {
+          "text": "Bez dodanog šećera",
+          "good": true
+        }
+      ],
+      "comment": "Obični jogurt bez šećera dobar je za zube i trbuščić.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "kefir",
+      "name": "Kefir",
+      "aliases": [
+        "kefira",
+        "kefirom"
+      ],
+      "score": 9,
+      "icon": "u1f95b",
+      "properties": [
+        {
+          "text": "Puno kalcija",
+          "good": true
+        },
+        {
+          "text": "Jača zube",
+          "good": true
+        },
+        {
+          "text": "Bez dodanog šećera",
+          "good": true
+        }
+      ],
+      "comment": "Kefir ima kalcij i nema dodanog šećera.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "fruit_yogurt",
+      "name": "Voćni jogurt",
+      "aliases": [
+        "vocni jogurt",
+        "voćnog jogurta",
+        "vocnog jogurta",
+        "jogurt s voćem",
+        "jogurt s vocem",
+        "čokoladni jogurt",
+        "cokoladni jogurt"
+      ],
+      "score": 4,
+      "icon": "u1f353",
+      "properties": [
+        {
+          "text": "Dodani šećer",
+          "good": false
+        },
+        {
+          "text": "Puno kalcija",
+          "good": true
+        }
+      ],
+      "comment": "Voćni jogurt ima dodani šećer, pa je bolji obični jogurt sa svježim voćem.",
+      "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
+    },
+    {
+      "id": "chocolate_milk",
+      "name": "Čokoladno mlijeko",
+      "aliases": [
+        "cokoladno mlijeko",
+        "čokoladnog mlijeka",
+        "cokoladnog mlijeka",
+        "kakao mlijeko"
+      ],
+      "score": 4,
+      "icon": "u1f9c3",
+      "properties": [
+        {
+          "text": "Dodani šećer",
+          "good": false
+        },
+        {
+          "text": "Šteti gutljaj po gutljaj",
+          "good": false
+        },
+        {
+          "text": "Puno kalcija",
+          "good": true
+        }
+      ],
+      "comment": "Čokoladno mlijeko ima dodani šećer, a obično mlijeko je bolje za zube.",
+      "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
+    },
+    {
+      "id": "cocoa",
+      "name": "Kakao",
+      "aliases": [
+        "kakaa",
+        "topli kakao",
+        "toplu čokoladu",
+        "toplu cokoladu",
+        "topla čokolada",
+        "topla cokolada"
+      ],
+      "score": 4,
+      "icon": "u2615",
+      "properties": [
+        {
+          "text": "Dodani šećer",
+          "good": false
+        },
+        {
+          "text": "Šteti gutljaj po gutljaj",
+          "good": false
+        },
+        {
+          "text": "Puno kalcija",
+          "good": true
+        }
+      ],
+      "comment": "Kakao sa šećerom je poslastica, pa ga pij uz doručak, a ne prije spavanja.",
+      "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
+    },
+    {
+      "id": "pudding",
+      "name": "Puding",
+      "aliases": [
+        "pudinga",
+        "pudingom"
+      ],
+      "score": 3,
+      "icon": "u1f36e",
+      "properties": [
+        {
+          "text": "Puno šećera",
+          "good": false
+        },
+        {
+          "text": "Lijepi se za zube",
+          "good": false
+        }
+      ],
+      "comment": "Puding je desert sa šećerom, pa ga jedi samo ponekad.",
+      "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
+    },
+    {
+      "id": "ice_cream",
+      "name": "Sladoled",
+      "aliases": [
+        "sladoleda",
+        "sladoledom",
+        "kornet"
+      ],
+      "score": 3,
+      "icon": "ice_cream",
+      "properties": [
+        {
+          "text": "Puno šećera",
+          "good": false
+        },
+        {
+          "text": "Ima kalcija",
+          "good": true
+        }
+      ],
+      "comment": "Sladoled je ljetna poslastica, a poslije njega popij vodu.",
+      "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
+    },
+    {
+      "id": "butter",
+      "name": "Maslac",
+      "aliases": [
+        "maslaca",
+        "putar",
+        "puter"
+      ],
+      "score": 8,
+      "icon": "u1f9c8",
+      "properties": [
+        {
+          "text": "Bez šećera",
+          "good": true
+        },
+        {
+          "text": "Puno masnoće",
+          "good": false
+        }
+      ],
+      "comment": "Maslac nema šećera, ali ga je dosta tanko namazati.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "egg",
+      "name": "Jaje",
+      "aliases": [
+        "jaja",
+        "jajima",
+        "kuhano jaje",
+        "jaje na oko",
+        "kajgana"
+      ],
+      "score": 9,
+      "icon": "u1f95a",
+      "properties": [
+        {
+          "text": "Izvor bjelančevina",
+          "good": true
+        },
+        {
+          "text": "Bez šećera",
+          "good": true
+        },
+        {
+          "text": "Fosfor za zube",
+          "good": true
+        }
+      ],
+      "comment": "Jaje je odličan doručak bez šećera.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "ham",
+      "name": "Šunka",
+      "aliases": [
+        "sunka",
+        "šunke",
+        "sunke",
+        "šunku",
+        "sunku",
+        "pršut",
+        "prsut"
+      ],
+      "score": 8,
+      "icon": "u1f953",
+      "properties": [
+        {
+          "text": "Izvor bjelančevina",
+          "good": true
+        },
+        {
+          "text": "Bez šećera",
+          "good": true
+        },
+        {
+          "text": "Puno soli",
+          "good": false
+        }
+      ],
+      "comment": "Šunka nema šećera, ali je slana, pa je dosta malo.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "chicken",
+      "name": "Piletina",
+      "aliases": [
+        "piletine",
+        "piletinu",
+        "piletinom",
+        "pohana piletina"
+      ],
+      "score": 9,
+      "icon": "u1f357",
+      "properties": [
+        {
+          "text": "Izvor bjelančevina",
+          "good": true
+        },
+        {
+          "text": "Bez šećera",
+          "good": true
+        }
+      ],
+      "comment": "Piletina daje snagu mišićima i ne šteti zubima.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "fish",
+      "name": "Riba",
+      "aliases": [
+        "ribe",
+        "ribu",
+        "ribom",
+        "srdele"
+      ],
+      "score": 9,
+      "icon": "u1f41f",
+      "properties": [
+        {
+          "text": "Izvor bjelančevina",
+          "good": true
+        },
+        {
+          "text": "Bez šećera",
+          "good": true
+        },
+        {
+          "text": "Fosfor za zube",
+          "good": true
+        }
+      ],
+      "comment": "Riba je zdrava za cijelo tijelo i zube.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "tuna",
+      "name": "Tuna",
+      "aliases": [
+        "tune",
+        "tunu",
+        "tunjevina"
+      ],
+      "score": 9,
+      "icon": "u1f96b",
+      "properties": [
+        {
+          "text": "Izvor bjelančevina",
+          "good": true
+        },
+        {
+          "text": "Bez šećera",
+          "good": true
+        }
+      ],
+      "comment": "Tuna nema šećera i odlična je u sendviču.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "pate",
+      "name": "Pašteta",
+      "aliases": [
+        "pasteta",
+        "paštete",
+        "pastete",
+        "paštetu",
+        "pastetu",
+        "jetrena pašteta",
+        "jetrena pasteta"
+      ],
+      "score": 8,
+      "icon": "u1fad9",
+      "properties": [
+        {
+          "text": "Bez šećera",
+          "good": true
+        },
+        {
+          "text": "Izvor bjelančevina",
+          "good": true
+        },
+        {
+          "text": "Puno soli",
+          "good": false
+        }
+      ],
+      "comment": "Pašteta nema šećera, ali je slana, pa je namaži tanko.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "hot_dog",
+      "name": "Hrenovka",
+      "aliases": [
+        "hrenovke",
+        "hrenovku",
+        "viršla",
+        "virsla"
+      ],
+      "score": 7,
+      "icon": "u1f32d",
+      "properties": [
+        {
+          "text": "Izvor bjelančevina",
+          "good": true
+        },
+        {
+          "text": "Puno soli",
+          "good": false
+        },
+        {
+          "text": "Kečap ima šećer",
+          "good": false
+        }
+      ],
+      "comment": "Hrenovka je u redu ponekad, ali kečap ima šećer.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "cevapi",
+      "name": "Ćevapi",
+      "aliases": [
+        "cevapi",
+        "ćevapa",
+        "cevapa",
+        "ćevapčići",
+        "cevapcici"
+      ],
+      "score": 8,
+      "icon": "u1f356",
+      "properties": [
+        {
+          "text": "Izvor bjelančevina",
+          "good": true
+        },
+        {
+          "text": "Bez šećera",
+          "good": true
+        },
+        {
+          "text": "Puno soli",
+          "good": false
+        }
+      ],
+      "comment": "Ćevapi nemaju šećera, a uz njih pojedi i povrće.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "hamburger",
+      "name": "Hamburger",
+      "aliases": [
+        "hamburgera",
+        "burger",
+        "burgera",
+        "pljeskavica"
+      ],
+      "score": 6,
+      "icon": "u1f354",
+      "properties": [
+        {
+          "text": "Izvor bjelančevina",
+          "good": true
+        },
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        },
+        {
+          "text": "Kečap ima šećer",
+          "good": false
+        }
+      ],
+      "comment": "Hamburger je u redu ponekad, a uz njega biraj vodu umjesto soka.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "bread",
+      "name": "Kruh",
+      "aliases": [
+        "kruha",
+        "kruhom",
+        "bijeli kruh",
+        "hljeb"
+      ],
+      "score": 7,
+      "icon": "u1f35e",
+      "properties": [
+        {
+          "text": "Dobro uz obrok",
+          "good": true
+        },
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        }
+      ],
+      "comment": "Kruh je dobar uz obrok, a sa sirom još bolji.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "wholegrain_bread",
+      "name": "Integralni kruh",
+      "aliases": [
+        "integralnog kruha",
+        "crni kruh",
+        "raženi kruh",
+        "razeni kruh",
+        "kruh od cjelovitog zrna"
+      ],
+      "score": 8,
+      "icon": "u1f35e",
+      "properties": [
+        {
+          "text": "Izvor vlakana",
+          "good": true
+        },
+        {
+          "text": "Dobro uz obrok",
+          "good": true
+        }
+      ],
+      "comment": "Integralni kruh ima više vlakana i manje se lijepi.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "kiflica",
+      "name": "Kiflica",
+      "aliases": [
+        "kiflice",
+        "kiflicu",
+        "kifla",
+        "kiflu",
+        "pecivo"
+      ],
+      "score": 6,
+      "icon": "u1f956",
+      "properties": [
+        {
+          "text": "Dobro uz obrok",
+          "good": true
+        },
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        }
+      ],
+      "comment": "Kiflica je mekana i lijepi se, pa poslije popij vodu.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "croissant",
+      "name": "Kroasan",
+      "aliases": [
+        "kroasana",
+        "kroasanom",
+        "croissant",
+        "kroason"
+      ],
+      "score": 5,
+      "icon": "u1f950",
+      "properties": [
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        },
+        {
+          "text": "Dodani šećer",
+          "good": false
+        }
+      ],
+      "comment": "Obični kroasan je u redu ponekad, a uz njega pij vodu.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "choc_croissant",
+      "name": "Čokoladni kroasan",
+      "aliases": [
+        "cokoladni kroasan",
+        "kroasan s čokoladom",
+        "kroasan s cokoladom",
+        "kroasan s nutellom"
+      ],
+      "score": 3,
+      "icon": "u1f950",
+      "properties": [
+        {
+          "text": "Puno šećera",
+          "good": false
+        },
+        {
+          "text": "Lijepi se za zube",
+          "good": false
+        },
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        }
+      ],
+      "comment": "Čokoladni kroasan je slatkiš, a ne pravi doručak.",
+      "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
+    },
+    {
+      "id": "burek",
+      "name": "Burek",
+      "aliases": [
+        "bureka",
+        "burekom",
+        "burek sa sirom",
+        "burek s mesom",
+        "sirnica"
+      ],
+      "score": 6,
+      "icon": "u1f967",
+      "properties": [
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        },
+        {
+          "text": "Bez dodanog šećera",
+          "good": true
+        }
+      ],
+      "comment": "Burek nema šećera, ali tijesto se lijepi, pa poslije popij vodu.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "pizza",
+      "name": "Pizza",
+      "aliases": [
+        "pizze",
+        "pizzu",
+        "pica",
+        "picu"
+      ],
+      "score": 6,
+      "icon": "u1f355",
+      "properties": [
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        },
+        {
+          "text": "Puno kalcija",
+          "good": true
+        }
+      ],
+      "comment": "Pizza sa sirom je u redu ponekad, a uz nju pij vodu.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "pasta",
+      "name": "Tjestenina",
+      "aliases": [
+        "tjestenine",
+        "tjesteninu",
+        "špageti",
+        "spageti",
+        "makaroni",
+        "pašta",
+        "pasta"
+      ],
+      "score": 7,
+      "icon": "u1f35d",
+      "properties": [
+        {
+          "text": "Dobro uz obrok",
+          "good": true
+        },
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        }
+      ],
+      "comment": "Tjestenina je dobar ručak, a sir na vrhu pomaže zubima.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "rice",
+      "name": "Riža",
+      "aliases": [
+        "riza",
+        "riže",
+        "rize",
+        "rižu",
+        "rizu",
+        "rizoto"
+      ],
+      "score": 7,
+      "icon": "u1f35a",
+      "properties": [
+        {
+          "text": "Dobro uz obrok",
+          "good": true
+        },
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        }
+      ],
+      "comment": "Riža je dobar dio ručka.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "oats",
+      "name": "Zobene pahuljice",
+      "aliases": [
+        "zobenih pahuljica",
+        "zobena kaša",
+        "zobena kasa",
+        "zobene",
+        "zob"
+      ],
+      "score": 8,
+      "icon": "u1f963",
+      "properties": [
+        {
+          "text": "Izvor vlakana",
+          "good": true
+        },
+        {
+          "text": "Bez dodanog šećera",
+          "good": true
+        }
+      ],
+      "comment": "Zobene pahuljice bez šećera odličan su doručak, a voće ih zasladi.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "cereal",
+      "name": "Žitarice za doručak",
+      "aliases": [
+        "zitarice za dorucak",
+        "žitarice",
+        "zitarice",
+        "pahuljice",
+        "kornfleks",
+        "corn flakes",
+        "čokoladne pahuljice",
+        "cokoladne pahuljice",
+        "slatke pahuljice"
+      ],
+      "score": 3,
+      "icon": "u1f963",
+      "properties": [
+        {
+          "text": "Dodani šećer",
+          "good": false
+        },
+        {
+          "text": "Lijepi se za zube",
+          "good": false
+        }
+      ],
+      "comment": "Mnoge šarene pahuljice imaju puno šećera, pa biraj one bez dodanog šećera.",
+      "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
+    },
+    {
+      "id": "muesli",
+      "name": "Musli",
+      "aliases": [
+        "muslija",
+        "müsli",
+        "granola"
+      ],
+      "score": 5,
+      "icon": "u1f963",
+      "properties": [
+        {
+          "text": "Izvor vlakana",
+          "good": true
+        },
+        {
+          "text": "Često ima dodani šećer",
+          "good": false
+        }
+      ],
+      "comment": "Musli bez dodanog šećera bolji je od slatkih pahuljica.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "pancakes",
+      "name": "Palačinke",
+      "aliases": [
+        "palacinke",
+        "palačinku",
+        "palacinku",
+        "palačinka",
+        "palacinka"
+      ],
+      "score": 4,
+      "icon": "u1f95e",
+      "properties": [
+        {
+          "text": "Dodani šećer",
+          "good": false
+        },
+        {
+          "text": "Lijepi se za zube",
+          "good": false
+        }
+      ],
+      "comment": "Palačinke s marmeladom ili namazom postaju pravi slatkiš.",
+      "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
+    },
+    {
+      "id": "sandwich",
+      "name": "Sendvič",
+      "aliases": [
+        "sendvic",
+        "sendviča",
+        "sendvica",
+        "sendvič sa sirom",
+        "sendvic sa sirom"
+      ],
+      "score": 7,
+      "icon": "u1f96a",
+      "properties": [
+        {
+          "text": "Dobro uz obrok",
+          "good": true
+        },
+        {
+          "text": "Izvor bjelančevina",
+          "good": true
+        }
+      ],
+      "comment": "Sendvič sa sirom i povrćem odlična je školska užina.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "chestnuts",
+      "name": "Kesteni",
+      "aliases": [
+        "kesten",
+        "kestena",
+        "pečeni kesteni",
+        "peceni kesteni"
+      ],
+      "score": 7,
+      "icon": "u1f330",
+      "properties": [
+        {
+          "text": "Izvor vlakana",
+          "good": true
+        },
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        }
+      ],
+      "comment": "Pečeni kesteni fina su jesenska užina.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "chips",
+      "name": "Čips",
+      "aliases": [
+        "cips",
+        "čipsa",
+        "cipsa",
+        "grickalice",
+        "flips"
+      ],
+      "score": 4,
+      "icon": "u1f954",
+      "properties": [
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        },
+        {
+          "text": "Puno soli",
+          "good": false
+        }
+      ],
+      "comment": "Čips se lijepi u žlijebove zuba, a ima i puno soli.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "pretzel_sticks",
+      "name": "Slani štapići",
+      "aliases": [
+        "slani stapici",
+        "štapići",
+        "stapici",
+        "slanci",
+        "perece"
+      ],
+      "score": 5,
+      "icon": "u1f968",
+      "properties": [
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        },
+        {
+          "text": "Puno soli",
+          "good": false
+        }
+      ],
+      "comment": "Štapići se lijepe za zube, pa poslije popij vodu.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "crackers",
+      "name": "Krekeri",
+      "aliases": [
+        "krekera",
+        "kreker",
+        "slani krekeri"
+      ],
+      "score": 5,
+      "icon": "u1f358",
+      "properties": [
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        },
+        {
+          "text": "Puno soli",
+          "good": false
+        }
+      ],
+      "comment": "Krekeri nemaju puno šećera, ali se lijepe za zube.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "popcorn",
+      "name": "Kokice",
+      "aliases": [
+        "kokica",
+        "popcorn",
+        "slane kokice"
+      ],
+      "score": 6,
+      "icon": "u1f37f",
+      "properties": [
+        {
+          "text": "Izvor vlakana",
+          "good": true
+        },
+        {
+          "text": "Ljuskice zapnu",
+          "good": false
+        }
+      ],
+      "comment": "Slane kokice su u redu, a karamelizirane su pravi slatkiš.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "fries",
+      "name": "Pomfrit",
+      "aliases": [
+        "pomfrita",
+        "pomfri",
+        "prženi krumpir",
+        "przeni krumpir"
+      ],
+      "score": 5,
+      "icon": "u1f35f",
+      "properties": [
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        },
+        {
+          "text": "Puno soli",
+          "good": false
+        }
+      ],
+      "comment": "Pomfrit se lijepi i ima puno soli, pa ga jedi samo ponekad.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "nuts",
+      "name": "Orašasti plodovi",
+      "aliases": [
+        "orasasti plodovi",
+        "orasi",
+        "oraha",
+        "bademi",
+        "badema",
+        "lješnjaci",
+        "ljesnjaci",
+        "orašasti",
+        "orasasti"
+      ],
+      "score": 9,
+      "icon": "u1f95c",
+      "properties": [
+        {
+          "text": "Bez šećera",
+          "good": true
+        },
+        {
+          "text": "Izvor bjelančevina",
+          "good": true
+        },
+        {
+          "text": "Zdrave masnoće",
+          "good": true
+        }
+      ],
+      "comment": "Orasi i bademi nemaju šećera i super su užina.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "peanuts",
+      "name": "Kikiriki",
+      "aliases": [
+        "kikirikija",
+        "kikiriki maslac"
+      ],
+      "score": 9,
+      "icon": "u1f95c",
+      "properties": [
+        {
+          "text": "Bez šećera",
+          "good": true
+        },
+        {
+          "text": "Izvor bjelančevina",
+          "good": true
+        }
+      ],
+      "comment": "Kikiriki bez šećera dobra je užina za zube.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "seeds",
+      "name": "Sjemenke",
+      "aliases": [
+        "sjemenki",
+        "suncokret",
+        "koštice",
+        "kostice",
+        "bučine sjemenke",
+        "bucine sjemenke"
+      ],
+      "score": 9,
+      "icon": "u1f33b",
+      "properties": [
+        {
+          "text": "Bez šećera",
+          "good": true
+        },
+        {
+          "text": "Izvor vlakana",
+          "good": true
+        }
+      ],
+      "comment": "Sjemenke nemaju šećera i dobra su užina.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "chocolate",
+      "name": "Čokolada",
+      "aliases": [
+        "cokolada",
+        "čokolade",
+        "cokolade",
+        "čokoladu",
+        "cokoladu",
+        "čokoladi",
+        "cokoladi",
+        "čokoladom",
+        "cokoladom",
+        "čokoladica",
+        "cokoladica"
+      ],
+      "score": 3,
+      "icon": "chocolate",
+      "properties": [
+        {
+          "text": "Puno šećera",
+          "good": false
+        },
+        {
+          "text": "Lijepi se za zube",
+          "good": false
+        }
+      ],
+      "comment": "Čokolada je poslastica, pa je pojedi uz obrok i poslije operi zube.",
+      "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
+    },
+    {
+      "id": "chocolate_spread",
+      "name": "Čokoladni namaz",
+      "aliases": [
+        "cokoladni namaz",
+        "čokoladnog namaza",
+        "cokoladnog namaza",
+        "nutella",
+        "nutela",
+        "lino lada",
+        "namaz"
+      ],
+      "score": 2,
+      "icon": "u1fad9",
+      "properties": [
+        {
+          "text": "Puno šećera",
+          "good": false
+        },
+        {
+          "text": "Lijepi se za zube",
+          "good": false
+        }
+      ],
+      "comment": "Čokoladni namaz se jako lijepi za zube, pa ga jedi samo ponekad.",
+      "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
+    },
+    {
+      "id": "jam",
+      "name": "Marmelada",
+      "aliases": [
+        "marmelade",
+        "marmeladu",
+        "džem",
+        "dzem",
+        "pekmez"
+      ],
+      "score": 3,
+      "icon": "u1fad9",
+      "properties": [
+        {
+          "text": "Puno šećera",
+          "good": false
+        },
+        {
+          "text": "Lijepi se za zube",
+          "good": false
+        }
+      ],
+      "comment": "Marmelada je slatka i ljepljiva, pa je namaži tanko.",
+      "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
+    },
+    {
+      "id": "honey",
+      "name": "Med",
+      "aliases": [
+        "meda",
+        "medom",
+        "medu"
+      ],
+      "score": 3,
+      "icon": "u1f36f",
+      "properties": [
+        {
+          "text": "Puno šećera",
+          "good": false
+        },
+        {
+          "text": "Lijepi se za zube",
+          "good": false
+        },
+        {
+          "text": "Prirodni, ali šećer",
+          "good": false
+        }
+      ],
+      "comment": "Med je prirodan, ali zubima je šećer kao i svaki drugi.",
+      "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
+    },
+    {
+      "id": "candy",
+      "name": "Bomboni",
+      "aliases": [
+        "bombon",
+        "bombona",
+        "bombone",
+        "tvrdi bomboni"
+      ],
+      "score": 1,
+      "icon": "u1f36c",
+      "properties": [
+        {
+          "text": "Puno šećera",
+          "good": false
+        },
+        {
+          "text": "Dugo u ustima",
+          "good": false
+        }
+      ],
+      "comment": "Bombon se dugo topi u ustima i hrani bakterije.",
+      "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
+    },
+    {
+      "id": "gummies",
+      "name": "Gumeni bomboni",
+      "aliases": [
+        "gumene bombone",
+        "gumeni medvjedići",
+        "gumeni medvjedici",
+        "gumi bomboni",
+        "zelki"
+      ],
+      "score": 1,
+      "icon": "u1f36c",
+      "properties": [
+        {
+          "text": "Puno šećera",
+          "good": false
+        },
+        {
+          "text": "Lijepi se za zube",
+          "good": false
+        }
+      ],
+      "comment": "Gumeni bomboni se jako lijepe za zube.",
+      "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
+    },
+    {
+      "id": "sour_candy",
+      "name": "Kisele bombone",
+      "aliases": [
+        "kiseli bomboni",
+        "kisele gumene",
+        "kisele trakice"
+      ],
+      "score": 0,
+      "icon": "u1f36c",
+      "properties": [
+        {
+          "text": "Puno šećera",
+          "good": false
+        },
+        {
+          "text": "Kiselo za caklinu",
+          "good": false
+        },
+        {
+          "text": "Lijepi se za zube",
+          "good": false
+        }
+      ],
+      "comment": "Kisele bombone su dvostruki napad: i šećer i kiselina!",
+      "source": "ADA – Dental erosion; WHO 2015"
+    },
+    {
+      "id": "caramel",
+      "name": "Karamele",
+      "aliases": [
+        "karamela",
+        "karamelu",
+        "karamel",
+        "mliječne karamele",
+        "mlijecne karamele"
+      ],
+      "score": 1,
+      "icon": "u1f36c",
+      "properties": [
+        {
+          "text": "Puno šećera",
+          "good": false
+        },
+        {
+          "text": "Lijepi se za zube",
+          "good": false
+        }
+      ],
+      "comment": "Karamele se lijepe za zube i dugo ostaju na njima.",
+      "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
+    },
+    {
+      "id": "lollipop",
+      "name": "Lizalica",
+      "aliases": [
+        "lizalice",
+        "lizalicu",
+        "liziku",
+        "lizika"
+      ],
+      "score": 1,
+      "icon": "u1f36d",
+      "properties": [
+        {
+          "text": "Puno šećera",
+          "good": false
+        },
+        {
+          "text": "Dugo u ustima",
+          "good": false
+        }
+      ],
+      "comment": "Lizalica dugo hrani bakterije jer je dugo ližeš.",
+      "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
+    },
+    {
+      "id": "gum_sugar",
+      "name": "Žvakaća guma sa šećerom",
+      "aliases": [
+        "zvakaca guma sa secerom",
+        "žvakaća",
+        "zvakaca",
+        "žvaka",
+        "zvaka",
+        "žvakaće",
+        "zvakace",
+        "žvakaću",
+        "zvakacu"
+      ],
+      "score": 1,
+      "icon": "u1fae7",
+      "properties": [
+        {
+          "text": "Puno šećera",
+          "good": false
+        },
+        {
+          "text": "Dugo u ustima",
+          "good": false
+        }
+      ],
+      "comment": "Žvakaća sa šećerom dugo hrani bakterije, pa biraj onu bez šećera.",
+      "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
+    },
+    {
+      "id": "gum_xylitol",
+      "name": "Žvakaća guma s ksilitolom",
+      "aliases": [
+        "zvakaca guma s ksilitolom",
+        "ksilitol",
+        "ksilitolom",
+        "zvakaca s ksilitolom",
+        "žvakaća bez šećera",
+        "zvakaca bez secera"
+      ],
+      "score": 10,
+      "icon": "u1fae7",
+      "properties": [
+        {
+          "text": "Ksilitol štiti zube",
+          "good": true
+        },
+        {
+          "text": "Potiče slinu",
+          "good": true
+        },
+        {
+          "text": "Bez šećera",
+          "good": true
+        }
+      ],
+      "comment": "Žvakaća s ksilitolom tjera slinu da pere zube, ali četkicu ne zamjenjuje.",
+      "source": "ADA – Xylitol / sugar-free gum"
+    },
+    {
+      "id": "cookies",
+      "name": "Keksi",
+      "aliases": [
+        "keks",
+        "keksa",
+        "kekse",
+        "kolačići",
+        "kolacici",
+        "biskvit"
+      ],
+      "score": 3,
+      "icon": "u1f36a",
+      "properties": [
+        {
+          "text": "Puno šećera",
+          "good": false
+        },
+        {
+          "text": "Lijepi se za zube",
+          "good": false
+        },
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        }
+      ],
+      "comment": "Keksi se lijepe za zube, pa ih jedi uz obrok.",
+      "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
+    },
+    {
+      "id": "cake",
+      "name": "Kolač",
+      "aliases": [
+        "kolac",
+        "kolača",
+        "kolaca",
+        "kolače",
+        "kolace",
+        "kolači",
+        "kolaci",
+        "torta",
+        "tortu"
+      ],
+      "score": 3,
+      "icon": "u1f370",
+      "properties": [
+        {
+          "text": "Puno šećera",
+          "good": false
+        },
+        {
+          "text": "Lijepi se za zube",
+          "good": false
+        }
+      ],
+      "comment": "Kolač je za proslave, a poslije njega operi zube.",
+      "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
+    },
+    {
+      "id": "donut",
+      "name": "Krafna",
+      "aliases": [
+        "krafne",
+        "krafnu",
+        "krofna",
+        "krofne"
+      ],
+      "score": 3,
+      "icon": "u1f369",
+      "properties": [
+        {
+          "text": "Puno šećera",
+          "good": false
+        },
+        {
+          "text": "Lijepi se za zube",
+          "good": false
+        },
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        }
+      ],
+      "comment": "Krafna je slatka i ljepljiva, pa ju jedi samo ponekad.",
+      "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
+    },
+    {
+      "id": "muffin",
+      "name": "Mafin",
+      "aliases": [
+        "mafina",
+        "muffin",
+        "muffina",
+        "kolačić u papiru",
+        "kolacic u papiru"
+      ],
+      "score": 3,
+      "icon": "u1f9c1",
+      "properties": [
+        {
+          "text": "Puno šećera",
+          "good": false
+        },
+        {
+          "text": "Lijepi se za zube",
+          "good": false
+        }
+      ],
+      "comment": "Mafin je kolač, a ne užina za svaki dan.",
+      "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
+    },
+    {
+      "id": "wafers",
+      "name": "Napolitanke",
+      "aliases": [
+        "napolitanki",
+        "napolitanka",
+        "vafl",
+        "oblatne"
+      ],
+      "score": 3,
+      "icon": "u1f9c7",
+      "properties": [
+        {
+          "text": "Puno šećera",
+          "good": false
+        },
+        {
+          "text": "Lijepi se za zube",
+          "good": false
+        }
+      ],
+      "comment": "Napolitanke se lijepe za zube jednako kao keksi.",
+      "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
+    },
+    {
+      "id": "ice_lolly",
+      "name": "Ledena lizalica",
+      "aliases": [
+        "ledene lizalice",
+        "sladoled na štapiću",
+        "sladoled na stapicu",
+        "ledeni štapić",
+        "ledeni stapic"
+      ],
+      "score": 2,
+      "icon": "u1f367",
+      "properties": [
+        {
+          "text": "Puno šećera",
+          "good": false
+        },
+        {
+          "text": "Dugo u ustima",
+          "good": false
+        },
+        {
+          "text": "Kiselo za caklinu",
+          "good": false
+        }
+      ],
+      "comment": "Ledena lizalica je šećer i boja na štapiću, pa neka bude rijetka poslastica.",
+      "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
+    },
+    {
+      "id": "ketchup",
+      "name": "Kečap",
+      "aliases": [
+        "kecap",
+        "kečapa",
+        "kecapa",
+        "ketchup",
+        "kečapom",
+        "kecapom"
+      ],
+      "score": 4,
+      "icon": "u1f345",
+      "properties": [
+        {
+          "text": "Dodani šećer",
+          "good": false
+        },
+        {
+          "text": "Malo kiselo",
+          "good": false
+        }
+      ],
+      "comment": "Kečap ima skriveni šećer, pa ga stavi samo malo.",
+      "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
+    },
+    {
+      "id": "water",
+      "name": "Voda",
+      "aliases": [
+        "vode",
+        "vodu",
+        "vodom",
+        "voda iz slavine"
+      ],
+      "score": 10,
+      "icon": "u1f4a7",
+      "properties": [
+        {
+          "text": "Bez šećera",
+          "good": true
+        },
+        {
+          "text": "Ispire zube",
+          "good": true
+        },
+        {
+          "text": "Gasi žeđ",
+          "good": true
+        }
+      ],
+      "comment": "Voda je najbolje piće za zube i ispire ostatke hrane!",
+      "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
+    },
+    {
+      "id": "sparkling_water",
+      "name": "Mineralna voda",
+      "aliases": [
+        "mineralne vode",
+        "mineralnu",
+        "kisela voda",
+        "gazirana voda"
+      ],
+      "score": 8,
+      "icon": "u1fae7",
+      "properties": [
+        {
+          "text": "Bez šećera",
+          "good": true
+        },
+        {
+          "text": "Gasi žeđ",
+          "good": true
+        },
+        {
+          "text": "Mjehurići malo kisele",
+          "good": false
+        }
+      ],
+      "comment": "Mineralna voda bez okusa nema šećera, ali obična voda je još bolja.",
+      "source": "ADA – Dental erosion; WHO 2015"
+    },
+    {
+      "id": "tea",
+      "name": "Čaj bez šećera",
+      "aliases": [
+        "caj bez secera",
+        "čaj",
+        "caj",
+        "čaja",
+        "caja",
+        "čaj od kamilice",
+        "caj od kamilice",
+        "biljni čaj",
+        "biljni caj"
+      ],
+      "score": 9,
+      "icon": "u1f375",
+      "properties": [
+        {
+          "text": "Bez šećera",
+          "good": true
+        },
+        {
+          "text": "Gasi žeđ",
+          "good": true
+        }
+      ],
+      "comment": "Čaj bez šećera fino grije zimi i ne šteti zubima.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "sweet_tea",
+      "name": "Čaj sa šećerom",
+      "aliases": [
+        "caj sa secerom",
+        "zaslađeni čaj",
+        "zasladeni caj",
+        "čaj s medom",
+        "caj s medom"
+      ],
+      "score": 4,
+      "icon": "u1f375",
+      "properties": [
+        {
+          "text": "Dodani šećer",
+          "good": false
+        },
+        {
+          "text": "Šteti gutljaj po gutljaj",
+          "good": false
+        }
+      ],
+      "comment": "Čaj je bolji bez šećera ili meda.",
+      "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
+    },
+    {
+      "id": "juice",
+      "name": "Sok",
+      "aliases": [
+        "soka",
+        "sokove",
+        "sokovi",
+        "soku",
+        "sokom",
+        "voćni sok",
+        "vocni sok",
+        "sok od jabuke",
+        "nektar"
+      ],
+      "score": 3,
+      "icon": "juice_glass",
+      "properties": [
+        {
+          "text": "Slobodni šećer",
+          "good": false
+        },
+        {
+          "text": "Kiselo za caklinu",
+          "good": false
+        },
+        {
+          "text": "Šteti gutljaj po gutljaj",
+          "good": false
+        }
+      ],
+      "comment": "Sok ima slobodni šećer, pa je bolje pojesti cijelo voće i piti vodu.",
+      "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
+    },
+    {
+      "id": "orange_juice",
+      "name": "Sok od naranče",
+      "aliases": [
+        "sok od narance",
+        "soka od naranče",
+        "soka od narance",
+        "cijeđena naranča",
+        "cijedena naranca",
+        "cijeđeni sok",
+        "cijedeni sok"
+      ],
+      "score": 3,
+      "icon": "orange_juice",
+      "properties": [
+        {
+          "text": "Slobodni šećer",
+          "good": false
+        },
+        {
+          "text": "Kiselo za caklinu",
+          "good": false
+        },
+        {
+          "text": "Bogato vitaminima",
+          "good": true
+        }
+      ],
+      "comment": "Čak i cijeđeni sok ima slobodni šećer i kiselinu, pa ga pij uz obrok.",
+      "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
+    },
+    {
+      "id": "smoothie",
+      "name": "Smoothie",
+      "aliases": [
+        "smoothija",
+        "smuti",
+        "voćni smoothie",
+        "vocni smoothie"
+      ],
+      "score": 4,
+      "icon": "u1f964",
+      "properties": [
+        {
+          "text": "Slobodni šećer",
+          "good": false
+        },
+        {
+          "text": "Bogato vitaminima",
+          "good": true
+        }
+      ],
+      "comment": "U smoothieju je šećer iz voća oslobođen, pa ga pij uz obrok.",
+      "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
+    },
+    {
+      "id": "syrup",
+      "name": "Sirup",
+      "aliases": [
+        "sirupa",
+        "sok od sirupa",
+        "sirup od bazge",
+        "malinovac"
+      ],
+      "score": 2,
+      "icon": "u1f9c3",
+      "properties": [
+        {
+          "text": "Puno šećera",
+          "good": false
+        },
+        {
+          "text": "Šteti gutljaj po gutljaj",
+          "good": false
+        }
+      ],
+      "comment": "Sirup razrijeđen vodom i dalje je slatki sok.",
+      "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
+    },
+    {
+      "id": "vitamin_drink",
+      "name": "Vitaminski napitak",
+      "aliases": [
+        "cedevita",
+        "cedevitu",
+        "vitaminski sok",
+        "napitak u prahu"
+      ],
+      "score": 2,
+      "icon": "u1f964",
+      "properties": [
+        {
+          "text": "Puno šećera",
+          "good": false
+        },
+        {
+          "text": "Kiselo za caklinu",
+          "good": false
+        },
+        {
+          "text": "Šteti gutljaj po gutljaj",
+          "good": false
+        }
+      ],
+      "comment": "Vitaminski napitak u prahu ima šećer i kiselinu, a vitamine daje i voće.",
+      "source": "ADA – Dental erosion; WHO 2015"
+    },
+    {
+      "id": "lemonade",
+      "name": "Limunada",
+      "aliases": [
+        "limunade",
+        "limunadu",
+        "limonada"
+      ],
+      "score": 2,
+      "icon": "u1f34b",
+      "properties": [
+        {
+          "text": "Dodani šećer",
+          "good": false
+        },
+        {
+          "text": "Kiselo za caklinu",
+          "good": false
+        },
+        {
+          "text": "Šteti gutljaj po gutljaj",
+          "good": false
+        }
+      ],
+      "comment": "Limunada je kisela i slatka, pa ju pij samo ponekad.",
+      "source": "ADA – Dental erosion; WHO 2015"
+    },
+    {
+      "id": "soda",
+      "name": "Gazirani sok",
+      "aliases": [
+        "gazirani sokovi",
+        "gazirano",
+        "gazirani",
+        "kola",
+        "cola",
+        "coca cola",
+        "fanta",
+        "sprite",
+        "gazirano piće",
+        "gazirano pice"
+      ],
+      "score": 1,
+      "icon": "u1f964",
+      "properties": [
+        {
+          "text": "Puno šećera",
+          "good": false
+        },
+        {
+          "text": "Kiselo za caklinu",
+          "good": false
+        },
+        {
+          "text": "Šteti gutljaj po gutljaj",
+          "good": false
+        }
+      ],
+      "comment": "Gazirani sok ima puno šećera i kiseline koja otapa caklinu.",
+      "source": "ADA – Dental erosion; WHO 2015"
+    },
+    {
+      "id": "ice_tea",
+      "name": "Ledeni čaj",
+      "aliases": [
+        "ledeni caj",
+        "ledenog čaja",
+        "ledenog caja",
+        "ice tea",
+        "icetea"
+      ],
+      "score": 2,
+      "icon": "u1f9cb",
+      "properties": [
+        {
+          "text": "Puno šećera",
+          "good": false
+        },
+        {
+          "text": "Kiselo za caklinu",
+          "good": false
+        },
+        {
+          "text": "Šteti gutljaj po gutljaj",
+          "good": false
+        }
+      ],
+      "comment": "Ledeni čaj je sladak i kiseo kao gazirani sok.",
+      "source": "ADA – Dental erosion; WHO 2015"
+    },
+    {
+      "id": "energy_drink",
+      "name": "Energetsko piće",
+      "aliases": [
+        "energetsko pice",
+        "energetski napitak",
+        "red bull",
+        "energetsko"
+      ],
+      "score": 0,
+      "icon": "lightning",
+      "properties": [
+        {
+          "text": "Puno šećera",
+          "good": false
+        },
+        {
+          "text": "Kiselo za caklinu",
+          "good": false
+        },
+        {
+          "text": "Ima kofein",
+          "good": false
+        }
+      ],
+      "comment": "Energetska pića nisu za djecu: imaju šećer, kiselinu i kofein.",
+      "source": "ADA – Dental erosion; WHO 2015"
+    },
+    {
+      "id": "sports_drink",
+      "name": "Sportski napitak",
+      "aliases": [
+        "sportsko piće",
+        "sportsko pice",
+        "izotonik",
+        "izotonični napitak",
+        "izotonicni napitak"
+      ],
+      "score": 2,
+      "icon": "u1f964",
+      "properties": [
+        {
+          "text": "Puno šećera",
+          "good": false
+        },
+        {
+          "text": "Kiselo za caklinu",
+          "good": false
+        },
+        {
+          "text": "Šteti gutljaj po gutljaj",
+          "good": false
+        }
+      ],
+      "comment": "Za trening je najbolja obična voda, a sportski napici imaju šećer.",
+      "source": "ADA – Dental erosion; WHO 2015"
+    }
+  ]
+}

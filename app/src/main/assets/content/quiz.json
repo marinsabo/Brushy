@@ -1,0 +1,2534 @@
+{
+  "chapters": [
+    {
+      "id": "ch1",
+      "title": "Napad Šećerne Vile",
+      "icon": "ice_cream",
+      "young": true,
+      "levels": [
+        {
+          "id": "ch1_l1",
+          "title": "Upoznaj neprijatelja",
+          "young": true,
+          "questions": [
+            {
+              "id": "ch1_l1_q1",
+              "text": "O ne! Šećerna Vila je prosula ljepljivi sirup po putu! Što Brushy treba iskoristiti da mu se noge ne zalijepe?",
+              "hint": "Čime možemo maknuti ljepljive stvari sa zuba?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Četkicu",
+                  "icon": "toothbrush"
+                },
+                {
+                  "id": "b",
+                  "label": "Slatkiš",
+                  "icon": "candy_cane"
+                },
+                {
+                  "id": "c",
+                  "label": "Sok",
+                  "icon": "juice_glass"
+                },
+                {
+                  "id": "d",
+                  "label": "Jabuku",
+                  "icon": "apple"
+                }
+              ],
+              "correct": "a",
+              "explanation": "Za pranje zubi trebamo četkicu, a ne jabuku!",
+              "source": "ADA – Brushing Your Teeth"
+            },
+            {
+              "id": "ch1_l1_q2",
+              "text": "Šećerna Vila hrani bakterije u tvojim ustima. Što bakterije najviše vole jesti?",
+              "hint": "Što je jako slatko?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Vodu",
+                  "icon": "u1f4a7"
+                },
+                {
+                  "id": "b",
+                  "label": "Krastavac",
+                  "icon": "u1f952"
+                },
+                {
+                  "id": "c",
+                  "label": "Sir",
+                  "icon": "u1f9c0"
+                },
+                {
+                  "id": "d",
+                  "label": "Bombone",
+                  "icon": "u1f36c"
+                }
+              ],
+              "correct": "d",
+              "explanation": "Bakterije obožavaju šećer iz bombona. Od šećera rade kiselinu koja napada zube.",
+              "source": "WHO – Oral health fact sheet"
+            },
+            {
+              "id": "ch1_l1_q3",
+              "text": "Bakterije od šećera rade kiselinu. Što kiselina napravi u zubima?",
+              "hint": "Kako izgleda karijes?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Rupice",
+                  "icon": "u1f573"
+                },
+                {
+                  "id": "b",
+                  "label": "Cvijeće",
+                  "icon": "u1f337"
+                },
+                {
+                  "id": "c",
+                  "label": "Zvjezdice",
+                  "icon": "u2b50"
+                },
+                {
+                  "id": "d",
+                  "label": "Mišiće",
+                  "icon": "u1f4aa"
+                }
+              ],
+              "correct": "a",
+              "explanation": "Kiselina polako radi rupice u zubima. Takva rupica zove se karijes.",
+              "source": "WHO – Oral health fact sheet"
+            },
+            {
+              "id": "ch1_l1_q4",
+              "text": "Brushy je gladan. Koja užina NE hrani Šećernu Vilu?",
+              "hint": "Koja je hrana hrskava i nema dodanog šećera?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Krafna",
+                  "icon": "u1f369"
+                },
+                {
+                  "id": "b",
+                  "label": "Lizalica",
+                  "icon": "u1f36d"
+                },
+                {
+                  "id": "c",
+                  "label": "Mrkva",
+                  "icon": "u1f955"
+                },
+                {
+                  "id": "d",
+                  "label": "Kolač",
+                  "icon": "u1f370"
+                }
+              ],
+              "correct": "c",
+              "explanation": "Mrkva nema dodanog šećera. Dok je grickaš, slina pere tvoje zube.",
+              "source": "ADA – Nutrition and Oral Health"
+            },
+            {
+              "id": "ch1_l1_q5",
+              "text": "Što se najviše lijepi za zube?",
+              "hint": "Što je mekano, slatko i rasteže se?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Voda",
+                  "icon": "u1f4a7"
+                },
+                {
+                  "id": "b",
+                  "label": "Krastavac",
+                  "icon": "u1f952"
+                },
+                {
+                  "id": "c",
+                  "label": "Karamela",
+                  "icon": "u1f36c"
+                },
+                {
+                  "id": "d",
+                  "label": "Mlijeko",
+                  "icon": "u1f95b"
+                }
+              ],
+              "correct": "c",
+              "explanation": "Karamele i gumeni bomboni lijepe se za zube i dugo hrane bakterije. Poslije njih popij vodu i operi zube.",
+              "source": "ADA – Nutrition and Oral Health"
+            }
+          ]
+        },
+        {
+          "id": "ch1_l2",
+          "title": "Skriveni šećer",
+          "questions": [
+            {
+              "id": "ch1_l2_q1",
+              "text": "Šećerna Vila se sakrila u jedno piće. U kojem ima najviše šećera?",
+              "hint": "Koje piće ima mjehuriće i jako je slatko?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Gazirani sok",
+                  "icon": "u1f964"
+                },
+                {
+                  "id": "b",
+                  "label": "Voda",
+                  "icon": "u1f4a7"
+                },
+                {
+                  "id": "c",
+                  "label": "Mlijeko",
+                  "icon": "u1f95b"
+                },
+                {
+                  "id": "d",
+                  "label": "Čaj bez šećera",
+                  "icon": "u1f375"
+                }
+              ],
+              "correct": "a",
+              "explanation": "Gazirani sokovi imaju jako puno šećera i kiseline. Kad si žedan, najbolja je voda!",
+              "source": "WHO 2015 – Sugars intake guideline; Moynihan & Kelly 2014"
+            },
+            {
+              "id": "ch1_l2_q2",
+              "text": "Brushy kaže da je i voćni sok zamka. Što je bolje za zube?",
+              "hint": "Što moraš gristi i žvakati?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Sok od naranče",
+                  "icon": "orange_juice"
+                },
+                {
+                  "id": "b",
+                  "label": "Ledeni čaj",
+                  "icon": "u1f964"
+                },
+                {
+                  "id": "c",
+                  "label": "Limunada",
+                  "icon": "u1f34b"
+                },
+                {
+                  "id": "d",
+                  "label": "Cijela naranča",
+                  "icon": "u1f34a"
+                }
+              ],
+              "correct": "d",
+              "explanation": "U cijelom voću šećer je skriven u vlaknima. U soku je šećer slobodan i lakše napada zube.",
+              "source": "WHO 2015 – Sugars intake guideline; Moynihan & Kelly 2014"
+            },
+            {
+              "id": "ch1_l2_q3",
+              "text": "Gdje se Šećerna Vila skriva za doručak?",
+              "hint": "Koje pahuljice su šarene i slatke?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Jaje",
+                  "icon": "u1f95a"
+                },
+                {
+                  "id": "b",
+                  "label": "Slatke pahuljice",
+                  "icon": "u1f963"
+                },
+                {
+                  "id": "c",
+                  "label": "Sir",
+                  "icon": "u1f9c0"
+                },
+                {
+                  "id": "d",
+                  "label": "Integralni kruh",
+                  "icon": "u1f35e"
+                }
+              ],
+              "correct": "b",
+              "explanation": "Mnoge šarene pahuljice imaju puno dodanog šećera. Jaje, sir i integralni kruh bolji su doručak za zube.",
+              "source": "WHO 2015 – Sugars intake guideline; Moynihan & Kelly 2014"
+            },
+            {
+              "id": "ch1_l2_q4",
+              "text": "Neke slatke stvari izgledaju zdravo. Što od ovoga ipak hrani Šećernu Vilu?",
+              "hint": "Što pčele rade i jako je slatko?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Mrkva",
+                  "icon": "u1f955"
+                },
+                {
+                  "id": "b",
+                  "label": "Med",
+                  "icon": "u1f36f"
+                },
+                {
+                  "id": "c",
+                  "label": "Voda",
+                  "icon": "u1f4a7"
+                },
+                {
+                  "id": "d",
+                  "label": "Sir",
+                  "icon": "u1f9c0"
+                }
+              ],
+              "correct": "b",
+              "explanation": "Med je prirodan, ali ima puno šećera i lijepi se za zube. Jedi ga rijetko i uz obrok.",
+              "source": "WHO 2015 – Sugars intake guideline; Moynihan & Kelly 2014"
+            },
+            {
+              "id": "ch1_l2_q5",
+              "text": "Koje piće ima skriveni dodani šećer?",
+              "hint": "Koje mlijeko je smeđe i slatko?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Obično mlijeko",
+                  "icon": "u1f95b"
+                },
+                {
+                  "id": "b",
+                  "label": "Voda",
+                  "icon": "u1f4a7"
+                },
+                {
+                  "id": "c",
+                  "label": "Čaj bez šećera",
+                  "icon": "u1f375"
+                },
+                {
+                  "id": "d",
+                  "label": "Čokoladno mlijeko",
+                  "icon": "u1f9c3"
+                }
+              ],
+              "correct": "d",
+              "explanation": "Čokoladno mlijeko i kakao imaju dodani šećer. Obično mlijeko bolje je za zube.",
+              "source": "WHO 2015 – Sugars intake guideline; Moynihan & Kelly 2014"
+            }
+          ]
+        },
+        {
+          "id": "ch1_l3",
+          "title": "Superhrana za zube",
+          "questions": [
+            {
+              "id": "ch1_l3_q1",
+              "text": "Brushy treba superhranu koja vraća kalcij u zube. Što će izabrati?",
+              "hint": "Što se radi od mlijeka i često ima rupice?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Sir",
+                  "icon": "u1f9c0"
+                },
+                {
+                  "id": "b",
+                  "label": "Bombon",
+                  "icon": "u1f36c"
+                },
+                {
+                  "id": "c",
+                  "label": "Gazirani sok",
+                  "icon": "u1f964"
+                },
+                {
+                  "id": "d",
+                  "label": "Krafna",
+                  "icon": "u1f369"
+                }
+              ],
+              "correct": "a",
+              "explanation": "Sir neutralizira kiseline i vraća kalcij tvojim zubima. Pravi superjunak!",
+              "source": "ADA – Nutrition and Oral Health"
+            },
+            {
+              "id": "ch1_l3_q2",
+              "text": "Koje piće je najbolji prijatelj tvojih zuba?",
+              "hint": "Što piješ kad si žedan, a nema ni malo šećera?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Sok",
+                  "icon": "juice_glass"
+                },
+                {
+                  "id": "b",
+                  "label": "Ledeni čaj",
+                  "icon": "u1f964"
+                },
+                {
+                  "id": "c",
+                  "label": "Voda",
+                  "icon": "u1f4a7"
+                },
+                {
+                  "id": "d",
+                  "label": "Kakao",
+                  "icon": "u2615"
+                }
+              ],
+              "correct": "c",
+              "explanation": "Voda nema šećera ni kiseline. Ona ispire ostatke hrane sa zuba.",
+              "source": "WHO 2015 – Sugars intake guideline; Moynihan & Kelly 2014"
+            },
+            {
+              "id": "ch1_l3_q3",
+              "text": "Koja hrskava hrana pomaže zubima dok je grickaš?",
+              "hint": "Koje povrće je narančasto i hrska?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Kroasan",
+                  "icon": "u1f950"
+                },
+                {
+                  "id": "b",
+                  "label": "Kolač",
+                  "icon": "u1f370"
+                },
+                {
+                  "id": "c",
+                  "label": "Mrkva",
+                  "icon": "u1f955"
+                },
+                {
+                  "id": "d",
+                  "label": "Pomfrit",
+                  "icon": "u1f35f"
+                }
+              ],
+              "correct": "c",
+              "explanation": "Dok grickaš mrkvu, slina teče, a slina pere zube.",
+              "source": "ADA – Nutrition and Oral Health"
+            },
+            {
+              "id": "ch1_l3_q4",
+              "text": "Pojeo si ručak, a nemaš četkicu. Što može pomoći zubima?",
+              "hint": "Što tjera slinu da teče, a nema šećera?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Žvakaća bez šećera",
+                  "icon": "u1fae7"
+                },
+                {
+                  "id": "b",
+                  "label": "Lizalica",
+                  "icon": "u1f36d"
+                },
+                {
+                  "id": "c",
+                  "label": "Bombon",
+                  "icon": "u1f36c"
+                },
+                {
+                  "id": "d",
+                  "label": "Sok",
+                  "icon": "juice_glass"
+                }
+              ],
+              "correct": "a",
+              "explanation": "Žvakaća guma bez šećera, npr. s ksilitolom, tjera slinu da pere zube. Ali četkicu ne može zamijeniti!",
+              "source": "ADA – Chewing gum; ADA – Xylitol"
+            },
+            {
+              "id": "ch1_l3_q5",
+              "text": "Mlijeko i sir imaju kalcij. Što kalcij radi zubima?",
+              "hint": "Što trebaju zubi da budu tvrdi?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Boji ih",
+                  "icon": "u1f3a8"
+                },
+                {
+                  "id": "b",
+                  "label": "Uspava ih",
+                  "icon": "u1f634"
+                },
+                {
+                  "id": "c",
+                  "label": "Topi ih",
+                  "icon": "u1f525"
+                },
+                {
+                  "id": "d",
+                  "label": "Jača ih",
+                  "icon": "u1f4aa"
+                }
+              ],
+              "correct": "d",
+              "explanation": "Kalcij iz mlijeka i sira pomaže da zubi budu jaki i tvrdi.",
+              "source": "ADA – Nutrition and Oral Health"
+            }
+          ]
+        },
+        {
+          "id": "ch1_l4",
+          "title": "Kiselina i grickanje",
+          "questions": [
+            {
+              "id": "ch1_l4_q1",
+              "text": "Mia pije sok cijelo popodne, gutljaj po gutljaj. Što se događa njezinim zubima?",
+              "hint": "Koliko dugo su zubi okupani šećerom?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Jačaju",
+                  "icon": "u1f4aa"
+                },
+                {
+                  "id": "b",
+                  "label": "Stalni napad",
+                  "icon": "lightning"
+                },
+                {
+                  "id": "c",
+                  "label": "Postaju bjelji",
+                  "icon": "tooth_sparkle"
+                },
+                {
+                  "id": "d",
+                  "label": "Rastu",
+                  "icon": "u1f331"
+                }
+              ],
+              "correct": "b",
+              "explanation": "Svaki gutljaj soka novi je napad kiseline. Sok je bolje popiti uz obrok, a između obroka piti vodu.",
+              "source": "WHO 2015 – Sugars intake guideline; Moynihan & Kelly 2014"
+            },
+            {
+              "id": "ch1_l4_q2",
+              "text": "Kada slatkiš najmanje šteti zubima?",
+              "hint": "Kada u ustima ima najviše sline?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Prije spavanja",
+                  "icon": "u1f6cf"
+                },
+                {
+                  "id": "b",
+                  "label": "Uz ručak",
+                  "icon": "cutlery"
+                },
+                {
+                  "id": "c",
+                  "label": "Cijeli dan pomalo",
+                  "icon": "u23f3"
+                },
+                {
+                  "id": "d",
+                  "label": "Noću",
+                  "icon": "u1f319"
+                }
+              ],
+              "correct": "b",
+              "explanation": "Slatkiš uz obrok manje šteti jer slina tada jače pere zube. Grickanje cijeli dan zubima ne da odmora.",
+              "source": "WHO 2015 – Sugars intake guideline; Moynihan & Kelly 2014"
+            },
+            {
+              "id": "ch1_l4_q3",
+              "text": "Pojeo si slatkiš, a ne možeš odmah oprati zube. Što je dobro napraviti?",
+              "hint": "Što ispire šećer sa zuba?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Još jedan bombon",
+                  "icon": "u1f36c"
+                },
+                {
+                  "id": "b",
+                  "label": "Popij sok",
+                  "icon": "juice_glass"
+                },
+                {
+                  "id": "c",
+                  "label": "Ništa",
+                  "icon": "u274c"
+                },
+                {
+                  "id": "d",
+                  "label": "Popij vodu",
+                  "icon": "u1f4a7"
+                }
+              ],
+              "correct": "d",
+              "explanation": "Gutljaj vode ispire šećer sa zuba. A navečer obavezno četkica!",
+              "source": "ADA – Nutrition and Oral Health"
+            },
+            {
+              "id": "ch1_l4_q4",
+              "text": "Što je jako kiselo i otapa zubnu caklinu?",
+              "hint": "Koje piće ima mjehuriće i puno šećera?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Gazirani sok",
+                  "icon": "u1f964"
+                },
+                {
+                  "id": "b",
+                  "label": "Voda",
+                  "icon": "u1f4a7"
+                },
+                {
+                  "id": "c",
+                  "label": "Mlijeko",
+                  "icon": "u1f95b"
+                },
+                {
+                  "id": "d",
+                  "label": "Sir",
+                  "icon": "u1f9c0"
+                }
+              ],
+              "correct": "a",
+              "explanation": "Gazirani sokovi su kiseli i slatki. Kiselina otapa caklinu, zaštitni oklop zuba.",
+              "source": "ADA – Dental erosion; WHO 2015"
+            },
+            {
+              "id": "ch1_l4_q5",
+              "text": "Večer je i zubi su oprani. Što smiješ još popiti prije spavanja?",
+              "hint": "Što nema ni malo šećera?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Sok",
+                  "icon": "juice_glass"
+                },
+                {
+                  "id": "b",
+                  "label": "Kakao",
+                  "icon": "u2615"
+                },
+                {
+                  "id": "c",
+                  "label": "Vodu",
+                  "icon": "u1f4a7"
+                },
+                {
+                  "id": "d",
+                  "label": "Ledeni čaj",
+                  "icon": "u1f964"
+                }
+              ],
+              "correct": "c",
+              "explanation": "Nakon večernjeg pranja pij samo vodu. Noću ima malo sline pa šećer tada najviše šteti.",
+              "source": "ADA – Nutrition and Oral Health"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch2",
+      "title": "Brushyjev trening",
+      "icon": "toothbrush",
+      "young": true,
+      "levels": [
+        {
+          "id": "ch2_l1",
+          "title": "Četkica i pasta",
+          "young": true,
+          "questions": [
+            {
+              "id": "ch2_l1_q1",
+              "text": "Što stavljamo na četkicu da zubi budu jaki?",
+              "hint": "Što je u tubi i ima fluor?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Med",
+                  "icon": "u1f36f"
+                },
+                {
+                  "id": "b",
+                  "label": "Sol",
+                  "icon": "u1f9c2"
+                },
+                {
+                  "id": "c",
+                  "label": "Pastu s fluorom",
+                  "icon": "u1f9f4"
+                },
+                {
+                  "id": "d",
+                  "label": "Maslac",
+                  "icon": "u1f9c8"
+                }
+              ],
+              "correct": "c",
+              "explanation": "Pasta s fluorom čini caklinu jačom i štiti zube od karijesa.",
+              "source": "EAPD 2019 – Fluoride guidelines; ADA – Fluoride"
+            },
+            {
+              "id": "ch2_l1_q2",
+              "text": "Koliko paste staviš na četkicu?",
+              "hint": "Koliko je veliko jedno zrno graška?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Kao zrno graška",
+                  "icon": "u1fadb"
+                },
+                {
+                  "id": "b",
+                  "label": "Kao jabuka",
+                  "icon": "apple"
+                },
+                {
+                  "id": "c",
+                  "label": "Kao lubenica",
+                  "icon": "u1f349"
+                },
+                {
+                  "id": "d",
+                  "label": "Pola tube",
+                  "icon": "u1f9f4"
+                }
+              ],
+              "correct": "a",
+              "explanation": "Dovoljno je paste koliko je veliko zrno graška.",
+              "source": "EAPD 2019 – Fluoride guidelines; ADA – Fluoride"
+            },
+            {
+              "id": "ch2_l1_q3",
+              "text": "Kakve dlačice treba imati Brushyjeva četkica?",
+              "hint": "Što je nježnije za desni?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Tvrde kao kamen",
+                  "icon": "u1faa8"
+                },
+                {
+                  "id": "b",
+                  "label": "Metalne",
+                  "icon": "u1f527"
+                },
+                {
+                  "id": "c",
+                  "label": "Nikakve",
+                  "icon": "u274c"
+                },
+                {
+                  "id": "d",
+                  "label": "Mekane",
+                  "icon": "u1fab6"
+                }
+              ],
+              "correct": "d",
+              "explanation": "Mekane dlačice nježno čiste zube i ne ozljeđuju desni.",
+              "source": "ADA – Brushing Your Teeth"
+            },
+            {
+              "id": "ch2_l1_q4",
+              "text": "Čijom četkicom pereš svoje zube?",
+              "hint": "Bi li posudio tuđu četkicu?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Bratovom",
+                  "icon": "u1f466"
+                },
+                {
+                  "id": "b",
+                  "label": "Samo svojom",
+                  "icon": "u1f9d2"
+                },
+                {
+                  "id": "c",
+                  "label": "Tatinom",
+                  "icon": "u1f468"
+                },
+                {
+                  "id": "d",
+                  "label": "Prijateljičinom",
+                  "icon": "u1f467"
+                }
+              ],
+              "correct": "b",
+              "explanation": "Svatko ima svoju četkicu. Tako bakterije ne prelaze s jednih usta na druga.",
+              "source": "ADA – Brushing Your Teeth"
+            },
+            {
+              "id": "ch2_l1_q5",
+              "text": "Brushy je oprao zube i ispljunuo pastu. Treba li sada isprati usta?",
+              "hint": "Treba li fluor ostati na zubima?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Da, puno vode",
+                  "icon": "u1f30a"
+                },
+                {
+                  "id": "b",
+                  "label": "Ne, neka fluor ostane",
+                  "icon": "u1f6e1"
+                },
+                {
+                  "id": "c",
+                  "label": "Da, sokom",
+                  "icon": "juice_glass"
+                },
+                {
+                  "id": "d",
+                  "label": "Da, mlijekom",
+                  "icon": "u1f95b"
+                }
+              ],
+              "correct": "b",
+              "explanation": "Samo ispljuni pastu i ne ispiri usta. Tako fluor duže štiti zube.",
+              "source": "EAPD 2019 – Fluoride guidelines; ADA – Fluoride"
+            }
+          ]
+        },
+        {
+          "id": "ch2_l2",
+          "title": "Dvije minute",
+          "questions": [
+            {
+              "id": "ch2_l2_q1",
+              "text": "Koliko dugo Brushy pere zube?",
+              "hint": "Koliko traje jedna kratka pjesma?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "10 sekundi",
+                  "icon": "u1f51f"
+                },
+                {
+                  "id": "b",
+                  "label": "1 sekundu",
+                  "icon": "u0031_20e3"
+                },
+                {
+                  "id": "c",
+                  "label": "Cijeli dan",
+                  "icon": "u2600"
+                },
+                {
+                  "id": "d",
+                  "label": "2 minute",
+                  "icon": "u0032_20e3"
+                }
+              ],
+              "correct": "d",
+              "explanation": "Pravo pranje traje 2 minute. Brushyjev brojač će ti pomoći!",
+              "source": "ADA – Brushing Your Teeth"
+            },
+            {
+              "id": "ch2_l2_q2",
+              "text": "Koliko puta na dan pereš zube?",
+              "hint": "Jednom ujutro i jednom navečer – koliko je to?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "2 puta",
+                  "icon": "u0032_20e3"
+                },
+                {
+                  "id": "b",
+                  "label": "Nijednom",
+                  "icon": "u0030_20e3"
+                },
+                {
+                  "id": "c",
+                  "label": "Jednom tjedno",
+                  "icon": "calendar"
+                },
+                {
+                  "id": "d",
+                  "label": "10 puta",
+                  "icon": "u1f51f"
+                }
+              ],
+              "correct": "a",
+              "explanation": "Zube peremo 2 puta na dan: ujutro i navečer prije spavanja.",
+              "source": "WHO – Oral health fact sheet"
+            },
+            {
+              "id": "ch2_l2_q3",
+              "text": "Kada je najvažnije oprati zube?",
+              "hint": "Kada zubi najdulje ostaju bez pranja?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Usred ručka",
+                  "icon": "cutlery"
+                },
+                {
+                  "id": "b",
+                  "label": "Na satu u školi",
+                  "icon": "u1f3eb"
+                },
+                {
+                  "id": "c",
+                  "label": "Prije spavanja",
+                  "icon": "u1f6cf"
+                },
+                {
+                  "id": "d",
+                  "label": "Na igralištu",
+                  "icon": "u26bd"
+                }
+              ],
+              "correct": "c",
+              "explanation": "Noću ima malo sline pa bakterije lakše napadaju. Zato je večernje pranje najvažnije.",
+              "source": "ADA – Brushing Your Teeth"
+            },
+            {
+              "id": "ch2_l2_q4",
+              "text": "Luka je jako umoran i zaspao bi bez pranja zuba. Što mu Brushy savjetuje?",
+              "hint": "Može li Luka oprati zube malo ranije?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Preskoči pranje",
+                  "icon": "u1f634"
+                },
+                {
+                  "id": "b",
+                  "label": "Popij sok",
+                  "icon": "juice_glass"
+                },
+                {
+                  "id": "c",
+                  "label": "Operi zube ranije",
+                  "icon": "u23f0"
+                },
+                {
+                  "id": "d",
+                  "label": "Pojedi bombon",
+                  "icon": "u1f36c"
+                }
+              ],
+              "correct": "c",
+              "explanation": "Operi zube prije nego što postaneš jako umoran, npr. odmah nakon večere.",
+              "source": "Brushy anketa 2026 (pogl. 6)"
+            },
+            {
+              "id": "ch2_l2_q5",
+              "text": "Ema često zaboravi oprati zube. Što joj može pomoći?",
+              "hint": "Što te može podsjetiti?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Podsjetnik",
+                  "icon": "u1f514"
+                },
+                {
+                  "id": "b",
+                  "label": "Sakriti četkicu",
+                  "icon": "u1f648"
+                },
+                {
+                  "id": "c",
+                  "label": "Kupiti slatkiše",
+                  "icon": "u1f36c"
+                },
+                {
+                  "id": "d",
+                  "label": "Gledati crtiće",
+                  "icon": "u1f4fa"
+                }
+              ],
+              "correct": "a",
+              "explanation": "Podsjetnik u Brushyju i četkica na vidljivom mjestu pomažu da ne zaboraviš.",
+              "source": "Brushy anketa 2026 (pogl. 6)"
+            }
+          ]
+        },
+        {
+          "id": "ch2_l3",
+          "title": "Svaki kutak",
+          "questions": [
+            {
+              "id": "ch2_l3_q1",
+              "text": "Brushyjev brojač dijeli usta na dijelove. Na koliko dijelova?",
+              "hint": "Gore lijevo, gore desno, dolje lijevo, dolje desno – koliko je to?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "1",
+                  "icon": "u0031_20e3"
+                },
+                {
+                  "id": "b",
+                  "label": "2",
+                  "icon": "u0032_20e3"
+                },
+                {
+                  "id": "c",
+                  "label": "10",
+                  "icon": "u1f51f"
+                },
+                {
+                  "id": "d",
+                  "label": "4",
+                  "icon": "u0034_20e3"
+                }
+              ],
+              "correct": "d",
+              "explanation": "Usta dijelimo na 4 dijela. Svaki dio pereš otprilike pola minute.",
+              "source": "ADA – Brushing Your Teeth"
+            },
+            {
+              "id": "ch2_l3_q2",
+              "text": "Koje strane zuba treba očetkati?",
+              "hint": "Ima li zub samo jednu stranu?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Samo prednje",
+                  "icon": "u1f62c"
+                },
+                {
+                  "id": "b",
+                  "label": "Sve strane",
+                  "icon": "tooth_sparkle"
+                },
+                {
+                  "id": "c",
+                  "label": "Samo gornje",
+                  "icon": "u2b06"
+                },
+                {
+                  "id": "d",
+                  "label": "Nijednu",
+                  "icon": "u274c"
+                }
+              ],
+              "correct": "b",
+              "explanation": "Četkaj vanjsku stranu, unutarnju stranu i plohu za žvakanje. Nijedan kutak ne smije ostati prljav!",
+              "source": "ADA – Brushing Your Teeth"
+            },
+            {
+              "id": "ch2_l3_q3",
+              "text": "Kako četkica treba ići po zubima?",
+              "hint": "Kako nježno maziš psa – jako ili lagano?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Jako ribanje",
+                  "icon": "u1f4aa"
+                },
+                {
+                  "id": "b",
+                  "label": "Lagani mali krugovi",
+                  "icon": "u1f504"
+                },
+                {
+                  "id": "c",
+                  "label": "Brzo lijevo-desno",
+                  "icon": "u2194"
+                },
+                {
+                  "id": "d",
+                  "label": "Nikako, stoji",
+                  "icon": "u1f6d1"
+                }
+              ],
+              "correct": "b",
+              "explanation": "Lagani mali pokreti čiste zube i desni. Prejako ribanje može ozlijediti desni.",
+              "source": "ADA – Brushing Your Teeth"
+            },
+            {
+              "id": "ch2_l3_q4",
+              "text": "Što još trebaš nježno očetkati osim zuba?",
+              "hint": "Što je ružičasto i miče se kad pričaš?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Kosu",
+                  "icon": "u1f487"
+                },
+                {
+                  "id": "b",
+                  "label": "Nos",
+                  "icon": "u1f443"
+                },
+                {
+                  "id": "c",
+                  "label": "Uši",
+                  "icon": "u1f442"
+                },
+                {
+                  "id": "d",
+                  "label": "Jezik",
+                  "icon": "u1f445"
+                }
+              ],
+              "correct": "d",
+              "explanation": "Bakterije se skrivaju i na jeziku. Nježno ga očetkaj za svjež dah.",
+              "source": "ADA – Brushing Your Teeth"
+            },
+            {
+              "id": "ch2_l3_q5",
+              "text": "Koje zube djeca najčešće zaborave dobro oprati?",
+              "hint": "Koje zube je najteže dohvatiti?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Stražnje zube",
+                  "icon": "u1f9b7"
+                },
+                {
+                  "id": "b",
+                  "label": "Prednje zube",
+                  "icon": "u1f62c"
+                },
+                {
+                  "id": "c",
+                  "label": "Usne",
+                  "icon": "u1f444"
+                },
+                {
+                  "id": "d",
+                  "label": "Nos",
+                  "icon": "u1f443"
+                }
+              ],
+              "correct": "a",
+              "explanation": "Stražnji zubi su daleko i lako ih preskočimo. Dođi četkicom sve do kraja!",
+              "source": "ADA – Brushing Your Teeth"
+            }
+          ]
+        },
+        {
+          "id": "ch2_l4",
+          "title": "Pametne navike",
+          "questions": [
+            {
+              "id": "ch2_l4_q1",
+              "text": "Koliko često treba nova četkica?",
+              "hint": "Koliko dugo traje jedno godišnje doba?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Svaki dan",
+                  "icon": "u2600"
+                },
+                {
+                  "id": "b",
+                  "label": "Nikad",
+                  "icon": "u274c"
+                },
+                {
+                  "id": "c",
+                  "label": "Svaka 3 mjeseca",
+                  "icon": "u0033_20e3"
+                },
+                {
+                  "id": "d",
+                  "label": "Svakih 5 godina",
+                  "icon": "u0035_20e3"
+                }
+              ],
+              "correct": "c",
+              "explanation": "Nova četkica treba svaka 3 mjeseca, ili ranije ako su dlačice raščupane.",
+              "source": "ADA – Brushing Your Teeth"
+            },
+            {
+              "id": "ch2_l4_q2",
+              "text": "Dlačice na Brushyjevoj četkici su raščupane na sve strane. Što učiniti?",
+              "hint": "Može li raščupana četkica dobro čistiti?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Oprati je u soku",
+                  "icon": "juice_glass"
+                },
+                {
+                  "id": "b",
+                  "label": "Sakriti je",
+                  "icon": "u1f648"
+                },
+                {
+                  "id": "c",
+                  "label": "Nova četkica",
+                  "icon": "toothbrush"
+                },
+                {
+                  "id": "d",
+                  "label": "Ostaviti tako",
+                  "icon": "u1f937"
+                }
+              ],
+              "correct": "c",
+              "explanation": "Raščupana četkica slabo čisti. Zamoli roditelje za novu.",
+              "source": "ADA – Brushing Your Teeth"
+            },
+            {
+              "id": "ch2_l4_q3",
+              "text": "Tko ti treba pomoći s koncem za zube?",
+              "hint": "Tko je odrastao i ima spretne prste?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Mama ili tata",
+                  "icon": "u1f46a"
+                },
+                {
+                  "id": "b",
+                  "label": "Mačka",
+                  "icon": "u1f408"
+                },
+                {
+                  "id": "c",
+                  "label": "Mala beba",
+                  "icon": "u1f476"
+                },
+                {
+                  "id": "d",
+                  "label": "Nitko",
+                  "icon": "u274c"
+                }
+              ],
+              "correct": "a",
+              "explanation": "Konac za zube težak je za male prste. Roditelji ti mogu pomoći.",
+              "source": "ADA – Floss / Interdental cleaners"
+            },
+            {
+              "id": "ch2_l4_q4",
+              "text": "Što čisti konac za zube?",
+              "hint": "Gdje četkica ne može ući?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Cipele",
+                  "icon": "u1f45f"
+                },
+                {
+                  "id": "b",
+                  "label": "Nokte",
+                  "icon": "u1f485"
+                },
+                {
+                  "id": "c",
+                  "label": "Uši",
+                  "icon": "u1f442"
+                },
+                {
+                  "id": "d",
+                  "label": "Između zuba",
+                  "icon": "u1f9f5"
+                }
+              ],
+              "correct": "d",
+              "explanation": "Konac čisti uske prostore između zuba, gdje četkica ne dopire.",
+              "source": "ADA – Floss / Interdental cleaners"
+            },
+            {
+              "id": "ch2_l4_q5",
+              "text": "Ana želi bijele i sjajne zube za školsku fotografiju. Što joj najviše pomaže?",
+              "hint": "Što radiš 2 puta na dan po 2 minute?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Bijeli bomboni",
+                  "icon": "u1f36c"
+                },
+                {
+                  "id": "b",
+                  "label": "Četkanje",
+                  "icon": "toothbrush"
+                },
+                {
+                  "id": "c",
+                  "label": "Gazirani sok",
+                  "icon": "u1f964"
+                },
+                {
+                  "id": "d",
+                  "label": "Flomaster",
+                  "icon": "u1f58d"
+                }
+              ],
+              "correct": "b",
+              "explanation": "Redovito četkanje čuva zube čistima i sjajnima. Samo četkica, bez trikova!",
+              "source": "ADA – Brushing Your Teeth"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch3",
+      "title": "Kod zubara",
+      "icon": "u1f9d1_200d_2695",
+      "levels": [
+        {
+          "id": "ch3_l1",
+          "title": "Zubar je prijatelj",
+          "young": true,
+          "questions": [
+            {
+              "id": "ch3_l1_q1",
+              "text": "Tko pazi na tvoje zube i pomaže im da budu zdravi?",
+              "hint": "Tko radi u ordinaciji s velikim stolcem?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Kuhar",
+                  "icon": "u1f9d1_200d_1f373"
+                },
+                {
+                  "id": "b",
+                  "label": "Zubar",
+                  "icon": "u1f9d1_200d_2695"
+                },
+                {
+                  "id": "c",
+                  "label": "Vatrogasac",
+                  "icon": "u1f9d1_200d_1f692"
+                },
+                {
+                  "id": "d",
+                  "label": "Pilot",
+                  "icon": "u1f9d1_200d_2708"
+                }
+              ],
+              "correct": "b",
+              "explanation": "Zubar je liječnik za zube. On ti pomaže da tvoj osmijeh ostane zdrav.",
+              "source": "ADA – Regular dental visits"
+            },
+            {
+              "id": "ch3_l1_q2",
+              "text": "Čime zubar vidi stražnju stranu tvojih zuba?",
+              "hint": "U čemu se vidiš kad se češljaš?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Čekićem",
+                  "icon": "u1f528"
+                },
+                {
+                  "id": "b",
+                  "label": "Kistom",
+                  "icon": "u1f58c"
+                },
+                {
+                  "id": "c",
+                  "label": "Žlicom",
+                  "icon": "u1f944"
+                },
+                {
+                  "id": "d",
+                  "label": "Malim ogledalom",
+                  "icon": "u1fa9e"
+                }
+              ],
+              "correct": "d",
+              "explanation": "Zubar ima malo ogledalo. S njim vidi svaki zub, i one straga.",
+              "source": "ADA – Regular dental visits"
+            },
+            {
+              "id": "ch3_l1_q3",
+              "text": "Sjeo si u zubarski stolac. Što zubar treba od tebe?",
+              "hint": "Kako zubar može vidjeti tvoje zube?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Otvori usta",
+                  "icon": "u1f62e"
+                },
+                {
+                  "id": "b",
+                  "label": "Pobjegni",
+                  "icon": "u1f3c3"
+                },
+                {
+                  "id": "c",
+                  "label": "Stisni usta",
+                  "icon": "u1f910"
+                },
+                {
+                  "id": "d",
+                  "label": "Vrišti",
+                  "icon": "u1f631"
+                }
+              ],
+              "correct": "a",
+              "explanation": "Široko otvori usta i opusti se. Zubar samo broji i pregledava tvoje zube.",
+              "source": "ADA – Regular dental visits"
+            },
+            {
+              "id": "ch3_l1_q4",
+              "text": "Smiješ li zubaru reći da se malo bojiš?",
+              "hint": "Kome uvijek smiješ reći kako se osjećaš?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Ne smijem",
+                  "icon": "u1f910"
+                },
+                {
+                  "id": "b",
+                  "label": "Sakrit ću se",
+                  "icon": "u1f648"
+                },
+                {
+                  "id": "c",
+                  "label": "Da, smijem",
+                  "icon": "u1f44d"
+                },
+                {
+                  "id": "d",
+                  "label": "Plakat ću tiho",
+                  "icon": "u1f622"
+                }
+              ],
+              "correct": "c",
+              "explanation": "Uvijek smiješ reći kako se osjećaš. Zubar će ti sve objasniti i biti nježan.",
+              "source": "ADA – Regular dental visits"
+            },
+            {
+              "id": "ch3_l1_q5",
+              "text": "Prijatelj se boji zubara. Što mu Brushy kaže?",
+              "hint": "Je li zubar neprijatelj ili prijatelj?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Zubar je čudovište",
+                  "icon": "u1f479"
+                },
+                {
+                  "id": "b",
+                  "label": "Bježi od zubara",
+                  "icon": "u1f3c3"
+                },
+                {
+                  "id": "c",
+                  "label": "Zubar je prijatelj",
+                  "icon": "u1f91d"
+                },
+                {
+                  "id": "d",
+                  "label": "Ne peri zube",
+                  "icon": "u274c"
+                }
+              ],
+              "correct": "c",
+              "explanation": "Zubar pomaže zubima da budu zdravi. Redoviti pregledi nisu strašni!",
+              "source": "ADA – Regular dental visits"
+            }
+          ]
+        },
+        {
+          "id": "ch3_l2",
+          "title": "Svakih 6 mjeseci",
+          "questions": [
+            {
+              "id": "ch3_l2_q1",
+              "text": "Koliko često ideš zubaru na pregled?",
+              "hint": "Koliko je mjeseci pola godine?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Svakih 6 mjeseci",
+                  "icon": "u0036_20e3"
+                },
+                {
+                  "id": "b",
+                  "label": "Samo kad boli",
+                  "icon": "u1f915"
+                },
+                {
+                  "id": "c",
+                  "label": "Svaki dan",
+                  "icon": "u2600"
+                },
+                {
+                  "id": "d",
+                  "label": "Nikad",
+                  "icon": "u274c"
+                }
+              ],
+              "correct": "a",
+              "explanation": "Na pregled idemo svakih 6 mjeseci, i kad ništa ne boli!",
+              "source": "ADA – Regular dental visits"
+            },
+            {
+              "id": "ch3_l2_q2",
+              "text": "Kada je najbolje ići zubaru?",
+              "hint": "Treba li čekati da zub zaboli?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Tek kad jako boli",
+                  "icon": "u1f915"
+                },
+                {
+                  "id": "b",
+                  "label": "Kad ispadnu svi zubi",
+                  "icon": "u1f9b7"
+                },
+                {
+                  "id": "c",
+                  "label": "Nikad",
+                  "icon": "u274c"
+                },
+                {
+                  "id": "d",
+                  "label": "Redovito, na pregled",
+                  "icon": "calendar"
+                }
+              ],
+              "correct": "d",
+              "explanation": "Zubaru idemo redovito, i kad ništa ne boli. Tako zubar pronađe karijes dok je još malen.",
+              "source": "ADA – Regular dental visits"
+            },
+            {
+              "id": "ch3_l2_q3",
+              "text": "Ivan misli da zubaru treba ići svaki mjesec. Koliko je zapravo dosta za redoviti pregled?",
+              "hint": "Koliko puta u godini prođe po 6 mjeseci?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Svaki tjedan",
+                  "icon": "u1f5d3"
+                },
+                {
+                  "id": "b",
+                  "label": "2 puta godišnje",
+                  "icon": "u0032_20e3"
+                },
+                {
+                  "id": "c",
+                  "label": "Svaki dan",
+                  "icon": "u2600"
+                },
+                {
+                  "id": "d",
+                  "label": "Jednom u 5 godina",
+                  "icon": "u0035_20e3"
+                }
+              ],
+              "correct": "b",
+              "explanation": "Za zdrave zube dovoljno je 2 puta godišnje. Ako zubar kaže da dođeš češće, slušaj zubara!",
+              "source": "ADA – Regular dental visits"
+            },
+            {
+              "id": "ch3_l2_q4",
+              "text": "Zašto idemo na pregled kad ništa ne boli?",
+              "hint": "Je li bolje spriječiti ili popravljati?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Da dobijemo bombon",
+                  "icon": "u1f36c"
+                },
+                {
+                  "id": "b",
+                  "label": "Da spriječimo probleme",
+                  "icon": "u1f6e1"
+                },
+                {
+                  "id": "c",
+                  "label": "Jer nam je dosadno",
+                  "icon": "u1f971"
+                },
+                {
+                  "id": "d",
+                  "label": "Da se naspavamo",
+                  "icon": "u1f634"
+                }
+              ],
+              "correct": "b",
+              "explanation": "Pregled čuva zube zdravima. Zubar pronađe problem prije nego što zaboli.",
+              "source": "ADA – Regular dental visits"
+            },
+            {
+              "id": "ch3_l2_q5",
+              "text": "Ana danas ide na pregled. Što napravi ujutro prije polaska?",
+              "hint": "Kakve zube želiš pokazati zubaru?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Poliže lizalicu",
+                  "icon": "u1f36d"
+                },
+                {
+                  "id": "b",
+                  "label": "Popije sok",
+                  "icon": "juice_glass"
+                },
+                {
+                  "id": "c",
+                  "label": "Sakrije se",
+                  "icon": "u1f648"
+                },
+                {
+                  "id": "d",
+                  "label": "Opere zube",
+                  "icon": "toothbrush"
+                }
+              ],
+              "correct": "d",
+              "explanation": "Lijepo oprani zubi su najbolji poklon za zubara!",
+              "source": "ADA – Brushing Your Teeth"
+            }
+          ]
+        },
+        {
+          "id": "ch3_l3",
+          "title": "Što zubar radi",
+          "questions": [
+            {
+              "id": "ch3_l3_q1",
+              "text": "Zubar premaže kutnjake zaštitnim slojem, kao da im obuče kabanicu. Od čega ih to štiti?",
+              "hint": "Tko se voli skrivati u žlijebovima zuba?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Od bakterija",
+                  "icon": "u1f9a0"
+                },
+                {
+                  "id": "b",
+                  "label": "Od kiše",
+                  "icon": "u2614"
+                },
+                {
+                  "id": "c",
+                  "label": "Od hladnoće",
+                  "icon": "u2744"
+                },
+                {
+                  "id": "d",
+                  "label": "Od sunca",
+                  "icon": "u2600"
+                }
+              ],
+              "correct": "a",
+              "explanation": "Zaštitni premaz zatvori duboke žlijebove na kutnjacima. Tako se bakterije nemaju gdje skriti.",
+              "source": "ADA – Dental sealants"
+            },
+            {
+              "id": "ch3_l3_q2",
+              "text": "Zubar je premazao tvoje zube fluornim lakom. Što lak radi?",
+              "hint": "Što radi i fluor iz paste?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Boji zube zeleno",
+                  "icon": "u1f49a"
+                },
+                {
+                  "id": "b",
+                  "label": "Čini ih slatkima",
+                  "icon": "u1f36c"
+                },
+                {
+                  "id": "c",
+                  "label": "Jača caklinu",
+                  "icon": "u1f4aa"
+                },
+                {
+                  "id": "d",
+                  "label": "Uspava zube",
+                  "icon": "u1f634"
+                }
+              ],
+              "correct": "c",
+              "explanation": "Fluorni lak jača caklinu i pomaže zubima da se obrane od karijesa.",
+              "source": "EAPD 2019 – Fluoride guidelines; ADA – Fluoride"
+            },
+            {
+              "id": "ch3_l3_q3",
+              "text": "Zašto zubar broji i gleda svaki tvoj zub?",
+              "hint": "Što zubar provjerava kod svakog zuba?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Igra se skrivača",
+                  "icon": "u1f648"
+                },
+                {
+                  "id": "b",
+                  "label": "Uči brojati",
+                  "icon": "u1f9ee"
+                },
+                {
+                  "id": "c",
+                  "label": "Pregledava ih",
+                  "icon": "u1f50d"
+                },
+                {
+                  "id": "d",
+                  "label": "Uzima ih",
+                  "icon": "u1f4e6"
+                }
+              ],
+              "correct": "c",
+              "explanation": "Zubar pregledava je li svaki zub zdrav. Vidi i koji mliječni ispadaju, a koji trajni rastu.",
+              "source": "ADA – Regular dental visits"
+            },
+            {
+              "id": "ch3_l3_q4",
+              "text": "Posebna tableta za bojanje oboji prljava mjesta na zubima. Što ona otkriva?",
+              "hint": "Što je nevidljivo i ljepljivo na zubima?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Plak",
+                  "icon": "u1f9a0"
+                },
+                {
+                  "id": "b",
+                  "label": "Kolač",
+                  "icon": "u1f370"
+                },
+                {
+                  "id": "c",
+                  "label": "Vitamine",
+                  "icon": "u1f34a"
+                },
+                {
+                  "id": "d",
+                  "label": "Pastu",
+                  "icon": "u1f9f4"
+                }
+              ],
+              "correct": "a",
+              "explanation": "Plak je ljepljivi sloj bakterija. Boja ga pokaže, a četkica ga makne!",
+              "source": "ADA – Brushing Your Teeth"
+            },
+            {
+              "id": "ch3_l3_q5",
+              "text": "Zašto zubar ponekad snimi zube posebnim aparatom?",
+              "hint": "Može li zubar samo okom vidjeti unutar zuba?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Za album",
+                  "icon": "u1f4f8"
+                },
+                {
+                  "id": "b",
+                  "label": "Za televiziju",
+                  "icon": "u1f4fa"
+                },
+                {
+                  "id": "c",
+                  "label": "Za zabavu",
+                  "icon": "u1f973"
+                },
+                {
+                  "id": "d",
+                  "label": "Da vidi unutra",
+                  "icon": "u1f441"
+                }
+              ],
+              "correct": "d",
+              "explanation": "Snimka pokazuje skrivene rupice između zuba i zube koji tek rastu.",
+              "source": "ADA – Regular dental visits"
+            }
+          ]
+        },
+        {
+          "id": "ch3_l4",
+          "title": "Znakovi upozorenja",
+          "questions": [
+            {
+              "id": "ch3_l4_q1",
+              "text": "Dok pereš zube, desni malo prokrvare. Što učiniti?",
+              "hint": "Tko ti može pomoći kad nešto nije u redu?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Prestati prati zube",
+                  "icon": "u1f6d1"
+                },
+                {
+                  "id": "b",
+                  "label": "Reći roditelju",
+                  "icon": "u1f46a"
+                },
+                {
+                  "id": "c",
+                  "label": "Jesti bombone",
+                  "icon": "u1f36c"
+                },
+                {
+                  "id": "d",
+                  "label": "Sakriti to",
+                  "icon": "u1f648"
+                }
+              ],
+              "correct": "b",
+              "explanation": "Nastavi nježno prati zube i reci roditeljima. Ako krvarenje ne prestane, idite zubaru.",
+              "source": "ADA – Gum disease"
+            },
+            {
+              "id": "ch3_l4_q2",
+              "text": "Boli te zub. Što napraviš?",
+              "hint": "Tko zna popraviti zub?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Šutim",
+                  "icon": "u1f910"
+                },
+                {
+                  "id": "b",
+                  "label": "Idem zubaru",
+                  "icon": "u1f9d1_200d_2695"
+                },
+                {
+                  "id": "c",
+                  "label": "Jedem sladoled",
+                  "icon": "ice_cream"
+                },
+                {
+                  "id": "d",
+                  "label": "Čekam da prođe",
+                  "icon": "u23f3"
+                }
+              ],
+              "correct": "b",
+              "explanation": "Odmah reci roditeljima i idite zubaru. Zubar zna kako pomoći.",
+              "source": "ADA – Regular dental visits"
+            },
+            {
+              "id": "ch3_l4_q3",
+              "text": "Na igralištu je Petru ispao trajni prednji zub! Što treba učiniti?",
+              "hint": "Kamo brzo nosimo važan zub?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Baciti ga",
+                  "icon": "u1f5d1"
+                },
+                {
+                  "id": "b",
+                  "label": "Pod jastuk",
+                  "icon": "u1f6cf"
+                },
+                {
+                  "id": "c",
+                  "label": "Oprati sapunom",
+                  "icon": "u1f9fc"
+                },
+                {
+                  "id": "d",
+                  "label": "Brzo zubaru",
+                  "icon": "u1f3c3"
+                }
+              ],
+              "correct": "d",
+              "explanation": "Primi zub za bijeli dio, stavi ga u mlijeko i odmah idite zubaru. Brzina je važna!",
+              "source": "IADT 2020 – Dental trauma guidelines"
+            },
+            {
+              "id": "ch3_l4_q4",
+              "text": "Na zubu se pojavila bijela ili smeđa mrlja. Što to može biti?",
+              "hint": "Kako počinje karijes?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Početak karijesa",
+                  "icon": "u1f9a0"
+                },
+                {
+                  "id": "b",
+                  "label": "Ruž za usne",
+                  "icon": "u1f484"
+                },
+                {
+                  "id": "c",
+                  "label": "Bojica",
+                  "icon": "u1f58d"
+                },
+                {
+                  "id": "d",
+                  "label": "Snijeg",
+                  "icon": "u2744"
+                }
+              ],
+              "correct": "a",
+              "explanation": "Bijela ili smeđa mrlja može biti početak karijesa. Pokaži je roditeljima i zubaru.",
+              "source": "WHO – Oral health fact sheet"
+            },
+            {
+              "id": "ch3_l4_q5",
+              "text": "Trajni zub dobio je rupu. Može li ona sama zarasti kao ogrebotina?",
+              "hint": "Može li rupica u zubu sama nestati?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Da, za jedan dan",
+                  "icon": "u2600"
+                },
+                {
+                  "id": "b",
+                  "label": "Da, uz sok",
+                  "icon": "juice_glass"
+                },
+                {
+                  "id": "c",
+                  "label": "Ne, treba zubar",
+                  "icon": "u1f9d1_200d_2695"
+                },
+                {
+                  "id": "d",
+                  "label": "Da, uz bombone",
+                  "icon": "u1f36c"
+                }
+              ],
+              "correct": "c",
+              "explanation": "Rupa u zubu ne zaraste sama. Zubar je mora popraviti, zato je najbolje spriječiti karijes!",
+              "source": "WHO – Oral health fact sheet"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch4",
+      "title": "Moji zubi",
+      "icon": "tooth",
+      "levels": [
+        {
+          "id": "ch4_l1",
+          "title": "Mliječni i trajni",
+          "young": true,
+          "questions": [
+            {
+              "id": "ch4_l1_q1",
+              "text": "Kako zovemo prve zube koji ispadnu?",
+              "hint": "Kako se zove bijelo piće koje daje krava?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Sokovni zubi",
+                  "icon": "juice_glass"
+                },
+                {
+                  "id": "b",
+                  "label": "Čokoladni zubi",
+                  "icon": "chocolate"
+                },
+                {
+                  "id": "c",
+                  "label": "Mliječni zubi",
+                  "icon": "u1f95b"
+                },
+                {
+                  "id": "d",
+                  "label": "Kameni zubi",
+                  "icon": "u1faa8"
+                }
+              ],
+              "correct": "c",
+              "explanation": "Prvi zubi zovu se mliječni. Kad ispadnu, na njihovo mjesto rastu trajni zubi.",
+              "source": "ADA – Tooth eruption charts"
+            },
+            {
+              "id": "ch4_l1_q2",
+              "text": "Klima ti se mliječni zub. Što to znači?",
+              "hint": "Što raste ispod mliječnog zuba?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Raste novi zub",
+                  "icon": "u1f331"
+                },
+                {
+                  "id": "b",
+                  "label": "Zub se pokvario",
+                  "icon": "u1f494"
+                },
+                {
+                  "id": "c",
+                  "label": "Treba ga zalijepiti",
+                  "icon": "u1fa79"
+                },
+                {
+                  "id": "d",
+                  "label": "Treba jesti bombone",
+                  "icon": "u1f36c"
+                }
+              ],
+              "correct": "a",
+              "explanation": "Klimav mliječni zub je normalan. Ispod njega raste novi, trajni zub!",
+              "source": "ADA – Tooth eruption charts"
+            },
+            {
+              "id": "ch4_l1_q3",
+              "text": "Trebaš li prati mliječne zube ako će ionako ispasti?",
+              "hint": "Tko čuva mjesto za trajne zube?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Ne, nikad",
+                  "icon": "u274c"
+                },
+                {
+                  "id": "b",
+                  "label": "Samo za rođendan",
+                  "icon": "u1f382"
+                },
+                {
+                  "id": "c",
+                  "label": "Samo zimi",
+                  "icon": "u2744"
+                },
+                {
+                  "id": "d",
+                  "label": "Da, svaki dan",
+                  "icon": "toothbrush"
+                }
+              ],
+              "correct": "d",
+              "explanation": "Mliječni zubi čuvaju mjesto trajnim zubima i pomažu ti jesti i pričati. Peri ih svaki dan!",
+              "source": "WHO – Oral health fact sheet"
+            },
+            {
+              "id": "ch4_l1_q4",
+              "text": "Trajni zubi rastu samo jednom. Koliko dugo ih trebaš čuvati?",
+              "hint": "Dobiješ li ikad treće zube?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Do ljeta",
+                  "icon": "u2600"
+                },
+                {
+                  "id": "b",
+                  "label": "Cijeli život",
+                  "icon": "u1f474"
+                },
+                {
+                  "id": "c",
+                  "label": "Jedan tjedan",
+                  "icon": "calendar"
+                },
+                {
+                  "id": "d",
+                  "label": "Do večeras",
+                  "icon": "u1f319"
+                }
+              ],
+              "correct": "b",
+              "explanation": "Trajni zubi ostaju s tobom do kraja života. Čuvaj ih kao blago!",
+              "source": "ADA – Tooth eruption charts"
+            },
+            {
+              "id": "ch4_l1_q5",
+              "text": "Što vidiš u ogledalu kad su ti zubi čisti?",
+              "hint": "Kakav je osmijeh s čistim zubima?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Tužno lice",
+                  "icon": "u1f622"
+                },
+                {
+                  "id": "b",
+                  "label": "Blistav osmijeh",
+                  "icon": "u1f601"
+                },
+                {
+                  "id": "c",
+                  "label": "Žute mrlje",
+                  "icon": "u1f7e1"
+                },
+                {
+                  "id": "d",
+                  "label": "Ljepljive zube",
+                  "icon": "u1f36f"
+                }
+              ],
+              "correct": "b",
+              "explanation": "Čisti zubi daju blistav osmijeh. Brushy se smiješi s tobom!",
+              "source": "ADA – Brushing Your Teeth"
+            }
+          ]
+        },
+        {
+          "id": "ch4_l2",
+          "title": "Kutnjaci i caklina",
+          "questions": [
+            {
+              "id": "ch4_l2_q1",
+              "text": "Oko 6. godine iza mliječnih zuba niče novi veliki zub. Koji?",
+              "hint": "Koji zubi straga melju hranu?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Prednji zub",
+                  "icon": "u1f62c"
+                },
+                {
+                  "id": "b",
+                  "label": "Sovin zub",
+                  "icon": "u1f989"
+                },
+                {
+                  "id": "c",
+                  "label": "Zub morskog psa",
+                  "icon": "u1f988"
+                },
+                {
+                  "id": "d",
+                  "label": "Prvi trajni kutnjak",
+                  "icon": "u1f9b7"
+                }
+              ],
+              "correct": "d",
+              "explanation": "Prvi trajni kutnjak niče oko 6. godine, iza mliječnih zuba. On ne ispada, pa ga dobro četkaj!",
+              "source": "ADA – Tooth eruption charts"
+            },
+            {
+              "id": "ch4_l2_q2",
+              "text": "Koji je najtvrđi dio tvog tijela?",
+              "hint": "Kako se zove sjajni bijeli oklop zuba?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Zubna caklina",
+                  "icon": "tooth_sparkle"
+                },
+                {
+                  "id": "b",
+                  "label": "Kosa",
+                  "icon": "u1f487"
+                },
+                {
+                  "id": "c",
+                  "label": "Nokti",
+                  "icon": "u1f485"
+                },
+                {
+                  "id": "d",
+                  "label": "Kost",
+                  "icon": "u1f9b4"
+                }
+              ],
+              "correct": "a",
+              "explanation": "Caklina je najtvrđi dio tijela. Ali kiselina i šećer ipak je mogu oštetiti!",
+              "source": "ADA – Dental erosion; WHO 2015"
+            },
+            {
+              "id": "ch4_l2_q3",
+              "text": "Čemu služe veliki zubi straga u ustima?",
+              "hint": "Što radiš s hranom prije nego što je progutaš?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Zviždanju",
+                  "icon": "u1f3b5"
+                },
+                {
+                  "id": "b",
+                  "label": "Gledanju",
+                  "icon": "u1f440"
+                },
+                {
+                  "id": "c",
+                  "label": "Žvakanju",
+                  "icon": "u1f60b"
+                },
+                {
+                  "id": "d",
+                  "label": "Slušanju",
+                  "icon": "u1f442"
+                }
+              ],
+              "correct": "c",
+              "explanation": "Kutnjaci melju i žvaču hranu. Imaju žlijebove u kojima se hrana lako sakrije.",
+              "source": "ADA – Tooth eruption charts"
+            },
+            {
+              "id": "ch4_l2_q4",
+              "text": "Na vrhu kutnjaka su mali žlijebovi. Što se u njima voli skrivati?",
+              "hint": "Tko voli tamna skrovišta i šećer?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Zlatnici",
+                  "icon": "u1fa99"
+                },
+                {
+                  "id": "b",
+                  "label": "Ribice",
+                  "icon": "u1f41f"
+                },
+                {
+                  "id": "c",
+                  "label": "Bakterije i hrana",
+                  "icon": "u1f9a0"
+                },
+                {
+                  "id": "d",
+                  "label": "Cvijeće",
+                  "icon": "u1f337"
+                }
+              ],
+              "correct": "c",
+              "explanation": "U žlijebovima se skrivaju bakterije i hrana. Četkaj ih pažljivo, naprijed-natrag.",
+              "source": "ADA – Dental sealants"
+            },
+            {
+              "id": "ch4_l2_q5",
+              "text": "Kojim zubima odgrizeš komad jabuke?",
+              "hint": "Koji zubi su sprijeda i ravni su kao nož?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Prednjim zubima",
+                  "icon": "u1f62c"
+                },
+                {
+                  "id": "b",
+                  "label": "Laktom",
+                  "icon": "u1f4aa"
+                },
+                {
+                  "id": "c",
+                  "label": "Nosom",
+                  "icon": "u1f443"
+                },
+                {
+                  "id": "d",
+                  "label": "Uhom",
+                  "icon": "u1f442"
+                }
+              ],
+              "correct": "a",
+              "explanation": "Prednji zubi (sjekutići) ravni su i oštri. Njima odgrizeš komad hrane.",
+              "source": "ADA – Tooth eruption charts"
+            }
+          ]
+        },
+        {
+          "id": "ch4_l3",
+          "title": "Konac i voda",
+          "questions": [
+            {
+              "id": "ch4_l3_q1",
+              "text": "Što, osim četkice, čisti tvoje zube?",
+              "hint": "Što je tanko kao nit i ulazi između zuba?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Vuna",
+                  "icon": "u1f9f6"
+                },
+                {
+                  "id": "b",
+                  "label": "Uže",
+                  "icon": "u1faa2"
+                },
+                {
+                  "id": "c",
+                  "label": "Špageti",
+                  "icon": "u1f35d"
+                },
+                {
+                  "id": "d",
+                  "label": "Konac za zube",
+                  "icon": "u1f9f5"
+                }
+              ],
+              "correct": "d",
+              "explanation": "Konac za zube čisti između zuba. Koristi ga uz pomoć roditelja.",
+              "source": "ADA – Floss / Interdental cleaners"
+            },
+            {
+              "id": "ch4_l3_q2",
+              "text": "Koliko često treba čistiti između zuba koncem?",
+              "hint": "Kao i četkanje – svaki…?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Jednom godišnje",
+                  "icon": "u1f382"
+                },
+                {
+                  "id": "b",
+                  "label": "Jednom na dan",
+                  "icon": "u0031_20e3"
+                },
+                {
+                  "id": "c",
+                  "label": "Nikad",
+                  "icon": "u274c"
+                },
+                {
+                  "id": "d",
+                  "label": "Samo kod zubara",
+                  "icon": "u1f9d1_200d_2695"
+                }
+              ],
+              "correct": "b",
+              "explanation": "Između zuba čistimo jednom na dan. Roditelji ti mogu pomoći.",
+              "source": "ADA – Floss / Interdental cleaners"
+            },
+            {
+              "id": "ch4_l3_q3",
+              "text": "Što je najbolje popiti kad si žedan na treningu?",
+              "hint": "Što nema ni šećera ni kiseline?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Energetsko piće",
+                  "icon": "lightning"
+                },
+                {
+                  "id": "b",
+                  "label": "Voda",
+                  "icon": "u1f4a7"
+                },
+                {
+                  "id": "c",
+                  "label": "Gazirani sok",
+                  "icon": "u1f964"
+                },
+                {
+                  "id": "d",
+                  "label": "Ledeni čaj",
+                  "icon": "u1f9cb"
+                }
+              ],
+              "correct": "b",
+              "explanation": "Voda gasi žeđ i ne napada zube. Energetska pića i sokovi imaju puno šećera i kiseline.",
+              "source": "ADA – Dental erosion; WHO 2015"
+            },
+            {
+              "id": "ch4_l3_q4",
+              "text": "Što radi slina u tvojim ustima?",
+              "hint": "Što ispire zube i kad ništa ne piješ?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Boji zube",
+                  "icon": "u1f3a8"
+                },
+                {
+                  "id": "b",
+                  "label": "Radi rupe",
+                  "icon": "u1f573"
+                },
+                {
+                  "id": "c",
+                  "label": "Ništa",
+                  "icon": "u274c"
+                },
+                {
+                  "id": "d",
+                  "label": "Pere zube",
+                  "icon": "u1f6bf"
+                }
+              ],
+              "correct": "d",
+              "explanation": "Slina ispire hranu i smanjuje kiselinu. Voda i hrskava hrana pomažu slini.",
+              "source": "ADA – Nutrition and Oral Health"
+            },
+            {
+              "id": "ch4_l3_q5",
+              "text": "Koja užina u školi najviše čuva tvoje zube?",
+              "hint": "Što nije slatko i ne lijepi se?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Sendvič sa sirom",
+                  "icon": "u1f96a"
+                },
+                {
+                  "id": "b",
+                  "label": "Krafna",
+                  "icon": "u1f369"
+                },
+                {
+                  "id": "c",
+                  "label": "Čokoladica",
+                  "icon": "chocolate"
+                },
+                {
+                  "id": "d",
+                  "label": "Gumeni bomboni",
+                  "icon": "u1f36c"
+                }
+              ],
+              "correct": "a",
+              "explanation": "Sendvič sa sirom i povrćem siti i čuva zube. Slatkiše ostavi za poseban dan.",
+              "source": "WHO 2015 – Sugars intake guideline; Moynihan & Kelly 2014"
+            }
+          ]
+        },
+        {
+          "id": "ch4_l4",
+          "title": "Zaštiti osmijeh",
+          "questions": [
+            {
+              "id": "ch4_l4_q1",
+              "text": "Igraš rukomet ili hokej. Što će zaštititi tvoje zube?",
+              "hint": "Što sportaši nose u ustima?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Kapa",
+                  "icon": "u1f9e2"
+                },
+                {
+                  "id": "b",
+                  "label": "Naočale",
+                  "icon": "u1f453"
+                },
+                {
+                  "id": "c",
+                  "label": "Štitnik za zube",
+                  "icon": "u1f6e1"
+                },
+                {
+                  "id": "d",
+                  "label": "Šal",
+                  "icon": "u1f9e3"
+                }
+              ],
+              "correct": "c",
+              "explanation": "Štitnik za zube čuva zube od udaraca u sportu.",
+              "source": "ADA – Mouthguards"
+            },
+            {
+              "id": "ch4_l4_q2",
+              "text": "Što zubi smiju gristi?",
+              "hint": "Zubi su za…?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Olovku",
+                  "icon": "u270f"
+                },
+                {
+                  "id": "b",
+                  "label": "Kockicu leda",
+                  "icon": "u1f9ca"
+                },
+                {
+                  "id": "c",
+                  "label": "Sendvič",
+                  "icon": "u1f96a"
+                },
+                {
+                  "id": "d",
+                  "label": "Čep boce",
+                  "icon": "u1f37e"
+                }
+              ],
+              "correct": "c",
+              "explanation": "Zubi su za hranu. Olovke, led i čepovi mogu okrhnuti zub.",
+              "source": "ADA – Mouthguards"
+            },
+            {
+              "id": "ch4_l4_q3",
+              "text": "Pao si i udario zub. Malo se okrhnuo. Što učiniti?",
+              "hint": "Tko popravlja zube?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Ići zubaru",
+                  "icon": "u1f9d1_200d_2695"
+                },
+                {
+                  "id": "b",
+                  "label": "Zalijepiti flasterom",
+                  "icon": "u1fa79"
+                },
+                {
+                  "id": "c",
+                  "label": "Sakriti to",
+                  "icon": "u1f648"
+                },
+                {
+                  "id": "d",
+                  "label": "Ništa",
+                  "icon": "u274c"
+                }
+              ],
+              "correct": "a",
+              "explanation": "Kad udariš zub, idi s roditeljima zubaru, čak i ako ne boli.",
+              "source": "IADT 2020 – Dental trauma guidelines"
+            },
+            {
+              "id": "ch4_l4_q4",
+              "text": "Koji je Brushyjev tajni recept za blistav osmijeh?",
+              "hint": "Što radiš 2 puta na dan i što staviš na tanjur?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Slatkiši svaki dan",
+                  "icon": "u1f36c"
+                },
+                {
+                  "id": "b",
+                  "label": "Gazirani sokovi",
+                  "icon": "u1f964"
+                },
+                {
+                  "id": "c",
+                  "label": "Spavanje bez pranja",
+                  "icon": "u1f6cf"
+                },
+                {
+                  "id": "d",
+                  "label": "Četkanje i zdrava hrana",
+                  "icon": "toothbrush"
+                }
+              ],
+              "correct": "d",
+              "explanation": "Četkaj 2 puta na dan, jedi zdravo i idi na preglede. To je tajni recept!",
+              "source": "WHO – Oral health fact sheet"
+            },
+            {
+              "id": "ch4_l4_q5",
+              "text": "Šećerna Vila je poražena! Što si naučio – kad je najbolje pojesti slatkiš?",
+              "hint": "Kada slina najjače pere zube?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Stalno pomalo",
+                  "icon": "u23f3"
+                },
+                {
+                  "id": "b",
+                  "label": "Uz obrok",
+                  "icon": "cutlery"
+                },
+                {
+                  "id": "c",
+                  "label": "U krevetu",
+                  "icon": "u1f6cf"
+                },
+                {
+                  "id": "d",
+                  "label": "Umjesto doručka",
+                  "icon": "u1f36c"
+                }
+              ],
+              "correct": "b",
+              "explanation": "Slatkiš je najbolje pojesti rijetko i uz obrok, a poslije popiti vodu.",
+              "source": "WHO 2015 – Sugars intake guideline; Moynihan & Kelly 2014"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
