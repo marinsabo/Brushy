@@ -111,6 +111,20 @@ class TimerEngine(
         resume(force = true)
     }
 
+    /**
+     * Recreates a session after process death, paused at [elapsed] (the child resumes it with play).
+     * Ignored while a session is active.
+     */
+    fun restore(minutes: Int, elapsed: Duration, startedAt: Instant) {
+        if (_state.value is TimerState.Active) return
+        job?.cancel()
+        total = minutes.minutes
+        elapsedBeforeResume = elapsed.coerceIn(Duration.ZERO, total - tick)
+        resumedAt = null
+        this.startedAt = startedAt
+        _state.value = snapshot(paused = true)
+    }
+
     fun pause() {
         if (_state.value !is TimerState.Running) return
         job?.cancel()

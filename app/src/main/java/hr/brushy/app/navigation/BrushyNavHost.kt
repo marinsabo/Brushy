@@ -24,6 +24,7 @@ import androidx.navigation.toRoute
 import hr.brushy.app.AppContainer
 import hr.brushy.app.core.ui.components.BottomNavBar
 import hr.brushy.app.core.ui.components.BottomTab
+import hr.brushy.app.domain.mascot.LevelRules
 import hr.brushy.app.feature.dashboard.DashboardScreen
 import hr.brushy.app.feature.lab.LabScreen
 import hr.brushy.app.feature.levelup.LevelUpScreen
@@ -133,11 +134,18 @@ fun BrushyNavHost(
             StreakBrokenScreen(onDone = { navController.backTo(Route.Dashboard) })
         }
         composable<Route.StreakExtended> { entry ->
-            StreakExtendedScreen(entry.toRoute<Route.StreakExtended>().coinsEarned, onContinue = { continueAfterRewards(Route.Dashboard) })
+            StreakExtendedScreen(
+                entry.toRoute<Route.StreakExtended>().coinsEarned,
+                onContinue = { continueAfterRewards(Route.Dashboard) },
+                onGoldenUnlocked = {
+                    val level = container.progression.pendingLevelUp.value ?: LevelRules.MAX_LEVEL
+                    navController.navigate(Route.LevelUp(level, golden = true)) { popUpTo(Route.Dashboard) }
+                },
+            )
         }
         composable<Route.LevelUp> { entry ->
             val route = entry.toRoute<Route.LevelUp>()
-            LevelUpScreen(route.level, onContinue = {
+            LevelUpScreen(route.level, golden = route.golden, onContinue = {
                 scope.launch { container.progression.acknowledgeLevelUp() }
                 navController.backTo(if (route.toQuizMap) Route.QuizMap else Route.Dashboard)
             })

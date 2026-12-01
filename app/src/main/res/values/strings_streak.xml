@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="streak_extended_title">BLISTAVO!</string>
+    <string name="streak_broken_title">NIZ JE PUKAO!</string>
+    <string name="streak_days">DANA</string>
+    <string name="streak_continue">NASTAVI</string>
+    <!-- Followed by the tooth icon and ")". -->
+    <string name="streak_repair">POPRAVI NIZ! (%1$d</string>
+    <!-- Followed by the tooth icon. -->
+    <string name="streak_need_more">Treba ti još %1$d</string>
+    <string name="streak_start_over">Ne hvala, kreni ispočetka</string>
+</resources>

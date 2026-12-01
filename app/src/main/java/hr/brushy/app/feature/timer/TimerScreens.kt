@@ -1,18 +1,435 @@
 package hr.brushy.app.feature.timer
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import hr.brushy.app.navigation.PlaceholderScreen
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import hr.brushy.app.LocalAppContainer
+import hr.brushy.app.R
+import hr.brushy.app.core.assets.AssetKeys
+import hr.brushy.app.core.assets.rememberAssetCatalog
+import hr.brushy.app.core.ui.components.Bubbles
+import hr.brushy.app.core.ui.components.BrushyButton
+import hr.brushy.app.core.ui.components.BrushyCard
+import hr.brushy.app.core.ui.components.BrushyIcon
+import hr.brushy.app.core.ui.components.BrushyRoundButton
+import hr.brushy.app.core.ui.components.ButtonSize
+import hr.brushy.app.core.ui.components.ButtonVariant
+import hr.brushy.app.core.ui.components.PillChip
+import hr.brushy.app.core.ui.theme.BrushyColors
+import hr.brushy.app.core.ui.theme.BrushyType
+import hr.brushy.app.domain.timer.Quadrant
+import kotlinx.coroutines.delay
+
+/** Auto-advance delay of the "BRAVO!!!" screen (DESIGN_SPEC §3.7). */
+private const val END_AUTO_ADVANCE_MS = 2_500L
 
 /**
- * Placeholder for the brushing timer (DESIGN_SPEC §3.6). Use `container.timerEngine(viewModelScope)`
- * and hand the result to `container.brushingActivity.execute(...)`; then call [onFinished] with
- * the outcome's reward and `firstCompletedToday`. [onAbandoned] after "Prekini" was recorded.
+ * Brushing timer (DESIGN_SPEC §3.6, PRODUCT_SPEC §3). Starts on entry; [onFinished] gets the
+ * credited reward and `firstCompletedToday`; [onAbandoned] after "Prekini" was recorded.
  */
 @Composable
-fun TimerScreen(onFinished: (coinsEarned: Int, firstCompletedToday: Boolean) -> Unit, onAbandoned: () -> Unit) =
-    PlaceholderScreen("GORNJI DESNI", "Završi (+100)" to { onFinished(100, true) }, "Prekini" to onAbandoned)
+fun TimerScreen(onFinished: (coinsEarned: Int, firstCompletedToday: Boolean) -> Unit, onAbandoned: () -> Unit) {
+    val container = LocalAppContainer.current
+    val vm: TimerViewModel = viewModel(
+        factory = viewModelFactory {
+            initializer {
+                TimerViewModel(
+                    saved = createSavedStateHandle(),
+                    engineFactory = container::timerEngine,
+                    brushingActivity = container.brushingActivity,
+                    durationMin = { container.settingsRepository.current().durationMin },
+                    clock = container.clock,
+                )
+            }
+        },
+    )
+    val ui by vm.ui.collectAsStateWithLifecycle()
+    val finished by rememberUpdatedState(onFinished)
+    val abandoned by rememberUpdatedState(onAbandoned)
+    val haptics = LocalHapticFeedback.current
 
-/** Placeholder for "BRAVO!!!" (DESIGN_SPEC §3.7); auto-advance or tap → [onContinue]. */
+    KeepScreenOn()
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { vm.onBackground() }
+    BackHandler { vm.requestQuit() }
+    LaunchedEffect(vm) { vm.quadrantTicks.collect { haptics.performHapticFeedback(HapticFeedbackType.LongPress) } }
+    LaunchedEffect(vm) {
+        vm.outcome.collect {
+            when (it) {
+                is TimerOutcome.Finished -> finished(it.coinsEarned, it.firstCompletedToday)
+                TimerOutcome.Abandoned -> abandoned()
+            }
+        }
+    }
+
+    TimerRunningContent(ui, onQuit = vm::requestQuit, onTogglePause = vm::togglePause)
+    if (ui.confirmQuit) QuitDialog(onContinue = vm::dismissQuit, onQuit = vm::confirmQuit)
+}
+
+/** "BRAVO!!!" (DESIGN_SPEC §3.7): auto-advances after ≈ 2.5 s, or on any tap. */
 @Composable
-fun TimerEndScreen(coinsEarned: Int, onContinue: () -> Unit) =
-    PlaceholderScreen("BRAVO!!! +$coinsEarned", "Dalje" to onContinue)
+fun TimerEndScreen(coinsEarned: Int, onContinue: () -> Unit) {
+    var done by remember { mutableStateOf(false) }
+    val proceed = {
+        if (!done) {
+            done = true
+            onContinue()
+        }
+    }
+    LaunchedEffect(Unit) {
+        delay(END_AUTO_ADVANCE_MS)
+        proceed()
+    }
+    BackHandler { proceed() }
+    TimerEndContent(coinsEarned, onTap = proceed)
+}
+
+/** Stateless running timer (screenshot tests drive it directly). */
+@Composable
+fun TimerRunningContent(ui: TimerUiState, onQuit: () -> Unit, onTogglePause: () -> Unit, animate: Boolean = true) {
+    TimerLayout(
+        title = stringResource(ui.quadrant.title()),
+        chipAmount = ui.pendingZubici,
+        teeth = { modifier ->
+            Teeth(
+                dirt = { q ->
+                    when {
+                        q.ordinal < ui.completedQuadrants -> 0f
+                        q == ui.quadrant -> 1f - ui.quadrantProgress
+                        else -> 1f
+                    }
+                },
+                sparkling = { q -> q.ordinal < ui.completedQuadrants },
+                highlight = ui.quadrant,
+                animate = animate,
+                modifier = modifier,
+            )
+        },
+        remainingSec = ui.remainingSec,
+        progress = ui.progress,
+        paused = ui.paused,
+        onQuit = onQuit,
+        onTogglePause = onTogglePause,
+        animate = animate,
+    )
+}
+
+/** Stateless "BRAVO!!!" end state: all quadrants sparkle, "+100" (or "+0" with Brushy's note). */
+@Composable
+fun TimerEndContent(coinsEarned: Int, onTap: () -> Unit, animate: Boolean = true) {
+    Box(Modifier.fillMaxSize().clickable(MutableInteractionSource(), indication = null, onClick = onTap)) {
+        TimerLayout(
+            title = stringResource(R.string.timer_bravo),
+            chipAmount = coinsEarned,
+            teeth = { modifier -> Teeth(dirt = { 0f }, sparkling = { true }, highlight = null, animate = animate, modifier = modifier) },
+            remainingSec = 0,
+            progress = 1f,
+            paused = false,
+            onQuit = onTap,
+            onTogglePause = onTap,
+            animate = animate,
+            note = if (coinsEarned == 0) stringResource(R.string.timer_already_earned) else null,
+        )
+    }
+}
+
+/** Measured from Timer-ongoing.webp at 390 dp width. */
+private object TimerDimens {
+    val ChipTop = 21.dp
+    val ChipHeight = 52.dp
+    val ChipToTitle = 72.dp
+    val Circle = 331.dp
+    val TeethWidth = 268.dp
+    val Ring = 197.dp
+    val RingStroke = 18.dp
+    val Band = 107.dp
+    val ButtonSide = 13.dp
+    val ButtonBottom = 22.dp
+}
+
+private val RingTrack = Color(0xFFC89E01)
+private val BackgroundCentre = Color(0xFFB4ECF2)
+
+@Composable
+private fun TimerLayout(
+    title: String,
+    chipAmount: Int,
+    teeth: @Composable (Modifier) -> Unit,
+    remainingSec: Int,
+    progress: Float,
+    paused: Boolean,
+    onQuit: () -> Unit,
+    onTogglePause: () -> Unit,
+    animate: Boolean,
+    note: String? = null,
+) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(BrushyColors.Cyan)) {
+        // Lighter centre behind the teeth (radial gradient of the design).
+        val radius = with(LocalDensity.current) { (maxWidth * 0.8f).toPx() }
+        Canvas(Modifier.fillMaxSize()) {
+            val c = Offset(size.width / 2, size.height * 0.44f)
+            drawCircle(Brush.radialGradient(listOf(BackgroundCentre, BackgroundCentre.copy(alpha = 0f)), c, radius), radius, c)
+        }
+        Bubbles(Modifier.fillMaxSize(), count = 16, animate = animate)
+
+        // White band behind the buttons, its top edge through the ring's centre.
+        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().height(TimerDimens.Band).background(BrushyColors.White))
+        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(BrushyColors.White).navigationBarsPadding())
+
+        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Spacer(Modifier.height(TimerDimens.ChipTop))
+            PillChip(Modifier.heightIn(min = TimerDimens.ChipHeight), fill = Color.White.copy(alpha = 0.5f), borderColor = Color.White.copy(alpha = 0.8f)) {
+                BrushyIcon(AssetKeys.ZUBICI, Modifier.size(40.dp))
+                Text("+$chipAmount", style = BrushyType.Label.copy(fontSize = 30.sp, lineHeight = 34.sp), color = BrushyColors.Yellow)
+            }
+            Spacer(Modifier.height(TimerDimens.ChipToTitle))
+            Text(title, style = BrushyType.Display.copy(fontSize = 38.sp, lineHeight = 44.sp), color = BrushyColors.BrushyBlue, textAlign = TextAlign.Center, maxLines = 1)
+            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier
+                        .size(TimerDimens.Circle)
+                        .shadow(14.dp, CircleShape, ambientColor = Color(0xFF0A8FB0), spotColor = Color(0xFF0A8FB0))
+                        .background(BrushyColors.White, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) { teeth(Modifier.width(TimerDimens.TeethWidth)) }
+                if (note != null) {
+                    Text(
+                        note,
+                        Modifier.align(Alignment.TopCenter).padding(horizontal = 32.dp)
+                            .background(BrushyColors.White, RoundedCornerShape(20.dp)).padding(horizontal = 16.dp, vertical = 8.dp),
+                        style = BrushyType.Body,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            }
+            Spacer(Modifier.height(TimerDimens.Band + TimerDimens.Ring / 2))
+        }
+
+        CountdownRing(
+            remainingSec, progress,
+            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = TimerDimens.Band - TimerDimens.Ring / 2),
+        )
+        Row(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding()
+                .padding(start = TimerDimens.ButtonSide, end = TimerDimens.ButtonSide, bottom = TimerDimens.ButtonBottom),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            BrushyRoundButton(onQuit, variant = ButtonVariant.Blue) {
+                BrushyIcon(AssetKeys.CLOSE, Modifier.size(26.dp), stringResource(R.string.cd_timer_quit), tint = Color.White)
+            }
+            BrushyRoundButton(onTogglePause, variant = ButtonVariant.Yellow) {
+                BrushyIcon(
+                    if (paused) AssetKeys.PLAY else AssetKeys.PAUSE, Modifier.size(24.dp),
+                    stringResource(if (paused) R.string.cd_timer_play else R.string.cd_timer_pause), tint = Color.White,
+                )
+            }
+        }
+    }
+}
+
+/** White disc with "1:30" inside a yellow-track / blue-progress ring and a soft golden glow. */
+@Composable
+private fun CountdownRing(remainingSec: Int, progress: Float, modifier: Modifier = Modifier) {
+    Box(modifier.size(TimerDimens.Ring), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(TimerDimens.Ring + 36.dp)) {
+            val stroke = TimerDimens.RingStroke.toPx()
+            val r = TimerDimens.Ring.toPx() / 2
+            drawCircle(
+                Brush.radialGradient(
+                    0f to Color(0x00FFE66B), (r - stroke) / (r + 18.dp.toPx()) to Color(0x00FFE66B),
+                    r / (r + 18.dp.toPx()) to Color(0xCCFFF08A), 1f to Color(0x00FFF08A),
+                    center = center, radius = r + 18.dp.toPx(),
+                ),
+                radius = r + 18.dp.toPx(),
+            )
+            drawCircle(Color.White, r - stroke / 2)
+            val arc = Size(r * 2 - stroke, r * 2 - stroke)
+            val topLeft = Offset(center.x - r + stroke / 2, center.y - r + stroke / 2)
+            drawArc(RingTrack, 0f, 360f, false, topLeft, arc, style = Stroke(stroke))
+            drawArc(BrushyColors.BrushyBlue, -90f, 360f * progress.coerceIn(0f, 1f), false, topLeft, arc, style = Stroke(stroke, cap = StrokeCap.Butt))
+        }
+        Text(
+            "%d:%02d".format(remainingSec / 60, remainingSec % 60),
+            style = BrushyType.Numeric.copy(fontSize = 48.sp, lineHeight = 52.sp),
+            color = BrushyColors.TextPrimary,
+        )
+    }
+}
+
+/**
+ * The teeth: `teeth_clean` with one `teeth_dirt_q<n>` overlay per quadrant at alpha [dirt],
+ * `fx_sparkle` stars on [sparkling] quadrants and a soft frame on the [highlight]ed one.
+ * Quadrants are mirror view: "desni" is the right half of the image.
+ */
+@Composable
+private fun Teeth(
+    dirt: (Quadrant) -> Float,
+    sparkling: (Quadrant) -> Boolean,
+    highlight: Quadrant?,
+    animate: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val catalog = rememberAssetCatalog()
+    val twinkle = if (animate) {
+        rememberInfiniteTransition(label = "twinkle")
+            .animateFloat(0.75f, 1f, infiniteRepeatable(tween(700, easing = LinearEasing), RepeatMode.Reverse), label = "s").value
+    } else 1f
+    BoxWithConstraints(modifier.aspectRatio(TEETH_ASPECT)) {
+        val w = maxWidth
+        val h = maxHeight
+        Image(painterResource(catalog.teeth("clean")), stringResource(R.string.cd_timer_teeth), Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+        if (highlight != null) {
+            val r = highlight.rect()
+            Box(
+                Modifier
+                    .offset(w * r.left, h * r.top)
+                    .size(w * (r.right - r.left), h * (r.bottom - r.top))
+                    .background(Color.White.copy(alpha = 0.28f), RoundedCornerShape(3.dp)),
+            ) {
+                Canvas(Modifier.fillMaxSize()) {
+                    drawRect(Color.White.copy(alpha = 0.85f), style = Stroke(1.5.dp.toPx()))
+                }
+            }
+        }
+        Quadrant.entries.forEach { q ->
+            val a = dirt(q).coerceIn(0f, 1f)
+            if (a > 0f) {
+                Image(painterResource(catalog.teeth("dirt_q${q.ordinal + 1}")), null, Modifier.fillMaxSize().alpha(a), contentScale = ContentScale.Fit)
+            }
+        }
+        Quadrant.entries.filter(sparkling).forEach { q ->
+            q.sparkles().forEachIndexed { i, s ->
+                val size = s.size.dp
+                Image(
+                    painterResource(catalog.drawableOrZero("fx_sparkle").takeIf { it != 0 } ?: R.drawable.fallback_unknown),
+                    null,
+                    Modifier
+                        .offset(w * s.x - size / 2, h * s.y - size / 2)
+                        .size(size)
+                        .scale(if (i % 2 == 0) twinkle else 1.75f - twinkle),
+                )
+            }
+        }
+    }
+}
+
+/** Aspect ratio of the 1024×880 teeth art. */
+private const val TEETH_ASPECT = 1024f / 880f
+
+private data class FRect(val left: Float, val top: Float, val right: Float, val bottom: Float)
+
+private data class Sparkle(val x: Float, val y: Float, val size: Int)
+
+/** Quadrant areas as fractions of the 1024×880 teeth art (matches the dirt overlays). */
+private fun Quadrant.rect(): FRect = when (this) {
+    Quadrant.UPPER_RIGHT -> FRect(0.50f, 0.04f, 0.97f, 0.50f)
+    Quadrant.UPPER_LEFT -> FRect(0.03f, 0.04f, 0.50f, 0.50f)
+    Quadrant.LOWER_RIGHT -> FRect(0.50f, 0.50f, 0.95f, 0.96f)
+    Quadrant.LOWER_LEFT -> FRect(0.05f, 0.50f, 0.50f, 0.96f)
+}
+
+/** Star positions (fractions of the art) for the upper-right quadrant, mirrored for the others. */
+private val BaseSparkles = listOf(Sparkle(0.57f, 0.17f, 40), Sparkle(0.75f, 0.09f, 24), Sparkle(0.90f, 0.21f, 22), Sparkle(0.71f, 0.31f, 18))
+
+private fun Quadrant.sparkles(): List<Sparkle> = BaseSparkles.map { s ->
+    val right = this == Quadrant.UPPER_RIGHT || this == Quadrant.LOWER_RIGHT
+    val upper = this == Quadrant.UPPER_RIGHT || this == Quadrant.UPPER_LEFT
+    Sparkle(if (right) s.x else 1f - s.x, if (upper) s.y else 1.02f - s.y, s.size)
+}
+
+private fun Quadrant.title(): Int = when (this) {
+    Quadrant.UPPER_RIGHT -> R.string.timer_upper_right
+    Quadrant.UPPER_LEFT -> R.string.timer_upper_left
+    Quadrant.LOWER_RIGHT -> R.string.timer_lower_right
+    Quadrant.LOWER_LEFT -> R.string.timer_lower_left
+}
+
+/** "Sigurno želiš prestati?" — [onContinue] keeps brushing, [onQuit] records an abandoned session. */
+@Composable
+private fun QuitDialog(onContinue: () -> Unit, onQuit: () -> Unit) {
+    Dialog(onDismissRequest = onContinue) {
+        BrushyCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(stringResource(R.string.timer_quit_question), style = BrushyType.Title, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(20.dp))
+            BrushyButton(stringResource(R.string.timer_quit_continue), onContinue, Modifier.fillMaxWidth(), size = ButtonSize.Medium)
+            Spacer(Modifier.height(12.dp))
+            BrushyButton(stringResource(R.string.timer_quit_stop), onQuit, Modifier.fillMaxWidth(), variant = ButtonVariant.Blue, size = ButtonSize.Medium)
+        }
+    }
+}
+
+/** Keeps the screen on while the timer is shown (PRODUCT_SPEC §3). */
+@Composable
+private fun KeepScreenOn() {
+    val view = LocalView.current
+    DisposableEffect(view) {
+        view.keepScreenOn = true
+        onDispose { view.keepScreenOn = false }
+    }
+}

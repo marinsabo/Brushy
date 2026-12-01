@@ -1,0 +1,164 @@
+package hr.brushy.app.feature
+
+import androidx.lifecycle.SavedStateHandle
+import app.cash.turbine.test
+import hr.brushy.app.domain.economy.LedgerReason
+import hr.brushy.app.domain.timer.Quadrant
+import hr.brushy.app.domain.timer.TimerEngine
+import hr.brushy.app.feature.timer.TimerOutcome
+import hr.brushy.app.feature.timer.TimerViewModel
+import hr.brushy.app.testing.FakeClock
+import hr.brushy.app.testing.FakeWorld
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.LocalDateTime
+import kotlin.time.Duration.Companion.seconds
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class TimerViewModelTest {
+    private val clock = FakeClock.at(LocalDateTime.parse("2026-12-01T08:00"))
+    private val world = FakeWorld(clock)
+
+    @After fun tearDown() = Dispatchers.resetMain()
+
+    private fun TestScope.vm(saved: SavedStateHandle = SavedStateHandle(), minutes: Int = 2): TimerViewModel {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        return TimerViewModel(saved, { scope -> TimerEngine(scope, clock, testScheduler.timeSource) }, world.brushing, { minutes }, clock)
+            .also { runCurrent() }
+    }
+
+    /** Moves virtual time and the wall clock together. */
+    private fun TestScope.advance(seconds: Int) {
+        clock.advance(java.time.Duration.ofSeconds(seconds.toLong()))
+        advanceTimeBy(seconds.seconds)
+        runCurrent()
+    }
+
+    @Test fun fullSessionCreditsOnce() = runTest {
+        val vm = vm()
+        vm.outcome.test {
+            advance(31)
+            assertEquals(25, vm.ui.value.pendingZubici)
+            assertEquals(Quadrant.UPPER_LEFT, vm.ui.value.quadrant)
+            assertEquals(0, world.balance()) // pending only, nothing credited while brushing
+            advance(90)
+            assertEquals(TimerOutcome.Finished(100, true), awaitItem())
+            advance(600)
+            expectNoEvents()
+        }
+        assertEquals(1, world.sessions.size)
+        assertTrue(world.sessions.single().completed)
+        assertEquals(100, world.total(LedgerReason.BRUSHING))
+    }
+
+    @Test fun secondSessionInSlotEndsWithZero() = runTest {
+        world.brush(LocalDateTime.parse("2026-12-01T07:30"))
+        clock.setLocal(LocalDateTime.parse("2026-12-01T08:00"))
+        val vm = vm()
+        vm.outcome.test {
+            advance(121)
+            assertEquals(TimerOutcome.Finished(0, false), awaitItem())
+        }
+        assertEquals(100, world.balance())
+    }
+
+    @Test fun abandonCreditsNothing() = runTest {
+        val vm = vm()
+        vm.outcome.test {
+            advance(65)
+            vm.requestQuit()
+            runCurrent()
+            assertTrue(vm.ui.value.confirmQuit)
+            assertTrue(vm.ui.value.paused)
+            vm.confirmQuit()
+            runCurrent()
+            assertEquals(TimerOutcome.Abandoned, awaitItem())
+        }
+        assertEquals(0, world.balance())
+        assertFalse(world.sessions.single().completed)
+        assertEquals(2, world.sessions.single().completedQuadrants)
+        assertTrue(world.streakDays().isEmpty())
+    }
+
+    @Test fun nastaviPranjeResumes() = runTest {
+        val vm = vm()
+        advance(10)
+        vm.requestQuit()
+        advance(100)
+        assertEquals(110, vm.ui.value.remainingSec)
+        vm.dismissQuit()
+        runCurrent()
+        assertFalse(vm.ui.value.paused)
+        advance(10)
+        assertEquals(100, vm.ui.value.remainingSec)
+    }
+
+    @Test fun pauseAndResume() = runTest {
+        val vm = vm()
+        advance(20)
+        vm.togglePause()
+        runCurrent()
+        assertTrue(vm.ui.value.paused)
+        advance(300)
+        assertEquals(100, vm.ui.value.remainingSec)
+        vm.togglePause()
+        runCurrent()
+        assertFalse(vm.ui.value.paused)
+        vm.outcome.test {
+            advance(101)
+            assertEquals(TimerOutcome.Finished(100, true), awaitItem())
+        }
+    }
+
+    @Test fun backgroundAutoPausesAndStaysPaused() = runTest {
+        val vm = vm()
+        advance(40)
+        vm.onBackground()
+        runCurrent()
+        assertTrue(vm.ui.value.paused)
+        advance(3_600)
+        assertTrue(vm.ui.value.paused)
+        assertEquals(80, vm.ui.value.remainingSec)
+        assertTrue(world.sessions.isEmpty())
+    }
+
+    @Test fun threeMinuteSettingIsUsed() = runTest {
+        val vm = vm(minutes = 3)
+        assertEquals(180, vm.ui.value.remainingSec)
+        advance(46)
+        assertEquals(Quadrant.UPPER_LEFT, vm.ui.value.quadrant)
+    }
+
+    @Test fun processDeathRestoresPausedAndStillCreditsOnce() = runTest {
+        val saved = SavedStateHandle()
+        val first = vm(saved)
+        advance(70)
+        // Process dies (its engine stops ticking); a new ViewModel gets the same saved state.
+        first.onBackground()
+        runCurrent()
+        val restored = vm(saved)
+        assertTrue(restored.ui.value.paused)
+        assertEquals(50, restored.ui.value.remainingSec)
+        assertEquals(2, restored.ui.value.completedQuadrants)
+        restored.togglePause()
+        runCurrent()
+        restored.outcome.test {
+            advance(51)
+            assertEquals(TimerOutcome.Finished(100, true), awaitItem())
+        }
+        assertEquals(1, world.sessions.size)
+        assertEquals(100, world.balance())
+    }
+}

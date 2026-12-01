@@ -1,0 +1,164 @@
+package hr.brushy.app.feature.timer
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import hr.brushy.app.core.time.Clock
+import hr.brushy.app.domain.activity.ActivityResult
+import hr.brushy.app.domain.activity.BrushingOutcome
+import hr.brushy.app.domain.activity.BrushingActivity
+import hr.brushy.app.domain.timer.Quadrant
+import hr.brushy.app.domain.timer.TimerEngine
+import hr.brushy.app.domain.timer.TimerEvent
+import hr.brushy.app.domain.timer.TimerResult
+import hr.brushy.app.domain.timer.TimerState
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.launch
+import java.time.Instant
+import kotlin.time.Duration.Companion.milliseconds
+
+/** What the running timer screen draws (DESIGN_SPEC §3.6). */
+data class TimerUiState(
+    /** Quadrant named in the title and highlighted on the teeth. */
+    val quadrant: Quadrant = Quadrant.UPPER_RIGHT,
+    val completedQuadrants: Int = 0,
+    /** 0..1 cleaning progress of [quadrant]. */
+    val quadrantProgress: Float = 0f,
+    val remainingSec: Int = 120,
+    /** 0..1 elapsed fraction of the whole session (countdown ring). */
+    val progress: Float = 0f,
+    val pendingZubici: Int = 0,
+    val paused: Boolean = false,
+    val confirmQuit: Boolean = false,
+)
+
+/** One-shot navigation outcomes of a session. */
+sealed interface TimerOutcome {
+    data class Finished(val coinsEarned: Int, val firstCompletedToday: Boolean) : TimerOutcome
+    data object Abandoned : TimerOutcome
+}
+
+/**
+ * Drives one brushing session: starts the [TimerEngine] with the parent's duration, credits the
+ * finished session only through [brushingActivity] (exactly once), records "Prekini" as abandoned,
+ * auto-pauses in the background and survives process death via [saved] (restored paused).
+ */
+class TimerViewModel(
+    private val saved: SavedStateHandle,
+    engineFactory: (CoroutineScope) -> TimerEngine,
+    private val brushingActivity: BrushingActivity,
+    private val durationMin: suspend () -> Int,
+    private val clock: Clock,
+) : ViewModel() {
+    private val engine = engineFactory(viewModelScope)
+
+    private val _ui = MutableStateFlow(TimerUiState())
+    val ui: StateFlow<TimerUiState> = _ui.asStateFlow()
+
+    private val _outcome = Channel<TimerOutcome>(Channel.BUFFERED)
+    val outcome: Flow<TimerOutcome> = _outcome.receiveAsFlow()
+
+    /** Emits once per finished quadrant (haptic tick + sparkle). */
+    val quadrantTicks: SharedFlow<TimerEvent.QuadrantFinished> =
+        engine.events.filterIsInstance<TimerEvent.QuadrantFinished>().shareIn(viewModelScope, SharingStarted.Eagerly)
+
+    private var finishing = false
+    private var wasRunningBeforeDialog = false
+
+    init {
+        viewModelScope.launch {
+            val minutes = saved.get<Int>(KEY_MINUTES)
+            val elapsedMs = saved.get<Long>(KEY_ELAPSED_MS)
+            val startedAt = saved.get<Long>(KEY_STARTED_AT)
+            if (minutes != null && elapsedMs != null && startedAt != null) {
+                engine.restore(minutes, elapsedMs.milliseconds, Instant.ofEpochMilli(startedAt))
+            } else {
+                val m = durationMin()
+                saved[KEY_MINUTES] = m
+                saved[KEY_STARTED_AT] = clock.now().toEpochMilli()
+                engine.start(m)
+            }
+            engine.state.collect(::onState)
+        }
+    }
+
+    fun togglePause() {
+        if (_ui.value.confirmQuit) return
+        engine.togglePause()
+    }
+
+    /** App to background / screen off (PRODUCT_SPEC §3). Resuming is left to the child. */
+    fun onBackground() = engine.pause()
+
+    /** X or system back: pause and ask "Sigurno želiš prestati?". */
+    fun requestQuit() {
+        if (engine.state.value !is TimerState.Active || _ui.value.confirmQuit) return
+        wasRunningBeforeDialog = engine.state.value is TimerState.Running
+        engine.pause()
+        _ui.value = _ui.value.copy(confirmQuit = true)
+    }
+
+    /** "Nastavi pranje". */
+    fun dismissQuit() {
+        _ui.value = _ui.value.copy(confirmQuit = false)
+        if (wasRunningBeforeDialog) engine.resume()
+    }
+
+    /** "Prekini": recorded as abandoned (no rewards, no streak). */
+    fun confirmQuit() {
+        _ui.value = _ui.value.copy(confirmQuit = false)
+        engine.abandon()
+    }
+
+    private suspend fun onState(state: TimerState) {
+        when (state) {
+            is TimerState.Active -> {
+                saved[KEY_ELAPSED_MS] = (state.total - state.remaining).inWholeMilliseconds
+                _ui.value = _ui.value.copy(
+                    quadrant = state.quadrant,
+                    completedQuadrants = state.completedQuadrants,
+                    quadrantProgress = state.quadrantProgress,
+                    remainingSec = state.remaining.inWholeMilliseconds.let { ((it + 999) / 1000).toInt() },
+                    progress = state.progress,
+                    pendingZubici = state.pendingZubici,
+                    paused = state is TimerState.Paused,
+                )
+            }
+            is TimerState.Completed -> finish(state.result) { TimerOutcome.Finished(it.reward, it.firstCompletedToday) }
+            is TimerState.Abandoned -> finish(state.result) { TimerOutcome.Abandoned }
+            TimerState.Idle -> Unit
+        }
+    }
+
+    private suspend fun finish(result: TimerResult, outcome: (BrushingOutcome) -> TimerOutcome) {
+        if (finishing) return
+        finishing = true
+        clearSaved()
+        when (val r = brushingActivity.execute(result)) {
+            is ActivityResult.Done -> _outcome.send(outcome(r.outcome))
+            is ActivityResult.Refused -> _outcome.send(if (result.completed) TimerOutcome.Finished(0, false) else TimerOutcome.Abandoned)
+        }
+    }
+
+    private fun clearSaved() {
+        saved.remove<Int>(KEY_MINUTES)
+        saved.remove<Long>(KEY_ELAPSED_MS)
+        saved.remove<Long>(KEY_STARTED_AT)
+    }
+
+    private companion object {
+        const val KEY_MINUTES = "timer_minutes"
+        const val KEY_ELAPSED_MS = "timer_elapsed_ms"
+        const val KEY_STARTED_AT = "timer_started_at"
+    }
+}
