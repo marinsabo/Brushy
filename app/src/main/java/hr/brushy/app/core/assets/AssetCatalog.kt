@@ -45,7 +45,7 @@ object AssetKeys {
  * agreed name is picked up without code changes:
  *
  * - [icon]`(key)` → `ic_<key>`, else the temporary `fallback_<key>` vector, else `fallback_unknown`.
- * - mascot art → `mascot_level_<n>`, `mascot_golden`, `mascot_<pose>`, `mascot_avatar_<n|golden>`.
+ * - mascot art → `mascot_level_<n>`, `mascot_golden`, `mascot_<pose>`, `mascot_avatar_level_<n>`, `mascot_avatar_golden`.
  * - store items → `item_<itemId>` (card), `layer_<itemId>` / `layer_<itemId>_back` (worn).
  *
  * Never crashes on unknown keys. Swapping placeholder art is a one-file change here.
@@ -101,7 +101,7 @@ class AssetCatalog(private val resources: Resources, private val packageName: St
     @DrawableRes
     fun mascotAvatar(form: MascotForm): Int {
         val name = when (form) {
-            is MascotForm.Level -> "mascot_avatar_${form.level}"
+            is MascotForm.Level -> "mascot_avatar_level_${form.level}"
             MascotForm.Golden -> "mascot_avatar_golden"
         }
         return drawableOrZero(name).orElse { mascot(form) }
