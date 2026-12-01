@@ -1,0 +1,80 @@
+package hr.brushy.app.ui
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.github.takahirom.roborazzi.captureRoboImage
+import hr.brushy.app.R
+import hr.brushy.app.core.ui.theme.BrushyTheme
+import hr.brushy.app.domain.parent.ParentCalendar
+import hr.brushy.app.feature.parent.ParentPanelActions
+import hr.brushy.app.feature.parent.ParentPanelContent
+import hr.brushy.app.feature.parent.ParentPanelState
+import hr.brushy.app.feature.parent.PinEntryState
+import hr.brushy.app.feature.parent.PinScreen
+import hr.brushy.app.feature.parent.PrivacyPolicyScreen
+import hr.brushy.app.feature.parent.RepairMessage
+import hr.brushy.app.feature.parent.StoredDataContent
+import hr.brushy.app.feature.parent.StoredDataState
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.time.LocalDate
+import java.time.YearMonth
+
+/** Parent area vs `images/Parental-Control_access.webp` and `images/Parental-Control_dashboard.webp`. */
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class ParentScreenshotTest {
+    @get:Rule val compose = createComposeRule()
+
+    private fun shoot(name: String, content: @Composable () -> Unit) {
+        compose.mainClock.autoAdvance = false
+        compose.setContent { BrushyTheme { content() } }
+        compose.onRoot().captureRoboImage("build/outputs/roborazzi/parent_$name.png")
+    }
+
+    @Config(qualifiers = "w390dp-h844dp-xhdpi")
+    @Test fun pinGate() = shoot("pin_gate") {
+        PinScreen(R.string.parent_gate_title, R.string.parent_gate_subtitle, PinEntryState(), {}, {}, {})
+    }
+
+    @Config(qualifiers = "w390dp-h844dp-xhdpi")
+    @Test fun pinGateLockedOut() = shoot("pin_gate_locked") {
+        PinScreen(R.string.parent_gate_title, R.string.parent_gate_subtitle, PinEntryState(lockSeconds = 27), {}, {}, {})
+    }
+
+    /** April 2026 exactly as the design: yellow 3, 5, 11, 28; red 13, 14, 18, 23; the rest green. */
+    private fun april(selected: LocalDate? = null, repaired: Set<LocalDate> = emptySet(), message: RepairMessage? = null): ParentPanelState {
+        val month = YearMonth.of(2026, 4)
+        val yellow = setOf(3, 5, 11, 28)
+        val red = setOf(13, 14, 18, 23)
+        val counts = (1..30).associate { d -> month.atDay(d) to if (d in yellow) 1 else if (d in red) 0 else 2 }
+        val days = ParentCalendar.month(month, LocalDate.of(2026, 5, 2), counts, repaired, LocalDate.of(2026, 3, 1))
+        return ParentPanelState(month, YearMonth.of(2026, 3), YearMonth.of(2026, 5), days, selected, message)
+    }
+
+    @Config(qualifiers = "w390dp-h885dp-xhdpi")
+    @Test fun panel() = shoot("panel") { ParentPanelContent(april(), ParentPanelActions()) }
+
+    /** A red day selected, an earlier one already repaired (✓), and the weekly-limit message. */
+    @Config(qualifiers = "w390dp-h885dp-xhdpi")
+    @Test fun panelRepairStates() = shoot("panel_repair") {
+        ParentPanelContent(
+            april(LocalDate.of(2026, 4, 23), setOf(LocalDate.of(2026, 4, 13)), RepairMessage.WeeklyLimit),
+            ParentPanelActions(),
+        )
+    }
+
+    @Config(qualifiers = "w390dp-h885dp-xhdpi")
+    @Test fun panelHint() = shoot("panel_hint") { ParentPanelContent(april(message = RepairMessage.PickADay).copy(durationMin = 3), ParentPanelActions()) }
+
+    @Config(qualifiers = "w390dp-h1100dp-xhdpi")
+    @Test fun storedData() = shoot("stored_data") { StoredDataContent(StoredDataState("Ana", 2018, 42, 350, 3)) {} }
+
+    @Config(qualifiers = "w390dp-h2600dp-xhdpi")
+    @Test fun privacyPolicy() = shoot("privacy") { PrivacyPolicyScreen {} }
+}
