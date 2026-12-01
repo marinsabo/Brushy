@@ -1,0 +1,65 @@
+package hr.brushy.app.reminders
+
+import android.app.AlarmManager
+import android.app.NotificationManager
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import hr.brushy.app.R
+import hr.brushy.app.navigation.Route
+import hr.brushy.app.testing.FakeClock
+import hr.brushy.app.testing.ZAGREB
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowAlarmManager
+import java.time.LocalDateTime
+import java.time.LocalTime
+
+@RunWith(AndroidJUnit4::class)
+class AlarmReminderSchedulerTest {
+    private val context: Context = ApplicationProvider.getApplicationContext()
+    private val clock = FakeClock.at(LocalDateTime.parse("2026-12-01T09:00"))
+    private val alarms = shadowOf(context.getSystemService(AlarmManager::class.java))
+
+    private fun at(s: String) = LocalDateTime.parse(s).atZone(ZAGREB).toInstant().toEpochMilli()
+
+    @Test fun schedulesBothAtNextOccurrence() {
+        AlarmReminderScheduler(context, clock).schedule(LocalTime.of(8, 0), LocalTime.of(20, 0))
+        val times = alarms.scheduledAlarms.map { it.triggerAtMs }.sorted()
+        assertEquals(listOf(at("2026-12-01T20:00"), at("2026-12-02T08:00")), times)
+        assertTrue(alarms.scheduledAlarms.all { it.type == AlarmManager.RTC_WAKEUP })
+    }
+
+    @Test fun withoutExactAlarmPermissionStillSchedulesInexact() {
+        ShadowAlarmManager.setCanScheduleExactAlarms(false)
+        try {
+            AlarmReminderScheduler(context, clock).schedule(LocalTime.of(8, 0), LocalTime.of(20, 0))
+            assertEquals(2, alarms.scheduledAlarms.size)
+        } finally {
+            ShadowAlarmManager.setCanScheduleExactAlarms(true)
+        }
+    }
+
+    @Test fun rescheduleReplacesAndCancelAllClears() {
+        val scheduler = AlarmReminderScheduler(context, clock)
+        scheduler.schedule(LocalTime.of(8, 0), LocalTime.of(20, 0))
+        scheduler.schedule(LocalTime.of(7, 30), LocalTime.of(19, 0))
+        assertEquals(listOf(at("2026-12-01T19:00"), at("2026-12-02T07:30")), alarms.scheduledAlarms.map { it.triggerAtMs }.sorted())
+        scheduler.cancelAll()
+        assertTrue(alarms.scheduledAlarms.isEmpty())
+    }
+
+    @Test fun notificationUsesChannelCopyAndOpensTimer() {
+        NotificationHelper.show(context, ReminderKind.MORNING)
+        val manager = context.getSystemService(NotificationManager::class.java)
+        assertEquals(context.getString(R.string.reminders_channel), manager.getNotificationChannel(NotificationHelper.CHANNEL_ID).name)
+        val posted = shadowOf(manager).allNotifications.single()
+        assertEquals(R.drawable.ic_stat_brushy, posted.smallIcon.resId)
+        assertEquals("Dobro jutro! ☀️ Brushy te čeka za jutarnje pranje zubi.", shadowOf(posted).contentText)
+        val tap = shadowOf(posted.contentIntent).savedIntent
+        assertEquals(Route.OPEN_TIMER, tap.getStringExtra(Route.EXTRA_OPEN))
+    }
+}

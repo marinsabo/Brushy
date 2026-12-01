@@ -36,7 +36,7 @@ import hr.brushy.app.domain.events.WeeklyTasksObserver
 import hr.brushy.app.domain.parent.ParentSettingsProxy
 import hr.brushy.app.domain.streak.StreakRepairService
 import hr.brushy.app.domain.timer.TimerEngine
-import hr.brushy.app.reminders.NoOpReminderScheduler
+import hr.brushy.app.reminders.AlarmReminderScheduler
 import hr.brushy.app.reminders.ReminderScheduler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -57,8 +57,7 @@ class AppContainer(
     val clock: Clock = SystemClock,
     val database: BrushyDatabase = BrushyDatabase.create(context),
     dataStore: DataStore<Preferences> = context.applicationContext.settingsDataStore,
-    /** Replaced by the Reminders department's AlarmManager implementation. */
-    val reminderScheduler: ReminderScheduler = NoOpReminderScheduler,
+    val reminderScheduler: ReminderScheduler = AlarmReminderScheduler(context.applicationContext, clock),
 ) {
     /** Process-wide scope for fire-and-forget work (e.g. startup refreshes). */
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
