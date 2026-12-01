@@ -7,6 +7,12 @@
  "notes": "All coordinates normalized to the canvas (x / width, y / height). See docs/design/ASSET_MANIFEST.md for the compositing recipe.",
  "crown_pivot_y": 0.97,
  "fx_scale": 0.75,
+ "fx_bounds": [
+  -0.12,
+  -0.12,
+  1.12,
+  1.12
+ ],
  "tints": {
   "cape_plavi": {
    "kind": "solid",
@@ -64,15 +70,15 @@
   },
   "belt_broncani": {
    "width": 1200,
-   "height": 256
+   "height": 265
   },
   "belt_srebrni": {
    "width": 1200,
-   "height": 256
+   "height": 265
   },
   "belt_zlatni": {
    "width": 1200,
-   "height": 256
+   "height": 265
   },
   "belt_dijamantni": {
    "width": 1200,
@@ -89,30 +95,30 @@
     "width": 0.2295
    },
    "waist": {
-    "x": 0.5566,
-    "y": 0.7286,
+    "x": 0.5615,
+    "y": 0.7397,
     "width": 0.293,
-    "angle": -6
+    "angle": -8
    },
    "cape": {
     "mask": "mask_cape_level_1",
     "bbox": [
      0.1494,
-     0.5862,
-     0.5664,
+     0.5595,
+     0.6992,
      0.9043
     ],
-    "ref_luma": 0.3028
+    "ref_luma": 0.3041
    },
    "brush": {
     "mask": "mask_brush_level_1",
     "bbox": [
      0.4287,
-     0.4549,
-     0.7959,
-     0.8354
+     0.535,
+     0.7715,
+     0.8387
     ],
-    "ref_luma": 0.5193
+    "ref_luma": 0.4729
    },
    "front": {
     "mask": "mask_front_level_1"
@@ -127,30 +133,30 @@
     "width": 0.2393
    },
    "waist": {
-    "x": 0.5713,
-    "y": 0.7286,
-    "width": 0.3027,
-    "angle": -5
+    "x": 0.5811,
+    "y": 0.7364,
+    "width": 0.3223,
+    "angle": -8
    },
    "cape": {
     "mask": "mask_cape_level_2",
     "bbox": [
      0.1279,
      0.5462,
-     0.5557,
+     0.5547,
      0.9055
     ],
-    "ref_luma": 0.3162
+    "ref_luma": 0.3103
    },
    "brush": {
     "mask": "mask_brush_level_2",
     "bbox": [
      0.2246,
-     0.5495,
-     0.8193,
+     0.4983,
+     0.9434,
      0.941
     ],
-    "ref_luma": 0.4975
+    "ref_luma": 0.4871
    },
    "front": {
     "mask": "mask_front_level_2"
@@ -165,30 +171,30 @@
     "width": 0.2588
    },
    "waist": {
-    "x": 0.5713,
-    "y": 0.7286,
-    "width": 0.3125,
-    "angle": -5
+    "x": 0.5811,
+    "y": 0.7364,
+    "width": 0.332,
+    "angle": -8
    },
    "cape": {
     "mask": "mask_cape_level_3",
     "bbox": [
      0.0771,
      0.4928,
-     0.5586,
+     0.7236,
      0.8865
     ],
-    "ref_luma": 0.3368
+    "ref_luma": 0.331
    },
    "brush": {
     "mask": "mask_brush_level_3",
     "bbox": [
      0.1797,
      0.4383,
-     0.9678,
+     0.9707,
      0.921
     ],
-    "ref_luma": 0.4915
+    "ref_luma": 0.4878
    },
    "front": {
     "mask": "mask_front_level_3"
@@ -203,30 +209,30 @@
     "width": 0.2588
    },
    "waist": {
-    "x": 0.5762,
-    "y": 0.723,
-    "width": 0.3125,
-    "angle": -5
+    "x": 0.5859,
+    "y": 0.7364,
+    "width": 0.332,
+    "angle": -8
    },
    "cape": {
     "mask": "mask_cape_level_4",
     "bbox": [
      0.0674,
-     0.5017,
+     0.5417,
      0.5566,
      0.891
     ],
-    "ref_luma": 0.3248
+    "ref_luma": 0.3155
    },
    "brush": {
     "mask": "mask_brush_level_4",
     "bbox": [
      0.1846,
      0.4483,
-     0.96,
-     0.9232
+     0.9639,
+     0.9021
     ],
-    "ref_luma": 0.5273
+    "ref_luma": 0.509
    },
    "front": {
     "mask": "mask_front_level_4"
@@ -241,10 +247,10 @@
     "width": 0.2588
    },
    "waist": {
-    "x": 0.5811,
-    "y": 0.7175,
-    "width": 0.293,
-    "angle": -4
+    "x": 0.5859,
+    "y": 0.7364,
+    "width": 0.3516,
+    "angle": -8
    },
    "cape": {
     "mask": "mask_cape_level_5",
@@ -252,9 +258,9 @@
      0.0605,
      0.4905,
      0.5557,
-     0.8899
+     0.8888
     ],
-    "ref_luma": 0.3187
+    "ref_luma": 0.314
    },
    "brush": {
     "mask": "mask_brush_level_5",
@@ -264,7 +270,7 @@
      0.9717,
      0.921
     ],
-    "ref_luma": 0.5345
+    "ref_luma": 0.5356
    },
    "front": {
     "mask": "mask_front_level_5"
@@ -279,30 +285,30 @@
     "width": 0.2588
    },
    "waist": {
-    "x": 0.5859,
-    "y": 0.7286,
-    "width": 0.2832,
-    "angle": -4
+    "x": 0.6006,
+    "y": 0.743,
+    "width": 0.3125,
+    "angle": -12
    },
    "cape": {
     "mask": "mask_cape_level_6",
     "bbox": [
      0.0781,
-     0.5195,
-     0.5557,
-     0.8943
+     0.5206,
+     0.5547,
+     0.8932
     ],
-    "ref_luma": 0.3325
+    "ref_luma": 0.3274
    },
    "brush": {
     "mask": "mask_brush_level_6",
     "bbox": [
-     0.1934,
+     0.2217,
      0.4594,
      0.9541,
-     0.9232
+     0.8854
     ],
-    "ref_luma": 0.6371
+    "ref_luma": 0.6413
    },
    "front": {
     "mask": "mask_front_level_6"
@@ -317,30 +323,30 @@
     "width": 0.3105
    },
    "waist": {
-    "x": 0.5859,
-    "y": 0.743,
-    "width": 0.3125,
-    "angle": -10
+    "x": 0.584,
+    "y": 0.7475,
+    "width": 0.293,
+    "angle": -14
    },
    "cape": {
     "mask": "mask_cape_level_7",
     "bbox": [
      0.0684,
-     0.5428,
+     0.5417,
      0.5557,
      0.8921
     ],
-    "ref_luma": 0.3343
+    "ref_luma": 0.3265
    },
    "brush": {
     "mask": "mask_brush_level_7",
     "bbox": [
      0.1865,
      0.4483,
-     0.959,
+     0.9629,
      0.9221
     ],
-    "ref_luma": 0.6413
+    "ref_luma": 0.632
    },
    "front": {
     "mask": "mask_front_level_7"
@@ -355,20 +361,20 @@
     "width": 0.3125
    },
    "waist": {
-    "x": 0.5811,
-    "y": 0.7341,
-    "width": 0.3223,
-    "angle": -12
+    "x": 0.5977,
+    "y": 0.7475,
+    "width": 0.293,
+    "angle": -14
    },
    "cape": {
     "mask": "mask_cape_level_8",
     "bbox": [
-     0.0908,
-     0.4928,
+     0.0996,
+     0.4939,
      0.4463,
-     0.8621
+     0.8265
     ],
-    "ref_luma": 0.3372
+    "ref_luma": 0.3175
    },
    "brush": {
     "mask": "mask_brush_level_8",
@@ -376,9 +382,9 @@
      0.166,
      0.4427,
      0.9658,
-     0.9232
+     0.9021
     ],
-    "ref_luma": 0.7643
+    "ref_luma": 0.7663
    },
    "front": {
     "mask": "mask_front_level_8"
@@ -393,30 +399,30 @@
     "width": 0.3047
    },
    "waist": {
-    "x": 0.5469,
-    "y": 0.7119,
-    "width": 0.2832,
-    "angle": -12
+    "x": 0.5439,
+    "y": 0.7253,
+    "width": 0.2539,
+    "angle": -2
    },
    "cape": {
     "mask": "mask_cape_golden",
     "bbox": [
      0.0342,
      0.4705,
-     0.5088,
+     0.5186,
      0.8732
     ],
-    "ref_luma": 0.2648
+    "ref_luma": 0.255
    },
    "brush": {
     "mask": "mask_brush_golden",
     "bbox": [
      0.1523,
-     0.3626,
+     0.4349,
      0.917,
-     0.891
+     0.8888
     ],
-    "ref_luma": 0.724
+    "ref_luma": 0.7475
    },
    "front": {
     "mask": "mask_front_golden"
