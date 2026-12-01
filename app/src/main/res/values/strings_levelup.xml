@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="levelup_title">NOVA RAZINA!</string>
+    <string name="levelup_golden_title">ZLATNI BRUSHY!</string>
+    <string name="levelup_level">Razina %1$d</string>
+    <string name="levelup_continue">NASTAVI</string>
+</resources>
