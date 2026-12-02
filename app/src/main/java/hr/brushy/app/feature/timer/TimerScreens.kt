@@ -85,6 +85,7 @@ import hr.brushy.app.core.ui.components.ButtonVariant
 import hr.brushy.app.core.ui.components.PillChip
 import hr.brushy.app.core.ui.theme.BrushyColors
 import hr.brushy.app.core.ui.theme.BrushyType
+import hr.brushy.app.core.ui.theme.LargeTextAsIs
 import hr.brushy.app.domain.timer.Quadrant
 import kotlinx.coroutines.delay
 
@@ -263,7 +264,7 @@ private fun TimerLayout(
                 Text("+$chipAmount", style = BrushyType.Label.copy(fontSize = 30.sp, lineHeight = 34.sp), color = BrushyColors.Yellow)
             }
             Spacer(Modifier.height(TimerDimens.ChipToTitle))
-            Text(title, style = BrushyType.Display.copy(fontSize = 38.sp, lineHeight = 44.sp), color = BrushyColors.BrushyBlue, textAlign = TextAlign.Center, maxLines = 1)
+            LargeTextAsIs { Text(title, style = BrushyType.Display.copy(fontSize = 38.sp, lineHeight = 44.sp), color = BrushyColors.BrushyBlue, textAlign = TextAlign.Center, maxLines = 1) }
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Box(
                     Modifier

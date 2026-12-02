@@ -3,6 +3,8 @@ package hr.brushy.app.core.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,10 +20,13 @@ import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -30,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import hr.brushy.app.R
 import hr.brushy.app.core.assets.AssetKeys
 import hr.brushy.app.core.ui.theme.BrushyColors
+import hr.brushy.app.core.ui.theme.tick
 import hr.brushy.app.core.ui.theme.BrushyShapes
 import hr.brushy.app.core.ui.theme.BrushyType
 
@@ -49,6 +55,8 @@ fun PinDots(filled: Int, modifier: Modifier = Modifier, length: Int = 4, error: 
     }
 }
 
+private val PressedKey = Color(0xFFD5DADF)
+
 /**
  * iOS-style numeric keypad (DESIGN_SPEC §2.5): grey panel, white rounded keys 1–9, then empty, 0,
  * ⌫. Used for PINs and the birth year. Extends under the navigation bar.
@@ -60,6 +68,7 @@ fun PinPad(
     modifier: Modifier = Modifier,
     panelColor: Color = BrushyColors.Keypad,
 ) {
+    val haptics = LocalHapticFeedback.current
     Column(
         modifier.fillMaxWidth().background(panelColor).padding(start = 6.dp, end = 6.dp, top = 23.dp, bottom = 12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -68,14 +77,19 @@ fun PinPad(
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 row.forEach { c ->
                     val keyModifier = Modifier.weight(1f).height(52.dp)
+                    val interaction = remember { MutableInteractionSource() }
+                    val pressed by interaction.collectIsPressedAsState()
                     when (c) {
                         ' ' -> Spacer(keyModifier)
                         '<' -> Box(
-                            keyModifier.clip(BrushyShapes.Key).clickable(role = Role.Button, onClick = onBackspace),
+                            keyModifier.clip(BrushyShapes.Key).background(if (pressed) BrushyColors.White.copy(alpha = 0.5f) else Color.Transparent)
+                                .clickable(interaction, indication = null, role = Role.Button) { haptics.tick(); onBackspace() },
                             contentAlignment = Alignment.Center,
                         ) { BrushyIcon(AssetKeys.BACKSPACE, Modifier.size(28.dp), stringResource(R.string.cd_backspace)) }
                         else -> Box(
-                            keyModifier.clip(BrushyShapes.Key).background(BrushyColors.White).clickable(role = Role.Button) { onDigit(c) },
+                            // Pressed key dims so a child sees the tap even before the dot fills.
+                            keyModifier.clip(BrushyShapes.Key).background(if (pressed) PressedKey else BrushyColors.White)
+                                .clickable(interaction, indication = null, role = Role.Button) { haptics.tick(); onDigit(c) },
                             contentAlignment = Alignment.Center,
                         ) { Text(c.toString(), style = BrushyType.Body.copy(fontSize = 23.sp, fontWeight = FontWeight.SemiBold)) }
                     }

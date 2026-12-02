@@ -24,6 +24,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalHapticFeedback
+import hr.brushy.app.core.ui.theme.tick
+import hr.brushy.app.core.ui.theme.rememberCountUp
+import hr.brushy.app.core.ui.theme.rememberPopIn
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -58,6 +63,7 @@ import hr.brushy.app.core.ui.components.Confetti
 import hr.brushy.app.core.ui.components.DayCircle
 import hr.brushy.app.core.ui.theme.BrushyColors
 import hr.brushy.app.core.ui.theme.BrushyType
+import hr.brushy.app.core.ui.theme.LargeTextAsIs
 import hr.brushy.app.domain.economy.RewardRules
 import hr.brushy.app.domain.mascot.LevelRules
 import hr.brushy.app.domain.mascot.MascotContext
@@ -134,7 +140,7 @@ fun StreakExtendedContent(streak: Int, week: List<DayMark>, coinsEarned: Int, on
             }
             ValueCard(Modifier.weight(194f)) {
                 BrushyIcon(AssetKeys.ZUBICI, Modifier.size(68.dp))
-                Text("+$coinsEarned", style = BrushyType.Numeric.copy(fontSize = 39.sp, lineHeight = 44.sp), color = BrushyColors.Yellow, maxLines = 1)
+                Text("+${rememberCountUp(coinsEarned, animate)}", style = BrushyType.Numeric.copy(fontSize = 39.sp, lineHeight = 44.sp), color = BrushyColors.Yellow, maxLines = 1)
             }
         }
         Spacer(Modifier.height(26.dp))
@@ -201,6 +207,8 @@ fun CelebrationLayout(
     animate: Boolean,
     bottom: @Composable ColumnScope.() -> Unit,
 ) {
+    val haptics = LocalHapticFeedback.current
+    LaunchedEffect(Unit) { if (animate) haptics.tick() }
     Column(
         Modifier.fillMaxSize().background(BrushyColors.Cyan).statusBarsPadding().navigationBarsPadding().padding(horizontal = 15.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -208,10 +216,11 @@ fun CelebrationLayout(
         Spacer(Modifier.height(26.dp))
         // Long titles ("ZLATNI BRUSHY!") step down so they stay on one line at 390 dp.
         val size = if (title.length > 13) 36 else 44
-        Text(title, style = BrushyType.Display.copy(fontSize = size.sp, lineHeight = 52.sp), color = BrushyColors.White, textAlign = TextAlign.Center, maxLines = 1)
+        LargeTextAsIs { Text(title, style = BrushyType.Display.copy(fontSize = size.sp, lineHeight = 52.sp), color = BrushyColors.White, textAlign = TextAlign.Center, maxLines = 1) }
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             if (confetti) Confetti(Modifier.fillMaxWidth(0.87f).fillMaxHeight(0.62f), count = 22, animate = animate)
-            mascot(Modifier.fillMaxHeight(0.88f).fillMaxWidth(if (confetti) 0.9f else 0.68f))
+            val pop = rememberPopIn(animate)
+            mascot(Modifier.fillMaxHeight(0.88f).fillMaxWidth(if (confetti) 0.9f else 0.68f).graphicsLayer { scaleX = 0.5f + 0.5f * pop; scaleY = 0.5f + 0.5f * pop; alpha = pop.coerceIn(0f, 1f) })
         }
         bottom()
     }

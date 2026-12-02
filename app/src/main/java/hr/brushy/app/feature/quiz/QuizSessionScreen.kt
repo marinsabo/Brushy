@@ -4,7 +4,12 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,8 +59,11 @@ import hr.brushy.app.core.ui.components.ButtonVariant
 import hr.brushy.app.core.ui.components.DashboardHeader
 import hr.brushy.app.core.ui.mascot.MascotRenderer
 import hr.brushy.app.core.ui.theme.BrushyColors
+import hr.brushy.app.core.ui.theme.BrushyMotion
 import hr.brushy.app.core.ui.theme.BrushyShapes
 import hr.brushy.app.core.ui.theme.BrushyType
+import hr.brushy.app.core.ui.theme.pressScale
+import hr.brushy.app.core.ui.theme.tick
 import hr.brushy.app.data.content.QuizAnswer
 import hr.brushy.app.domain.mascot.MascotForm
 import hr.brushy.app.domain.mascot.MascotMood
@@ -128,14 +136,14 @@ fun QuizSessionContent(
             if (question != null) {
                 Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
                     question.answers.chunked(2).forEach { row ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                             row.forEach { answer ->
                                 AnswerCard(
                                     answer = answer,
                                     look = cardLook(state, answer.id, question.correct),
                                     celebrate = state.phase == AnswerPhase.CORRECT,
                                     onClick = { onAnswer(answer.id) },
-                                    modifier = Modifier.weight(1f),
+                                    modifier = Modifier.weight(1f).fillMaxHeight(),
                                 )
                             }
                         }
@@ -192,14 +200,20 @@ private fun AnswerCard(answer: QuizAnswer, look: CardLook, celebrate: Boolean, o
         CardLook.Correct -> BrushyColors.GreenLight to BrushyColors.Green
         CardLook.Wrong -> BrushyColors.RedLight to BrushyColors.Red
     }
-    Box(modifier.height(152.dp)) {
+    val interaction = remember { MutableInteractionSource() }
+    val haptics = LocalHapticFeedback.current
+    // The right answer pops.
+    val pop by animateFloatAsState(if (look == CardLook.Correct) 1.04f else 1f, BrushyMotion.pop(), label = "pop")
+    Box(modifier.heightIn(min = 152.dp)) {
         Column(
             Modifier
                 .fillMaxSize()
+                .graphicsLayer { scaleX = pop; scaleY = pop }
+                .pressScale(interaction)
                 .shadow(6.dp, AnswerShape, ambientColor = Color.Black.copy(alpha = 0.18f), spotColor = Color.Black.copy(alpha = 0.18f))
                 .background(fill, AnswerShape)
                 .then(if (border != null) Modifier.border(2.dp, border, AnswerShape) else Modifier)
-                .clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onClick)
+                .clickable(interaction, indication = null, role = Role.Button) { haptics.tick(); onClick() }
                 .padding(top = 14.dp, bottom = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -221,7 +235,7 @@ private fun HintPill(text: String) {
         Modifier
             .padding(horizontal = 32.dp)
             .fillMaxWidth()
-            .height(43.dp)
+            .heightIn(min = 43.dp)
             .background(BrushyColors.White, BrushyShapes.Pill)
             .border(1.5.dp, BrushyColors.Yellow, BrushyShapes.Pill)
             .padding(horizontal = 12.dp),

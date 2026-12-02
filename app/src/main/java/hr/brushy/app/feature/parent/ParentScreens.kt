@@ -296,7 +296,7 @@ private fun MonthRow(state: ParentPanelState, actions: ParentPanelActions) {
 @Composable
 private fun Chevron(@StringRes description: Int, enabled: Boolean, onClick: () -> Unit, flip: Boolean) {
     Box(
-        Modifier.size(44.dp).clip(CircleShape).clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+        Modifier.size(48.dp).clip(CircleShape).clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         BrushyIcon(

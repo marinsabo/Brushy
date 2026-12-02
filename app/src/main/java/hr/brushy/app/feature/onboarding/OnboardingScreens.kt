@@ -136,8 +136,9 @@ fun WelcomeScreen(onParent: () -> Unit, onChild: () -> Unit) {
 
 @Composable
 private fun RoleCard(art: Int, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    // The whole card is the tap target (the pill alone is only 37 dp tall); TalkBack reads it as one button.
     BrushyCard(
-        modifier.height(248.dp),
+        modifier.height(248.dp).semantics(mergeDescendants = true) {}.clickable(role = Role.Button, onClick = onClick),
         shape = RoundedCornerShape(24.dp),
         elevation = 6.dp,
         contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 10.dp, end = 10.dp, top = 30.dp, bottom = 18.dp),
@@ -147,7 +148,7 @@ private fun RoleCard(art: Int, label: String, onClick: () -> Unit, modifier: Mod
         Image(painterResource(art), null, Modifier.fillMaxWidth().weight(1f).graphicsLayer { scaleX = 1.15f; scaleY = 1.15f }, contentScale = ContentScale.Fit)
         Spacer(Modifier.height(30.dp))
         BrushyPill(onClick, Modifier.fillMaxWidth(), variant = ButtonVariant.Blue, size = ButtonSize.Small) {
-            Text(label, style = BrushyType.Label.copy(fontSize = 16.sp, fontWeight = FontWeight.Black), color = BrushyColors.White, maxLines = 1)
+            Text(label, style = BrushyType.Label.copy(fontSize = 16.sp, fontWeight = FontWeight.Black), color = BrushyColors.White, textAlign = TextAlign.Center, maxLines = 2)
         }
     }
 }
@@ -381,7 +382,7 @@ private fun PillField(iconKey: String, active: Boolean, onClick: () -> Unit, mod
 private fun TermsRow(checked: Boolean, onChecked: (Boolean) -> Unit, onOpenPolicy: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(
-            Modifier.size(40.dp).clip(RoundedCornerShape(8.dp)).toggleable(checked, role = Role.Checkbox, onValueChange = onChecked),
+            Modifier.size(48.dp).clip(RoundedCornerShape(8.dp)).toggleable(checked, role = Role.Checkbox, onValueChange = onChecked),
             contentAlignment = Alignment.Center,
         ) {
             Box(

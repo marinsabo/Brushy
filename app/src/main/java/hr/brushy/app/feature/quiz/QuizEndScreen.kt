@@ -39,6 +39,7 @@ import hr.brushy.app.core.ui.components.DashboardHeader
 import hr.brushy.app.core.ui.mascot.MascotRenderer
 import hr.brushy.app.core.ui.theme.BrushyColors
 import hr.brushy.app.core.ui.theme.BrushyType
+import hr.brushy.app.core.ui.theme.LargeTextAsIs
 import hr.brushy.app.domain.mascot.MascotForm
 import hr.brushy.app.domain.mascot.MascotMood
 import hr.brushy.app.domain.quiz.QuizScoring
@@ -65,12 +66,14 @@ fun QuizEndContent(correct: Int, total: Int, coinsEarned: Int, streak: Int, bala
             MascotRenderer(MascotForm.Level(1), Modifier.size(width = 336.dp, height = 248.dp), mood = if (bravo) MascotMood.EXCITED else MascotMood.ENCOURAGING)
         }
         Spacer(Modifier.height(48.dp))
-        Text(
-            stringResource(if (bravo) R.string.quiz_end_bravo else R.string.quiz_end_good_try),
-            style = BrushyType.Display.copy(fontSize = if (bravo) 44.sp else 36.sp, lineHeight = 50.sp),
-            color = BrushyColors.Yellow,
-            textAlign = TextAlign.Center,
-        )
+        LargeTextAsIs {
+            Text(
+                stringResource(if (bravo) R.string.quiz_end_bravo else R.string.quiz_end_good_try),
+                style = BrushyType.Display.copy(fontSize = if (bravo) 44.sp else 36.sp, lineHeight = 50.sp),
+                color = BrushyColors.Yellow,
+                textAlign = TextAlign.Center,
+            )
+        }
         Spacer(Modifier.height(48.dp))
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             ResultCard(stringResource(R.string.quiz_end_zubici), BrushyColors.Yellow, Modifier.weight(1f)) {
