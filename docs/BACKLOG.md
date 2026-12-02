@@ -64,6 +64,17 @@ institutions and at health and tech conferences.
 - Agents: reuse `brand-strategist`, and add `pitch-writer` and `deck-designer`. Cost: L for the
   guidelines, plus M per deck.
 
+### 4. Update the Laboratorij food database
+Update the food items a child can search in Laboratorij: `app/src/main/assets/content/foods.json`,
+currently 108 foods and drinks.
+- Possible scope: add the foods Croatian children actually eat and search for (school snacks,
+  typical Croatian dishes and drinks, brands as aliases), review the Zubi Scores against sources,
+  and fill the gaps in the search aliases.
+- Confirm the exact scope with the owner before starting.
+- Constraints: `python3 -I docs/content/validate_content.py` must print OK, then the hr-copy-editor
+  and hr-lektor check the new texts.
+- Cost: M (research and content), with the language check on top.
+
 ## Done (recent)
 
 - Security hardening of the parent gate, with tests.
