@@ -52,7 +52,7 @@
           "good": true
         },
         {
-          "text": "Šećer skriven u vlaknima",
+          "text": "Šećer u vlaknima",
           "good": true
         }
       ],
@@ -79,11 +79,11 @@
           "good": true
         },
         {
-          "text": "Mekano, malo se lijepi",
+          "text": "Malo se lijepi",
           "good": false
         }
       ],
-      "comment": "Banana je zdrava, ali mekana je i malo se lijepi, pa poslije popij vodu.",
+      "comment": "Banana je zdrava, ali se malo lijepi, pa poslije nje popij vodu.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -141,7 +141,7 @@
           "good": false
         }
       ],
-      "comment": "Mandarine su fine, ali su malo kisele pa poslije popij vodu.",
+      "comment": "Mandarine su fine, ali su malo kisele, pa poslije popij vodu.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -164,7 +164,7 @@
           "good": false
         }
       ],
-      "comment": "Limun je jako kiseo, pa ga nemoj sisati i grickati.",
+      "comment": "Limun je jako kiseo, pa ga nemoj sisati ni grickati.",
       "source": "ADA – Dental erosion; WHO 2015"
     },
     {
@@ -185,7 +185,7 @@
           "good": true
         },
         {
-          "text": "Šećer skriven u vlaknima",
+          "text": "Šećer u vlaknima",
           "good": true
         },
         {
@@ -216,7 +216,7 @@
           "good": true
         },
         {
-          "text": "Šećer skriven u vlaknima",
+          "text": "Šećer u vlaknima",
           "good": true
         }
       ],
@@ -243,7 +243,7 @@
           "good": true
         },
         {
-          "text": "Šećer skriven u vlaknima",
+          "text": "Šećer u vlaknima",
           "good": true
         }
       ],
@@ -270,7 +270,7 @@
           "good": true
         },
         {
-          "text": "Šećer skriven u vlaknima",
+          "text": "Šećer u vlaknima",
           "good": true
         }
       ],
@@ -301,7 +301,7 @@
           "good": true
         },
         {
-          "text": "Šećer skriven u vlaknima",
+          "text": "Šećer u vlaknima",
           "good": true
         }
       ],
@@ -375,7 +375,7 @@
           "good": true
         },
         {
-          "text": "Šećer skriven u vlaknima",
+          "text": "Šećer u vlaknima",
           "good": true
         }
       ],
@@ -764,7 +764,7 @@
           "good": true
         },
         {
-          "text": "Neutralizira kiseline",
+          "text": "Smanjuje kiselinu",
           "good": true
         },
         {
@@ -772,7 +772,7 @@
           "good": true
         }
       ],
-      "comment": "Sir neutralizira kiseline i vraća kalcij tvojim zubima!",
+      "comment": "Sir smanjuje kiselinu i vraća kalcij u zube!",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -931,7 +931,7 @@
           "good": false
         },
         {
-          "text": "Šteti gutljaj po gutljaj",
+          "text": "Pijuckanje šteti",
           "good": false
         },
         {
@@ -961,7 +961,7 @@
           "good": false
         },
         {
-          "text": "Šteti gutljaj po gutljaj",
+          "text": "Pijuckanje šteti",
           "good": false
         },
         {
@@ -1097,7 +1097,7 @@
           "good": false
         }
       ],
-      "comment": "Šunka nema šećera, ali je slana, pa je dosta malo.",
+      "comment": "Šunka nema šećera, ali je slana, pa je jedi malo.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1591,7 +1591,7 @@
           "good": true
         },
         {
-          "text": "Često ima dodani šećer",
+          "text": "Često zaslađeno",
           "good": false
         }
       ],
@@ -1767,7 +1767,7 @@
           "good": false
         }
       ],
-      "comment": "Slane kokice su u redu, a karamelizirane su pravi slatkiš.",
+      "comment": "Slane kokice su u redu, a kokice s karamelom su pravi slatkiš.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1982,11 +1982,11 @@
           "good": false
         },
         {
-          "text": "Prirodan, ali ipak šećer",
+          "text": "Ipak je šećer",
           "good": false
         }
       ],
-      "comment": "Med je prirodan, ali zubima je šećer kao i svaki drugi.",
+      "comment": "Med je prirodan, ali za zube je to ipak šećer.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2040,9 +2040,9 @@
     },
     {
       "id": "sour_candy",
-      "name": "Kisele bombone",
+      "name": "Kiseli bomboni",
       "aliases": [
-        "kiseli bomboni",
+        "kisele bombone",
         "kisele gumene",
         "kisele trakice"
       ],
@@ -2062,7 +2062,7 @@
           "good": false
         }
       ],
-      "comment": "Kisele bombone su dvostruki napad: i šećer i kiselina!",
+      "comment": "Kiseli bomboni su dvostruki napad: i šećer i kiselina!",
       "source": "ADA – Dental erosion; WHO 2015"
     },
     {
@@ -2141,14 +2141,15 @@
           "good": false
         }
       ],
-      "comment": "Žvakaća sa šećerom dugo hrani bakterije, pa biraj onu bez šećera.",
+      "comment": "Žvakaća guma sa šećerom dugo hrani bakterije, pa biraj onu bez šećera.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
       "id": "gum_xylitol",
-      "name": "Žvakaća guma s ksilitolom",
+      "name": "Žvakaća guma sa ksilitolom",
       "aliases": [
         "zvakaca guma s ksilitolom",
+        "zvakaca guma sa ksilitolom",
         "ksilitol",
         "ksilitolom",
         "zvakaca s ksilitolom",
@@ -2175,7 +2176,7 @@
           "good": true
         }
       ],
-      "comment": "Žvakaća s ksilitolom tjera slinu da pere zube, ali četkicu ne zamjenjuje.",
+      "comment": "Žvakaća guma sa ksilitolom tjera slinu da pere zube, ali ne zamjenjuje četkicu.",
       "source": "ADA – Xylitol / sugar-free gum"
     },
     {
@@ -2262,7 +2263,7 @@
           "good": false
         }
       ],
-      "comment": "Krafna je slatka i ljepljiva, pa ju jedi samo ponekad.",
+      "comment": "Krafna je slatka i ljepljiva, pa je jedi samo ponekad.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2418,11 +2419,11 @@
           "good": true
         },
         {
-          "text": "Mjehurići su malo kiseli",
+          "text": "Malo kiselo",
           "good": false
         }
       ],
-      "comment": "Mineralna voda bez okusa nema šećera, ali obična voda je još bolja.",
+      "comment": "Mineralna voda nema šećera, ali obična voda je još bolja.",
       "source": "ADA – Dental erosion; WHO 2015"
     },
     {
@@ -2473,7 +2474,7 @@
           "good": false
         },
         {
-          "text": "Šteti gutljaj po gutljaj",
+          "text": "Pijuckanje šteti",
           "good": false
         }
       ],
@@ -2498,7 +2499,7 @@
       "icon": "juice_glass",
       "properties": [
         {
-          "text": "Slobodni šećer",
+          "text": "Šećer bez vlakana",
           "good": false
         },
         {
@@ -2506,11 +2507,11 @@
           "good": false
         },
         {
-          "text": "Šteti gutljaj po gutljaj",
+          "text": "Pijuckanje šteti",
           "good": false
         }
       ],
-      "comment": "Sok ima slobodni šećer, pa je bolje pojesti cijelo voće i piti vodu.",
+      "comment": "Sok ima šećer bez vlakana, pa je bolje pojesti cijelo voće i piti vodu.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2529,7 +2530,7 @@
       "icon": "orange_juice",
       "properties": [
         {
-          "text": "Slobodni šećer",
+          "text": "Šećer bez vlakana",
           "good": false
         },
         {
@@ -2541,7 +2542,7 @@
           "good": true
         }
       ],
-      "comment": "Čak i cijeđeni sok ima slobodni šećer i kiselinu, pa ga pij uz obrok.",
+      "comment": "Čak i cijeđeni sok ima šećer bez vlakana i kiselinu, pa ga pij uz obrok.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2557,7 +2558,7 @@
       "icon": "u1f964",
       "properties": [
         {
-          "text": "Slobodni šećer",
+          "text": "Šećer kao u soku",
           "good": false
         },
         {
@@ -2565,7 +2566,7 @@
           "good": true
         }
       ],
-      "comment": "U smoothieju je šećer iz voća oslobođen, pa ga pij uz obrok.",
+      "comment": "Smoothie ima šećer kao i sok, pa ga pij uz obrok.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2585,11 +2586,11 @@
           "good": false
         },
         {
-          "text": "Šteti gutljaj po gutljaj",
+          "text": "Pijuckanje šteti",
           "good": false
         }
       ],
-      "comment": "Sirup razrijeđen vodom i dalje je slatki sok.",
+      "comment": "Sirup s vodom i dalje je slatki sok.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2613,11 +2614,11 @@
           "good": false
         },
         {
-          "text": "Šteti gutljaj po gutljaj",
+          "text": "Pijuckanje šteti",
           "good": false
         }
       ],
-      "comment": "Vitaminski napitak u prahu ima šećer i kiselinu, a vitamine daje i voće.",
+      "comment": "Vitaminski napitak ima šećer i kiselinu, a vitamine radije uzmi iz voća.",
       "source": "ADA – Dental erosion; WHO 2015"
     },
     {
@@ -2640,11 +2641,11 @@
           "good": false
         },
         {
-          "text": "Šteti gutljaj po gutljaj",
+          "text": "Pijuckanje šteti",
           "good": false
         }
       ],
-      "comment": "Limunada je kisela i slatka, pa ju pij samo ponekad.",
+      "comment": "Limunada je kisela i slatka, pa je pij samo ponekad.",
       "source": "ADA – Dental erosion; WHO 2015"
     },
     {
@@ -2674,7 +2675,7 @@
           "good": false
         },
         {
-          "text": "Šteti gutljaj po gutljaj",
+          "text": "Pijuckanje šteti",
           "good": false
         }
       ],
@@ -2703,7 +2704,7 @@
           "good": false
         },
         {
-          "text": "Šteti gutljaj po gutljaj",
+          "text": "Pijuckanje šteti",
           "good": false
         }
       ],
@@ -2760,11 +2761,11 @@
           "good": false
         },
         {
-          "text": "Šteti gutljaj po gutljaj",
+          "text": "Pijuckanje šteti",
           "good": false
         }
       ],
-      "comment": "Za trening je najbolja obična voda, a sportski napici imaju šećer.",
+      "comment": "Sportski napitak ima puno šećera, a za trening je najbolja obična voda.",
       "source": "ADA – Dental erosion; WHO 2015"
     },
     {
@@ -2791,7 +2792,7 @@
           "good": true
         },
         {
-          "text": "Šećer skriven u vlaknima",
+          "text": "Šećer u vlaknima",
           "good": true
         }
       ],
@@ -2820,7 +2821,7 @@
           "good": true
         },
         {
-          "text": "Šećer skriven u vlaknima",
+          "text": "Šećer u vlaknima",
           "good": true
         }
       ],
@@ -2850,7 +2851,7 @@
           "good": true
         },
         {
-          "text": "Šećer skriven u vlaknima",
+          "text": "Šećer u vlaknima",
           "good": true
         }
       ],
@@ -2883,7 +2884,7 @@
           "good": true
         },
         {
-          "text": "Toplo, ne lijepi se",
+          "text": "Ne lijepi se",
           "good": true
         }
       ],
@@ -2938,7 +2939,7 @@
       "icon": "u1f36a",
       "properties": [
         {
-          "text": "Često ima dodani šećer",
+          "text": "Često zaslađeno",
           "good": false
         },
         {
@@ -2950,7 +2951,7 @@
           "good": true
         }
       ],
-      "comment": "Žitna pločica često je skriveni slatkiš, pa pročitaj koliko ima šećera.",
+      "comment": "Žitna pločica često je skriveni slatkiš, pa s roditeljima provjeri koliko ima šećera.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     }
   ]

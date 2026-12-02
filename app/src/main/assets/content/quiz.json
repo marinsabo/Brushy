@@ -169,7 +169,7 @@
           "questions": [
             {
               "id": "ch1_l2_q1",
-              "text": "Šećerna Vila se sakrila u jedno piće. U kojem ima najviše šećera?",
+              "text": "Šećerna Vila se sakrila u jedno piće. Koje piće ima najviše šećera?",
               "hint": "Koje piće ima mjehuriće i jako je slatko?",
               "answers": [
                 {
@@ -224,12 +224,12 @@
                 }
               ],
               "correct": "d",
-              "explanation": "U cijelom voću je šećer zatvoren u vlaknima. U soku je šećer slobodan i lakše napada zube. Zato je bolje pojesti voće nego popiti sok.",
+              "explanation": "U cijelom voću šećer je skriven u vlaknima. U soku je šećer slobodan i lakše napada zube. Zato je bolje pojesti voće nego popiti sok.",
               "source": "WHO 2015 – Sugars intake guideline; Moynihan & Kelly 2014"
             },
             {
               "id": "ch1_l2_q3",
-              "text": "Gdje se Šećerna Vila skriva za doručak?",
+              "text": "Šećerna Vila se skriva u doručku. Što ima najviše šećera?",
               "hint": "Koje pahuljice su šarene i slatke?",
               "answers": [
                 {
@@ -260,7 +260,7 @@
             {
               "id": "ch1_l2_q4",
               "text": "Neke slatke stvari izgledaju zdravo. Što od ovoga ipak hrani Šećernu Vilu?",
-              "hint": "Što pčele rade i jako je slatko?",
+              "hint": "Što rade pčele? Žuto je i jako slatko.",
               "answers": [
                 {
                   "id": "a",
@@ -345,18 +345,18 @@
                 },
                 {
                   "id": "d",
-                  "label": "Krafna",
+                  "label": "Krafnu",
                   "icon": "u1f369"
                 }
               ],
               "correct": "a",
-              "explanation": "Sir neutralizira kiseline i vraća kalcij tvojim zubima. Pravi superjunak!",
+              "explanation": "Sir smanjuje kiselinu i vraća kalcij u zube. Pravi superjunak!",
               "source": "ADA – Nutrition and Oral Health"
             },
             {
               "id": "ch1_l3_q2",
               "text": "Koje piće je najbolji prijatelj tvojih zuba?",
-              "hint": "Što piješ kad si žedan, a nema ni malo šećera?",
+              "hint": "Što piješ kad si žedan, a nema nimalo šećera?",
               "answers": [
                 {
                   "id": "a",
@@ -415,7 +415,7 @@
             },
             {
               "id": "ch1_l3_q4",
-              "text": "Pojeo si ručak, a nemaš četkicu. Što može pomoći zubima?",
+              "text": "Poslije ručka nemaš četkicu. Što može pomoći zubima?",
               "hint": "Što tjera slinu da teče, a nema šećera?",
               "answers": [
                 {
@@ -440,7 +440,7 @@
                 }
               ],
               "correct": "a",
-              "explanation": "Žvakaća guma bez šećera, npr. s ksilitolom, tjera slinu da pere zube. Ali četkicu ne može zamijeniti!",
+              "explanation": "Žvakaća guma bez šećera tjera slinu da pere zube. Takva je i guma sa ksilitolom. Ali četkicu ne može zamijeniti!",
               "source": "ADA – Chewing gum; ADA – Xylitol"
             },
             {
@@ -491,7 +491,7 @@
                 },
                 {
                   "id": "b",
-                  "label": "Stalni napad",
+                  "label": "Stalno su pod napadom",
                   "icon": "lightning"
                 },
                 {
@@ -541,12 +541,12 @@
             },
             {
               "id": "ch1_l4_q3",
-              "text": "Pojeo si slatkiš, a ne možeš odmah oprati zube. Što je dobro napraviti?",
+              "text": "Pojedeš slatkiš, a četkica nije blizu. Što ti Brushy savjetuje?",
               "hint": "Što ispire šećer sa zuba?",
               "answers": [
                 {
                   "id": "a",
-                  "label": "Još jedan bombon",
+                  "label": "Pojedi još bombon",
                   "icon": "u1f36c"
                 },
                 {
@@ -556,7 +556,7 @@
                 },
                 {
                   "id": "c",
-                  "label": "Ništa",
+                  "label": "Ne radi ništa",
                   "icon": "u274c"
                 },
                 {
@@ -602,7 +602,7 @@
             {
               "id": "ch1_l4_q5",
               "text": "Večer je i zubi su oprani. Što smiješ još popiti prije spavanja?",
-              "hint": "Što nema ni malo šećera?",
+              "hint": "Što nema nimalo šećera?",
               "answers": [
                 {
                   "id": "a",
@@ -737,7 +737,7 @@
             {
               "id": "ch2_l1_q4",
               "text": "Čijom četkicom pereš svoje zube?",
-              "hint": "Bi li posudio tuđu četkicu?",
+              "hint": "Smiješ li posuditi tuđu četkicu?",
               "answers": [
                 {
                   "id": "a",
@@ -791,7 +791,7 @@
                 }
               ],
               "correct": "b",
-              "explanation": "Samo ispljuni pastu i ne ispiri usta. Tako fluor duže štiti zube.",
+              "explanation": "Samo ispljuni pastu i ne ispiri usta. Tako fluor dulje štiti zube.",
               "source": "EAPD 2019 – Fluoride guidelines; ADA – Fluoride"
             }
           ]
@@ -917,7 +917,7 @@
                 }
               ],
               "correct": "c",
-              "explanation": "Operi zube prije nego što postaneš jako umoran, npr. odmah nakon večere.",
+              "explanation": "Operi zube ranije, prije nego što postaneš jako umoran. Na primjer, odmah nakon večere.",
               "source": "Brushy anketa 2026 (pogl. 6)"
             },
             {
@@ -1013,13 +1013,13 @@
                 }
               ],
               "correct": "b",
-              "explanation": "Četkaj vanjsku stranu, unutarnju stranu i plohu za žvakanje. Nijedan kutak ne smije ostati prljav!",
+              "explanation": "Četkaj zube izvana, iznutra i odozgo, gdje žvačeš. Nijedan kutak ne smije ostati prljav!",
               "source": "ADA – Brushing Your Teeth"
             },
             {
               "id": "ch2_l3_q3",
               "text": "Kako četkica treba ići po zubima?",
-              "hint": "Kako nježno maziš psa – jako ili lagano?",
+              "hint": "Kako maziš psa – jako ili lagano?",
               "answers": [
                 {
                   "id": "a",
@@ -1043,7 +1043,7 @@
                 }
               ],
               "correct": "b",
-              "explanation": "Lagani mali pokreti čiste zube i desni. Prejako ribanje može ozlijediti desni.",
+              "explanation": "Lagani mali krugovi čiste zube i desni. Jako ribanje može ozlijediti desni.",
               "source": "ADA – Brushing Your Teeth"
             },
             {
@@ -1114,7 +1114,7 @@
           "questions": [
             {
               "id": "ch2_l4_q1",
-              "text": "Koliko često treba nova četkica?",
+              "text": "Koliko često trebaš novu četkicu?",
               "hint": "Koliko dugo traje jedno godišnje doba?",
               "answers": [
                 {
@@ -1159,7 +1159,7 @@
                 },
                 {
                   "id": "c",
-                  "label": "Nova četkica",
+                  "label": "Uzeti novu",
                   "icon": "toothbrush"
                 },
                 {
@@ -1204,22 +1204,22 @@
             },
             {
               "id": "ch2_l4_q4",
-              "text": "Što čisti konac za zube?",
+              "text": "Gdje čisti konac za zube?",
               "hint": "Gdje četkica ne može ući?",
               "answers": [
                 {
                   "id": "a",
-                  "label": "Cipele",
+                  "label": "Na cipelama",
                   "icon": "u1f45f"
                 },
                 {
                   "id": "b",
-                  "label": "Nokte",
+                  "label": "Ispod noktiju",
                   "icon": "u1f485"
                 },
                 {
                   "id": "c",
-                  "label": "Uši",
+                  "label": "U ušima",
                   "icon": "u1f442"
                 },
                 {
@@ -1338,7 +1338,7 @@
             },
             {
               "id": "ch3_l1_q3",
-              "text": "Sjeo si u zubarski stolac. Što zubar treba od tebe?",
+              "text": "Sjedaš u zubarski stolac. Što ti zubar kaže?",
               "hint": "Kako zubar može vidjeti tvoje zube?",
               "answers": [
                 {
@@ -1494,8 +1494,8 @@
             },
             {
               "id": "ch3_l2_q3",
-              "text": "Ivan misli da zubaru treba ići svaki mjesec. Koliko je zapravo dovoljno za redoviti pregled?",
-              "hint": "Koliko puta u godini prođe po 6 mjeseci?",
+              "text": "Ivan misli da zubaru treba ići svaki mjesec. Koliko često je zapravo dovoljno?",
+              "hint": "Koliko puta u godini prođe 6 mjeseci?",
               "answers": [
                 {
                   "id": "a",
@@ -1816,7 +1816,7 @@
                 },
                 {
                   "id": "b",
-                  "label": "Pod jastuk",
+                  "label": "Staviti pod jastuk",
                   "icon": "u1f6cf"
                 },
                 {
@@ -1826,12 +1826,12 @@
                 },
                 {
                   "id": "d",
-                  "label": "Brzo zubaru",
+                  "label": "Odnijeti ga zubaru",
                   "icon": "u1f3c3"
                 }
               ],
               "correct": "d",
-              "explanation": "Brzo reci odrasloj osobi. Zub primi za bijeli dio, ne za korijen, stavi ga u mlijeko i odmah idite zubaru. Brzina je važna!",
+              "explanation": "Brzo reci odrasloj osobi. Zub primi za bijeli dio, ne za korijen. Stavi ga u mlijeko i odmah idite zubaru. Brzina je važna!",
               "source": "IADT 2020 – Dental trauma guidelines"
             },
             {
@@ -2121,7 +2121,7 @@
                 }
               ],
               "correct": "a",
-              "explanation": "Caklina je najtvrđi dio tijela. Ali kiselina ju ipak može oštetiti, zato je čuvaj četkicom!",
+              "explanation": "Caklina je najtvrđi dio tijela. Ali kiselina je ipak može oštetiti. Zato je čuvaj četkicom!",
               "source": "ADA – Dental erosion; WHO 2015"
             },
             {
@@ -2367,7 +2367,7 @@
                 }
               ],
               "correct": "a",
-              "explanation": "Sir je dobar za zube, a sendvič nema šećera. Slatkiše jedi rijetko i uz obrok.",
+              "explanation": "Sir je dobar za zube, a sendvič nije sladak. Slatkiše jedi rijetko i uz obrok.",
               "source": "WHO 2015 – Sugars intake guideline; Moynihan & Kelly 2014"
             }
           ]
@@ -2438,7 +2438,7 @@
             },
             {
               "id": "ch4_l4_q3",
-              "text": "Pao si i udario zub. Malo se okrhnuo. Što učiniti?",
+              "text": "Na igralištu udariš zub i malo ga okrhneš. Što učiniti?",
               "hint": "Tko popravlja zube?",
               "answers": [
                 {
@@ -2498,7 +2498,7 @@
             },
             {
               "id": "ch4_l4_q5",
-              "text": "Šećerna Vila je poražena! Što si naučio – kad je najbolje pojesti slatkiš?",
+              "text": "Šećerna Vila je poražena! Sad znaš: kada je najbolje pojesti slatkiš?",
               "hint": "Kada slina najjače pere zube?",
               "answers": [
                 {
