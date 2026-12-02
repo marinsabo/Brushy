@@ -1,12 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="streak_extended_title">BLISTAVO!</string>
-    <string name="streak_broken_title">NIZ JE PUKAO!</string>
+    <plurals name="streak_extended_days">
+        <item quantity="one">dan zaredom!</item>
+        <item quantity="other">dana zaredom!</item>
+    </plurals>
+    <string name="streak_extended_coins">Zubići</string>
+    <string name="streak_broken_title">Ups, niz je stao!</string>
     <string name="streak_days">DANA</string>
     <string name="streak_continue">NASTAVI</string>
+    <string name="streak_repair">Popravi %1$s</string>
     <!-- Followed by the tooth icon and ")". -->
-    <string name="streak_repair">POPRAVI NIZ! (%1$d</string>
+    <string name="streak_repair_cost">(%1$d</string>
     <!-- Followed by the tooth icon. -->
     <string name="streak_need_more">Treba ti još %1$d</string>
-    <string name="streak_start_over">Ne hvala, kreni ispočetka</string>
+    <string name="streak_start_over">Kreni ispočetka – danas je novi dan!</string>
+    <string name="streak_repaired">Niz je popravljen!</string>
+    <string name="cd_streak_repair">Popravi %1$s za %2$d Zubića</string>
+    <string name="cd_streak_earned">Zaradio si %d Zubića</string>
+    <plurals name="streak_previous_length">
+        <item quantity="one">Imao si %d dan!</item>
+        <item quantity="other">Imao si %d dana!</item>
+    </plurals>
+    <string-array name="streak_repair_weekdays">
+        <item>ponedjeljak</item>
+        <item>utorak</item>
+        <item>srijedu</item>
+        <item>četvrtak</item>
+        <item>petak</item>
+        <item>subotu</item>
+        <item>nedjelju</item>
+    </string-array>
+    <plurals name="cd_streak_length">
+        <item quantity="one">Niz: %d dan</item>
+        <item quantity="few">Niz: %d dana</item>
+        <item quantity="other">Niz: %d dana</item>
+    </plurals>
 </resources>

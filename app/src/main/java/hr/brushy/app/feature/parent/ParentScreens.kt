@@ -1,5 +1,11 @@
 package hr.brushy.app.feature.parent
 
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.minimumInteractiveComponentSize
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import android.app.TimePickerDialog
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
@@ -71,6 +77,7 @@ import hr.brushy.app.core.ui.theme.BrushyType
 import hr.brushy.app.domain.parent.CalendarDay
 import hr.brushy.app.domain.parent.DayRing
 import hr.brushy.app.domain.parent.PinRules
+import java.time.DayOfWeek
 import java.time.LocalTime
 
 // Parent area (PRODUCT_SPEC §11, DESIGN_SPEC §3.20–3.21). Everything goes through
@@ -246,7 +253,9 @@ fun ParentPanelContent(state: ParentPanelState, actions: ParentPanelActions) {
         Column(Modifier.padding(horizontal = 18.dp)) {
             SectionHeader(AssetKeys.ANALYTICS, R.string.parent_analytics, Modifier.padding(top = 14.dp))
             MonthRow(state, actions)
-            CalendarCard(state, actions.onDay)
+        }
+        CalendarCard(state, actions.onDay)
+        Column(Modifier.padding(horizontal = 18.dp)) {
             Text(stringResource(R.string.parent_repair_text), style = ParentText.copy(fontSize = 13.sp, lineHeight = 19.sp), modifier = Modifier.padding(top = 16.dp, end = 24.dp))
             BrushyButton(
                 stringResource(R.string.parent_repair_button),
@@ -315,19 +324,39 @@ private fun Chevron(@StringRes description: Int, enabled: Boolean, onClick: () -
     }
 }
 
-/** 9-column grid of day circles (the design's layout), rings green ≥2 / yellow 1 / red 0. */
+/** Monday-first month grid. Empty cells preserve the weekday alignment and loading height. */
 @Composable
-private fun CalendarCard(state: ParentPanelState, onDay: (CalendarDay) -> Unit) {
+internal fun CalendarCard(state: ParentPanelState, onDay: (CalendarDay) -> Unit) {
+    val columnCount = DayOfWeek.entries.size
+    val leadingDays = state.month.atDay(1).dayOfWeek.value - 1
+    val rows = (leadingDays + state.month.lengthOfMonth() + columnCount - 1) / columnCount
+    val days = state.days.associateBy { it.date.dayOfMonth }
+    val initials = stringResource(R.string.week_letters)
+    val weekdays = stringArrayResource(R.array.cd_weekdays)
     BrushyCard(
-        Modifier.fillMaxWidth().padding(top = 6.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 6.dp).padding(top = 6.dp),
         shape = BrushyShapes.Bubble,
         elevation = 8.dp,
         contentPadding = PaddingValues(horizontal = 6.dp, vertical = 13.dp),
     ) {
-        state.days.chunked(9).forEachIndexed { i, week ->
-            Row(Modifier.fillMaxWidth().padding(top = if (i == 0) 0.dp else 17.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-                week.forEach { day -> DayCircle(day, day.date == state.selected, onDay) }
-                repeat(9 - week.size) { Spacer(Modifier.size(32.dp)) }
+        Row(Modifier.fillMaxWidth()) {
+            initials.forEachIndexed { column, initial ->
+                Text(
+                    initial.toString(),
+                    Modifier.weight(1f).clearAndSetSemantics { contentDescription = weekdays[column] },
+                    style = BrushyType.Caption,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+        repeat(rows) { row ->
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                repeat(columnCount) { column ->
+                    val day = days[row * columnCount + column + 1 - leadingDays]
+                    Box(Modifier.weight(1f).height(49.dp), contentAlignment = Alignment.Center) {
+                        if (day != null) DayCircle(day, day.date == state.selected, onDay)
+                    }
+                }
             }
         }
     }
@@ -344,31 +373,42 @@ private fun DayCircle(day: CalendarDay, selected: Boolean, onDay: (CalendarDay) 
     val selectable = ParentPanelState.selectable(day)
     val repairedText = stringResource(R.string.cd_day_repaired)
     val selectedText = stringResource(R.string.cd_day_selected)
-    Box(Modifier.size(32.dp)) {
-        Box(
-            Modifier
-                .size(30.dp)
-                .align(Alignment.Center)
-                .clip(CircleShape)
-                .background(if (selected) BrushyColors.Red else DayFill, CircleShape)
-                .then(if (ring != null) Modifier.border(2.dp, ring, CircleShape) else Modifier)
-                .semantics {
-                    contentDescription = listOfNotNull(day.date.dayOfMonth.toString(), repairedText.takeIf { day.repaired }, selectedText.takeIf { selected }).joinToString(", ")
-                }
-                .clickable(enabled = selectable, role = Role.Button) { onDay(day) },
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                day.date.dayOfMonth.toString(),
-                style = BrushyType.Label.copy(fontSize = 13.sp),
-                color = if (selected) BrushyColors.White else BrushyColors.TextPrimary,
-            )
-        }
-        if (day.repaired) {
+    val date = day.date.format(DateTimeFormatter.ofPattern("d. MMMM", Locale.forLanguageTag("hr")))
+    val status = when {
+        day.repaired -> repairedText
+        day.completedSessions > 0 -> androidx.compose.ui.res.pluralStringResource(R.plurals.cd_parent_brushings, day.completedSessions, day.completedSessions)
+        day.ring == DayRing.RED -> stringResource(R.string.cd_day_missed)
+        else -> stringResource(R.string.cd_day_empty)
+    }
+    Box(
+        Modifier.fillMaxSize().minimumInteractiveComponentSize()
+            .semantics { contentDescription = listOfNotNull(date, status, selectedText.takeIf { selected }).joinToString(", ") }
+            .clickable(enabled = selectable, role = Role.Button) { onDay(day) },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(Modifier.size(42.dp)) {
             Box(
-                Modifier.size(14.dp).align(Alignment.TopEnd).offset(x = 2.dp, y = (-2).dp).background(BrushyColors.Green, CircleShape).border(1.dp, BrushyColors.White, CircleShape),
+                Modifier
+                    .size(40.dp)
+                    .align(Alignment.Center)
+                    .clip(CircleShape)
+                    .background(if (selected) BrushyColors.Red else DayFill, CircleShape)
+                    .then(if (ring != null) Modifier.border(2.dp, ring, CircleShape) else Modifier)
+                    .clearAndSetSemantics {},
                 contentAlignment = Alignment.Center,
-            ) { BrushyIcon(AssetKeys.CHECK, Modifier.size(8.dp), tint = BrushyColors.White) }
+            ) {
+                Text(
+                    day.date.dayOfMonth.toString(),
+                    style = BrushyType.Label.copy(fontSize = 13.sp, lineHeight = 15.sp),
+                    color = if (selected) BrushyColors.White else BrushyColors.TextPrimary,
+                )
+            }
+            if (day.repaired) {
+                Box(
+                    Modifier.size(14.dp).align(Alignment.TopEnd).offset(x = 2.dp, y = (-2).dp).background(BrushyColors.Green, CircleShape).border(1.dp, BrushyColors.White, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) { BrushyIcon(AssetKeys.CHECK, Modifier.size(8.dp), tint = BrushyColors.White) }
+            }
         }
     }
 }
@@ -388,7 +428,7 @@ private fun RepairMessageText(message: RepairMessage) {
 @Composable
 private fun ControlRow(@StringRes label: Int, control: @Composable () -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 31.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(label), style = ParentText, modifier = Modifier.width(185.dp))
+        Text(stringResource(label), style = ParentText, modifier = Modifier.weight(1f))
         control()
     }
 }
@@ -409,16 +449,17 @@ private fun LinkRow(@StringRes label: Int, onClick: () -> Unit, color: Color = P
 /** "2 min | 3 min" segmented toggle. */
 @Composable
 private fun DurationToggle(minutes: Int, onChange: (Int) -> Unit) {
-    Row(Modifier.size(124.dp, 26.dp).background(DayFill, BrushyShapes.Pill).padding(2.dp)) {
+    Row(Modifier.width(124.dp).heightIn(min = 48.dp).selectableGroup().background(DayFill, BrushyShapes.Pill).padding(2.dp)) {
         listOf(2 to R.string.parent_duration_2, 3 to R.string.parent_duration_3).forEach { (value, label) ->
             val on = value == minutes
             Box(
                 Modifier
                     .weight(1f)
-                    .fillMaxSize()
+                    .minimumInteractiveComponentSize()
+                    .heightIn(min = 44.dp)
                     .clip(BrushyShapes.Pill)
                     .background(if (on) BrushyColors.White else Color.Transparent)
-                    .clickable(role = Role.RadioButton) { onChange(value) },
+                    .selectable(selected = on, role = Role.RadioButton) { onChange(value) },
                 contentAlignment = Alignment.Center,
             ) { Text(stringResource(label), style = BrushyType.Label.copy(fontSize = 13.sp), color = if (on) BrushyColors.TextPrimary else Color(0xFF6E6E6E)) }
         }
@@ -430,7 +471,7 @@ private fun DurationToggle(minutes: Int, onChange: (Int) -> Unit) {
 private fun TimePill(time: LocalTime, onClick: () -> Unit) {
     Box(
         Modifier
-            .size(109.dp, 24.dp)
+            .width(109.dp).minimumInteractiveComponentSize().heightIn(min = 48.dp)
             .clip(BrushyShapes.Pill)
             .border(1.dp, Color(0xFFA5A5A5), BrushyShapes.Pill)
             .clickable(role = Role.Button, onClick = onClick),

@@ -54,7 +54,7 @@ fun ComponentsGallery() {
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     BrushyButton("Dalje", {}, variant = ButtonVariant.Cyan, size = ButtonSize.Small)
-                    BrushyPill({}, size = ButtonSize.Small) { Text("500", style = BrushyType.Label, color = BrushyColors.White); BrushyIcon(AssetKeys.ZUBICI, Modifier.size(18.dp)) }
+                    BrushyPill({}, size = ButtonSize.Small) { Text("500", style = BrushyType.Label, color = BrushyColors.OnYellow); BrushyIcon(AssetKeys.ZUBICI, Modifier.size(18.dp)) }
                     BrushyRoundButton({}, variant = ButtonVariant.Blue) { BrushyIcon(AssetKeys.CLOSE, Modifier.size(28.dp), tint = BrushyColors.White) }
                     BrushyRoundButton({}) { BrushyIcon(AssetKeys.PAUSE, Modifier.size(28.dp), tint = BrushyColors.White) }
                 }
@@ -62,7 +62,7 @@ fun ComponentsGallery() {
                     Bubbles(Modifier.matchParentSize(), animate = false)
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         WeekStrip(week, withLetters = false)
-                        Text("BLISTAVO!", style = BrushyType.Display, color = BrushyColors.White, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                        Text("BLISTAVO!", style = BrushyType.Display, color = BrushyColors.OnCyan, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
                     }
                 }
                 Box(Modifier.fillMaxWidth().height(220.dp)) {

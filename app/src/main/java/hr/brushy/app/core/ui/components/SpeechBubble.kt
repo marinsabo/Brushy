@@ -40,6 +40,7 @@ data class BubbleTail(val edge: TailEdge, val fraction: Float) {
         val TopEnd = BubbleTail(TailEdge.Top, 0.9f)
         val TopCenter = BubbleTail(TailEdge.Top, 0.5f)
         val BottomStart = BubbleTail(TailEdge.Bottom, 0.1f)
+        val BottomCenter = BubbleTail(TailEdge.Bottom, 0.5f)
         val BottomEnd = BubbleTail(TailEdge.Bottom, 0.9f)
     }
 }
@@ -115,7 +116,7 @@ fun SpeechBubbleCard(
             Spacer(Modifier.height(14.dp))
             // Dark label on cyan, as in Dashboard_instruction-*.webp.
             BrushyPill(onButton, Modifier.widthIn(min = 116.dp), variant = ButtonVariant.Cyan, size = ButtonSize.Small) {
-                Text(buttonText, style = BrushyType.Label.copy(fontSize = 15.sp), color = BrushyColors.TextPrimary, maxLines = 1)
+                Text(buttonText, style = BrushyType.Label.copy(fontSize = 15.sp), color = BrushyColors.OnCyan, maxLines = 1)
             }
         }
     }

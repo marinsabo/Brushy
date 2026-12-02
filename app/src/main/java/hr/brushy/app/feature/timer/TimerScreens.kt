@@ -1,5 +1,10 @@
 package hr.brushy.app.feature.timer
 
+import androidx.compose.foundation.border
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -108,6 +113,7 @@ fun TimerScreen(onFinished: (coinsEarned: Int, firstCompletedToday: Boolean) -> 
                     brushingActivity = container.brushingActivity,
                     durationMin = { container.settingsRepository.current().durationMin },
                     clock = container.clock,
+                    claimSideHint = container.settingsRepository::claimTimerSideHint,
                 )
             }
         },
@@ -146,7 +152,7 @@ fun TimerEndScreen(coinsEarned: Int, onContinue: () -> Unit) {
         }
     }
     LaunchedEffect(Unit) {
-        delay(END_AUTO_ADVANCE_MS)
+        delay(if (coinsEarned == 0) 5_000L else END_AUTO_ADVANCE_MS)
         proceed()
     }
     BackHandler { proceed() }
@@ -170,13 +176,14 @@ fun TimerRunningContent(ui: TimerUiState, onQuit: () -> Unit, onTogglePause: () 
                 },
                 sparkling = { q -> q.ordinal < ui.completedQuadrants },
                 highlight = ui.quadrant,
-                animate = animate,
+                animate = animate && !ui.paused,
                 modifier = modifier,
             )
         },
         remainingSec = ui.remainingSec,
         progress = ui.progress,
         paused = ui.paused,
+        showSideHint = ui.showSideHint,
         onQuit = onQuit,
         onTogglePause = onTogglePause,
         animate = animate,
@@ -186,7 +193,15 @@ fun TimerRunningContent(ui: TimerUiState, onQuit: () -> Unit, onTogglePause: () 
 /** Stateless "BRAVO!!!" end state: all quadrants sparkle, "+100" (or "+0" with Brushy's note). */
 @Composable
 fun TimerEndContent(coinsEarned: Int, onTap: () -> Unit, animate: Boolean = true) {
-    Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, indication = null, onClick = onTap)) {
+    Box(
+        Modifier.fillMaxSize().clickable(
+            remember { MutableInteractionSource() },
+            indication = null,
+            onClickLabel = stringResource(R.string.timer_end_continue),
+            role = Role.Button,
+            onClick = onTap,
+        ),
+    ) {
         TimerLayout(
             title = stringResource(R.string.timer_bravo),
             chipAmount = coinsEarned,
@@ -194,8 +209,6 @@ fun TimerEndContent(coinsEarned: Int, onTap: () -> Unit, animate: Boolean = true
             remainingSec = 0,
             progress = 1f,
             paused = false,
-            onQuit = onTap,
-            onTogglePause = onTap,
             animate = animate,
             note = if (coinsEarned == 0) stringResource(R.string.timer_already_earned) else null,
         )
@@ -227,10 +240,11 @@ private fun TimerLayout(
     remainingSec: Int,
     progress: Float,
     paused: Boolean,
-    onQuit: () -> Unit,
-    onTogglePause: () -> Unit,
+    onQuit: (() -> Unit)? = null,
+    onTogglePause: (() -> Unit)? = null,
     animate: Boolean,
     note: String? = null,
+    showSideHint: Boolean = false,
 ) {
     BoxWithConstraints(Modifier.fillMaxSize().background(BrushyColors.Cyan)) {
         // Lighter centre behind the teeth (radial gradient of the design).
@@ -248,7 +262,7 @@ private fun TimerLayout(
                 drawCircle(glow, radius, centre)
             }
         }
-        Bubbles(Modifier.fillMaxSize(), count = 16, animate = animate)
+        Bubbles(Modifier.fillMaxSize(), count = 16, animate = animate && !paused)
 
         // White band behind the buttons, its top edge through the ring's centre.
         Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().height(TimerDimens.Band).background(BrushyColors.White))
@@ -262,10 +276,21 @@ private fun TimerLayout(
                 borderColor = Color.White.copy(alpha = 0.8f),
             ) {
                 BrushyIcon(AssetKeys.ZUBICI, Modifier.size(40.dp))
-                Text("+$chipAmount", style = BrushyType.Label.copy(fontSize = 30.sp, lineHeight = 34.sp), color = BrushyColors.Yellow)
+                Text("+$chipAmount", style = BrushyType.Label.copy(fontSize = 30.sp, lineHeight = 34.sp), color = BrushyColors.RewardText)
             }
             Spacer(Modifier.height(TimerDimens.ChipToTitle))
-            LargeTextAsIs { Text(title, style = BrushyType.Display.copy(fontSize = 38.sp, lineHeight = 44.sp), color = BrushyColors.BrushyBlue, textAlign = TextAlign.Center, maxLines = 1) }
+            LargeTextAsIs { Text(title, style = BrushyType.Display.copy(fontSize = 38.sp, lineHeight = 44.sp), color = BrushyColors.OnCyan, textAlign = TextAlign.Center, maxLines = 1) }
+            if (showSideHint) {
+                Text(
+                    stringResource(R.string.timer_right_side_hint),
+                    Modifier.align(Alignment.End).padding(top = 4.dp, end = 20.dp)
+                        .background(BrushyColors.White, RoundedCornerShape(20.dp))
+                        .padding(horizontal = 12.dp, vertical = 4.dp),
+                    style = BrushyType.Caption,
+                    color = BrushyColors.TextPrimary,
+                    textAlign = TextAlign.Center,
+                )
+            }
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Box(
                     Modifier
@@ -274,7 +299,10 @@ private fun TimerLayout(
                         .shadow(14.dp, CircleShape, ambientColor = Color(0xFF0A8FB0), spotColor = Color(0xFF0A8FB0))
                         .background(BrushyColors.White, CircleShape),
                     contentAlignment = Alignment.Center,
-                ) { teeth(Modifier.width(TimerDimens.TeethWidth)) }
+                ) {
+                    teeth(Modifier.width(TimerDimens.TeethWidth))
+                    if (paused) Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.3f), CircleShape))
+                }
                 if (note != null) {
                     Text(
                         note,
@@ -291,20 +319,35 @@ private fun TimerLayout(
         CountdownRing(
             remainingSec, progress,
             Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = TimerDimens.Band - TimerDimens.Ring / 2),
+            paused = paused,
         )
-        Row(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding()
-                .padding(start = TimerDimens.ButtonSide, end = TimerDimens.ButtonSide, bottom = TimerDimens.ButtonBottom),
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            BrushyRoundButton(onQuit, variant = ButtonVariant.Blue) {
-                BrushyIcon(AssetKeys.CLOSE, Modifier.size(26.dp), stringResource(R.string.cd_timer_quit), tint = Color.White)
-            }
-            BrushyRoundButton(onTogglePause, variant = ButtonVariant.Yellow) {
-                BrushyIcon(
-                    if (paused) AssetKeys.PLAY else AssetKeys.PAUSE, Modifier.size(24.dp),
-                    stringResource(if (paused) R.string.cd_timer_play else R.string.cd_timer_pause), tint = Color.White,
-                )
+        if (paused) {
+            Text(
+                stringResource(R.string.timer_paused),
+                Modifier.align(Alignment.Center).background(BrushyColors.White, RoundedCornerShape(20.dp))
+                    .padding(horizontal = 16.dp, vertical = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                style = BrushyType.Title,
+            )
+        }
+        if (onQuit != null && onTogglePause != null) {
+            Row(
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding()
+                    .padding(start = TimerDimens.ButtonSide, end = TimerDimens.ButtonSide, bottom = TimerDimens.ButtonBottom),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                BrushyRoundButton(onQuit, variant = ButtonVariant.Blue) {
+                    BrushyIcon(AssetKeys.CLOSE, Modifier.size(26.dp), stringResource(R.string.cd_timer_quit), tint = Color.White)
+                }
+                val playScale = if (paused && animate) {
+                    rememberInfiniteTransition(label = "resume")
+                        .animateFloat(1f, 1.08f, infiniteRepeatable(tween(1000), RepeatMode.Reverse), label = "scale").value
+                } else 1f
+                BrushyRoundButton(onTogglePause, Modifier.scale(playScale), variant = ButtonVariant.Yellow) {
+                    BrushyIcon(
+                        if (paused) AssetKeys.PLAY else AssetKeys.PAUSE, Modifier.size(24.dp),
+                        stringResource(if (paused) R.string.cd_timer_play else R.string.cd_timer_pause), tint = Color.White,
+                    )
+                }
             }
         }
     }
@@ -312,7 +355,7 @@ private fun TimerLayout(
 
 /** White disc with "1:30" inside a yellow-track / blue-progress ring and a soft golden glow. */
 @Composable
-private fun CountdownRing(remainingSec: Int, progress: Float, modifier: Modifier = Modifier) {
+private fun CountdownRing(remainingSec: Int, progress: Float, modifier: Modifier = Modifier, paused: Boolean = false) {
     Box(modifier.size(TimerDimens.Ring), contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(TimerDimens.Ring + 36.dp)) {
             val stroke = TimerDimens.RingStroke.toPx()
@@ -336,6 +379,7 @@ private fun CountdownRing(remainingSec: Int, progress: Float, modifier: Modifier
             style = BrushyType.Numeric.copy(fontSize = 48.sp, lineHeight = 52.sp),
             color = BrushyColors.TextPrimary,
         )
+        if (paused) Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.3f), CircleShape))
     }
 }
 
@@ -361,24 +405,23 @@ private fun Teeth(
         val w = maxWidth
         val h = maxHeight
         Image(painterResource(catalog.teeth("clean")), stringResource(R.string.cd_timer_teeth), Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
-        if (highlight != null) {
-            val r = highlight.rect()
-            Box(
-                Modifier
-                    .offset(w * r.left, h * r.top)
-                    .size(w * (r.right - r.left), h * (r.bottom - r.top))
-                    .background(Color.White.copy(alpha = 0.28f), RoundedCornerShape(3.dp)),
-            ) {
-                Canvas(Modifier.fillMaxSize()) {
-                    drawRect(Color.White.copy(alpha = 0.85f), style = Stroke(1.5.dp.toPx()))
-                }
-            }
-        }
         Quadrant.entries.forEach { q ->
             val a = dirt(q).coerceIn(0f, 1f)
             if (a > 0f) {
                 Image(painterResource(catalog.teeth("dirt_q${q.ordinal + 1}")), null, Modifier.fillMaxSize().alpha(a), contentScale = ContentScale.Fit)
             }
+        }
+        if (highlight != null) {
+            val pulse = if (animate) {
+                rememberInfiniteTransition(label = "quadrant")
+                    .animateFloat(0.7f, 1f, infiniteRepeatable(tween(1000), RepeatMode.Reverse), label = "alpha").value
+            } else 1f
+            val rect = highlight.rect()
+            Box(
+                Modifier.offset(w * rect.left, h * rect.top)
+                    .size(w * (rect.right - rect.left), h * (rect.bottom - rect.top))
+                    .border(3.dp, BrushyColors.BrushyBlue.copy(alpha = pulse), RoundedCornerShape(8.dp)),
+            )
         }
         Quadrant.entries.filter(sparkling).forEach { q ->
             q.sparkles().forEachIndexed { i, s ->

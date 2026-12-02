@@ -59,7 +59,9 @@ import hr.brushy.app.feature.streak.StreakBrokenScreen
 import hr.brushy.app.feature.streak.StreakExtendedScreen
 import hr.brushy.app.feature.timer.TimerEndScreen
 import hr.brushy.app.feature.timer.TimerScreen
+import hr.brushy.app.feature.tutorial.TutorialAnchor
 import hr.brushy.app.feature.tutorial.TutorialAnchors
+import hr.brushy.app.feature.tutorial.tutorialAnchor
 import hr.brushy.app.feature.tutorial.TutorialOverlay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -144,7 +146,7 @@ fun BrushyNavHost(
             }
             composable<Route.PinConfirm> { entry ->
                 SecureWindow()
-                PinConfirmScreen(onboardingViewModel(navController, entry), onConfirmed = { navController.navigate(Route.AddChild) }, onBack = navController::popBackStack)
+                PinConfirmScreen(onboardingViewModel(navController, entry), onConfirmed = { navController.navigate(Route.AddChild) { popUpTo<Route.PinConfirm> { inclusive = true } } }, onBack = navController::popBackStack)
             }
             composable<Route.AddChild> { entry ->
                 AddChildScreen(
@@ -165,7 +167,11 @@ fun BrushyNavHost(
 
         composable<Route.Dashboard> {
             val anchors = remember { TutorialAnchors() }
-            ChildArea(selected = null, navController) {
+            ChildArea(
+                selected = null,
+                navController,
+                timerButtonModifier = Modifier.tutorialAnchor(anchors, TutorialAnchor.TIMER_BUTTON),
+            ) {
                 DashboardScreen(onOpenShop = { navController.navigateTab(Route.Shop) }, anchors = anchors)
             }
             if (settings?.tutorialDone == false) {
@@ -275,7 +281,12 @@ fun BrushyNavHost(
 
 /** Child-area screens with the bottom nav overlaid at the bottom (Dashboard, Lab, Quiz map, Shop). */
 @Composable
-private fun ChildArea(selected: BottomTab?, navController: NavHostController, content: @Composable () -> Unit) {
+private fun ChildArea(
+    selected: BottomTab?,
+    navController: NavHostController,
+    timerButtonModifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
     Box(Modifier.fillMaxSize()) {
         content()
         BottomNavBar(
@@ -290,6 +301,7 @@ private fun ChildArea(selected: BottomTab?, navController: NavHostController, co
                 }
             },
             modifier = Modifier.align(Alignment.BottomCenter),
+            timerButtonModifier = timerButtonModifier,
         )
     }
 }

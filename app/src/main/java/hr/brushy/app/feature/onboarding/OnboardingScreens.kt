@@ -1,5 +1,8 @@
 package hr.brushy.app.feature.onboarding
 
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.withLink
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.BackHandler
@@ -75,7 +78,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -126,11 +128,11 @@ fun WelcomeScreen(onParent: () -> Unit, onChild: () -> Unit) {
             contentScale = ContentScale.Fit,
         )
         Spacer(Modifier.height(30.dp))
-        Text(stringResource(R.string.welcome_who), style = BrushyType.Headline.copy(fontSize = 31.sp, fontWeight = FontWeight.Black), textAlign = TextAlign.Center, maxLines = 1)
+        Text(stringResource(R.string.welcome_who), style = BrushyType.Headline.copy(fontSize = 31.sp, fontWeight = FontWeight.Black), textAlign = TextAlign.Center)
         Spacer(Modifier.height(88.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(17.dp)) {
             RoleCard(catalog.mascotParent(), stringResource(R.string.welcome_parent), onParent, Modifier.weight(1f))
-            RoleCard(catalog.mascotLevel(1), stringResource(R.string.welcome_child), onChild, Modifier.weight(1f))
+            RoleCard(catalog.mascotLevel(2), stringResource(R.string.welcome_child), onChild, Modifier.weight(1f))
         }
         Spacer(Modifier.height(32.dp))
         Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
@@ -172,7 +174,7 @@ fun AskParentScreen(onParentHere: () -> Unit, onBack: () -> Unit) {
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(36.dp))
-        Image(painterResource(catalog.mascotLevel(1)), null, Modifier.fillMaxWidth(0.75f).aspectRatio(1.14f), contentScale = ContentScale.Fit)
+        Image(painterResource(catalog.mascotLevel(2)), null, Modifier.fillMaxWidth(0.75f).aspectRatio(1.14f), contentScale = ContentScale.Fit)
         Spacer(Modifier.weight(1f))
         BrushyButton(
             stringResource(R.string.ask_parent_button),
@@ -301,7 +303,7 @@ fun AddChildContent(
     Column(Modifier.fillMaxSize().background(BrushyColors.SkyGradient).imePadding()) {
         OnboardingPage(onBack, Modifier.weight(1f)) {
             Spacer(Modifier.height(14.dp))
-            Text(stringResource(R.string.add_child_title), style = BrushyType.Headline.copy(fontWeight = FontWeight.Black), textAlign = TextAlign.Center, maxLines = 1)
+            Text(stringResource(R.string.add_child_title), style = BrushyType.Headline.copy(fontWeight = FontWeight.Black), textAlign = TextAlign.Center)
             Spacer(Modifier.height(6.dp))
             Text(
                 stringResource(R.string.add_child_caption),
@@ -384,9 +386,9 @@ private fun PillField(iconKey: String, active: Boolean, onClick: () -> Unit, mod
 
 @Composable
 private fun TermsRow(checked: Boolean, onChecked: (Boolean) -> Unit, onOpenPolicy: () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(top = 2.dp).toggleable(checked, role = Role.Checkbox, onValueChange = onChecked), verticalAlignment = Alignment.CenterVertically) {
         Box(
-            Modifier.size(48.dp).clip(RoundedCornerShape(8.dp)).toggleable(checked, role = Role.Checkbox, onValueChange = onChecked),
+            Modifier.size(48.dp),
             contentAlignment = Alignment.Center,
         ) {
             Box(
@@ -398,13 +400,19 @@ private fun TermsRow(checked: Boolean, onChecked: (Boolean) -> Unit, onOpenPolic
         }
         val text = buildAnnotatedString {
             append(stringResource(R.string.add_child_terms_prefix))
-            withStyle(SpanStyle(color = BrushyColors.BrushyBlue, textDecoration = TextDecoration.Underline)) {
+            withLink(
+                LinkAnnotation.Clickable(
+                    tag = "privacy",
+                    styles = TextLinkStyles(style = SpanStyle(color = BrushyColors.BrushyBlue, textDecoration = TextDecoration.Underline)),
+                    linkInteractionListener = { onOpenPolicy() },
+                ),
+            ) {
                 append(stringResource(R.string.add_child_terms_link))
             }
         }
         Text(
             text,
-            Modifier.weight(1f).clickable(role = Role.Button, onClick = onOpenPolicy).padding(vertical = 4.dp),
+            Modifier.weight(1f).padding(vertical = 4.dp),
             style = BrushyType.Caption,
         )
     }

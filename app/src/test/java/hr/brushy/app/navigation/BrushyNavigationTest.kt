@@ -4,8 +4,8 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -22,6 +22,9 @@ import hr.brushy.app.LocalAppContainer
 import hr.brushy.app.R
 import hr.brushy.app.core.ui.theme.BrushyTheme
 import hr.brushy.app.data.db.BrushyDatabase
+import hr.brushy.app.data.repo.StreakInfo
+import hr.brushy.app.domain.streak.DayMark
+import hr.brushy.app.feature.streak.StreakBrokenViewModel
 import hr.brushy.app.domain.timer.TimerResult
 import hr.brushy.app.reminders.NoOpReminderScheduler
 import hr.brushy.app.testing.FakeClock
@@ -61,7 +64,6 @@ class BrushyNavigationTest {
             NoOpReminderScheduler,
         )
         runBlocking {
-            container.settingsRepository.setOnboardingDone()
             container.settingsRepository.setTutorialDone()
         }
     }
@@ -72,13 +74,14 @@ class BrushyNavigationTest {
         container.database.close()
     }
 
-    private fun launch() {
+    private fun launch(onboardingDone: Boolean = true) {
+        if (onboardingDone) runBlocking { container.settingsRepository.setOnboardingDone() }
         val openTimer = requests.receiveAsFlow()
         compose.setContent {
             nav = rememberNavController()
             BrushyTheme {
                 CompositionLocalProvider(LocalAppContainer provides container) {
-                    BrushyNavHost(container, true, openTimer, nav)
+                    BrushyNavHost(container, onboardingDone, openTimer, nav)
                 }
             }
         }
@@ -97,11 +100,39 @@ class BrushyNavigationTest {
         }
     }
 
+    @Test fun backFromAddChildAllowsSettingAndConfirmingPinAgain() {
+        launch(onboardingDone = false)
+        compose.runOnIdle { nav.navigate(Route.PinSetup) }
+        fun enterPin() { "1234".forEach { compose.onNodeWithText(it.toString()).performClick() } }
+
+        repeat(2) { attempt ->
+            awaitRoute<Route.PinSetup>()
+            enterPin()
+            awaitRoute<Route.PinConfirm>()
+            enterPin()
+            awaitRoute<Route.AddChild>()
+            if (attempt == 0) compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        }
+    }
+
+    @Test fun brokenStreakWaitsForItsFirstData() {
+        val delayedStreak = Channel<StreakInfo>(Channel.CONFLATED)
+        val vm = compose.runOnIdle { StreakBrokenViewModel(container.streakRepair, delayedStreak.receiveAsFlow()) }
+        assertTrue(vm.ui.value.streakBreak == null && vm.ui.value.week == null)
+
+        val week = List(7) { if (it == 1) DayMark.DONE else DayMark.EMPTY }
+        runBlocking { delayedStreak.send(StreakInfo(1, week)) }
+        compose.waitUntil(5_000) { vm.ui.value.week == week }
+        delayedStreak.close()
+    }
+
     @Test fun startShowsUndismissedBreak() {
         brush()
         clock.setLocal(LocalDateTime.parse("2026-12-03T08:00"))
         launch()
         awaitRoute<Route.StreakBroken>()
+        val previous = compose.activity.resources.getQuantityString(R.plurals.streak_previous_length, 1, 1)
+        compose.waitUntil(5_000) { compose.onNodeWithText(previous).isDisplayed() }
     }
 
     @Test fun resumeFromLabChecksForNewBreak() {
@@ -151,10 +182,6 @@ class BrushyNavigationTest {
         launch()
         compose.runOnIdle { nav.navigate(Route.ParentPanel) }
         awaitRoute<Route.ParentPanel>()
-        // Loading the calendar expands the panel above the delete row and can undo the scroll.
-        compose.waitUntil(5_000) {
-            compose.onAllNodesWithContentDescription("1").fetchSemanticsNodes().isNotEmpty()
-        }
         compose.onNodeWithText(compose.activity.getString(R.string.parent_delete)).performScrollTo().performClick()
         compose.onNodeWithText(compose.activity.getString(R.string.parent_delete_continue)).performClick()
         "1234".forEach { compose.onNodeWithText(it.toString()).performClick() }

@@ -1,5 +1,10 @@
 package hr.brushy.app.ui
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -40,6 +45,27 @@ class TimerScreenshotTest {
             remainingSec = 45, progress = 0.625f, pendingZubici = 50, paused = true,
         )
         compose.setContent { BrushyTheme { TimerRunningContent(ui, onQuit = {}, onTogglePause = {}, animate = false) } }
+        compose.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h806dp-xhdpi")
+    fun timerRightSideHintFontScale135() = rightSideHint(1.35f)
+
+    @Test
+    @Config(qualifiers = "w360dp-h806dp-xhdpi")
+    fun timerRightSideHintFontScale200() = rightSideHint(2f)
+
+    private fun rightSideHint(fontScale: Float) {
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
+                BrushyTheme {
+                    TimerRunningContent(TimerUiState(showSideHint = true), onQuit = {}, onTogglePause = {}, animate = false)
+                }
+            }
+        }
+        compose.onNodeWithText("Tvoja desna strana →").assertIsDisplayed()
         compose.onRoot().captureRoboImage()
     }
 

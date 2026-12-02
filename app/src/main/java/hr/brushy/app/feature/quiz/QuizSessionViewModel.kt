@@ -90,7 +90,7 @@ class QuizSessionViewModel(
 
     fun resume() = _state.update { it.copy(paused = false) }
 
-    /** X / "Izađi": stops everything; the caller navigates away. Nothing is recorded. */
+    /** "Izađi": stops everything; the caller navigates away. Nothing is recorded. */
     fun quit() {
         advanceJob?.cancel()
     }

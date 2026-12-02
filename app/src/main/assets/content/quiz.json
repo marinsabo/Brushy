@@ -12,9 +12,69 @@
           "young": true,
           "questions": [
             {
+              "id": "ch1_l1_q4",
+              "text": "Brushy je gladan. Koja užina NE hrani Šećernu Vilu?",
+              "hint": "Koja je hrana hrskava i nema dodanog šećera?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Krafna",
+                  "icon": "u1f369"
+                },
+                {
+                  "id": "b",
+                  "label": "Lizalica",
+                  "icon": "u1f36d"
+                },
+                {
+                  "id": "c",
+                  "label": "Mrkva",
+                  "icon": "u1f955"
+                },
+                {
+                  "id": "d",
+                  "label": "Kolač",
+                  "icon": "u1f370"
+                }
+              ],
+              "correct": "c",
+              "explanation": "Mrkva nema dodanog šećera. Dok je grickaš, slina pere tvoje zube.",
+              "source": "ADA – Nutrition and Oral Health"
+            },
+            {
+              "id": "ch1_l1_q5",
+              "text": "Što se najviše lijepi za zube?",
+              "hint": "Što je mekano, slatko i rasteže se?",
+              "answers": [
+                {
+                  "id": "a",
+                  "label": "Voda",
+                  "icon": "u1f4a7"
+                },
+                {
+                  "id": "b",
+                  "label": "Krastavac",
+                  "icon": "u1f952"
+                },
+                {
+                  "id": "c",
+                  "label": "Karamela",
+                  "icon": "u1f36c"
+                },
+                {
+                  "id": "d",
+                  "label": "Mlijeko",
+                  "icon": "u1f95b"
+                }
+              ],
+              "correct": "c",
+              "explanation": "Karamele i gumeni bomboni lijepe se za zube i dugo hrane bakterije. Poslije njih popij vodu i operi zube.",
+              "source": "ADA – Nutrition and Oral Health"
+            },
+            {
               "id": "ch1_l1_q1",
-              "text": "O ne! Šećerna Vila je prosula ljepljivi sirup po putu! Što Brushy treba iskoristiti da mu se noge ne zalijepe?",
-              "hint": "Čime možemo maknuti ljepljive stvari sa zuba?",
+              "text": "Što Brushy koristi za pranje zuba?",
+              "hint": "Ima dršku i sitne dlačice.",
               "answers": [
                 {
                   "id": "a",
@@ -38,7 +98,7 @@
                 }
               ],
               "correct": "a",
-              "explanation": "Za pranje zubi trebamo četkicu, a ne jabuku!",
+              "explanation": "Za pranje zuba trebamo četkicu, a ne {chosen}!",
               "source": "ADA – Brushing Your Teeth"
             },
             {
@@ -100,66 +160,6 @@
               "correct": "a",
               "explanation": "Kiselina polako radi rupice u zubima. Takva rupica zove se karijes.",
               "source": "WHO – Oral health fact sheet"
-            },
-            {
-              "id": "ch1_l1_q4",
-              "text": "Brushy je gladan. Koja užina NE hrani Šećernu Vilu?",
-              "hint": "Koja je hrana hrskava i nema dodanog šećera?",
-              "answers": [
-                {
-                  "id": "a",
-                  "label": "Krafna",
-                  "icon": "u1f369"
-                },
-                {
-                  "id": "b",
-                  "label": "Lizalica",
-                  "icon": "u1f36d"
-                },
-                {
-                  "id": "c",
-                  "label": "Mrkva",
-                  "icon": "u1f955"
-                },
-                {
-                  "id": "d",
-                  "label": "Kolač",
-                  "icon": "u1f370"
-                }
-              ],
-              "correct": "c",
-              "explanation": "Mrkva nema dodanog šećera. Dok je grickaš, slina pere tvoje zube.",
-              "source": "ADA – Nutrition and Oral Health"
-            },
-            {
-              "id": "ch1_l1_q5",
-              "text": "Što se najviše lijepi za zube?",
-              "hint": "Što je mekano, slatko i rasteže se?",
-              "answers": [
-                {
-                  "id": "a",
-                  "label": "Voda",
-                  "icon": "u1f4a7"
-                },
-                {
-                  "id": "b",
-                  "label": "Krastavac",
-                  "icon": "u1f952"
-                },
-                {
-                  "id": "c",
-                  "label": "Karamela",
-                  "icon": "u1f36c"
-                },
-                {
-                  "id": "d",
-                  "label": "Mlijeko",
-                  "icon": "u1f95b"
-                }
-              ],
-              "correct": "c",
-              "explanation": "Karamele i gumeni bomboni lijepe se za zube i dugo hrane bakterije. Poslije njih popij vodu i operi zube.",
-              "source": "ADA – Nutrition and Oral Health"
             }
           ]
         },

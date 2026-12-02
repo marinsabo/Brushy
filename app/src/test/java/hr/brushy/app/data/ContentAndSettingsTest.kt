@@ -12,6 +12,8 @@ import hr.brushy.app.data.repo.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -120,6 +122,19 @@ class ContentAndSettingsTest {
         assertFalse(settings.setInitialPin("3333"))
         assertTrue(settings.verify("2222"))
         assertFalse(settings.verify("3333"))
+    }
+
+    @Test fun timerSideHintIsClaimedOnceAndResetsWithProfileData() = runBlocking {
+        val store = PreferenceDataStoreFactory.create(scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)) {
+            tmp.newFile("timer.preferences_pb")
+        }
+        val settings = SettingsRepository(store)
+        val claims = List(2) { async { settings.claimTimerSideHint() } }.awaitAll()
+        assertEquals(1, claims.count { it })
+        assertFalse(SettingsRepository(store).claimTimerSideHint())
+
+        settings.clear()
+        assertTrue(settings.claimTimerSideHint())
     }
 
     @Test fun settingsDefaultsAndReminderTimes() = runBlocking {

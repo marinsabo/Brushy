@@ -117,6 +117,16 @@ class SettingsRepository(
     suspend fun setOnboardingDone() = store.edit { it[SettingsKeys.ONBOARDING_DONE] = true }
     suspend fun setTutorialDone() = store.edit { it[SettingsKeys.TUTORIAL_DONE] = true }
 
+    /** Returns true once per profile, including when two timer starts race. */
+    suspend fun claimTimerSideHint(): Boolean {
+        var shouldShow = false
+        store.edit {
+            shouldShow = it[SettingsKeys.TIMER_SIDE_HINT_SHOWN] != true
+            it[SettingsKeys.TIMER_SIDE_HINT_SHOWN] = true
+        }
+        return shouldShow
+    }
+
     suspend fun clear() = store.edit { it.clear() }
 
     override suspend fun celebratedLevel() = current().celebratedLevel

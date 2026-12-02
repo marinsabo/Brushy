@@ -41,6 +41,7 @@ data class TimerUiState(
     val pendingZubici: Int = 0,
     val paused: Boolean = false,
     val confirmQuit: Boolean = false,
+    val showSideHint: Boolean = false,
 )
 
 /** One-shot navigation outcomes of a session. */
@@ -60,6 +61,7 @@ class TimerViewModel(
     private val brushingActivity: BrushingActivity,
     private val durationMin: suspend () -> Int,
     private val clock: Clock,
+    private val claimSideHint: suspend () -> Boolean,
 ) : ViewModel() {
     private val engine = engineFactory(viewModelScope)
 
@@ -88,6 +90,7 @@ class TimerViewModel(
                 engine.restore(minutes, elapsedMs.milliseconds, Instant.ofEpochMilli(startedAt), zone)
             } else {
                 val m = durationMin()
+                saved[KEY_SIDE_HINT] = claimSideHint()
                 saved[KEY_MINUTES] = m
                 saved[KEY_STARTED_AT] = clock.now().toEpochMilli()
                 saved[KEY_ZONE] = clock.zone().id
@@ -145,6 +148,7 @@ class TimerViewModel(
                     progress = state.progress,
                     pendingZubici = state.pendingZubici,
                     paused = state is TimerState.Paused,
+                    showSideHint = saved.get<Boolean>(KEY_SIDE_HINT) == true && state.quadrant == Quadrant.UPPER_RIGHT,
                 )
             }
             is TimerState.Completed -> finish(state.result) { TimerOutcome.Finished(it.reward, it.firstCompletedToday) }
@@ -168,9 +172,11 @@ class TimerViewModel(
         saved.remove<Long>(KEY_ELAPSED_MS)
         saved.remove<Long>(KEY_STARTED_AT)
         saved.remove<String>(KEY_ZONE)
+        saved.remove<Boolean>(KEY_SIDE_HINT)
     }
 
     private companion object {
+        const val KEY_SIDE_HINT = "timer_side_hint"
         const val KEY_ZONE = "timer_zone"
         const val KEY_MINUTES = "timer_minutes"
         const val KEY_ELAPSED_MS = "timer_elapsed_ms"

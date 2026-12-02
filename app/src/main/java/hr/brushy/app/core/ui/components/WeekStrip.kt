@@ -1,6 +1,10 @@
 package hr.brushy.app.core.ui.components
 
+import java.time.DayOfWeek
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,17 +45,17 @@ import hr.brushy.app.domain.streak.DayMark
  * over a blue line); otherwise the compact pill used on the streak screens.
  */
 @Composable
-fun WeekStrip(days: List<DayMark>, modifier: Modifier = Modifier, withLetters: Boolean = true, circle: Dp = 38.dp) {
+fun WeekStrip(days: List<DayMark>, modifier: Modifier = Modifier, withLetters: Boolean = true, circle: Dp = 38.dp, today: DayOfWeek? = null) {
     if (withLetters) {
         val letters = stringResource(R.string.week_letters)
         Column(modifier.fillMaxWidth()) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                letters.forEach { Text(it.toString(), Modifier.width(circle), style = BrushyType.Caption, textAlign = TextAlign.Center) }
+                letters.forEach { Text(it.toString(), Modifier.width(circle).clearAndSetSemantics {}, style = BrushyType.Caption, textAlign = TextAlign.Center) }
             }
             Spacer(Modifier.height(8.dp))
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Box(Modifier.fillMaxWidth().padding(horizontal = 6.dp).height(5.dp).background(BrushyColors.BrushyBlue.copy(alpha = 0.75f), CircleShape))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { days.forEach { DayCircle(it, circle) } }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { WeekDayCircles(days, circle, today) }
             }
         }
     } else {
@@ -61,14 +65,22 @@ fun WeekStrip(days: List<DayMark>, modifier: Modifier = Modifier, withLetters: B
                 .background(BrushyColors.White.copy(alpha = 0.35f), RoundedCornerShape(50))
                 .padding(horizontal = 10.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
-        ) { days.forEach { DayCircle(it, circle) } }
+        ) { WeekDayCircles(days, circle, today) }
+    }
+}
+
+@Composable
+internal fun WeekDayCircles(days: List<DayMark>, circle: Dp, today: DayOfWeek?) {
+    val weekdays = stringArrayResource(R.array.cd_weekdays)
+    days.forEachIndexed { index, mark ->
+        DayCircle(mark, circle, weekday = weekdays[index], isToday = today?.value == index + 1)
     }
 }
 
 /** One day: green ✓ / grey — / empty grey / yellow chest. */
 @Composable
-fun DayCircle(mark: DayMark, size: Dp = 38.dp, modifier: Modifier = Modifier) {
-    val description = stringResource(
+fun DayCircle(mark: DayMark, size: Dp = 38.dp, modifier: Modifier = Modifier, weekday: String? = null, isToday: Boolean = false) {
+    val status = stringResource(
         when (mark) {
             DayMark.DONE -> R.string.cd_day_done
             DayMark.MISSED -> R.string.cd_day_missed
@@ -76,6 +88,8 @@ fun DayCircle(mark: DayMark, size: Dp = 38.dp, modifier: Modifier = Modifier) {
             DayMark.CHEST -> R.string.cd_day_chest
         },
     )
+    val today = if (isToday) stringResource(R.string.cd_week_today) else null
+    val description = listOfNotNull(weekday, today, status).joinToString(", ")
     val (face, edge) = when (mark) {
         DayMark.DONE -> BrushyColors.Green to BrushyColors.GreenShadow
         DayMark.CHEST -> BrushyColors.Yellow to BrushyColors.YellowShadow
@@ -83,7 +97,9 @@ fun DayCircle(mark: DayMark, size: Dp = 38.dp, modifier: Modifier = Modifier) {
     }
     Box(
         modifier.size(size).semantics { contentDescription = description }
-            .background(edge, CircleShape).padding(bottom = 3.dp).background(face, CircleShape)
+            .background(edge, CircleShape)
+            .padding(bottom = 3.dp).background(face, CircleShape)
+            .then(if (isToday) Modifier.border(2.dp, BrushyColors.BrushyBlue, CircleShape) else Modifier)
             .then(if (mark == DayMark.DONE || mark == DayMark.MISSED) Modifier.padding(1.dp) else Modifier),
         contentAlignment = Alignment.Center,
     ) {

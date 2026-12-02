@@ -1,5 +1,11 @@
 package hr.brushy.app.feature.shop
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalHapticFeedback
+import hr.brushy.app.core.ui.theme.tick
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
@@ -69,6 +75,7 @@ import hr.brushy.app.core.ui.mascot.MascotRenderer
 import hr.brushy.app.core.ui.theme.BrushyColors
 import hr.brushy.app.core.ui.theme.BrushyShapes
 import hr.brushy.app.core.ui.theme.BrushyType
+import hr.brushy.app.domain.economy.RewardRules
 import hr.brushy.app.domain.mascot.CosmeticCategory
 import hr.brushy.app.domain.mascot.CosmeticItem
 import hr.brushy.app.domain.mascot.Rarity
@@ -81,6 +88,8 @@ fun ShopScreen(onClose: () -> Unit) {
     val container = LocalAppContainer.current
     val vm: ShopViewModel = viewModel(factory = container.vmFactory { ShopViewModel(shopRepository, mascotRepository, economyRepository.balance) })
     val state by vm.state.collectAsStateWithLifecycle()
+    val haptics = LocalHapticFeedback.current
+    LaunchedEffect(state.purchased) { if (state.purchased != null) haptics.tick() }
     ShopContent(state, onClose = onClose, onSelect = vm::select, onDismiss = vm::dismiss, onAct = vm::act)
 }
 
@@ -137,13 +146,14 @@ private val Rarity.border: Color
 private fun ShopCard(item: CosmeticItem, state: ShopUiState, selected: Boolean, onClick: () -> Unit) {
     val shape = BrushyShapes.ShopCard
     val owned = state.isOwned(item)
+    val outlined = selected || state.isEquipped(item)
     val ownedText = stringResource(if (state.isEquipped(item)) R.string.shop_equipped else R.string.shop_owned)
     Column(
         Modifier
             .size(143.dp, 170.dp)
             .shadow(if (selected) 14.dp else 3.dp, shape, ambientColor = Color.Black.copy(alpha = 0.3f), spotColor = Color.Black.copy(alpha = 0.3f))
             .background(BrushyColors.White, shape)
-            .border(if (selected) 2.dp else 1.5.dp, if (selected) BrushyColors.TextPrimary else item.rarity.border, shape)
+            .border(if (outlined) 2.dp else 1.5.dp, if (outlined) BrushyColors.TextPrimary else item.rarity.border, shape)
             .semantics { this.selected = selected; if (owned) contentDescription = ownedText }
             .clickable(role = Role.Button, onClick = onClick)
             .padding(top = 16.dp, bottom = 14.dp, start = 8.dp, end = 8.dp),
@@ -158,9 +168,11 @@ private fun ShopCard(item: CosmeticItem, state: ShopUiState, selected: Boolean, 
                 BrushyIcon(AssetKeys.CHECK, Modifier.size(18.dp), tint = BrushyColors.White)
             }
         } else {
-            BrushyPill(onClick, Modifier.width(112.dp), ButtonVariant.Yellow, ButtonSize.Small) {
-                Text(item.price.toString(), style = BrushyType.Label.copy(fontSize = 15.sp), color = BrushyColors.White)
-                BrushyIcon(AssetKeys.TOOTH, Modifier.size(15.dp), tint = BrushyColors.White)
+            val affordable = state.action(item) is ItemAction.Buy
+            val priceColor = if (affordable) BrushyColors.OnYellow else BrushyColors.TextPrimary
+            BrushyPill(onClick, Modifier.width(112.dp), ButtonVariant.Yellow, ButtonSize.Small, enabled = affordable) {
+                Text(item.price.toString(), style = BrushyType.Label.copy(fontSize = 15.sp), color = priceColor)
+                BrushyIcon(AssetKeys.TOOTH, Modifier.size(15.dp), tint = priceColor)
             }
         }
     }
@@ -210,7 +222,7 @@ private fun PreviewSheet(item: CosmeticItem, state: ShopUiState, onDismiss: () -
                 animateEffects = animateEffects,
             )
             Text(item.name, style = BrushyType.Title.copy(fontSize = 24.sp), textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp, bottom = 14.dp))
-            SheetAction(state.action(item), onAct)
+            SheetAction(state.action(item), onAct, state.purchasing != null, state.purchased == item.id)
             Spacer(Modifier.height(22.dp))
             Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
         }
@@ -218,29 +230,61 @@ private fun PreviewSheet(item: CosmeticItem, state: ShopUiState, onDismiss: () -
 }
 
 @Composable
-private fun SheetAction(action: ItemAction, onAct: () -> Unit) {
-    val modifier = Modifier.fillMaxWidth(0.72f)
+private fun SheetAction(action: ItemAction, onAct: () -> Unit, busy: Boolean, purchased: Boolean) {
+    val modifier = Modifier.fillMaxWidth(0.85f)
+    if (purchased) {
+        BrushyPill({}, modifier, ButtonVariant.Green, ButtonSize.Large, enabled = false) {
+            BrushyIcon(AssetKeys.CHECK, Modifier.size(20.dp), tint = BrushyColors.White)
+            Text(
+                stringResource(R.string.shop_purchased),
+                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                style = BrushyType.Label,
+                color = BrushyColors.White,
+            )
+        }
+        return
+    }
     when (action) {
-        is ItemAction.Buy -> BuyButton(action.price, enabled = true, onAct, modifier)
+        is ItemAction.Buy -> BuyButton(action.price, enabled = !busy, onAct, modifier)
         is ItemAction.NeedMore -> {
             BuyButton(action.price, enabled = false, onAct, modifier)
             Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.shop_need_more, action.missing), style = BrushyType.Body.copy(fontSize = 16.sp), color = BrushyColors.TextSecondary)
                 BrushyIcon(AssetKeys.ZUBICI, Modifier.padding(start = 4.dp).size(22.dp))
             }
+            Row(
+                Modifier.padding(top = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    stringResource(R.string.shop_brushing_reward, RewardRules.PER_SESSION),
+                    Modifier.weight(1f, fill = false),
+                    style = BrushyType.Body,
+                    textAlign = TextAlign.Center,
+                )
+                BrushyIcon(AssetKeys.ZUBICI, Modifier.size(22.dp), stringResource(R.string.cd_zubici))
+            }
         }
-        ItemAction.Equip -> BrushyButton(stringResource(R.string.shop_equip), onAct, modifier)
-        ItemAction.Unequip -> BrushyButton(stringResource(R.string.shop_unequip), onAct, modifier, variant = ButtonVariant.Blue)
+        ItemAction.Equip -> BrushyButton(stringResource(R.string.shop_equip), onAct, modifier, enabled = !busy)
+        ItemAction.Unequip -> BrushyButton(stringResource(R.string.shop_unequip), onAct, modifier, variant = ButtonVariant.Blue, enabled = !busy)
     }
 }
 
-/** "KUPI (500 🦷)" with the white tooth glyph; grey when Zubići are missing. */
+/** "KUPI (500 🦷)" with the tooth glyph; grey when Zubići are missing. */
 @Composable
 private fun BuyButton(price: Int, enabled: Boolean, onClick: () -> Unit, modifier: Modifier) {
     BrushyPill(onClick, modifier, ButtonVariant.Yellow, ButtonSize.Large, enabled) {
         val style = BrushyType.Label.copy(fontSize = 22.sp)
-        Text(stringResource(R.string.shop_buy, price), style = style, color = BrushyColors.White, maxLines = 1)
-        BrushyIcon(AssetKeys.TOOTH, Modifier.size(20.dp), tint = BrushyColors.White)
-        Text(stringResource(R.string.shop_buy_close), style = style, color = BrushyColors.White, modifier = Modifier.offset(x = (-4).dp))
+        val description = stringResource(R.string.cd_shop_buy, price)
+        Row(
+            Modifier.clearAndSetSemantics { contentDescription = description },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            Text(stringResource(R.string.shop_buy, price), Modifier.weight(1f, fill = false), style = style, color = BrushyColors.OnYellow, textAlign = TextAlign.Center)
+            BrushyIcon(AssetKeys.TOOTH, Modifier.size(20.dp), tint = BrushyColors.OnYellow)
+            Text(stringResource(R.string.shop_buy_close), style = style, color = BrushyColors.OnYellow)
+        }
     }
 }

@@ -64,6 +64,7 @@ class BrushyFlowsTest {
             .performScrollTo().performTextInput(CHILD_NAME)
         compose.onNodeWithContentDescription(string(R.string.cd_year_field)).performScrollTo().performClick()
         enterDigits(BIRTH_YEAR.toString())
+        compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.onNodeWithText(string(R.string.add_child_save)).assertIsNotEnabled()
         compose.onNode(isToggleable()).performScrollTo().performClick()
         compose.onNodeWithText(string(R.string.add_child_save)).performScrollTo().performClick()
@@ -109,7 +110,7 @@ class BrushyFlowsTest {
         awaitText(R.string.shop_section_effects)
         awaitNode(hasText(startingBalance.toString()), unmerged = true)
         compose.onNodeWithText(item.name).performClick()
-        val buy = hasText(string(R.string.shop_buy, item.price)) and hasClickAction()
+        val buy = hasContentDescription(string(R.string.cd_shop_buy, item.price)) and hasClickAction()
         awaitNode(buy)
         compose.onNode(buy).performClick()
 
@@ -160,7 +161,7 @@ class BrushyFlowsTest {
         answerQuiz(level, wrongAt = 1)
         awaitText(R.string.quiz_end_bravo)
         awaitText(R.string.quiz_end_great)
-        awaitText(R.string.quiz_end_score, 4, 5)
+        awaitNode(hasContentDescription(string(R.string.cd_quiz_end_score, 4, 5)))
         awaitNode(hasText("+20"))
         assertEquals(20, runBlocking { container.economyRepository.balance() })
         openCompletedQuizPreview()
@@ -168,7 +169,7 @@ class BrushyFlowsTest {
         click(R.string.quiz_start, 15)
 
         answerQuiz(level)
-        awaitText(R.string.quiz_end_score, 5, 5)
+        awaitNode(hasContentDescription(string(R.string.cd_quiz_end_score, 5, 5)))
         awaitNode(hasText("+15"))
         assertEquals(35, runBlocking { container.economyRepository.balance() })
         openCompletedQuizPreview()
@@ -182,7 +183,7 @@ class BrushyFlowsTest {
             val answer = question.answers.first { (it.id == question.correct) == correct }
             val answerButton = hasText(answer.label) and hasClickAction()
             awaitNode(answerButton)
-            compose.onNode(answerButton).performClick()
+            compose.onNode(answerButton).performScrollTo().performClick()
             if (!correct) {
                 awaitText(R.string.quiz_wrong_title)
                 awaitNode(hasText(question.explanationFor(answer)))
@@ -192,7 +193,7 @@ class BrushyFlowsTest {
     }
 
     private fun openCompletedQuizPreview() {
-        click(R.string.quiz_continue)
+        textNode(R.string.quiz_continue).performScrollTo().performClick()
         awaitNode(hasContentDescription(string(R.string.cd_quiz_level_done)))
         description(R.string.cd_quiz_level_done).performClick()
     }
@@ -297,8 +298,8 @@ class BrushyFlowsTest {
         }
         launch(waitForDashboard = false)
         awaitText(R.string.streak_broken_title)
-        awaitText(R.string.streak_repair, 200)
-        click(R.string.streak_repair, 200)
+        awaitNode(hasContentDescription(string(R.string.cd_streak_repair, "utorak", 200)))
+        compose.onNodeWithContentDescription(string(R.string.cd_streak_repair, "utorak", 200)).performClick()
         awaitText(R.string.dashboard_week_title)
         assertEquals(0, runBlocking { container.economyRepository.balance() })
         assertEquals(2, runBlocking { container.brushingRepository.streak.first().current })
@@ -313,7 +314,7 @@ class BrushyFlowsTest {
         val item = container.shopRepository.catalog.single { it.id == "fx_iskrice" }
         compose.onNodeWithText(item.name).performClick()
         awaitText(R.string.shop_need_more, item.price)
-        textNode(R.string.shop_buy, item.price).assertIsNotEnabled()
+        compose.onNodeWithContentDescription(string(R.string.cd_shop_buy, item.price)).assertIsNotEnabled()
         assertTrue(runBlocking { container.shopRepository.owned.first().isEmpty() })
     }
 

@@ -1,5 +1,6 @@
 package hr.brushy.app.feature.dashboard
 
+import java.time.DayOfWeek
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import hr.brushy.app.core.time.Clock
@@ -39,6 +40,7 @@ data class DashboardUiState(
     val avatar: MascotForm,
     val tasks: List<WeeklyTaskState>,
     val ringPercent: Int,
+    val today: DayOfWeek? = null,
 ) {
     companion object {
         /** Before the first emission: today's tasks at zero progress (the tasks card always renders). */
@@ -47,7 +49,7 @@ data class DashboardUiState(
             balance = 0,
             look = null,
             tasks = WeeklyTaskGenerator.state(today, WeekActivity(emptyList(), emptyList(), emptySet()), emptySet()),
-        )
+        ).copy(today = today.dayOfWeek)
 
         fun from(streak: StreakInfo, balance: Int, look: MascotLook?, tasks: WeeklyTasksState) = DashboardUiState(
             streak = streak.current,
@@ -78,7 +80,7 @@ class DashboardViewModel(
     private var midnightRefresh: Job? = null
 
     val state: StateFlow<DashboardUiState> = resumes
-        .flatMapLatest { combine(streak, balance, look, tasks) { s, b, l, t -> DashboardUiState.from(s, b, l, t) } }
+        .flatMapLatest { combine(streak, balance, look, tasks) { s, b, l, t -> DashboardUiState.from(s, b, l, t).copy(today = clock.today().dayOfWeek) } }
         .stateIn(viewModelScope, SharingStarted.Eagerly, DashboardUiState.initial(clock.today()))
 
     fun onResume() {

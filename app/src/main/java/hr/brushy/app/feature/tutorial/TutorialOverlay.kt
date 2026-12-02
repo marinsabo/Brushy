@@ -53,7 +53,7 @@ enum class TutorialAnchor(val corner: Float?) {
     WEEK_CARD(22f),
     TASKS_CARD(22f),
     ZUBICI_CHIP(100f),
-    STREAK_CHIP(100f),
+    TIMER_BUTTON(null),
 }
 
 /** Bounds (in root coordinates) of the dashboard's anchor elements, written by the dashboard, read by the overlay. */
@@ -78,14 +78,14 @@ private data class TutorialStep(
     val peek: Peek,
 )
 
-/** DESIGN_SPEC §3.5 — exact order, copy and anchors of `Dashboard_instruction-1…6.webp`. */
+/** Dashboard tour, ending at the toothbrush. */
 private val STEPS = listOf(
-    TutorialStep(TutorialAnchor.AVATAR, null, R.string.tutorial_1_body, BubblePlacement.Below, BubbleTail.TopStart, Peek.None),
+    TutorialStep(TutorialAnchor.AVATAR, null, R.string.tutorial_1_body, BubblePlacement.Below, BubbleTail.TopCenter, Peek.None),
     TutorialStep(TutorialAnchor.WEEK_CARD, R.string.tutorial_2_title, R.string.tutorial_2_body, BubblePlacement.Below, BubbleTail.TopEnd, Peek.Left),
     TutorialStep(TutorialAnchor.TASKS_CARD, R.string.tutorial_3_title, R.string.tutorial_3_body, BubblePlacement.Above, BubbleTail.BottomEnd, Peek.Left),
     TutorialStep(TutorialAnchor.ZUBICI_CHIP, R.string.tutorial_4_title, R.string.tutorial_4_body, BubblePlacement.Below, BubbleTail.TopEnd, Peek.Left),
-    TutorialStep(TutorialAnchor.STREAK_CHIP, R.string.tutorial_5_title, R.string.tutorial_5_body, BubblePlacement.Below, BubbleTail.TopStart, Peek.Right),
     TutorialStep(TutorialAnchor.AVATAR, R.string.tutorial_6_title, R.string.tutorial_6_body, BubblePlacement.Below, null, Peek.None),
+    TutorialStep(TutorialAnchor.TIMER_BUTTON, null, R.string.tutorial_brush_body, BubblePlacement.Above, BubbleTail.BottomCenter, Peek.None),
 )
 
 const val TUTORIAL_STEP_COUNT = 6
@@ -93,7 +93,7 @@ const val TUTORIAL_STEP_COUNT = 6
 /**
  * The 6-step tutorial over the dashboard (DESIGN_SPEC §3.5): ~55% scrim with the current anchor
  * left un-dimmed, a speech bubble pointing at it, and a small winking Brushy peeking over the
- * bubble on steps 2–5. Shown while `AppSettings.tutorialDone` is false; [onFinish] after "Završi"
+ * bubble on steps 2–4. Shown while `AppSettings.tutorialDone` is false; [onFinish] after "Završi"
  * (the nav host persists it). Touches outside the bubble are swallowed.
  */
 @Composable
@@ -140,9 +140,12 @@ fun TutorialOverlay(anchors: TutorialAnchors, onFinish: () -> Unit, initialStep:
                     layout(p.width, p.height) {
                         val y = when (step.placement) {
                             BubblePlacement.Below -> below + gap
-                            BubblePlacement.Above -> hole.top - with(density) { 64.dp.toPx() } - p.height
+                            BubblePlacement.Above -> {
+                                val space = if (step.anchor == TutorialAnchor.TIMER_BUTTON) 14.dp else 64.dp
+                                hole.top - with(density) { space.toPx() } - p.height
+                            }
                         }
-                        p.place(0, y.roundToInt())
+                        p.place(0, y.roundToInt().coerceIn(0, constraints.maxHeight - p.height))
                     }
                 },
         ) {

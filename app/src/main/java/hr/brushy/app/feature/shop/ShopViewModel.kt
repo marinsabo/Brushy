@@ -1,5 +1,7 @@
 package hr.brushy.app.feature.shop
 
+import hr.brushy.app.data.repo.PurchaseResult
+import kotlinx.coroutines.delay
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import hr.brushy.app.data.repo.MascotRepository
@@ -31,6 +33,8 @@ data class ShopUiState(
     val form: MascotForm = MascotForm.Level(1),
     /** Item shown in the preview sheet (null = sheet closed). */
     val selected: CosmeticItem? = null,
+    val purchasing: String? = null,
+    val purchased: String? = null,
 ) {
     fun isOwned(item: CosmeticItem) = item.id in owned
     fun isEquipped(item: CosmeticItem) = loadout.slot(item.category).item?.id == item.id
@@ -53,8 +57,12 @@ class ShopViewModel(
 ) : ViewModel() {
     private val selected = MutableStateFlow<CosmeticItem?>(null)
 
-    val state: StateFlow<ShopUiState> = combine(balance, shop.owned, mascot.look, selected) { b, owned, look, sel ->
-        ShopUiState(b, owned, look.loadout, look.form, sel)
+    private val purchase = MutableStateFlow<PurchaseFeedback?>(null)
+
+    private data class PurchaseFeedback(val itemId: String, val success: Boolean = false)
+
+    val state: StateFlow<ShopUiState> = combine(balance, shop.owned, mascot.look, selected, purchase) { b, owned, look, sel, feedback ->
+        ShopUiState(b, owned, look.loadout, look.form, sel, feedback?.itemId, feedback?.takeIf { it.success }?.itemId)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ShopUiState())
 
     fun select(item: CosmeticItem) { selected.value = item }
@@ -65,10 +73,19 @@ class ShopViewModel(
     /** KUPI / OPREMI / SKINI on the selected item. Purchase is one transaction in the repository. */
     fun act() {
         val item = selected.value ?: return
+        if (purchase.value != null) return
+        val action = state.value.action(item)
+        if (action is ItemAction.Buy) purchase.value = PurchaseFeedback(item.id)
         viewModelScope.launch {
-            when (state.value.action(item)) {
-                // NotEnough can only happen if the balance changed meanwhile; the state then shows it.
-                is ItemAction.Buy -> shop.purchase(item)
+            when (action) {
+                is ItemAction.Buy -> try {
+                    if (shop.purchase(item) == PurchaseResult.Purchased) {
+                        purchase.value = PurchaseFeedback(item.id, success = true)
+                        delay(600)
+                    }
+                } finally {
+                    purchase.value = null
+                }
                 ItemAction.Equip -> shop.equip(item)
                 ItemAction.Unequip -> shop.unequip(item.category)
                 is ItemAction.NeedMore -> Unit

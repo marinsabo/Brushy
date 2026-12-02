@@ -1,5 +1,10 @@
 package hr.brushy.app.core.ui.components
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -34,6 +39,8 @@ fun PillChip(
     fill: Color = BrushyColors.White.copy(alpha = 0.32f),
     borderColor: Color = BrushyColors.White.copy(alpha = 0.75f),
     onClick: (() -> Unit)? = null,
+    padding: PaddingValues = PaddingValues(start = 12.dp, end = 18.dp, top = 4.dp, bottom = 4.dp),
+    spacing: Dp = 10.dp,
     content: @Composable RowScope.() -> Unit,
 ) {
     Row(
@@ -42,8 +49,8 @@ fun PillChip(
             .background(fill, BrushyShapes.Pill)
             .border(1.5.dp, borderColor, BrushyShapes.Pill)
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
-            .padding(start = 12.dp, end = 18.dp, top = 4.dp, bottom = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+            .padding(padding),
+        horizontalArrangement = Arrangement.spacedBy(spacing, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
         content = content,
     )
@@ -55,13 +62,28 @@ fun ValueChip(
     iconKey: String,
     value: String,
     modifier: Modifier = Modifier,
-    valueColor: Color = BrushyColors.White,
+    valueColor: Color = BrushyColors.OnCyan,
     contentDescription: String? = null,
     onClick: (() -> Unit)? = null,
 ) {
-    PillChip(modifier, onClick = onClick) {
+    val compact = value.length >= 3
+    PillChip(
+        modifier,
+        onClick = onClick,
+        padding = if (compact) PaddingValues(4.dp) else PaddingValues(start = 12.dp, end = 18.dp, top = 4.dp, bottom = 4.dp),
+        spacing = if (compact) 4.dp else 10.dp,
+    ) {
         BrushyIcon(iconKey, Modifier.size(38.dp), contentDescription)
-        Text(value, style = BrushyType.Label.copy(fontSize = 21.sp), color = valueColor, maxLines = 1)
+        val density = LocalDensity.current
+        CompositionLocalProvider(LocalDensity provides Density(density.density, minOf(density.fontScale, 1.3f))) {
+            Text(
+                value,
+                style = BrushyType.Label.copy(fontSize = (if (compact) minOf(18, 72 / value.length) else 21).sp),
+                color = valueColor,
+                maxLines = 1,
+                softWrap = false,
+            )
+        }
     }
 }
 
@@ -75,11 +97,11 @@ fun StreakChip(streak: Int, modifier: Modifier = Modifier, onClick: (() -> Unit)
 fun ZubiciChip(balance: Int, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) =
     ValueChip(AssetKeys.ZUBICI, balance.toString(), modifier, contentDescription = stringResource(R.string.cd_zubici), onClick = onClick)
 
-/** Reward amount "+40" / "+100" in yellow with the sparkle tooth (task rows, timer chip, result cards). */
+/** Reward amount "+40" / "+100" with the sparkle tooth (task rows, timer chip, result cards). */
 @Composable
 fun RewardAmount(amount: Int, modifier: Modifier = Modifier, iconSize: Int = 26, fontSize: Int = 18) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
         BrushyIcon(AssetKeys.ZUBICI, Modifier.size(iconSize.dp))
-        Text("+$amount", style = BrushyType.Label.copy(fontSize = fontSize.sp), color = BrushyColors.Yellow)
+        Text("+$amount", style = BrushyType.Label.copy(fontSize = fontSize.sp), color = BrushyColors.RewardText)
     }
 }

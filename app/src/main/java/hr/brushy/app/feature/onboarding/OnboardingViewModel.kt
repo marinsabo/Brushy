@@ -39,7 +39,7 @@ data class ChildFormState(
     val birthYear: String = "",
     val termsAccepted: Boolean = false,
     /** Birth-year field active → custom keypad shown (the design shows it by default). */
-    val yearActive: Boolean = true,
+    val yearActive: Boolean = false,
     val saved: Boolean = false,
     val currentYear: Int = 2026,
     val saving: Boolean = false,
@@ -102,7 +102,7 @@ class OnboardingViewModel(
     fun yearDigit(c: Char) = _child.update {
         if (it.birthYear.length < 4) {
             val year = it.birthYear + c
-            it.copy(birthYear = year, yearActive = year.length < 4)
+            it.copy(birthYear = year)
         } else it
     }
 

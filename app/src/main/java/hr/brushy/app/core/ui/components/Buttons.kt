@@ -38,11 +38,11 @@ import hr.brushy.app.core.ui.theme.tick
 /** Face / bottom-edge / content colours of the 3D buttons (DESIGN_SPEC §1.3). */
 enum class ButtonVariant(val face: Color, val edge: Color, val content: Color) {
     /** Main CTA and rewards: "Spremi profil", "NASTAVI", "KUPI", "POPRAVI NIZ". */
-    Yellow(BrushyColors.Yellow, BrushyColors.YellowShadow, BrushyColors.White),
+    Yellow(BrushyColors.Yellow, BrushyColors.YellowShadow, BrushyColors.OnYellow),
     /** Role buttons, timer X. */
     Blue(BrushyColors.BrushyBlue, BrushyColors.BrushyBlueShadow, BrushyColors.White),
     /** Tutorial "Dalje", quick-search pills. */
-    Cyan(BrushyColors.Cyan, BrushyColors.CyanShadow, BrushyColors.White),
+    Cyan(BrushyColors.Cyan, BrushyColors.CyanShadow, BrushyColors.OnCyan),
     /** "Preuzmi" (success only). */
     Green(BrushyColors.Green, BrushyColors.GreenShadow, BrushyColors.White),
     /** "DALJE" on the red panel, "POČNI" in the quiz preview. */
@@ -96,7 +96,7 @@ fun Brushy3DSurface(
     }
 }
 
-/** Pill CTA with white ExtraBold label. Disabled → grey (e.g. "KUPI" when Zubići are missing). */
+/** Pill CTA with an ExtraBold label. Disabled → grey (e.g. "KUPI" when Zubići are missing). */
 @Composable
 fun BrushyButton(
     text: String,
@@ -113,7 +113,7 @@ fun BrushyButton(
         Text(
             text = text,
             style = BrushyType.Label.copy(fontSize = size.fontSize.sp, lineHeight = (size.fontSize * 1.2).sp),
-            color = if (enabled) variant.content else BrushyColors.White,
+            color = if (enabled) variant.content else BrushyColors.TextPrimary,
             textAlign = TextAlign.Center,
             // Two lines so long Croatian labels wrap at large font sizes instead of being cut off.
             maxLines = 2,

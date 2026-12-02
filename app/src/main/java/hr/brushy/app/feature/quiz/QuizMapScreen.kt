@@ -1,5 +1,8 @@
 package hr.brushy.app.feature.quiz
 
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -14,7 +17,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -44,7 +46,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -171,10 +172,10 @@ private fun ChapterCard(number: Int, chapter: ChapterNode, onClick: () -> Unit, 
         minHeight = 72.dp,
         enabled = !locked,
     ) {
-        Row(Modifier.fillMaxWidth().height(72.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).heightIn(min = 72.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f).padding(start = 30.dp, end = 8.dp)) {
                 Text(stringResource(R.string.quiz_chapter_number, number), style = BrushyType.Label.copy(fontSize = 15.sp, lineHeight = 19.sp), color = if (locked) BrushyColors.White else Color(0xFFC6DCF6))
-                Text(chapter.title, style = BrushyType.Title.copy(fontSize = 20.sp, lineHeight = 26.sp), color = BrushyColors.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(chapter.title, style = BrushyType.Title.copy(fontSize = 20.sp, lineHeight = 26.sp), color = BrushyColors.White)
             }
             Box(Modifier.width(1.dp).fillMaxHeight().background(Color(0xFF1F5AA6)))
             Box(Modifier.width(74.dp), contentAlignment = Alignment.Center) {
@@ -293,17 +294,16 @@ private fun LevelPreview(level: LevelNode, tailFraction: Float, onStart: () -> U
             Modifier.padding(bottom = 5.dp).background(BrushyColors.Cyan, shape).padding(start = 14.dp, end = 14.dp, top = 17.dp, bottom = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(level.title, style = BrushyType.Label.copy(fontSize = 16.sp, lineHeight = 21.sp), color = Color(0xFF557B80), textAlign = TextAlign.Center)
+            Text(level.title, style = BrushyType.Label.copy(fontSize = 16.sp, lineHeight = 21.sp), color = BrushyColors.OnCyan, textAlign = TextAlign.Center)
             Spacer(Modifier.height(8.dp))
             val obtainable = level.zubiciObtainable
             Brushy3DSurface(onStart, BrushyColors.White, Color(0xFFA0908A), Modifier.fillMaxWidth(), edge = 3.dp, minHeight = 36.dp) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
-                    val gold = Color(0xFFBC9A0C)
                     if (obtainable > 0) {
-                        Text(stringResource(R.string.quiz_start, obtainable), style = BrushyType.Label.copy(fontSize = 17.sp, lineHeight = 20.sp), color = gold)
+                        Text(stringResource(R.string.quiz_start, obtainable), style = BrushyType.Label.copy(fontSize = 17.sp, lineHeight = 20.sp), color = BrushyColors.RewardText)
                         BrushyIcon(AssetKeys.ZUBICI, Modifier.size(26.dp))
                     } else {
-                        Text(stringResource(R.string.quiz_replay), style = BrushyType.Label.copy(fontSize = 16.sp, lineHeight = 20.sp), color = gold)
+                        Text(stringResource(R.string.quiz_replay), style = BrushyType.Label.copy(fontSize = 16.sp, lineHeight = 20.sp), color = BrushyColors.RewardText)
                     }
                 }
             }

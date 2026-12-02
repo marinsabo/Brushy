@@ -1,8 +1,18 @@
 package hr.brushy.app.ui
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Assert.assertTrue
+import java.time.DayOfWeek
 import com.github.takahirom.roborazzi.captureRoboImage
 import hr.brushy.app.core.ui.theme.BrushyTheme
 import hr.brushy.app.domain.mascot.Loadout
@@ -38,16 +48,50 @@ class StreakScreenshotTest {
         StreakExtendedContent(4, listOf(DONE, DONE, MISSED, DONE, DONE, DONE, DONE), 100, onContinue = {}, animate = false)
     }
 
+    @Test
+    @Config(qualifiers = "w360dp-h806dp-xhdpi")
+    fun streakExtendedFirstDayLargeText() = shoot {
+        CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
+            StreakExtendedContent(1, brokenWeek, 100, onContinue = {}, animate = false)
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h806dp-xhdpi")
+    fun streakExtendedLargeText() = shoot {
+        CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 1.35f)) {
+            StreakExtendedContent(4, brokenWeek, 100, onContinue = {}, animate = false)
+        }
+    }
+
     @Test fun streakBroken() = shoot {
-        StreakBrokenContent(0, brokenWeek, RepairOption.Available(200), onRepair = {}, onStartOver = {}, animate = false)
+        StreakBrokenContent(2, brokenWeek, RepairOption.Available(200), DayOfWeek.TUESDAY, onRepair = {}, onStartOver = {}, animate = false)
     }
 
     @Test fun streakBrokenNeedMore() = shoot {
-        StreakBrokenContent(0, brokenWeek, RepairOption.NeedMore(150), onRepair = {}, onStartOver = {}, animate = false)
+        StreakBrokenContent(2, brokenWeek, RepairOption.NeedMore(150), DayOfWeek.TUESDAY, onRepair = {}, onStartOver = {}, animate = false)
     }
 
     @Test fun streakBrokenTwoDaysMissed() = shoot {
-        StreakBrokenContent(0, listOf(DONE, DONE, DONE, DONE, DONE, MISSED, MISSED), RepairOption.Hidden, onRepair = {}, onStartOver = {}, animate = false)
+        StreakBrokenContent(5, listOf(DONE, DONE, DONE, DONE, DONE, MISSED, MISSED), RepairOption.Hidden, DayOfWeek.SATURDAY, onRepair = {}, onStartOver = {}, animate = false)
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h806dp-xhdpi")
+    fun streakBrokenNeedMoreLargeText() {
+        shoot {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
+                StreakBrokenContent(
+                    2, brokenWeek, RepairOption.NeedMore(150), DayOfWeek.TUESDAY,
+                    onRepair = {}, onStartOver = {}, animate = false,
+                )
+            }
+        }
+        compose.onNodeWithText("Imao si 2 dana!").assertIsDisplayed()
+        val start = compose.onNodeWithText("Kreni ispočetka – danas je novi dan!").assertIsDisplayed()
+        val repair = compose.onNodeWithContentDescription("Popravi utorak za 200 Zubića")
+            .assertIsDisplayed().assertIsNotEnabled()
+        assertTrue(start.getUnclippedBoundsInRoot().bottom < repair.getUnclippedBoundsInRoot().top)
     }
 
     @Test fun levelUp() = shoot { LevelUpContent(3, golden = false, loadout = Loadout(), onContinue = {}, animate = false) }

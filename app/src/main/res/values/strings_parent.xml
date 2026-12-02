@@ -7,7 +7,7 @@
     <string name="parent_pin_locked">Previše pogrešnih pokušaja. Pokušajte ponovno za %1$d s.</string>
 
     <string name="parent_analytics">Analitika</string>
-    <string name="parent_repair_text">Dijete nije bilo u mogućnosti zabilježiti jedan od dana? Nema problema.</string>
+    <string name="parent_repair_text">Dijete je propustilo dan (bolest, put)? Možete ga oprostiti.</string>
     <string name="parent_repair_button">Popravi niz</string>
     <string name="parent_repair_hint">Odaberite crveni dan u kalendaru.</string>
     <string name="parent_repair_done">Dan %1$s je popravljen. Niz je vraćen.</string>
@@ -101,4 +101,9 @@
     <string name="credits_p_art">Lik Brushy i ilustracije zuba: generirano umjetnom inteligencijom (Gemini 3.1 Flash Image), uređeno za aplikaciju Brushy.\n\nIkone s Flaticona (besplatna licenca uz navođenje autora):\n• dizajn: Freepik, s Flaticona (jabuka, kalendar, slatkiš, zub, čisti zub, konfeti, sladoled, žarulja, munja, minus, sok od naranče, štit, kružni grafikon, korisnik)\n• dizajn: Pixel perfect, s Flaticona (kvačica, kruna, postavke)\n• dizajn: juicy_fish, s Flaticona (kućica s kvačicom)\n• dizajn: iconixar, s Flaticona (čokolada)\n• dizajn: ariefstudio, s Flaticona (zatvori)\n• dizajn: Nsit, s Flaticona (brončana i srebrna značka)\n• dizajn: edt.im, s Flaticona (pribor za jelo)\n• dizajn: max.icons, s Flaticona (ledeni kristali)\n• dizajn: Roundicons, s Flaticona (strelica natrag)\n• dizajn: Ina Mella, s Flaticona (čaša soka)\n• dizajn: inkubators, s Flaticona (pauza)\n• dizajn: Vitaly Gorbachev, s Flaticona (cvijet trešnje)\n• dizajn: Muhammad_Usman, s Flaticona (iskrice)\n\nEmoji ikone: Noto Emoji, Google (licenca Apache 2.0).</string>
     <string name="credits_h_font">Font</string>
     <string name="credits_p_font">Nunito, dizajn Vernon Adams i suradnici (SIL Open Font License 1.1).</string>
+    <plurals name="cd_parent_brushings">
+        <item quantity="one">%d pranje</item>
+        <item quantity="few">%d pranja</item>
+        <item quantity="other">%d pranja</item>
+    </plurals>
 </resources>
