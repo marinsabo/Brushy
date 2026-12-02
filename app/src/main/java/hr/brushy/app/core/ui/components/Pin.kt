@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -53,15 +54,20 @@ fun PinDots(filled: Int, modifier: Modifier = Modifier, length: Int = 4, error: 
  * ⌫. Used for PINs and the birth year. Extends under the navigation bar.
  */
 @Composable
-fun PinPad(onDigit: (Char) -> Unit, onBackspace: () -> Unit, modifier: Modifier = Modifier) {
+fun PinPad(
+    onDigit: (Char) -> Unit,
+    onBackspace: () -> Unit,
+    modifier: Modifier = Modifier,
+    panelColor: Color = BrushyColors.Keypad,
+) {
     Column(
-        modifier.fillMaxWidth().background(BrushyColors.Keypad).padding(start = 6.dp, end = 6.dp, top = 23.dp, bottom = 8.dp),
+        modifier.fillMaxWidth().background(panelColor).padding(start = 6.dp, end = 6.dp, top = 23.dp, bottom = 12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         listOf("123", "456", "789", " 0<").forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 row.forEach { c ->
-                    val keyModifier = Modifier.weight(1f).height(50.dp)
+                    val keyModifier = Modifier.weight(1f).height(52.dp)
                     when (c) {
                         ' ' -> Spacer(keyModifier)
                         '<' -> Box(

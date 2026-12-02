@@ -105,7 +105,7 @@ fun ShopContent(
     Box(Modifier.fillMaxSize().background(BrushyColors.White)) {
         Column(Modifier.fillMaxSize()) {
             ChildTopBar(state.balance, onClose)
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 14.dp, bottom = bottomBarContentPadding + 24.dp)) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 26.dp, bottom = bottomBarContentPadding + 24.dp)) {
                 sections.forEach { (title, category) -> ShopSection(title, ShopCatalog.byCategory(category), state, onSelect) }
             }
         }
@@ -204,7 +204,7 @@ private fun PreviewSheet(item: CosmeticItem, state: ShopUiState, onDismiss: () -
             ) { Box(Modifier.size(52.dp, 6.dp).background(Color(0xFF9E9E9E), BrushyShapes.Pill)) }
             MascotRenderer(
                 state.form,
-                Modifier.fillMaxWidth().height(270.dp),
+                Modifier.fillMaxWidth().height(246.dp),
                 state.previewLoadout,
                 crop = MascotCrop.WithEffects,
                 animateEffects = animateEffects,

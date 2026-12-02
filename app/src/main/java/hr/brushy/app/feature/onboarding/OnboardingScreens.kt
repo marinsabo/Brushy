@@ -144,7 +144,7 @@ private fun RoleCard(art: Int, label: String, onClick: () -> Unit, modifier: Mod
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         // The cut-outs carry transparent margins; the design shows them larger than the card's content box.
-        Image(painterResource(art), null, Modifier.fillMaxWidth().weight(1f).graphicsLayer { scaleX = 1.3f; scaleY = 1.3f }, contentScale = ContentScale.Fit)
+        Image(painterResource(art), null, Modifier.fillMaxWidth().weight(1f).graphicsLayer { scaleX = 1.15f; scaleY = 1.15f }, contentScale = ContentScale.Fit)
         Spacer(Modifier.height(30.dp))
         BrushyPill(onClick, Modifier.fillMaxWidth(), variant = ButtonVariant.Blue, size = ButtonSize.Small) {
             Text(label, style = BrushyType.Label.copy(fontSize = 16.sp, fontWeight = FontWeight.Black), color = BrushyColors.White, maxLines = 1)
@@ -344,7 +344,7 @@ fun AddChildContent(
             )
             Spacer(Modifier.height(20.dp))
         }
-        if (state.yearActive) PinPad(onYearDigit, onYearBackspace)
+        if (state.yearActive) PinPad(onYearDigit, onYearBackspace, panelColor = BrushyColors.Keypad.copy(alpha = 0.55f))
     }
     if (policyOpen) PrivacyPolicyDialog(onDismiss = { policyOpen = false })
 }

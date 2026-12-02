@@ -219,7 +219,7 @@ private fun TaskRow(number: Int, task: WeeklyTaskState, onClick: () -> Unit, onC
         Box(Modifier.align(Alignment.CenterEnd)) {
             when (task.status) {
                 TaskStatus.IN_PROGRESS -> Column(Modifier.padding(end = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    BrushyIcon(AssetKeys.ZUBICI, Modifier.size(28.dp).alpha(0.55f))
+                    BrushyIcon(AssetKeys.ZUBICI, Modifier.size(28.dp).alpha(0.76f))
                     Text("+${RewardRules.WEEKLY_TASK}", style = BrushyType.Label.copy(fontSize = 15.sp, lineHeight = 16.sp), color = BrushyColors.Yellow)
                 }
                 TaskStatus.COMPLETED -> BrushyButton(

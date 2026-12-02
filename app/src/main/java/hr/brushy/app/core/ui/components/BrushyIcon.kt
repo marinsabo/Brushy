@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import hr.brushy.app.core.assets.AssetKeys
 import hr.brushy.app.core.assets.rememberAssetCatalog
 
 /** Draws the icon for a logical [key] via `AssetCatalog` (`ic_<key>` or its fallback). Size it with [modifier]. */
@@ -17,6 +18,7 @@ fun BrushyIcon(key: String, modifier: Modifier = Modifier, contentDescription: S
         contentDescription = contentDescription,
         modifier = modifier,
         contentScale = ContentScale.Fit,
+        alpha = if (key == AssetKeys.ZUBICI) 0.72f else 1f,
         colorFilter = tint?.let { ColorFilter.tint(it) },
     )
 }

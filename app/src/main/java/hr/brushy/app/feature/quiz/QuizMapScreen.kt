@@ -210,10 +210,10 @@ private fun LevelPath(
         fun centerX(i: Int): Dp = width * NodeX[i % NodeX.size]
         fun centerY(i: Int): Dp = FirstNodeTop + NodeStep * i + NodeFace / 2
 
-        // Brushy peeks in from the right edge, beside the first two nodes.
+        // Brushy peeks in from the right edge, beside the middle of the visible path.
         MascotRenderer(
             MascotForm.Level(1),
-            Modifier.offset(x = width - 110.dp, y = 0.dp).size(width = 200.dp, height = 250.dp),
+            Modifier.offset(x = width - 153.dp, y = 54.dp).size(width = 264.dp, height = 304.dp),
             mood = MascotMood.HAPPY,
         )
         Canvas(Modifier.fillMaxSize()) {

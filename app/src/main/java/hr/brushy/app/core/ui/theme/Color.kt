@@ -10,7 +10,7 @@ import androidx.compose.ui.graphics.Color
 object BrushyColors {
     val Cyan = Color(0xFF13D5F3)
     val CyanShadow = Color(0xFF0BB3CE)
-    val CyanLight = Color(0xFFB8F0F8)
+    val CyanLight = Color(0xFFBAF3FD)
     val SkyGradientTop = Color(0xFFFFFFFF)
     val SkyGradientBottom = Color(0xFFB3F1FC)
     val ScreenBg = Color(0xFFF8F8F8)
@@ -37,7 +37,7 @@ object BrushyColors {
     val DayEmpty = Color(0xFFE0E4E7)
     val DayEmptyShadow = Color(0xFFC6CCD1)
     val LockedNode = Color(0xFF707070)
-    val Keypad = Color(0xFFE0E0E0)
+    val Keypad = Color(0xFFE3E4E8)
     /** Utility glyphs (X, chevrons) on light/cyan backgrounds. */
     val Icon = Color(0xFF5B6670)
     val RarityCommon = Color(0xFF9E9E9E)

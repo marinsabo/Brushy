@@ -23,8 +23,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -127,8 +130,8 @@ enum class BottomTab(val iconKey: String) {
 }
 
 /**
- * Child-area bottom bar: light-cyan 64 dp bar, icons only, and a 96 dp yellow 3D toothbrush button
- * protruding 32 dp above it. Total height = protrusion + bar + navigation-bar inset; place it at
+ * Child-area bottom bar: light-cyan bar, icons only, and a yellow 3D toothbrush button
+ * protruding above it. Total height = protrusion + bar + navigation-bar inset; place it at
  * the bottom of a Box and give content `bottomBarContentPadding` of bottom padding.
  */
 @Composable
@@ -145,12 +148,15 @@ fun BottomNavBar(selected: BottomTab?, onSelect: (BottomTab) -> Unit, modifier: 
             Modifier
                 .padding(top = BrushyDimens.CenterButtonProtrusion)
                 .fillMaxWidth()
-                .background(BrushyColors.CyanLight),
+                .background(BrushyColors.CyanLight)
+                .drawBehind {
+                    drawLine(BrushyColors.BrushyBlue.copy(alpha = 0.35f), Offset.Zero, Offset(size.width, 0f), 1.dp.toPx())
+                },
         ) {
-            Row(Modifier.fillMaxWidth().height(BrushyDimens.BottomBarHeight + 8.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().height(BrushyDimens.BottomBarHeight).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 BottomTab.entries.forEach { tab ->
                     if (tab == BottomTab.Timer) {
-                        Spacer(Modifier.weight(1.4f))
+                        Spacer(Modifier.weight(1.8f))
                     } else {
                         Box(
                             Modifier
@@ -159,7 +165,10 @@ fun BottomNavBar(selected: BottomTab?, onSelect: (BottomTab) -> Unit, modifier: 
                                 .semantics { this.selected = tab == selected }
                                 .clickable(role = Role.Tab) { onSelect(tab) },
                             contentAlignment = Alignment.Center,
-                        ) { BrushyIcon(tab.iconKey, Modifier.size(40.dp), descriptions[tab]) }
+                        ) {
+                            val opacity = if (tab == BottomTab.Parent) 0.6f else 1f
+                            BrushyIcon(tab.iconKey, Modifier.size(46.dp).alpha(opacity), descriptions[tab])
+                        }
                     }
                 }
             }
@@ -170,7 +179,11 @@ fun BottomNavBar(selected: BottomTab?, onSelect: (BottomTab) -> Unit, modifier: 
             modifier = Modifier.align(Alignment.TopCenter).semantics { this.selected = selected == BottomTab.Timer },
             variant = ButtonVariant.Yellow,
             diameter = BrushyDimens.CenterButtonSize,
-        ) { BrushyIcon(BottomTab.Timer.iconKey, Modifier.size(62.dp), descriptions[BottomTab.Timer]) }
+        ) {
+            Box(Modifier.fillMaxSize().padding(3.dp).border(2.dp, BrushyColors.White, CircleShape), contentAlignment = Alignment.Center) {
+                BrushyIcon(BottomTab.Timer.iconKey, Modifier.size(76.dp), descriptions[BottomTab.Timer])
+            }
+        }
     }
 }
 

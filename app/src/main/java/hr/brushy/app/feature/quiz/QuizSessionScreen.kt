@@ -113,16 +113,16 @@ fun QuizSessionContent(
             DashboardHeader(streak = streak, balance = balance)
             Spacer(Modifier.height(15.dp))
             QuizProgressBar(state.progress, Modifier.padding(horizontal = 16.dp))
-            Box(Modifier.fillMaxWidth().height(231.dp).padding(horizontal = 24.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxWidth().height(241.dp).padding(horizontal = 24.dp), contentAlignment = Alignment.Center) {
                 when (state.phase) {
                     AnswerPhase.ANSWERING -> Text(
                         question?.text.orEmpty(),
-                        style = BrushyType.QuizQuestion.copy(fontSize = 22.sp, lineHeight = 34.sp),
+                        style = BrushyType.QuizQuestion.copy(fontSize = 23.sp, lineHeight = 34.sp),
                         textAlign = TextAlign.Center,
                     )
                     // Brushy replaces the question: winking on correct, standing on wrong.
-                    AnswerPhase.CORRECT -> MascotRenderer(MascotForm.Level(1), Modifier.size(width = 230.dp, height = 175.dp), mood = MascotMood.ENCOURAGING)
-                    AnswerPhase.WRONG -> MascotRenderer(MascotForm.Level(1), Modifier.size(width = 230.dp, height = 185.dp).offset(y = 8.dp), mood = MascotMood.HAPPY)
+                    AnswerPhase.CORRECT -> MascotRenderer(MascotForm.Level(1), Modifier.size(width = 230.dp, height = 184.dp), mood = MascotMood.ENCOURAGING)
+                    AnswerPhase.WRONG -> MascotRenderer(MascotForm.Level(1), Modifier.size(width = 230.dp, height = 190.dp).offset(y = 8.dp), mood = MascotMood.HAPPY)
                 }
             }
             if (question != null) {
@@ -243,8 +243,8 @@ private fun RewardPill(amount: Int) {
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        BrushyIcon(AssetKeys.ZUBICI, Modifier.size(40.dp))
-        Text("+$amount", style = BrushyType.Numeric.copy(fontSize = 27.sp, lineHeight = 30.sp), color = BrushyColors.Yellow)
+        BrushyIcon(AssetKeys.ZUBICI, Modifier.size(44.dp))
+        Text("+$amount", style = BrushyType.Numeric.copy(fontSize = 30.sp, lineHeight = 34.sp), color = BrushyColors.Yellow)
     }
 }
 
@@ -273,7 +273,7 @@ private fun WrongSheet(explanation: String, onNext: () -> Unit, modifier: Modifi
         Spacer(Modifier.height(22.dp))
         Text(explanation, style = BrushyType.Body.copy(fontSize = 18.sp, lineHeight = 28.sp), color = BrushyColors.White, textAlign = TextAlign.Center)
         Spacer(Modifier.height(14.dp))
-        Brushy3DSurface(onNext, BrushyColors.White, Color(0xFFCFD8DC), Modifier.width(204.dp), edge = 3.dp, minHeight = 31.dp) {
+        Brushy3DSurface(onNext, BrushyColors.White, BrushyColors.BrushyBlue, Modifier.width(204.dp), edge = 3.dp, minHeight = 31.dp) {
             Text(stringResource(R.string.quiz_next), style = BrushyType.Label.copy(fontSize = 19.sp, lineHeight = 21.sp), color = BrushyColors.BrushyBlue)
         }
     }
