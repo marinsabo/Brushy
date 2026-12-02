@@ -43,6 +43,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.withContext
 import java.io.FileNotFoundException
+import kotlin.time.TimeSource
 
 /**
  * Manual DI: builds every long-lived object once. Features get dependencies through
@@ -58,6 +59,7 @@ class AppContainer(
     val database: BrushyDatabase = BrushyDatabase.create(context),
     dataStore: DataStore<Preferences> = context.applicationContext.settingsDataStore,
     val reminderScheduler: ReminderScheduler = AlarmReminderScheduler(context.applicationContext, clock),
+    private val timerTimeSource: TimeSource.WithComparableMarks = TimeSource.Monotonic,
 ) {
     /** Process-wide scope for fire-and-forget work (e.g. startup refreshes). */
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -111,7 +113,7 @@ class AppContainer(
     )
 
     /** A timer engine bound to [scope] (normally `viewModelScope`). */
-    fun timerEngine(scope: CoroutineScope) = TimerEngine(scope, clock)
+    fun timerEngine(scope: CoroutineScope) = TimerEngine(scope, clock, timeSource = timerTimeSource)
 
     /** GDPR wipe: Room + DataStore + alarms. The app then restarts at Welcome. */
     suspend fun clearAllData() {
