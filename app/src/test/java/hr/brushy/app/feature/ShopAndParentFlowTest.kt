@@ -11,6 +11,7 @@ import hr.brushy.app.domain.activity.ActivityResult
 import hr.brushy.app.domain.economy.LedgerReason
 import hr.brushy.app.domain.mascot.CosmeticCategory
 import hr.brushy.app.domain.mascot.ShopCatalog
+import hr.brushy.app.domain.parent.WallElapsedClock
 import hr.brushy.app.domain.parent.DayRing
 import hr.brushy.app.domain.timer.TimerResult
 import hr.brushy.app.feature.parent.ChangePinStep
@@ -76,7 +77,7 @@ class ShopAndParentFlowTest {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         db = BrushyDatabase.inMemory(context)
         val store = PreferenceDataStoreFactory.create(scope = storeScope) { tmp.newFile("settings.preferences_pb") }
-        c = AppContainer(context, clock, db, store, reminders)
+        c = AppContainer(context, clock, db, store, reminders, elapsedClock = WallElapsedClock(clock))
     }
 
     @After fun tearDown() {

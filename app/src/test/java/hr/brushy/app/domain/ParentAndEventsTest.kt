@@ -6,7 +6,9 @@ import hr.brushy.app.domain.events.ActivityObserver
 import hr.brushy.app.domain.events.ParentAnalyticsObserver
 import hr.brushy.app.domain.parent.CalendarDay
 import hr.brushy.app.domain.parent.DayRing
+import hr.brushy.app.domain.parent.ElapsedClock
 import hr.brushy.app.domain.parent.GateResult
+import hr.brushy.app.domain.parent.InMemoryPinAttemptStore
 import hr.brushy.app.domain.parent.ParentAccessDeniedException
 import hr.brushy.app.domain.parent.ParentCalendar
 import hr.brushy.app.domain.parent.ParentSettings
@@ -64,6 +66,51 @@ class ParentAndEventsTest {
         clock.advance(Duration.ofSeconds(18))
         assertEquals(0, proxy.lockoutSecondsLeft())
         assertEquals(GateResult.Granted, proxy.unlock("1234"))
+    }
+
+    @Test fun repeatedLockoutsGrowAndOnlyTheRightPinResetsThem() = runTest {
+        suspend fun fiveWrong() = (1..5).map { proxy.unlock("0000") }.last()
+        assertEquals(GateResult.LockedOut(30), fiveWrong())
+        clock.advance(Duration.ofSeconds(30))
+        assertEquals(GateResult.LockedOut(5 * 60), fiveWrong())
+        clock.advance(Duration.ofMinutes(5))
+        assertEquals(GateResult.LockedOut(30 * 60), fiveWrong())
+        clock.advance(Duration.ofMinutes(30))
+        assertEquals(GateResult.Granted, proxy.unlock("1234"))
+        proxy.endSession()
+        assertEquals(GateResult.Wrong(4), proxy.unlock("0000")) // back to the first level
+    }
+
+    /** Elapsed time the test controls; [boot] changes on a simulated reboot. */
+    private class FakeElapsed(var millis: Long = 1_000_000, var boot: Int = 1) : ElapsedClock {
+        override fun elapsedMillis() = millis
+        override fun bootCount() = boot
+    }
+
+    @Test fun lockoutSurvivesAppRestartAndWallClockChanges() = runTest {
+        val store = InMemoryPinAttemptStore()
+        val elapsed = FakeElapsed()
+        repeat(5) { ParentSettingsProxy(real, { it == "1234" }, clock, store, elapsed).unlock("0000") }
+        // A new process (force-stop) reads the same store: still locked.
+        val restarted = ParentSettingsProxy(real, { it == "1234" }, clock, store, elapsed)
+        restarted.restore()
+        clock.advance(Duration.ofDays(1)) // moving the wall clock doesn't help
+        assertEquals(GateResult.LockedOut(30), restarted.unlock("1234"))
+        elapsed.millis += 30_000
+        assertEquals(GateResult.Granted, restarted.unlock("1234"))
+    }
+
+    @Test fun rebootReArmsTheLockout() = runTest {
+        val store = InMemoryPinAttemptStore()
+        val elapsed = FakeElapsed()
+        val before = ParentSettingsProxy(real, { it == "1234" }, clock, store, elapsed)
+        repeat(5) { before.unlock("0000") }
+        elapsed.boot = 2
+        elapsed.millis = 5_000 // elapsed time restarts after a reboot
+        val after = ParentSettingsProxy(real, { it == "1234" }, clock, store, elapsed)
+        assertEquals(GateResult.LockedOut(30), after.unlock("1234"))
+        elapsed.millis += 30_000
+        assertEquals(GateResult.Granted, after.unlock("1234"))
     }
 
     @Test fun deleteEndsSession() = runTest {

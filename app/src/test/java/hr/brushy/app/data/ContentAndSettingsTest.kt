@@ -1,10 +1,13 @@
 package hr.brushy.app.data
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.edit
 import hr.brushy.app.data.content.ContentLoader
 import hr.brushy.app.data.prefs.SettingsKeys
 import hr.brushy.app.data.repo.FoodRepository
 import hr.brushy.app.data.repo.FoodSearchResult
+import hr.brushy.app.data.repo.LegacySha256PinHasher
+import hr.brushy.app.data.repo.Pbkdf2PinHasher
 import hr.brushy.app.data.repo.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -90,6 +93,33 @@ class ContentAndSettingsTest {
         settings.setPin("1234")
         assertNotEquals(hash1, store.data.first()[SettingsKeys.PIN_HASH]) // new salt
         assertTrue(settings.current().hasPin)
+        assertEquals(Pbkdf2PinHasher.id, store.data.first()[SettingsKeys.PIN_ALGO])
+    }
+
+    @Test fun legacySha256PinStillWorksAndIsUpgraded() = runBlocking {
+        val store = PreferenceDataStoreFactory.create(scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)) { tmp.newFile("s.preferences_pb") }
+        val salt = ByteArray(16) { it.toByte() }
+        store.edit { // as written by the first build: no algorithm key
+            it[SettingsKeys.PIN_SALT] = salt.joinToString("") { b -> "%02x".format(b) }
+            it[SettingsKeys.PIN_HASH] = LegacySha256PinHasher.hash(salt, "4321").joinToString("") { b -> "%02x".format(b) }
+        }
+        val settings = SettingsRepository(store)
+        assertFalse(settings.verify("1234"))
+        assertEquals(null, store.data.first()[SettingsKeys.PIN_ALGO])
+        assertTrue(settings.verify("4321"))
+        assertEquals(Pbkdf2PinHasher.id, store.data.first()[SettingsKeys.PIN_ALGO])
+        assertTrue(settings.verify("4321"))
+    }
+
+    @Test fun initialPinCannotReplaceThePinAfterOnboarding() = runBlocking {
+        val store = PreferenceDataStoreFactory.create(scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)) { tmp.newFile("s.preferences_pb") }
+        val settings = SettingsRepository(store)
+        assertTrue(settings.setInitialPin("1111"))
+        assertTrue(settings.setInitialPin("2222")) // still in onboarding: may go back and change it
+        settings.setOnboardingDone()
+        assertFalse(settings.setInitialPin("3333"))
+        assertTrue(settings.verify("2222"))
+        assertFalse(settings.verify("3333"))
     }
 
     @Test fun settingsDefaultsAndReminderTimes() = runBlocking {

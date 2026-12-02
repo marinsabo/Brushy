@@ -6,20 +6,28 @@ import androidx.datastore.preferences.core.edit
 import hr.brushy.app.data.prefs.AppSettings
 import hr.brushy.app.data.prefs.SettingsKeys
 import hr.brushy.app.domain.events.ProgressionStore
+import hr.brushy.app.domain.parent.PinAttemptStore
+import hr.brushy.app.domain.parent.PinAttempts
 import hr.brushy.app.domain.parent.PinRules
 import hr.brushy.app.domain.parent.PinVerifier
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.time.LocalTime
 
 /**
- * App settings over DataStore. The PIN is stored only as a salted SHA-256 hash.
+ * App settings over DataStore. The PIN is stored only as a salted hash made by [pinHasher]
+ * (Keystore-bound PBKDF2 in the app), together with the wrong-attempt state ([PinAttemptStore]).
  * Parent-only setters are reached through `ParentSettingsProxy`, not directly from child screens.
  */
-class SettingsRepository(private val store: DataStore<Preferences>) : ProgressionStore, PinVerifier {
+class SettingsRepository(
+    private val store: DataStore<Preferences>,
+    private val pinHasher: PinHasher = Pbkdf2PinHasher,
+) : ProgressionStore, PinVerifier, PinAttemptStore {
 
     val settings: Flow<AppSettings> = store.data.map { p ->
         AppSettings(
@@ -39,17 +47,64 @@ class SettingsRepository(private val store: DataStore<Preferences>) : Progressio
     suspend fun setPin(pin: String) {
         require(PinRules.isWellFormed(pin)) { "PIN must be ${PinRules.LENGTH} digits" }
         val salt = ByteArray(16).also(SecureRandom()::nextBytes)
+        val (hasher, hash) = hashWithBest(salt, pin)
         store.edit {
             it[SettingsKeys.PIN_SALT] = salt.toHex()
-            it[SettingsKeys.PIN_HASH] = hash(salt, pin).toHex()
+            it[SettingsKeys.PIN_HASH] = hash.toHex()
+            it[SettingsKeys.PIN_ALGO] = hasher.id
         }
+    }
+
+    /**
+     * The first PIN, from onboarding. Refused once onboarding is done, so reaching the setup screens
+     * again can never replace the parent's PIN (that needs "Promijeni PIN" and the old PIN).
+     */
+    suspend fun setInitialPin(pin: String): Boolean {
+        if (current().onboardingDone) return false
+        setPin(pin)
+        return true
     }
 
     override suspend fun verify(pin: String): Boolean {
         val p = store.data.first()
         val salt = p[SettingsKeys.PIN_SALT]?.hexToBytes() ?: return false
         val expected = p[SettingsKeys.PIN_HASH]?.hexToBytes() ?: return false
-        return MessageDigest.isEqual(expected, hash(salt, pin))
+        val hasher = when (p[SettingsKeys.PIN_ALGO]) {
+            null, LegacySha256PinHasher.id -> LegacySha256PinHasher
+            Pbkdf2PinHasher.id -> Pbkdf2PinHasher
+            pinHasher.id -> pinHasher
+            else -> return false
+        }
+        val actual = runCatching { withContext(Dispatchers.Default) { hasher.hash(salt, pin) } }.getOrNull() ?: return false
+        val ok = MessageDigest.isEqual(expected, actual)
+        // Upgrade older hashes while the correct PIN is at hand.
+        if (ok && hasher.id != pinHasher.id) setPin(pin)
+        return ok
+    }
+
+    /** [pinHasher], or plain PBKDF2 if the device's keystore fails (never store a weaker hash). */
+    private suspend fun hashWithBest(salt: ByteArray, pin: String): Pair<PinHasher, ByteArray> = withContext(Dispatchers.Default) {
+        runCatching { pinHasher to pinHasher.hash(salt, pin) }
+            .getOrElse { Pbkdf2PinHasher to Pbkdf2PinHasher.hash(salt, pin) }
+    }
+
+    override suspend fun load(): PinAttempts {
+        val p = store.data.first()
+        return PinAttempts(
+            failures = p[SettingsKeys.PIN_FAILURES] ?: 0,
+            lockouts = p[SettingsKeys.PIN_LOCKOUTS] ?: 0,
+            lockedUntilElapsedMs = p[SettingsKeys.PIN_LOCKED_UNTIL] ?: 0,
+            boot = p[SettingsKeys.PIN_LOCK_BOOT] ?: 0,
+        )
+    }
+
+    override suspend fun save(attempts: PinAttempts) {
+        store.edit {
+            it[SettingsKeys.PIN_FAILURES] = attempts.failures
+            it[SettingsKeys.PIN_LOCKOUTS] = attempts.lockouts
+            it[SettingsKeys.PIN_LOCKED_UNTIL] = attempts.lockedUntilElapsedMs
+            it[SettingsKeys.PIN_LOCK_BOOT] = attempts.boot
+        }
     }
 
     suspend fun setDuration(minutes: Int) {
@@ -72,9 +127,6 @@ class SettingsRepository(private val store: DataStore<Preferences>) : Progressio
     private fun timeOf(minutes: Int) = LocalTime.of(minutes / 60, minutes % 60)
 
     private companion object {
-        fun hash(salt: ByteArray, pin: String): ByteArray =
-            MessageDigest.getInstance("SHA-256").run { update(salt); digest(pin.toByteArray(Charsets.UTF_8)) }
-
         fun ByteArray.toHex() = joinToString("") { "%02x".format(it) }
         fun String.hexToBytes() = chunked(2).map { it.toInt(16).toByte() }.toByteArray()
     }

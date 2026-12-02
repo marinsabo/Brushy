@@ -28,7 +28,13 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        handle(intent)
+        // A recreated activity gets its launch intent again; the reminder was already handled then.
+        if (savedInstanceState == null) handle(intent)
+        // Navigation would otherwise follow destination ids/deep links any app can put in the
+        // launch intent (this activity is exported), e.g. straight to parent screens.
+        setIntent(cleanIntent())
+        // Ignore taps that pass through another app's overlay (tapjacking the PIN pad / wipe).
+        window.decorView.filterTouchesWhenObscured = true
         val container = (application as BrushyApp).container
         setContent {
             BrushyTheme {
@@ -49,12 +55,14 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handle(intent)
+        setIntent(cleanIntent())
     }
 
+    /** Only the reminder's "open the timer" is understood; malformed extras are ignored, never crash. */
     private fun handle(intent: Intent?) {
-        if (intent?.getStringExtra(Route.EXTRA_OPEN) == Route.OPEN_TIMER) {
-            intent.removeExtra(Route.EXTRA_OPEN)
-            openTimer.trySend(Unit)
-        }
+        val open = runCatching { intent?.getStringExtra(Route.EXTRA_OPEN) }.getOrNull()
+        if (open == Route.OPEN_TIMER) openTimer.trySend(Unit)
     }
+
+    private fun cleanIntent() = Intent(this, MainActivity::class.java).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
 }

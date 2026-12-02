@@ -51,6 +51,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.SecureFlagPolicy
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import hr.brushy.app.LocalAppContainer
@@ -206,6 +208,8 @@ fun ParentPanelScreen(
                 TextButton(onClick = vm::cancelDelete) { Text(stringResource(R.string.parent_cancel), style = BrushyType.Label, color = BrushyColors.TextPrimary) }
             },
             containerColor = BrushyColors.White,
+            // A dialog is its own window: keep it out of screenshots/recents like the panel.
+            properties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn),
         )
     }
 }

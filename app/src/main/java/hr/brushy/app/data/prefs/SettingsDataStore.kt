@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import java.time.LocalTime
@@ -15,6 +16,12 @@ val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(na
 object SettingsKeys {
     val PIN_HASH = stringPreferencesKey("pin_hash")
     val PIN_SALT = stringPreferencesKey("pin_salt")
+    /** Which [hr.brushy.app.data.repo.PinHasher] made PIN_HASH; absent = legacy plain SHA-256. */
+    val PIN_ALGO = stringPreferencesKey("pin_algo")
+    val PIN_FAILURES = intPreferencesKey("pin_failures")
+    val PIN_LOCKOUTS = intPreferencesKey("pin_lockouts")
+    val PIN_LOCKED_UNTIL = longPreferencesKey("pin_locked_until_elapsed")
+    val PIN_LOCK_BOOT = intPreferencesKey("pin_lock_boot")
     val DURATION_MIN = intPreferencesKey("duration_min")
     /** Minutes after midnight. */
     val MORNING_REMINDER = intPreferencesKey("morning_reminder")

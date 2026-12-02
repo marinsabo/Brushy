@@ -2,8 +2,9 @@ package hr.brushy.app.domain.parent
 
 import hr.brushy.app.core.time.Clock
 import hr.brushy.app.domain.streak.RepairResult
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.time.Duration
-import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.YearMonth
@@ -48,6 +49,52 @@ object PinRules {
     val LOCKOUT: Duration = Duration.ofSeconds(30)
 
     fun isWellFormed(pin: String) = pin.length == LENGTH && pin.all(Char::isDigit)
+
+    /**
+     * The first lockout is the spec's 30 s; repeated lockouts without a correct PIN grow (5 min,
+     * then 30 min) so a child can't try all 10 000 PINs.
+     */
+    fun lockoutFor(lockouts: Int): Duration = when {
+        lockouts <= 1 -> LOCKOUT
+        lockouts == 2 -> Duration.ofMinutes(5)
+        else -> Duration.ofMinutes(30)
+    }
+}
+
+/**
+ * Wrong-PIN state, persisted so force-stopping the app doesn't reset the lockout. The lock is
+ * measured on [ElapsedClock] (immune to changing the wall clock); [boot] tells whether
+ * [lockedUntilElapsedMs] still refers to the current boot.
+ */
+data class PinAttempts(
+    val failures: Int = 0,
+    val lockouts: Int = 0,
+    val lockedUntilElapsedMs: Long = 0,
+    val boot: Int = 0,
+)
+
+interface PinAttemptStore {
+    suspend fun load(): PinAttempts
+    suspend fun save(attempts: PinAttempts)
+}
+
+/** Time since boot, which the user can't change in settings. */
+interface ElapsedClock {
+    fun elapsedMillis(): Long
+    /** Changes on every reboot (elapsed time restarts at 0). */
+    fun bootCount(): Int
+}
+
+class InMemoryPinAttemptStore : PinAttemptStore {
+    private var attempts = PinAttempts()
+    override suspend fun load() = attempts
+    override suspend fun save(attempts: PinAttempts) { this.attempts = attempts }
+}
+
+/** [ElapsedClock] backed by a wall clock — for tests only. */
+class WallElapsedClock(private val clock: Clock) : ElapsedClock {
+    override fun elapsedMillis() = clock.now().toEpochMilli()
+    override fun bootCount() = 0
 }
 
 /** Verifies a PIN against the stored salted hash (implemented by `SettingsRepository`). */
@@ -79,42 +126,69 @@ sealed interface GateResult {
 
 /**
  * Proxy (thesis 8.6): same interface as the real settings, but every call first checks that the
- * current panel session was unlocked with the PIN. 5 wrong attempts → 30 s lockout. The session
- * ends when the panel is left ([endSession]); the next visit asks for the PIN again.
+ * current panel session was unlocked with the PIN. 5 wrong attempts → lockout (30 s, growing on
+ * repeats, see [PinRules.lockoutFor]); the attempts survive app restarts via [attemptStore]. The
+ * session ends when the panel is left or the app goes to the background ([endSession]).
  */
 class ParentSettingsProxy(
     private val real: ParentSettings,
     private val verifier: PinVerifier,
-    private val clock: Clock,
+    clock: Clock,
+    private val attemptStore: PinAttemptStore = InMemoryPinAttemptStore(),
+    private val elapsed: ElapsedClock = WallElapsedClock(clock),
 ) : ParentSettings {
-    private var authorized = false
-    private var failures = 0
-    private var lockedUntil: Instant? = null
+    @Volatile private var authorized = false
+    @Volatile private var attempts: PinAttempts? = null
+    private val gate = Mutex()
 
     val isAuthorized: Boolean get() = authorized
 
+    /** Loads the persisted attempts (call once at startup so the gate shows a running lockout at once). */
+    suspend fun restore() = gate.withLock { loaded() }
+
     /** Seconds left in the lockout, 0 if none. For the countdown text. */
     fun lockoutSecondsLeft(): Long {
-        val until = lockedUntil ?: return 0
-        val left = Duration.between(clock.now(), until)
-        return if (left.isNegative || left.isZero) 0 else (left.toMillis() + 999) / 1000
+        val a = attempts ?: return 0
+        if (a.lockedUntilElapsedMs == 0L) return 0
+        // After a reboot the elapsed clock restarted: the whole lockout applies again (re-armed in [loaded]).
+        if (a.boot != elapsed.bootCount()) return PinRules.lockoutFor(a.lockouts).seconds
+        val left = a.lockedUntilElapsedMs - elapsed.elapsedMillis()
+        return if (left <= 0) 0 else (left + 999) / 1000
     }
 
-    suspend fun unlock(pin: String): GateResult {
+    suspend fun unlock(pin: String): GateResult = gate.withLock {
+        val current = loaded()
         lockoutSecondsLeft().let { if (it > 0) return GateResult.LockedOut(it) }
         if (verifier.verify(pin)) {
             authorized = true
-            failures = 0
-            lockedUntil = null
+            update(PinAttempts(boot = elapsed.bootCount()))
             return GateResult.Granted
         }
-        failures++
+        val failures = current.failures + 1
         if (failures >= PinRules.MAX_ATTEMPTS) {
-            failures = 0
-            lockedUntil = clock.now().plus(PinRules.LOCKOUT)
-            return GateResult.LockedOut(PinRules.LOCKOUT.seconds)
+            val lockouts = current.lockouts + 1
+            val lock = PinRules.lockoutFor(lockouts)
+            update(PinAttempts(0, lockouts, elapsed.elapsedMillis() + lock.toMillis(), elapsed.bootCount()))
+            return GateResult.LockedOut(lock.seconds)
         }
+        update(current.copy(failures = failures))
         return GateResult.Wrong(PinRules.MAX_ATTEMPTS - failures)
+    }
+
+    private suspend fun loaded(): PinAttempts {
+        attempts?.let { return it }
+        var a = attemptStore.load()
+        if (a.lockedUntilElapsedMs != 0L && a.boot != elapsed.bootCount()) {
+            a = a.copy(lockedUntilElapsedMs = elapsed.elapsedMillis() + PinRules.lockoutFor(a.lockouts).toMillis(), boot = elapsed.bootCount())
+            attemptStore.save(a)
+        }
+        attempts = a
+        return a
+    }
+
+    private suspend fun update(a: PinAttempts) {
+        attempts = a
+        attemptStore.save(a)
     }
 
     fun endSession() {

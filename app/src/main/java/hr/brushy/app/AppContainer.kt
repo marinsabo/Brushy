@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import hr.brushy.app.core.time.AndroidElapsedClock
 import hr.brushy.app.core.time.Clock
 import hr.brushy.app.core.time.SystemClock
 import hr.brushy.app.data.content.ContentLoader
@@ -17,6 +18,7 @@ import hr.brushy.app.data.prefs.settingsDataStore
 import hr.brushy.app.data.repo.BrushingRepository
 import hr.brushy.app.data.repo.EconomyRepository
 import hr.brushy.app.data.repo.FoodRepository
+import hr.brushy.app.data.repo.KeystorePinHasher
 import hr.brushy.app.data.repo.LocalParentSettings
 import hr.brushy.app.data.repo.MascotRepository
 import hr.brushy.app.data.repo.ProfileRepository
@@ -33,6 +35,7 @@ import hr.brushy.app.domain.events.ProgressionObserver
 import hr.brushy.app.domain.events.StreakObserver
 import hr.brushy.app.domain.events.WalletObserver
 import hr.brushy.app.domain.events.WeeklyTasksObserver
+import hr.brushy.app.domain.parent.ElapsedClock
 import hr.brushy.app.domain.parent.ParentSettingsProxy
 import hr.brushy.app.domain.streak.StreakRepairService
 import hr.brushy.app.domain.timer.TimerEngine
@@ -60,6 +63,7 @@ class AppContainer(
     dataStore: DataStore<Preferences> = context.applicationContext.settingsDataStore,
     val reminderScheduler: ReminderScheduler = AlarmReminderScheduler(context.applicationContext, clock),
     private val timerTimeSource: TimeSource.WithComparableMarks = TimeSource.Monotonic,
+    elapsedClock: ElapsedClock = AndroidElapsedClock(context.applicationContext),
 ) {
     /** Process-wide scope for fire-and-forget work (e.g. startup refreshes). */
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -76,7 +80,7 @@ class AppContainer(
     )
 
     // Repositories (Flows for UI; ViewModels never see DAOs)
-    val settingsRepository = SettingsRepository(dataStore)
+    val settingsRepository = SettingsRepository(dataStore, KeystorePinHasher())
     val profileRepository = ProfileRepository(database.profileDao(), clock)
     val economyRepository = EconomyRepository(database, clock)
     val brushingRepository = BrushingRepository(database, economyRepository, profileRepository, clock)
@@ -110,6 +114,8 @@ class AppContainer(
         LocalParentSettings(settingsRepository, brushingRepository, streakRepair, reminderScheduler, ::clearAllData),
         settingsRepository,
         clock,
+        attemptStore = settingsRepository,
+        elapsed = elapsedClock,
     )
 
     /** A timer engine bound to [scope] (normally `viewModelScope`). */

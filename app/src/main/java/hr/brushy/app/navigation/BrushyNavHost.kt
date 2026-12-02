@@ -139,9 +139,11 @@ fun BrushyNavHost(
                 AskParentScreen(onParentHere = { navController.navigate(Route.PinSetup) }, onBack = navController::popBackStack)
             }
             composable<Route.PinSetup> { entry ->
+                SecureWindow()
                 PinSetupScreen(onboardingViewModel(navController, entry), onNext = { navController.navigate(Route.PinConfirm) }, onBack = navController::popBackStack)
             }
             composable<Route.PinConfirm> { entry ->
+                SecureWindow()
                 PinConfirmScreen(onboardingViewModel(navController, entry), onConfirmed = { navController.navigate(Route.AddChild) }, onBack = navController::popBackStack)
             }
             composable<Route.AddChild> { entry ->
@@ -241,6 +243,7 @@ fun BrushyNavHost(
         }
 
         composable<Route.ParentPinGate> {
+            SecureWindow()
             ParentPinGateScreen(
                 onUnlocked = { navController.navigate(Route.ParentPanel) { popUpTo(Route.ParentPinGate) { inclusive = true } } },
                 onBack = navController::popBackStack,
@@ -248,18 +251,24 @@ fun BrushyNavHost(
         }
         composable<Route.ParentPanel> { entry ->
             ParentSession(entry, container)
-            ParentPanelScreen(
-                onBack = navController::popBackStack,
-                onChangePin = { navController.navigate(Route.ChangePin) },
-                onStoredData = { navController.navigate(Route.StoredData) },
-                onPrivacyPolicy = { navController.navigate(Route.PrivacyPolicy) },
-                onDataDeleted = {
-                    navController.navigate(Route.Onboarding) { popUpTo(navController.graph.id) { inclusive = true } }
-                },
-            )
+            ParentOnly(container.parentSettings, navController) {
+                ParentPanelScreen(
+                    onBack = navController::popBackStack,
+                    onChangePin = { navController.navigate(Route.ChangePin) },
+                    onStoredData = { navController.navigate(Route.StoredData) },
+                    onPrivacyPolicy = { navController.navigate(Route.PrivacyPolicy) },
+                    onDataDeleted = {
+                        navController.navigate(Route.Onboarding) { popUpTo(navController.graph.id) { inclusive = true } }
+                    },
+                )
+            }
         }
-        composable<Route.ChangePin> { ChangePinScreen(onDone = navController::popBackStack) }
-        composable<Route.StoredData> { StoredDataScreen(onBack = navController::popBackStack) }
+        composable<Route.ChangePin> {
+            ParentOnly(container.parentSettings, navController) { ChangePinScreen(onDone = navController::popBackStack) }
+        }
+        composable<Route.StoredData> {
+            ParentOnly(container.parentSettings, navController) { StoredDataScreen(onBack = navController::popBackStack) }
+        }
         composable<Route.PrivacyPolicy> { PrivacyPolicyScreen(onBack = navController::popBackStack) }
     }
 }

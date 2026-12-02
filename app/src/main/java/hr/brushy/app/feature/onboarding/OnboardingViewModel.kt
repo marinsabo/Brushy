@@ -87,8 +87,7 @@ class OnboardingViewModel(
         } else if (confirm == s.first) {
             _pin.value = s.copy(confirm = confirm)
             viewModelScope.launch {
-                settings.setPin(confirm)
-                _pin.update { it.copy(saved = true) }
+                if (settings.setInitialPin(confirm)) _pin.update { it.copy(saved = true) }
             }
         } else {
             _pin.value = s.copy(confirm = "", mismatches = s.mismatches + 1)
