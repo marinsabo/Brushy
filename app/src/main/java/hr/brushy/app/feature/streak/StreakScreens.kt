@@ -210,8 +210,8 @@ fun CelebrationLayout(
         val size = if (title.length > 13) 36 else 44
         Text(title, style = BrushyType.Display.copy(fontSize = size.sp, lineHeight = 52.sp), color = BrushyColors.White, textAlign = TextAlign.Center, maxLines = 1)
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-            if (confetti) Confetti(Modifier.fillMaxWidth().fillMaxHeight(0.85f), count = 22, animate = animate)
-            mascot(Modifier.fillMaxHeight(0.88f).fillMaxWidth(0.8f))
+            if (confetti) Confetti(Modifier.fillMaxWidth(0.87f).fillMaxHeight(0.62f), count = 22, animate = animate)
+            mascot(Modifier.fillMaxHeight(0.88f).fillMaxWidth(if (confetti) 0.9f else 0.68f))
         }
         bottom()
     }

@@ -52,6 +52,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -214,7 +215,7 @@ private object TimerDimens {
 }
 
 private val RingTrack = Color(0xFFC89E01)
-private val BackgroundCentre = Color(0xFFB4ECF2)
+private val BackgroundCentre = Color(0xFFCBFFFF)
 
 @Composable
 private fun TimerLayout(
@@ -231,10 +232,19 @@ private fun TimerLayout(
 ) {
     BoxWithConstraints(Modifier.fillMaxSize().background(BrushyColors.Cyan)) {
         // Lighter centre behind the teeth (radial gradient of the design).
-        val radius = with(LocalDensity.current) { (maxWidth * 0.8f).toPx() }
+        val radius = with(LocalDensity.current) { (maxWidth * 0.49f).toPx() }
         Canvas(Modifier.fillMaxSize()) {
-            val c = Offset(size.width / 2, size.height * 0.44f)
-            drawCircle(Brush.radialGradient(listOf(BackgroundCentre, BackgroundCentre.copy(alpha = 0f)), c, radius), radius, c)
+            val centre = Offset(size.width / 2, size.height * 0.45f)
+            scale(scaleX = 1f, scaleY = 2.45f, pivot = centre) {
+                val glow = Brush.radialGradient(
+                    0.34f to BackgroundCentre,
+                    0.66f to BackgroundCentre.copy(alpha = 0.64f),
+                    1f to BackgroundCentre.copy(alpha = 0f),
+                    center = centre,
+                    radius = radius,
+                )
+                drawCircle(glow, radius, centre)
+            }
         }
         Bubbles(Modifier.fillMaxSize(), count = 16, animate = animate)
 
@@ -244,7 +254,11 @@ private fun TimerLayout(
 
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.height(TimerDimens.ChipTop))
-            PillChip(Modifier.heightIn(min = TimerDimens.ChipHeight), fill = Color.White.copy(alpha = 0.5f), borderColor = Color.White.copy(alpha = 0.8f)) {
+            PillChip(
+                Modifier.width(if (chipAmount >= 100) 166.dp else 156.dp).heightIn(min = TimerDimens.ChipHeight),
+                fill = Color.White.copy(alpha = 0.5f),
+                borderColor = Color.White.copy(alpha = 0.8f),
+            ) {
                 BrushyIcon(AssetKeys.ZUBICI, Modifier.size(40.dp))
                 Text("+$chipAmount", style = BrushyType.Label.copy(fontSize = 30.sp, lineHeight = 34.sp), color = BrushyColors.Yellow)
             }
@@ -253,6 +267,7 @@ private fun TimerLayout(
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Box(
                     Modifier
+                        .offset(y = (-5).dp)
                         .size(TimerDimens.Circle)
                         .shadow(14.dp, CircleShape, ambientColor = Color(0xFF0A8FB0), spotColor = Color(0xFF0A8FB0))
                         .background(BrushyColors.White, CircleShape),
