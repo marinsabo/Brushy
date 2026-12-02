@@ -15,7 +15,7 @@
     <string name="task_istrazivac">Istraživač</string>
     <string name="task_istrazivac_desc">Istraži 5 namirnica u Laboratoriju.</string>
     <string name="task_cetkac">Četkač</string>
-    <string name="task_cetkac_desc">Operi zube 10 puta.</string>
+    <string name="task_cetkac_desc">Operi zube 10 puta (ujutro i navečer se broji posebno).</string>
     <string name="task_ranoranilac">Ranoranilac</string>
     <string name="task_ranoranilac_desc">Operi zube ujutro 5 puta.</string>
     <string name="task_nocna_straza">Noćna straža</string>

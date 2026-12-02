@@ -61,9 +61,10 @@ class QuizLabScreenshotTest {
         },
     )
 
-    private fun shot(body: @Composable () -> Unit) {
+    private fun shot(settle: Boolean = false, body: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent { BrushyTheme { body() } }
+        if (settle) compose.mainClock.advanceTimeBy(600)
         compose.onRoot().captureRoboImage()
     }
 
@@ -86,7 +87,7 @@ class QuizLabScreenshotTest {
 
     @Test fun quizMapChapterPicker() = shot { Map(picker = true) }
 
-    private fun session(phase: AnswerPhase, chosen: String?, paused: Boolean = false) = shot {
+    private fun session(phase: AnswerPhase, chosen: String?, paused: Boolean = false) = shot(settle = phase == AnswerPhase.CORRECT) {
         QuizSessionContent(
             QuizSessionUiState(level1.questions, 0, phase, chosen, if (phase == AnswerPhase.CORRECT) 1 else 0, phase == AnswerPhase.CORRECT, paused),
             streak = 3, balance = 350, onAnswer = {}, onNext = {}, onPause = {}, onResume = {}, onQuit = {},
@@ -95,7 +96,7 @@ class QuizLabScreenshotTest {
 
     @Test fun quizQuestion() = session(AnswerPhase.ANSWERING, null)
 
-    @Test fun quizCorrect() = session(AnswerPhase.CORRECT, "a")
+    @Test fun quizCorrect() = session(AnswerPhase.CORRECT, level1.questions.first().correct)
 
     @Test fun quizIncorrect() = session(AnswerPhase.WRONG, "d")
 
@@ -105,7 +106,7 @@ class QuizLabScreenshotTest {
 
     @Test fun quizEndTryAgain() = shot { QuizEndContent(2, 5, 0, streak = 3, balance = 360, onContinue = {}, animate = false) }
 
-    private fun lab(state: LabUiState) = shot {
+    private fun lab(state: LabUiState) = shot(settle = state.outcome != LabOutcome.None) {
         WithNav(BottomTab.Lab) { LabSearchContent(state, 360, {}, {}, {}, {}, {}, {}) }
     }
 

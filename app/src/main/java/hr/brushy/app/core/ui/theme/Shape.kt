@@ -22,7 +22,7 @@ object BrushyDimens {
     val TopBarHeight = 56.dp
     val HeaderBandHeight = 64.dp
     val AvatarSize = 110.dp
-    val BottomBarHeight = 80.dp
+    val BottomBarHeight = 86.dp
     val CenterButtonSize = 106.dp
     val CenterButtonProtrusion = 50.dp
     val ScreenPadding = 16.dp

@@ -56,7 +56,7 @@ class LabViewModel(
     fun choose(food: Food) = show(food)
 
     /** Name pill on the result: back to the search screen. */
-    fun backToSearch() = _state.update { it.copy(result = null, outcome = LabOutcome.None) }
+    fun backToSearch() = _state.update { it.copy(query = "", result = null, outcome = LabOutcome.None) }
 
     fun nextFact() = _state.update { it.copy(fact = foods.randomFact(it.fact)) }
 

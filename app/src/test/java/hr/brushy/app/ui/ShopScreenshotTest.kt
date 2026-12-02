@@ -2,8 +2,13 @@ package hr.brushy.app.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureScreenRoboImage
@@ -32,13 +37,15 @@ class ShopScreenshotTest {
     private val iskrice = ShopCatalog.item("fx_iskrice")!!
     private val base = ShopUiState(balance = 350, form = MascotForm.Level(3))
 
-    private fun shoot(name: String, state: ShopUiState) {
+    private fun shoot(name: String, state: ShopUiState, fontScale: Float = 1f) {
         compose.mainClock.autoAdvance = false
         compose.setContent {
             BrushyTheme {
-                Box(Modifier.fillMaxSize()) {
-                    ShopContent(state, onClose = {}, onSelect = {}, onDismiss = {}, onAct = {}, animateEffects = false)
-                    BottomNavBar(BottomTab.Shop, onSelect = {}, modifier = Modifier.align(Alignment.BottomCenter))
+                CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
+                    Box(Modifier.fillMaxSize()) {
+                        ShopContent(state, onClose = {}, onSelect = {}, onDismiss = {}, onAct = {}, animateEffects = false)
+                        BottomNavBar(BottomTab.Shop, onSelect = {}, modifier = Modifier.align(Alignment.BottomCenter))
+                    }
                 }
             }
         }
@@ -54,6 +61,12 @@ class ShopScreenshotTest {
 
     /** Not enough Zubići: grey KUPI + "Treba ti još 150 🦷". */
     @Test fun previewInsufficient() = shoot("preview_insufficient", base.copy(selected = iskrice))
+
+    @Config(qualifiers = "w360dp-h806dp-xhdpi")
+    @Test fun previewInsufficientLargeText() {
+        shoot("preview_insufficient_large_text", base.copy(selected = iskrice), fontScale = 2f)
+        compose.onNodeWithText("Operi zube = +100", substring = true).assertIsDisplayed()
+    }
 
     /** Owned cards show ✓; the equipped item offers SKINI. */
     @Test fun ownedEquipped() = shoot(

@@ -1,5 +1,11 @@
 package hr.brushy.app.feature.lab
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.first
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -132,20 +138,27 @@ fun LabSearchContent(
     onFactTap: () -> Unit,
     onOpenShop: (() -> Unit)? = null,
 ) {
+    val scroll = rememberScrollState()
+    LaunchedEffect(state.outcome) {
+        if (state.outcome != LabOutcome.None) {
+            val end = snapshotFlow { scroll.maxValue }.first { it != Int.MAX_VALUE }
+            scroll.animateScrollTo(end)
+        }
+    }
     Column(Modifier.fillMaxSize().background(BrushyColors.White)) {
         ChildTopBar(balance, onClose, onBalanceClick = onOpenShop)
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 17.dp),
+            Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 17.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Spacer(Modifier.height(42.dp))
             Row(Modifier.fillMaxWidth()) {
                 Doctor(
                     if (state.outcome == LabOutcome.NotFound) DoctorPose.WORRIED else DoctorPose.PLAIN,
-                    Modifier.width(176.dp).height(206.dp),
+                    Modifier.fillMaxWidth(0.48f).height(206.dp),
                 )
                 Column(Modifier.weight(1f).padding(start = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(stringResource(R.string.lab_quick_search), style = BrushyType.Title.copy(fontSize = 19.sp, lineHeight = 23.sp), maxLines = 1)
+                    Text(stringResource(R.string.lab_quick_search), style = BrushyType.Title.copy(fontSize = 19.sp, lineHeight = 23.sp), textAlign = TextAlign.Center)
                     Spacer(Modifier.height(10.dp))
                     QuickSearches.forEach { q ->
                         BrushyPill({ onQuickSearch(q.query) }, Modifier.fillMaxWidth().padding(bottom = 12.dp), ButtonVariant.Cyan, ButtonSize.Small) {
@@ -153,10 +166,9 @@ fun LabSearchContent(
                             Text(
                                 stringResource(q.label),
                                 style = BrushyType.Label.copy(fontSize = 15.sp, lineHeight = 18.sp),
-                                color = BrushyColors.White,
+                                color = BrushyColors.OnCyan,
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier.weight(1f),
-                                maxLines = 1,
                             )
                         }
                     }
@@ -168,7 +180,7 @@ fun LabSearchContent(
             FoodField(state.query, onQueryChange, onSearch)
             Spacer(Modifier.height(22.dp))
             BrushyPill(onSearch, Modifier.width(250.dp), size = ButtonSize.Medium) {
-                Text(stringResource(R.string.lab_search), style = BrushyType.Label.copy(fontSize = 22.sp, lineHeight = 26.sp), color = BrushyColors.White)
+                Text(stringResource(R.string.lab_search), style = BrushyType.Label.copy(fontSize = 22.sp, lineHeight = 26.sp), color = BrushyColors.OnYellow)
             }
             Spacer(Modifier.height(40.dp))
             when (val outcome = state.outcome) {
@@ -179,6 +191,7 @@ fun LabSearchContent(
                 }
             }
             Spacer(Modifier.height(bottomBarContentPadding + 24.dp))
+            Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
         }
     }
 }
@@ -199,7 +212,7 @@ private fun FoodField(query: String, onQueryChange: (String) -> Unit, onSearch: 
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .height(46.dp)
+                    .heightIn(min = 46.dp)
                     .background(BrushyColors.White, BrushyShapes.Pill)
                     .border(2.dp, Color(0xFF111111), BrushyShapes.Pill)
                     .padding(start = 18.dp, end = 18.dp),
@@ -220,7 +233,7 @@ private fun Modifier.labCard() = this
     .shadow(10.dp, LabCardShape, ambientColor = Color.Black.copy(alpha = 0.18f), spotColor = Color.Black.copy(alpha = 0.18f))
     .background(BrushyColors.White, LabCardShape)
 
-/** "💡 JESTE LI ZNALI" — tap for another fact. */
+/** Tap for another fact. */
 @Composable
 private fun FactCard(fact: Fact, onTap: () -> Unit) {
     Column(
@@ -250,7 +263,7 @@ private fun ChoicesCard(foods: List<Food>, onChoose: (Food) -> Unit) {
             foods.forEach { food ->
                 BrushyPill({ onChoose(food) }, variant = ButtonVariant.Cyan, size = ButtonSize.Small) {
                     BrushyIcon(food.icon, Modifier.size(22.dp))
-                    Text(food.name.uppercase(), style = BrushyType.Label.copy(fontSize = 14.sp, lineHeight = 17.sp), color = BrushyColors.White, maxLines = 1)
+                    Text(food.name.uppercase(), style = BrushyType.Label.copy(fontSize = 14.sp, lineHeight = 17.sp), color = BrushyColors.OnCyan, maxLines = 1)
                 }
             }
         }
@@ -287,22 +300,31 @@ fun LabResultContent(food: Food, balance: Int, onClose: () -> Unit, onBackToSear
                 Doctor(if (food.isGood) DoctorPose.THUMBS_UP else DoctorPose.WORRIED, Modifier.width(180.dp).height(180.dp))
                 Spacer(Modifier.width(12.dp))
                 Column(
-                    Modifier.weight(1f).height(156.dp).background(BrushyColors.White, LabCardShape).border(2.dp, scoreColor, LabCardShape),
+                    Modifier.weight(1f).heightIn(min = 156.dp).background(BrushyColors.White, LabCardShape).border(2.dp, scoreColor, LabCardShape),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    Text(stringResource(R.string.lab_zubi_score), style = BrushyType.Title.copy(fontSize = 18.sp, lineHeight = 23.sp))
+                    Text(
+                        stringResource(R.string.lab_zubi_score),
+                        Modifier.padding(horizontal = 8.dp),
+                        style = BrushyType.Title.copy(fontSize = 18.sp, lineHeight = 23.sp),
+                        textAlign = TextAlign.Center,
+                    )
                     Spacer(Modifier.height(20.dp))
                     Text(stringResource(R.string.lab_score_value, food.score), style = BrushyType.Numeric.copy(fontSize = 37.sp, lineHeight = 40.sp), color = scoreColor)
                 }
             }
-            Spacer(Modifier.height(66.dp))
+            Spacer(Modifier.height(20.dp))
+            SpeechBubble(BubbleTail.TopStart, Modifier.fillMaxWidth().padding(horizontal = 17.dp)) {
+                Text(food.comment, style = BrushyType.Body, textAlign = TextAlign.Center)
+            }
+            Spacer(Modifier.height(24.dp))
             Column(Modifier.width(300.dp), verticalArrangement = Arrangement.spacedBy(17.dp)) {
                 food.properties.forEach { p ->
                     Box(
                         Modifier
                             .fillMaxWidth()
-                            .height(52.dp)
+                            .heightIn(min = 52.dp)
                             .background(BrushyColors.White, BrushyShapes.Pill)
                             .border(1.5.dp, if (p.good) BrushyColors.Green else BrushyColors.Red, BrushyShapes.Pill),
                         contentAlignment = Alignment.Center,

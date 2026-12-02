@@ -11,7 +11,10 @@
     <string name="shop_equip">OPREMI</string>
     <string name="shop_unequip">SKINI</string>
     <string name="shop_need_more">Treba ti još %1$d</string>
+    <string name="shop_brushing_reward">Operi zube = +%1$d</string>
     <string name="shop_owned">Kupljeno</string>
     <string name="shop_equipped">Opremljeno</string>
     <string name="cd_shop_sheet_handle">Zatvori pregled</string>
+    <string name="shop_purchased">Kupljeno!</string>
+    <string name="cd_shop_buy">Kupi za %d Zubića</string>
 </resources>

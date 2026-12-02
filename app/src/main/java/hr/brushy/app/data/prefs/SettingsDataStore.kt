@@ -26,6 +26,7 @@ object SettingsKeys {
     /** Minutes after midnight. */
     val MORNING_REMINDER = intPreferencesKey("morning_reminder")
     val EVENING_REMINDER = intPreferencesKey("evening_reminder")
+    val TIMER_SIDE_HINT_SHOWN = booleanPreferencesKey("timer_side_hint_shown")
     val TUTORIAL_DONE = booleanPreferencesKey("tutorial_done")
     val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
     val GOLDEN_UNLOCKED = booleanPreferencesKey("golden_unlocked")

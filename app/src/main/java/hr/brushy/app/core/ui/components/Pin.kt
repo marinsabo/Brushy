@@ -1,5 +1,9 @@
 package hr.brushy.app.core.ui.components
 
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -43,7 +47,8 @@ import hr.brushy.app.core.ui.theme.BrushyType
 @Composable
 fun PinDots(filled: Int, modifier: Modifier = Modifier, length: Int = 4, error: Boolean = false) {
     val color = if (error) BrushyColors.Red else BrushyColors.TextPrimary
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+    val description = stringResource(R.string.cd_pin_entered, filled, length)
+    Row(modifier.semantics { contentDescription = description; liveRegion = LiveRegionMode.Polite }, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
         repeat(length) { i ->
             Box(
                 Modifier

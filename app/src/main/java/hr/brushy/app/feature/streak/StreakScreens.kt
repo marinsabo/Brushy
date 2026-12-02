@@ -1,13 +1,23 @@
 package hr.brushy.app.feature.streak
 
+import hr.brushy.app.core.time.today
+import java.time.DayOfWeek
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import hr.brushy.app.core.ui.components.WeekDayCircles
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -38,15 +48,16 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import hr.brushy.app.AppContainer
 import hr.brushy.app.LocalAppContainer
 import hr.brushy.app.R
 import hr.brushy.app.core.assets.AssetKeys
@@ -57,7 +68,6 @@ import hr.brushy.app.core.ui.components.BrushyPill
 import hr.brushy.app.core.ui.components.ButtonSize
 import hr.brushy.app.core.ui.components.ButtonVariant
 import hr.brushy.app.core.ui.components.Confetti
-import hr.brushy.app.core.ui.components.DayCircle
 import hr.brushy.app.core.ui.theme.BrushyColors
 import hr.brushy.app.core.ui.theme.BrushyType
 import hr.brushy.app.core.ui.theme.LargeTextAsIs
@@ -81,93 +91,134 @@ fun StreakExtendedScreen(coinsEarned: Int, onContinue: () -> Unit, onGoldenUnloc
     val streak = info?.current ?: 0
     val next = { if (streak == LevelRules.GOLDEN_STREAK) onGoldenUnlocked() else onContinue() }
     BackHandler { next() }
-    StreakExtendedContent(streak, info?.week.orEmpty(), coinsEarned, onContinue = next)
+    StreakExtendedContent(streak, info?.week.orEmpty(), coinsEarned, onContinue = next, today = container.clock.today().dayOfWeek)
 }
 
-/** "NIZ JE PUKAO!" (DESIGN_SPEC §3.9): paid repair or start over, then [onDone]. */
+/** Acknowledge the streak break or repair a single missed day, then [onDone]. */
 @Composable
 fun StreakBrokenScreen(onDone: () -> Unit) {
     val container = LocalAppContainer.current
     val vm: StreakBrokenViewModel = viewModel(factory = container.vmFactory { StreakBrokenViewModel(streakRepair, brushingRepository.streak) })
     val ui by vm.ui.collectAsStateWithLifecycle()
     LaunchedEffect(vm) { vm.done.collect { onDone() } }
-    StreakBrokenContent(ui.streak, ui.week, ui.option, onRepair = vm::repair, onStartOver = vm::startOver, enabled = !ui.busy)
+    val haptics = LocalHapticFeedback.current
+    val success = ui.repairSuccess
+    LaunchedEffect(success) { if (success != null) haptics.tick() }
+    StreakBrokenContent(
+        previousLength = ui.streakBreak?.before?.length,
+        week = success?.week ?: ui.week,
+        option = ui.option,
+        missedDay = ui.streakBreak?.firstMissedDay?.dayOfWeek,
+        onRepair = vm::repair, onStartOver = vm::startOver,
+        enabled = !ui.busy && success == null,
+        repairedLength = success?.current,
+        today = container.clock.today().dayOfWeek.takeUnless { success?.includesToday == false },
+    )
 }
 
 /** Stateless "BLISTAVO!" (screenshot tests drive it directly). */
 @Composable
-fun StreakExtendedContent(streak: Int, week: List<DayMark>, coinsEarned: Int, onContinue: () -> Unit, animate: Boolean = true) {
+fun StreakExtendedContent(streak: Int, week: List<DayMark>, coinsEarned: Int, onContinue: () -> Unit, animate: Boolean = true, today: DayOfWeek? = null) {
     CelebrationLayout(
         title = stringResource(R.string.streak_extended_title),
         mascot = { MoodMascot(MascotMoodResolver.resolve(MascotContext.REWARD), it) },
         confetti = true,
         animate = animate,
     ) {
-        Row(Modifier.fillMaxWidth().height(121.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            ValueCard(Modifier.weight(150f)) {
-                BrushyIcon(AssetKeys.STREAK, Modifier.size(76.dp))
-                Text(streak.toString(), style = BrushyType.Numeric.copy(fontSize = 62.sp, lineHeight = 66.sp), color = BrushyColors.TextPrimary)
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            val streakLabel = pluralStringResource(R.plurals.streak_extended_days, streak)
+            val earnedLabel = stringResource(R.string.streak_extended_coins)
+            val streakDescription = pluralStringResource(R.plurals.cd_streak_length, streak, streak)
+            val earnedDescription = stringResource(R.string.cd_streak_earned, coinsEarned)
+            LabeledValueCard(streakLabel, Modifier.weight(1f).fillMaxHeight().clearAndSetSemantics { contentDescription = streakDescription }) {
+                BrushyIcon(AssetKeys.STREAK, Modifier.size(48.dp))
+                Text(streak.toString(), style = BrushyType.Numeric.copy(fontSize = 39.sp, lineHeight = 44.sp))
             }
-            ValueCard(Modifier.weight(194f)) {
-                BrushyIcon(AssetKeys.ZUBICI, Modifier.size(68.dp))
-                Text("+${rememberCountUp(coinsEarned, animate)}", style = BrushyType.Numeric.copy(fontSize = 39.sp, lineHeight = 44.sp), color = BrushyColors.Yellow, maxLines = 1)
+            LabeledValueCard(earnedLabel, Modifier.weight(1f).fillMaxHeight().clearAndSetSemantics { contentDescription = earnedDescription }) {
+                BrushyIcon(AssetKeys.ZUBICI, Modifier.size(42.dp))
+                Text("+${rememberCountUp(coinsEarned, animate)}", style = BrushyType.Numeric.copy(fontSize = 39.sp, lineHeight = 44.sp), color = BrushyColors.RewardText)
             }
         }
         Spacer(Modifier.height(26.dp))
-        StreakWeekPill(week)
+        StreakWeekPill(week, today = today)
         Spacer(Modifier.height(62.dp))
         CelebrationButton(stringResource(R.string.streak_continue), onContinue)
         Spacer(Modifier.height(42.dp))
     }
 }
 
-/** Stateless "NIZ JE PUKAO!". */
+/** Stateless streak break and repair confirmation. */
 @Composable
 fun StreakBrokenContent(
-    streak: Int,
-    week: List<DayMark>,
+    previousLength: Int?,
+    week: List<DayMark>?,
     option: RepairOption,
+    missedDay: DayOfWeek?,
     onRepair: () -> Unit,
     onStartOver: () -> Unit,
     enabled: Boolean = true,
     animate: Boolean = true,
+    repairedLength: Int? = null,
+    today: DayOfWeek? = null,
 ) {
     CelebrationLayout(
-        title = stringResource(R.string.streak_broken_title),
-        mascot = { MoodMascot(MascotMoodResolver.resolve(MascotContext.HOME, streakBroken = true), it) },
+        title = stringResource(if (repairedLength != null) R.string.streak_repaired else R.string.streak_broken_title),
+        mascot = { MoodMascot(MascotMoodResolver.resolve(if (repairedLength != null) MascotContext.REWARD else MascotContext.HOME), it) },
         confetti = false,
         animate = animate,
+        titleModifier = if (repairedLength != null) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier,
     ) {
-        DaysCard(streak, active = false)
-        Spacer(Modifier.height(38.dp))
-        StreakWeekPill(week)
-        Spacer(Modifier.height(40.dp))
-        when (option) {
-            is RepairOption.Available -> RepairButton(option.cost, onRepair, enabled)
-            is RepairOption.NeedMore -> {
-                RepairButton(RewardRules.STREAK_REPAIR_COST, onRepair, enabled = false)
-                Spacer(Modifier.height(10.dp))
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(stringResource(R.string.streak_need_more, option.missing), style = BrushyType.Body.copy(fontSize = 17.sp), color = BrushyColors.White)
-                    BrushyIcon(AssetKeys.TOOTH, Modifier.size(18.dp), tint = BrushyColors.White)
+        if (repairedLength != null) {
+            DaysCard(repairedLength, active = true)
+        } else if (previousLength != null) {
+            BrushyCard(Modifier.fillMaxWidth(), elevation = 3.dp, horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    pluralStringResource(R.plurals.streak_previous_length, previousLength, previousLength),
+                    style = BrushyType.Title,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+        if (week != null) {
+            Spacer(Modifier.height(16.dp))
+            StreakWeekPill(week, today = today)
+        }
+        Spacer(Modifier.height(20.dp))
+        if (repairedLength == null) {
+            BrushyPill(onStartOver, Modifier.fillMaxWidth(), size = ButtonSize.Medium, enabled = enabled) {
+                Text(
+                    stringResource(R.string.streak_start_over),
+                    style = BrushyType.Label,
+                    color = BrushyColors.OnYellow,
+                    textAlign = TextAlign.Center,
+                )
+            }
+            if (option != RepairOption.Hidden && missedDay != null) {
+                Spacer(Modifier.height(12.dp))
+                val dayName = stringArrayResource(R.array.streak_repair_weekdays)[missedDay.value - 1]
+                val cost = (option as? RepairOption.Available)?.cost ?: RewardRules.STREAK_REPAIR_COST
+                RepairButton(dayName, cost, onRepair, enabled = enabled && option is RepairOption.Available)
+                if (option is RepairOption.NeedMore) {
+                    Spacer(Modifier.height(6.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            stringResource(R.string.streak_need_more, option.missing),
+                            Modifier.weight(1f, fill = false),
+                            style = BrushyType.Body,
+                            color = BrushyColors.OnCyan,
+                        )
+                        BrushyIcon(AssetKeys.TOOTH, Modifier.size(18.dp), tint = BrushyColors.OnCyan)
+                    }
                 }
             }
-            RepairOption.Hidden -> Unit
         }
-        Spacer(Modifier.height(if (option is RepairOption.NeedMore) 10.dp else 26.dp))
-        Text(
-            stringResource(R.string.streak_start_over),
-            Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onStartOver).padding(horizontal = 16.dp, vertical = 12.dp),
-            style = BrushyType.Label.copy(fontSize = 20.sp, lineHeight = 24.sp),
-            color = BrushyColors.White,
-        )
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(16.dp))
     }
 }
 
 /**
- * Shared layout of the cyan celebration screens (Streak extended/broken, Level-up): white
- * Display title, mascot in the free space (with confetti), then the screen's [bottom] content.
+ * Shared layout of the cyan celebration screens (Streak extended/broken, Level-up): large
+ * display title, mascot in the free space (with confetti), then the screen's [bottom] content.
  */
 @Composable
 fun CelebrationLayout(
@@ -175,6 +226,7 @@ fun CelebrationLayout(
     mascot: @Composable (Modifier) -> Unit,
     confetti: Boolean,
     animate: Boolean,
+    titleModifier: Modifier = Modifier,
     bottom: @Composable ColumnScope.() -> Unit,
 ) {
     val haptics = LocalHapticFeedback.current
@@ -186,7 +238,7 @@ fun CelebrationLayout(
         Spacer(Modifier.height(26.dp))
         // Long titles ("ZLATNI BRUSHY!") step down so they stay on one line at 390 dp.
         val size = if (title.length > 13) 36 else 44
-        LargeTextAsIs { Text(title, style = BrushyType.Display.copy(fontSize = size.sp, lineHeight = 52.sp), color = BrushyColors.White, textAlign = TextAlign.Center, maxLines = 1) }
+        LargeTextAsIs { Text(title, titleModifier, style = BrushyType.Display.copy(fontSize = size.sp, lineHeight = 52.sp), color = BrushyColors.OnCyan, textAlign = TextAlign.Center, maxLines = 1) }
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             if (confetti) Confetti(Modifier.fillMaxWidth(0.87f).fillMaxHeight(0.62f), count = 22, animate = animate)
             val pop = rememberPopIn(animate)
@@ -200,11 +252,13 @@ fun CelebrationLayout(
 @Composable
 fun DaysCard(days: Int, active: Boolean, modifier: Modifier = Modifier) {
     val color = if (active) BrushyColors.TextPrimary else BrushyColors.Disabled
-    ValueCard(modifier.fillMaxWidth().height(94.dp)) {
-        BrushyIcon(AssetKeys.STREAK, Modifier.size(70.dp).alpha(if (active) 1f else 0.5f))
-        Text(days.toString(), style = BrushyType.Numeric.copy(fontSize = 66.sp, lineHeight = 70.sp), color = color)
-        Spacer(Modifier.width(22.dp))
-        Text(stringResource(R.string.streak_days), style = BrushyType.Numeric.copy(fontSize = 48.sp, lineHeight = 52.sp), color = color)
+    LargeTextAsIs {
+        ValueCard(modifier.fillMaxWidth().height(94.dp)) {
+            BrushyIcon(AssetKeys.STREAK, Modifier.size(70.dp).alpha(if (active) 1f else 0.5f))
+            Text(days.toString(), style = BrushyType.Numeric.copy(fontSize = 66.sp, lineHeight = 70.sp), color = color)
+            Spacer(Modifier.width(22.dp))
+            Text(stringResource(R.string.streak_days), style = BrushyType.Numeric.copy(fontSize = 48.sp, lineHeight = 52.sp), color = color)
+        }
     }
 }
 
@@ -212,6 +266,18 @@ fun DaysCard(days: Int, active: Boolean, modifier: Modifier = Modifier) {
 @Composable
 private fun MoodMascot(mood: MascotMood, modifier: Modifier) {
     Image(painterResource(rememberAssetCatalog().mascot(mood)), null, modifier, contentScale = ContentScale.Fit)
+}
+
+@Composable
+private fun LabeledValueCard(label: String, modifier: Modifier, content: @Composable RowScope.() -> Unit) {
+    BrushyCard(modifier, elevation = 3.dp, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp)) {
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            LargeTextAsIs {
+                Row(Modifier.height(48.dp), verticalAlignment = Alignment.CenterVertically, content = content)
+            }
+            Text(label, style = BrushyType.Caption, color = BrushyColors.TextPrimary, textAlign = TextAlign.Center)
+        }
+    }
 }
 
 @Composable
@@ -227,29 +293,40 @@ private val PillHighlight = Color(0xFFB9FFFF)
 
 /** This week's days in the raised light-cyan pill of the streak screens. */
 @Composable
-fun StreakWeekPill(week: List<DayMark>, modifier: Modifier = Modifier, circle: Dp = 40.dp) {
+fun StreakWeekPill(week: List<DayMark>, modifier: Modifier = Modifier, circle: Dp = 40.dp, today: DayOfWeek? = null) {
     val shape = RoundedCornerShape(50)
     Box(modifier.fillMaxWidth().background(PillEdge, shape).padding(bottom = 5.dp)) {
         Row(
             Modifier.fillMaxWidth().background(PillFace, shape).border(1.5.dp, PillHighlight, shape).padding(horizontal = 11.dp, vertical = 11.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
-        ) { week.forEach { DayCircle(it, circle) } }
+        ) { WeekDayCircles(week, circle, today) }
     }
 }
 
 /** Big yellow CTA with the 32 sp label of the streak exports. */
 @Composable
 fun CelebrationButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    BrushyPill(onClick, modifier.fillMaxWidth().height(64.dp), ButtonVariant.Yellow, ButtonSize.Large, enabled) {
-        Text(text, style = BrushyType.Label.copy(fontSize = 31.sp, lineHeight = 36.sp), color = BrushyColors.White, maxLines = 1)
+    BrushyPill(onClick, modifier.fillMaxWidth().heightIn(min = 64.dp), ButtonVariant.Yellow, ButtonSize.Large, enabled) {
+        Text(text, style = BrushyType.Label.copy(fontSize = 31.sp, lineHeight = 36.sp), color = BrushyColors.OnYellow, textAlign = TextAlign.Center)
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun RepairButton(cost: Int, onClick: () -> Unit, enabled: Boolean) {
-    BrushyPill(onClick, Modifier.fillMaxWidth().height(56.dp), ButtonVariant.Yellow, ButtonSize.Large, enabled) {
-        Text(stringResource(R.string.streak_repair, cost), style = BrushyType.Label.copy(fontSize = 23.sp, lineHeight = 27.sp), color = BrushyColors.White, maxLines = 1)
-        BrushyIcon(AssetKeys.TOOTH, Modifier.size(20.dp), tint = BrushyColors.White)
-        Text(")", style = BrushyType.Label.copy(fontSize = 23.sp, lineHeight = 27.sp), color = BrushyColors.White)
+private fun RepairButton(day: String, cost: Int, onClick: () -> Unit, enabled: Boolean) {
+    val description = stringResource(R.string.cd_streak_repair, day, cost)
+    BrushyPill(onClick, Modifier.fillMaxWidth(), ButtonVariant.White, ButtonSize.Medium, enabled) {
+        FlowRow(
+            Modifier.clearAndSetSemantics { contentDescription = description },
+            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+        ) {
+            val style = BrushyType.Label.copy(fontSize = 17.sp, lineHeight = 20.sp)
+            Text(stringResource(R.string.streak_repair, day), style = style, textAlign = TextAlign.Center)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(stringResource(R.string.streak_repair_cost, cost), style = style)
+                BrushyIcon(AssetKeys.TOOTH, Modifier.size(18.dp), tint = BrushyColors.TextPrimary)
+                Text(")", style = style)
+            }
+        }
     }
 }

@@ -45,6 +45,24 @@ class BundledContentTest {
         }
     }
 
+    @Test fun firstQuizOpensWithTwoShortQuestions() {
+        val questions = content.quiz.chapters.first().levels.first().questions
+        assertEquals(listOf("ch1_l1_q4", "ch1_l1_q5"), questions.take(2).map { it.id })
+        assertEquals("Što Brushy koristi za pranje zuba?", questions.single { it.id == "ch1_l1_q1" }.text)
+    }
+
+    @Test fun quizExplanationsThatContrastAnswersUseTheChosenLabel() {
+        val contrast = Regex("""\ba ne\b""")
+        val questions = content.quiz.chapters.flatMap { it.levels }.flatMap { it.questions }
+        questions.filter { contrast.containsMatchIn(it.explanation) }.forEach { question ->
+            assertTrue(question.id, "{chosen}" in question.explanation)
+        }
+
+        val first = questions.single { it.id == "ch1_l1_q1" }
+        val sweet = first.answers.single { it.label == "Slatkiš" }
+        assertEquals("Za pranje zuba trebamo četkicu, a ne slatkiš!", first.explanationFor(sweet))
+    }
+
     @Test fun labContentHasEnoughDistinctFoodsAndFacts() {
         assertTrue(content.foods.foods.size >= 80)
         assertUnique(content.foods.foods.map { it.id })

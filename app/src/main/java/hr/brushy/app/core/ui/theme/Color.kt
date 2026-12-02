@@ -29,6 +29,9 @@ object BrushyColors {
     val RedLight = Color(0xFFEAD5DA)
     val CalendarYellow = Color(0xFFF5C542)
     val TextPrimary = Color(0xFF404040)
+    val OnYellow = TextPrimary
+    val OnCyan = TextPrimary
+    val RewardText = Color(0xFF775800)
     val TextSecondary = Color(0xFF777777)
     val Disabled = Color(0xFF909090)
     val DisabledLight = Color(0xFFE0E0E0)

@@ -1,5 +1,9 @@
 package hr.brushy.app.feature.quiz
 
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.first
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -73,7 +77,7 @@ internal val QuizBackground = Brush.verticalGradient(listOf(Color(0xFFE1EDFA), C
 
 /**
  * A quiz session (DESIGN_SPEC §3.14–3.16). On the last answer the attempt is credited through
- * `quizActivity` and [onFinished] gets the credited Zubići. [onQuit] = X / "Izađi" without saving.
+ * `quizActivity` and [onFinished] gets the credited Zubići. [onQuit] exits without saving after "Izađi".
  */
 @Composable
 fun QuizSessionScreen(levelId: String, onQuit: () -> Unit, onFinished: (correct: Int, total: Int, coinsEarned: Int) -> Unit) {
@@ -117,44 +121,54 @@ fun QuizSessionContent(
 ) {
     val question = state.question
     Box(Modifier.fillMaxSize().background(QuizBackground)) {
-        Column(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = 94.dp)) {
             DashboardHeader(streak = streak, balance = balance)
-            Spacer(Modifier.height(15.dp))
-            QuizProgressBar(state.progress, Modifier.padding(horizontal = 16.dp))
-            Box(Modifier.fillMaxWidth().height(241.dp).padding(horizontal = 24.dp), contentAlignment = Alignment.Center) {
-                when (state.phase) {
-                    AnswerPhase.ANSWERING -> Text(
-                        question?.text.orEmpty(),
-                        style = BrushyType.QuizQuestion.copy(fontSize = 23.sp, lineHeight = 34.sp),
-                        textAlign = TextAlign.Center,
-                    )
-                    // Brushy replaces the question: winking on correct, standing on wrong.
-                    AnswerPhase.CORRECT -> MascotRenderer(MascotForm.Level(1), Modifier.size(width = 230.dp, height = 184.dp), mood = MascotMood.ENCOURAGING)
-                    AnswerPhase.WRONG -> MascotRenderer(MascotForm.Level(1), Modifier.size(width = 230.dp, height = 190.dp).offset(y = 8.dp), mood = MascotMood.HAPPY)
+            val scroll = rememberScrollState()
+            LaunchedEffect(state.phase) {
+                if (state.phase == AnswerPhase.CORRECT) {
+                    val end = snapshotFlow { scroll.maxValue }.first { it != Int.MAX_VALUE }
+                    scroll.animateScrollTo(end)
                 }
+                if (state.phase == AnswerPhase.ANSWERING) scroll.scrollTo(0)
             }
-            if (question != null) {
-                Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
-                    question.answers.chunked(2).forEach { row ->
-                        Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                            row.forEach { answer ->
-                                AnswerCard(
-                                    answer = answer,
-                                    look = cardLook(state, answer.id, question.correct),
-                                    celebrate = state.phase == AnswerPhase.CORRECT,
-                                    onClick = { onAnswer(answer.id) },
-                                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                                )
+            Column(Modifier.fillMaxWidth().verticalScroll(scroll)) {
+                Spacer(Modifier.height(15.dp))
+                QuizProgressBar(state.progress, Modifier.padding(horizontal = 16.dp))
+                Box(Modifier.fillMaxWidth().heightIn(min = 241.dp).padding(horizontal = 24.dp), contentAlignment = Alignment.Center) {
+                    when (state.phase) {
+                        AnswerPhase.ANSWERING -> Text(
+                            question?.text.orEmpty(),
+                            style = BrushyType.QuizQuestion.copy(fontSize = 23.sp, lineHeight = 34.sp),
+                            textAlign = TextAlign.Center,
+                        )
+                        // Brushy replaces the question: winking on correct, standing on wrong.
+                        AnswerPhase.CORRECT -> MascotRenderer(MascotForm.Level(1), Modifier.size(width = 230.dp, height = 184.dp), mood = MascotMood.ENCOURAGING)
+                        AnswerPhase.WRONG -> MascotRenderer(MascotForm.Level(1), Modifier.size(width = 230.dp, height = 190.dp).offset(y = 8.dp), mood = MascotMood.HAPPY)
+                    }
+                }
+                if (question != null) {
+                    Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                        question.answers.chunked(2).forEach { row ->
+                            Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                                row.forEach { answer ->
+                                    AnswerCard(
+                                        answer = answer,
+                                        look = cardLook(state, answer.id, question.correct),
+                                        celebrate = state.phase == AnswerPhase.CORRECT,
+                                        onClick = { onAnswer(answer.id) },
+                                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                                    )
+                                }
                             }
                         }
                     }
                 }
-            }
-            Spacer(Modifier.height(22.dp))
-            Box(Modifier.fillMaxWidth().height(56.dp), contentAlignment = Alignment.Center) {
-                when {
-                    state.phase == AnswerPhase.ANSWERING && !question?.hint.isNullOrBlank() -> HintPill(question!!.hint)
-                    state.phase == AnswerPhase.CORRECT && state.rewardPill -> RewardPill(5)
+                Spacer(Modifier.height(22.dp))
+                Box(Modifier.fillMaxWidth().heightIn(min = 56.dp), contentAlignment = Alignment.Center) {
+                    when {
+                        state.phase == AnswerPhase.ANSWERING && !question?.hint.isNullOrBlank() -> HintPill(question!!.hint)
+                        state.phase == AnswerPhase.CORRECT && state.rewardPill -> RewardPill(5)
+                    }
                 }
             }
         }
@@ -162,7 +176,7 @@ fun QuizSessionContent(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 12.dp, vertical = 18.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            FadedRoundButton(onQuit, ButtonVariant.Blue, AssetKeys.CLOSE, stringResource(R.string.cd_close))
+            FadedRoundButton(onPause, ButtonVariant.Blue, AssetKeys.CLOSE, stringResource(R.string.cd_close))
             FadedRoundButton(onPause, ButtonVariant.Yellow, AssetKeys.PAUSE, stringResource(R.string.cd_quiz_pause))
         }
         if (state.phase == AnswerPhase.WRONG && question != null) {
@@ -241,7 +255,7 @@ private fun HintPill(text: String) {
             .padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, style = BrushyType.Caption.copy(fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 15.sp), textAlign = TextAlign.Center, maxLines = 2)
+        Text(text, style = BrushyType.Caption.copy(fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 15.sp), textAlign = TextAlign.Center)
     }
 }
 
@@ -249,7 +263,7 @@ private fun HintPill(text: String) {
 private fun RewardPill(amount: Int) {
     Row(
         Modifier
-            .height(56.dp)
+            .heightIn(min = 56.dp)
             .shadow(4.dp, BrushyShapes.Pill, ambientColor = Color.Black.copy(alpha = 0.15f), spotColor = Color.Black.copy(alpha = 0.15f))
             .background(BrushyColors.White, BrushyShapes.Pill)
             .border(2.dp, BrushyColors.YellowLight, BrushyShapes.Pill)
@@ -258,7 +272,7 @@ private fun RewardPill(amount: Int) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         BrushyIcon(AssetKeys.ZUBICI, Modifier.size(44.dp))
-        Text("+$amount", style = BrushyType.Numeric.copy(fontSize = 30.sp, lineHeight = 34.sp), color = BrushyColors.Yellow)
+        Text("+$amount", style = BrushyType.Numeric.copy(fontSize = 30.sp, lineHeight = 34.sp), color = BrushyColors.RewardText)
     }
 }
 
@@ -278,6 +292,7 @@ private fun WrongSheet(explanation: String, onNext: () -> Unit, modifier: Modifi
             .background(BrushyColors.Red, BrushyShapes.Sheet)
             .clickable(remember { MutableInteractionSource() }, indication = null) { }
             .windowInsetsPadding(WindowInsets.navigationBars)
+            .verticalScroll(rememberScrollState())
             .padding(start = 22.dp, end = 22.dp, top = 18.dp, bottom = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

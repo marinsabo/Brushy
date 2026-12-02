@@ -1,16 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="timer_upper_right">GORNJI DESNI</string>
+    <string name="timer_right_side_hint">Tvoja desna strana →</string>
     <string name="timer_upper_left">GORNJI LIJEVI</string>
     <string name="timer_lower_right">DONJI DESNI</string>
     <string name="timer_lower_left">DONJI LIJEVI</string>
     <string name="timer_bravo">BRAVO!!!</string>
     <string name="timer_already_earned">Super! Zubići za ovo pranje su već osvojeni.</string>
     <string name="timer_quit_question">Sigurno želiš prestati? Brushy još nije gotov!</string>
+    <string name="timer_end_continue">Nastavi</string>
     <string name="timer_quit_continue">Nastavi pranje</string>
     <string name="timer_quit_stop">Prekini</string>
     <string name="cd_timer_pause">Pauza</string>
     <string name="cd_timer_play">Nastavi</string>
     <string name="cd_timer_quit">Prekini pranje</string>
     <string name="cd_timer_teeth">Zubi</string>
+    <string name="timer_paused">Pauza</string>
 </resources>

@@ -23,4 +23,5 @@
     <string name="cd_quiz_level_locked">Zaključana razina</string>
     <string name="cd_quiz_chapter_locked">Zaključano poglavlje</string>
     <string name="cd_quiz_pause">Pauza</string>
+    <string name="cd_quiz_end_score">Točno %1$d od %2$d</string>
 </resources>

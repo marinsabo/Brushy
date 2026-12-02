@@ -7,13 +7,29 @@
     <string name="cd_backspace">Obriši</string>
     <string name="cd_streak">Niz</string>
     <string name="cd_zubici">Zubići</string>
+    <string name="nav_lab">Lab</string>
+    <string name="nav_quiz">Kviz</string>
+    <string name="nav_timer">PERI!</string>
+    <string name="nav_shop">Trgovina</string>
+    <string name="nav_parent">Roditelj</string>
     <string name="cd_nav_lab">Laboratorij</string>
     <string name="cd_nav_quiz">Kvizovi</string>
-    <string name="cd_nav_timer">Brojač</string>
+    <string name="cd_nav_timer">Operi zube</string>
     <string name="cd_nav_shop">Trgovina</string>
     <string name="cd_nav_parent">Roditeljski panel</string>
     <string name="cd_day_done">Opran</string>
     <string name="cd_day_missed">Propušten</string>
     <string name="cd_day_empty">Nije još</string>
     <string name="cd_day_chest">Škrinja</string>
+    <string name="cd_pin_entered">Uneseno %1$d od %2$d</string>
+    <string name="cd_week_today">danas</string>
+    <string-array name="cd_weekdays">
+        <item>Ponedjeljak</item>
+        <item>Utorak</item>
+        <item>Srijeda</item>
+        <item>Četvrtak</item>
+        <item>Petak</item>
+        <item>Subota</item>
+        <item>Nedjelja</item>
+    </string-array>
 </resources>

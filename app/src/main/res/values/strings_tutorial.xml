@@ -3,15 +3,14 @@
     <!-- Tutorial overlay (DESIGN_SPEC §3.5) -->
     <string name="tutorial_next">Dalje</string>
     <string name="tutorial_finish">Završi</string>
-    <string name="tutorial_1_body">Bok! Ja sam Brushy, tvoj zubni prijatelj! Provest ću te kroz aplikaciju</string>
+    <string name="tutorial_1_body">Bok! Ja sam Brushy, tvoj zubni prijatelj! Provest ću te kroz aplikaciju.</string>
     <string name="tutorial_2_title">Tvoj tjedni niz! 🔥</string>
-    <string name="tutorial_2_body">Ovdje vidiš svoj tjedni niz! Svaki dan četkaj zube i ne prekini ga</string>
+    <string name="tutorial_2_body">Ovdje vidiš tjedni niz. Munja na vrhu pokazuje koliko dana zaredom pereš zube. Četkaj svaki dan i gledaj kako niz raste!</string>
     <string name="tutorial_3_title">Tjedni zadaci 📋</string>
     <string name="tutorial_3_body">Ovo su tvoji tjedni zadaci! Završi ih sve i osvoji nagradu!</string>
     <string name="tutorial_4_title">Skupljaj zubiće! 🦷</string>
     <string name="tutorial_4_body">Za brojne aktivnosti dobivaš zubiće. Skupi ih i kupi nove stvari u trgovini!</string>
-    <string name="tutorial_5_title">Tvoj niz! ⚡</string>
-    <string name="tutorial_5_body">Ovdje vidiš svoj trenutni niz. Četkaj zube svaki dan kako bi bio što veći!</string>
     <string name="tutorial_6_title">Sve znaš!</string>
     <string name="tutorial_6_body">Sad je red na tebe — pokažimo karijesu i bakterijama tko je šef!</string>
+    <string name="tutorial_brush_body">Pritisni četkicu i peri zube sa mnom 2 minute!</string>
 </resources>

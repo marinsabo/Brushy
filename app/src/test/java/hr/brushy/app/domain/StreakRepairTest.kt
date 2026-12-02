@@ -38,6 +38,17 @@ class StreakRepairTest {
         assertEquals(RepairKind.PAID, world.repaired.single().kind)
     }
 
+    @Test fun paidRepairRejectsAnOfferForADifferentDay() = runTest {
+        world.seedStreakDays(listOf(LocalDate.of(2026, 12, 1)))
+        fund(200)
+
+        val result = world.repairs.repairPaid(expectedDay = thursday.minusDays(2))
+
+        assertEquals(RepairResult.NotAllowed(RepairResult.Reason.NOT_A_MISSED_DAY), result)
+        assertEquals(200, world.balance())
+        assertTrue(world.repaired.isEmpty())
+    }
+
     @Test fun repairWithInsufficientBalance() = runTest {
         world.seedStreakDays(listOf(LocalDate.of(2026, 12, 1)))
         fund(199)

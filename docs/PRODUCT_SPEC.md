@@ -77,10 +77,12 @@ X on Laboratorij/Kvizovi/Trgovina returns to Dashboard. System back behaves the 
   millis + zone id; derive the local date once, in one place.
 - **Broken**: on app start/resume, if yesterday was not a streak day and the streak that ended
   before yesterday was > 0 and the child hasn't dismissed this break → show StreakBroken.
-  - "POPRAVI NIZ! (200 🦷)": only when exactly one day (yesterday) is missing. Costs 200,
+  - "Ups, niz je stao!" shows the previous streak length. "Popravi [dan] (200 🦷)" is secondary
+    and appears only when exactly one day (yesterday) is missing. Costs 200,
     marks yesterday repaired, streak restored. Disabled with "Treba ti još N 🦷" if balance <200.
   - If ≥ 2 days are missing, the repair button is hidden (only parent can excuse days).
-  - "Ne hvala, kreni ispočetka" dismisses; streak shows 0.
+  - "Kreni ispočetka – danas je novi dan!" is the primary action and dismisses the break. The
+    current streak shows 0 until the next completed brushing.
 - **Parent repair**: in the panel calendar the parent taps a red past day, then "Popravi niz"
   approves it (free). Max one parent repair per ISO week (prevents abuse via child).
   If "Popravi niz" is tapped with no selection: hint "Odaberite crveni dan u kalendaru."
@@ -158,7 +160,7 @@ Balance can never go negative; purchase + ownership insert is one transaction.
   (Decision confirmed by the product owner.)
 - Level-up → celebration screen (Streak-screen layout): "NOVA RAZINA!", new Brushy, "Razina N",
   "NASTAVI".
-- Emotional states (single resolver): HAPPY (standing), SAD (broken streak), EXCITED (rewards /
+- Emotional states (single resolver): HAPPY (standing, including after a streak break), EXCITED (rewards /
   celebrating), ENCOURAGING (quizzes / winking), DOCTOR (Laboratorij).
 - Cosmetics are layered on the evolution art (Decorator; empty slot = Null object):
   order back→front: effect-back, base, cape recolour, belt, brush recolour, crown, effect-front.

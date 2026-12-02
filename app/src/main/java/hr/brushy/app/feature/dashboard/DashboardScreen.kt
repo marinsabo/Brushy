@@ -1,5 +1,7 @@
 package hr.brushy.app.feature.dashboard
 
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.heightIn
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -112,14 +114,14 @@ fun DashboardContent(
 ) {
     val catalog = rememberAssetCatalog()
     Column(
-        Modifier.fillMaxSize().background(BrushyColors.DashboardBg).verticalScroll(rememberScrollState()),
+        Modifier.fillMaxSize().background(BrushyColors.Cyan).statusBarsPadding().background(BrushyColors.DashboardBg).verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         DashboardHeader(
             streak = state.streak,
             balance = state.balance,
             onBalanceClick = onOpenShop,
-            streakChipModifier = Modifier.height(52.dp).widthIn(min = 108.dp).tutorialAnchor(anchors, TutorialAnchor.STREAK_CHIP),
+            streakChipModifier = Modifier.height(52.dp).widthIn(min = 108.dp),
             balanceChipModifier = Modifier.height(52.dp).widthIn(min = 108.dp).tutorialAnchor(anchors, TutorialAnchor.ZUBICI_CHIP),
             avatarModifier = Modifier.tutorialAnchor(anchors, TutorialAnchor.AVATAR),
             bandHeight = 82.dp,
@@ -147,7 +149,7 @@ private fun WeekCard(state: DashboardUiState, modifier: Modifier = Modifier) {
     ) {
         Text(stringResource(R.string.dashboard_week_title), style = BrushyType.Title)
         Spacer(Modifier.height(16.dp))
-        WeekStrip(state.week, circle = 40.dp)
+        WeekStrip(state.week, circle = 40.dp, today = state.today)
     }
 }
 
@@ -194,43 +196,43 @@ private fun TasksCard(state: DashboardUiState, onClaim: (WeeklyTaskType) -> Unit
 private fun TaskRow(number: Int, task: WeeklyTaskState, onClick: () -> Unit, onClaim: () -> Unit) {
     val shape = RoundedCornerShape(18.dp)
     val claimed = task.status == TaskStatus.CLAIMED
-    val base = Modifier.fillMaxWidth().height(60.dp)
+    val base = Modifier.fillMaxWidth().heightIn(min = 60.dp)
     val styled = when (task.status) {
         TaskStatus.IN_PROGRESS -> base.shadow(5.dp, shape, ambientColor = Color.Black.copy(alpha = 0.2f), spotColor = Color.Black.copy(alpha = 0.2f)).background(BrushyColors.White, shape)
         TaskStatus.COMPLETED -> base.background(BrushyColors.White, shape).border(1.5.dp, BrushyColors.Green.copy(alpha = 0.55f), shape)
         TaskStatus.CLAIMED -> base.background(Color(0xFFF5F7F9), shape)
     }
-    Box(styled.clip(shape).clickable(role = Role.Button, onClick = onClick)) {
+    Row(
+        styled.clip(shape).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 10.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Box(
-            Modifier.align(Alignment.CenterStart).padding(start = 12.dp).size(30.dp)
+            Modifier.size(30.dp)
                 .background(if (claimed) BrushyColors.Cyan.copy(alpha = 0.5f) else BrushyColors.Cyan, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Text(number.toString(), style = BrushyType.Label.copy(fontSize = 15.sp), color = if (claimed) BrushyColors.TextSecondary else BrushyColors.TextPrimary)
+            Text(number.toString(), style = BrushyType.Label.copy(fontSize = 15.sp), color = BrushyColors.OnCyan)
         }
         Text(
             stringResource(taskName(task.type)),
-            Modifier.align(Alignment.Center).padding(horizontal = 84.dp),
+            Modifier.weight(1f),
             style = BrushyType.Body.copy(fontSize = 16.sp, fontWeight = FontWeight.ExtraBold),
             color = if (claimed) BrushyColors.Disabled else BrushyColors.TextPrimary,
             textAlign = TextAlign.Center,
-            maxLines = 1,
         )
-        Box(Modifier.align(Alignment.CenterEnd)) {
-            when (task.status) {
-                TaskStatus.IN_PROGRESS -> Column(Modifier.padding(end = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    BrushyIcon(AssetKeys.ZUBICI, Modifier.size(28.dp).alpha(0.76f))
-                    Text("+${RewardRules.WEEKLY_TASK}", style = BrushyType.Label.copy(fontSize = 15.sp, lineHeight = 16.sp), color = BrushyColors.Yellow)
-                }
-                TaskStatus.COMPLETED -> BrushyButton(
-                    stringResource(R.string.dashboard_claim),
-                    onClaim,
-                    Modifier.padding(end = 8.dp),
-                    variant = ButtonVariant.Green,
-                    size = ButtonSize.Small,
-                )
-                TaskStatus.CLAIMED -> CheckMark(Modifier.padding(end = 14.dp).size(36.dp), BrushyColors.Green, strokeFraction = 0.2f)
+        when (task.status) {
+            TaskStatus.IN_PROGRESS -> Column(Modifier.padding(end = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                BrushyIcon(AssetKeys.ZUBICI, Modifier.size(28.dp).alpha(0.76f))
+                Text("+${RewardRules.WEEKLY_TASK}", style = BrushyType.Label.copy(fontSize = 15.sp, lineHeight = 16.sp), color = BrushyColors.RewardText)
             }
+            TaskStatus.COMPLETED -> BrushyButton(
+                stringResource(R.string.dashboard_claim),
+                onClaim,
+                variant = ButtonVariant.Green,
+                size = ButtonSize.Small,
+            )
+            TaskStatus.CLAIMED -> CheckMark(Modifier.size(36.dp), BrushyColors.Green, strokeFraction = 0.2f)
         }
     }
 }

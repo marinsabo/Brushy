@@ -32,6 +32,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -63,6 +64,7 @@ class ShopAndParentFlowTest {
     private val clock = FakeClock.at(LocalDateTime.parse("2026-11-20T09:00"))
     private val storeScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val reminders = RecordingReminders()
+    private val mainDispatcher = UnconfinedTestDispatcher()
     private lateinit var db: BrushyDatabase
     private lateinit var c: AppContainer
 
@@ -74,7 +76,7 @@ class ShopAndParentFlowTest {
     }
 
     @Before fun setUp() {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
+        Dispatchers.setMain(mainDispatcher)
         db = BrushyDatabase.inMemory(context)
         val store = PreferenceDataStoreFactory.create(scope = storeScope) { tmp.newFile("settings.preferences_pb") }
         c = AppContainer(context, clock, db, store, reminders, elapsedClock = WallElapsedClock(clock))
@@ -133,7 +135,15 @@ class ShopAndParentFlowTest {
 
         vm.select(crown)
         vm.act() // KUPI
-        vm.state.await { crown.id in it.owned && it.balance == 200 }
+        vm.state.await { crown.id in it.owned && it.balance == 200 && it.purchased == crown.id }
+        vm.act() // a second tap during purchase feedback
+        withTimeout(5_000) {
+            while (vm.state.value.purchasing != null) {
+                mainDispatcher.scheduler.advanceTimeBy(600)
+                delay(10)
+            }
+        }
+        assertFalse(vm.state.value.isEquipped(crown))
         vm.act() // OPREMI
         vm.state.await { it.isEquipped(crown) }
         assertEquals(crown.id, c.shopRepository.loadout.first().slot(CosmeticCategory.CROWN).item?.id)
@@ -206,7 +216,7 @@ class ShopAndParentFlowTest {
         vm.setEvening(LocalTime.of(19, 45))
         val s = vm.state.await { it.durationMin == 3 && it.evening == LocalTime.of(19, 45) }
         assertEquals(LocalTime.of(7, 15), s.morning)
-        withTimeout(5_000) { while (reminders.scheduled?.second != LocalTime.of(19, 45)) kotlinx.coroutines.delay(10) }
+        withTimeout(5_000) { while (reminders.scheduled?.second != LocalTime.of(19, 45)) delay(10) }
         assertEquals(LocalTime.of(7, 15) to LocalTime.of(19, 45), reminders.scheduled)
     }
 

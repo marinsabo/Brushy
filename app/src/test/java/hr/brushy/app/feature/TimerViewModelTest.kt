@@ -35,10 +35,15 @@ class TimerViewModelTest {
 
     @After fun tearDown() = Dispatchers.resetMain()
 
-    private fun TestScope.vm(saved: SavedStateHandle = SavedStateHandle(), minutes: Int = 2): TimerViewModel {
+    private fun TestScope.vm(
+        saved: SavedStateHandle = SavedStateHandle(),
+        minutes: Int = 2,
+        claimSideHint: suspend () -> Boolean = { false },
+    ): TimerViewModel {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
-        return TimerViewModel(saved, { scope -> TimerEngine(scope, clock, testScheduler.timeSource) }, world.brushing, { minutes }, clock)
-            .also { runCurrent() }
+        return TimerViewModel(
+            saved, { scope -> TimerEngine(scope, clock, testScheduler.timeSource) }, world.brushing, { minutes }, clock, claimSideHint,
+        ).also { runCurrent() }
     }
 
     /** Moves virtual time and the wall clock together. */
@@ -46,6 +51,23 @@ class TimerViewModelTest {
         clock.advance(java.time.Duration.ofSeconds(seconds.toLong()))
         advanceTimeBy(seconds.seconds)
         runCurrent()
+    }
+
+    @Test fun hintStaysWithTheRestoredFirstQuadrantAndEndsAtTheNextQuadrant() = runTest {
+        val saved = SavedStateHandle()
+        val first = vm(saved, claimSideHint = { true })
+        assertTrue(first.ui.value.showSideHint)
+        advance(10)
+        first.onBackground()
+        runCurrent()
+
+        val restored = vm(saved, claimSideHint = { error("Restoring a session must not claim the hint again") })
+        assertTrue(restored.ui.value.showSideHint)
+        restored.togglePause()
+        advance(21)
+        assertEquals(Quadrant.UPPER_LEFT, restored.ui.value.quadrant)
+        assertFalse(restored.ui.value.showSideHint)
+        assertFalse(vm().ui.value.showSideHint)
     }
 
     @Test fun fullSessionCreditsOnce() = runTest {

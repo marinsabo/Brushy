@@ -64,17 +64,21 @@ class StreakRepairService(
 
     suspend fun pendingBreak(): StreakBreak? = calculator().pendingBreak(clock.today(), history.acknowledgedBreaks())
 
-    suspend fun paidRepairOption(): RepairOption {
-        val brk = pendingBreak() ?: return RepairOption.Hidden
-        if (!brk.repairableByChild) return RepairOption.Hidden
+    suspend fun paidRepairOption(): RepairOption = paidRepairOption(pendingBreak())
+
+    suspend fun paidRepairOption(streakBreak: StreakBreak?): RepairOption {
+        if (streakBreak?.repairableByChild != true) return RepairOption.Hidden
         val missing = RewardRules.STREAK_REPAIR_COST - ledger.balance()
         return if (missing > 0) RepairOption.NeedMore(missing) else RepairOption.Available(RewardRules.STREAK_REPAIR_COST)
     }
 
-    /** "POPRAVI NIZ! (200 🦷)". */
-    suspend fun repairPaid(): RepairResult = repairLock.withLock {
+    /** Repairs the one missed day shown on the child’s streak screen. */
+    suspend fun repairPaid(expectedDay: LocalDate? = null): RepairResult = repairLock.withLock {
         val brk = pendingBreak() ?: return RepairResult.NotAllowed(RepairResult.Reason.NO_BREAK)
         if (!brk.repairableByChild) return RepairResult.NotAllowed(RepairResult.Reason.MORE_THAN_ONE_DAY)
+        if (expectedDay != null && expectedDay != brk.firstMissedDay) {
+            return RepairResult.NotAllowed(RepairResult.Reason.NOT_A_MISSED_DAY)
+        }
         val missing = RewardRules.STREAK_REPAIR_COST - ledger.balance()
         if (missing > 0) return RepairResult.InsufficientBalance(missing)
         val day = brk.firstMissedDay
@@ -84,7 +88,7 @@ class StreakRepairService(
         return restored(brk.before, day, RepairKind.PAID)
     }
 
-    /** "Ne hvala, kreni ispočetka": the break is not shown again; the streak stays 0. */
+    /** A dismissed break is not shown again. */
     suspend fun dismissBreak() {
         pendingBreak()?.let { history.acknowledgeBreak(it.firstMissedDay) }
     }

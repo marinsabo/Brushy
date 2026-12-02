@@ -83,6 +83,7 @@ class LabSearchTest {
 
         vm.backToSearch()
         assertNull(vm.state.value.result)
+        assertEquals("", vm.state.value.query)
     }
 
     @Test fun viewModelChoicesThenChoose() {
