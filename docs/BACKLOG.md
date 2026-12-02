@@ -1,0 +1,73 @@
+# Brushy backlog
+
+The owner's to-do list. Work runs top to bottom unless the owner reorders it. Cost is a rough
+estimate of Claude usage: S is small, M medium, L large, XL very large. Codex jobs cost almost no
+Claude usage.
+
+## In progress (2026-12-02)
+
+- [ ] Codex: replace the launcher icon with the sparkle-tooth-pro logo, then install it on the phone and check it. (S)
+- [ ] Codex: finish the interrupted unit and instrumented test suite, then review and merge it. (S)
+- [ ] Codex: UX_AUDIT bugs A1–A14 and polish B1–B14, then review, merge and test on the phone. (M)
+- [ ] Codex: approved redesigns C1–C13, then review, merge and test on the phone. (M)
+- [ ] Full test on the phone at font 1.35, then ping the owner to test. (M)
+- [ ] Language phase 2 (hr-copy-editor, then hr-lektor): `strings*.xml`, the privacy text, and quiz `ch1_l1_q1`. (L)
+- [ ] Open questions from the copy review: check that long food names and pills fit at 1.35, and that "Ispod noktiju" fits the 2×2 answer grid. (S, during the phone test)
+
+## Next
+
+### 1. Full UX audit of the whole app, including structure (not only screens)
+The Figma layout was a direction, not the design. Audit the app as built: navigation and
+information architecture, screen hierarchy, missing entry points (for example, there is no
+dedicated Dashboard button in the bottom navigation), flow lengths, consistency across screens,
+and the parent area.
+- The output is numbered proposals with sketches, so the owner picks which to build.
+- It covers the whole app, including the parent area and the screens the first audit skipped.
+  The first audit (docs/design/UX_AUDIT.md) covered child screens and onboarding at screen level.
+- Agent: `ui-ux-designer`, run on the phone. The implementation goes to Codex. Cost: L.
+
+### 2. Market research and brainstorming department → top 10 features
+- **Research:** the target audience is children aged 7–11, parents, schools and dental
+  professionals in Croatia and the EU. Cover:
+  - competitor brushing and kids' health apps;
+  - what parents pay for and trust;
+  - what schools and dentists would recommend;
+  - the gaps in the market.
+  Sources are the web plus `docs/research/` (the thesis and survey).
+- **Brainstorming:** several agents with different perspectives (child, parent, dentist,
+  teacher, product strategist) generate ideas independently. A critic and judge agent then
+  scores each idea on genuine value, fit with the offline/no-tracking principles, effort, and
+  market position.
+- **Output:** only the top 10 feature ideas, each with its value, evidence and rough effort.
+- Agents to create first: `market-researcher`, `brainstormer` (run with different personas) and
+  `feature-judge`. Cost: XL. It can be split into the research first and the brainstorm later.
+
+### 3. Marketing department → brand guidelines → pitch decks
+No social media. The channels are regular pitches of the research and the app to academic
+institutions and at health and tech conferences.
+- **Step 1, the brand and marketing guidelines:**
+  - the logo (sparkle-tooth-pro) and its usage rules;
+  - colours and typography;
+  - voice and tone per audience;
+  - messaging pillars;
+  - claims we may and may not make (health claims must be backed by sources);
+  - privacy as a selling point.
+  Output: `docs/branding/BRAND_GUIDELINES.md`.
+- **Step 2, pitch decks built on those rules,** one per audience:
+  - colleges and academic institutions (the research angle);
+  - schools (classroom use);
+  - children (a short, playful deck);
+  - parents;
+  - health conferences (dental and public health);
+  - tech conferences (offline-first, privacy, Android).
+  Tool: the Slides artifact type, which exports to .pptx and PDF.
+- Agents: reuse `brand-strategist`, and add `pitch-writer` and `deck-designer`. Cost: L for the
+  guidelines, plus M per deck.
+
+## Done (recent)
+
+- Security hardening of the parent gate, with tests.
+- Logo concepts, rounds 1 and 2. The owner chose sparkle-tooth-pro.
+- UX audit on the phone (docs/design/UX_AUDIT.md), plus fixes for small screens and large fonts.
+- Croatian copy and lektor pass, phase 1 (quiz, foods, facts).
+- Privacy and compliance pass, with the controller details filled in.
