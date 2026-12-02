@@ -183,7 +183,7 @@ fun TimerRunningContent(ui: TimerUiState, onQuit: () -> Unit, onTogglePause: () 
 /** Stateless "BRAVO!!!" end state: all quadrants sparkle, "+100" (or "+0" with Brushy's note). */
 @Composable
 fun TimerEndContent(coinsEarned: Int, onTap: () -> Unit, animate: Boolean = true) {
-    Box(Modifier.fillMaxSize().clickable(MutableInteractionSource(), indication = null, onClick = onTap)) {
+    Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, indication = null, onClick = onTap)) {
         TimerLayout(
             title = stringResource(R.string.timer_bravo),
             chipAmount = coinsEarned,
