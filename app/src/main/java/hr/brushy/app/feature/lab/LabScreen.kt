@@ -238,7 +238,7 @@ private fun FactCard(fact: Fact, onTap: () -> Unit) {
             Text(stringResource(R.string.lab_did_you_know), style = BrushyType.Title.copy(fontSize = 18.sp, lineHeight = 23.sp), color = Color(0xFF555555))
         }
         Spacer(Modifier.height(14.dp))
-        Text(fact.text, style = BrushyType.Body.copy(fontSize = 15.sp, lineHeight = 24.sp))
+        Text(fact.text, style = BrushyType.Body.copy(fontSize = 16.sp, lineHeight = 23.sp))
     }
 }
 

@@ -33,6 +33,7 @@ import hr.brushy.app.R
 import hr.brushy.app.core.assets.AssetKeys
 import hr.brushy.app.core.ui.components.Brushy3DSurface
 import hr.brushy.app.core.ui.components.BrushyIcon
+import hr.brushy.app.core.ui.components.CheckMark
 import hr.brushy.app.core.ui.components.Confetti
 import hr.brushy.app.core.ui.components.DashboardHeader
 import hr.brushy.app.core.ui.mascot.MascotRenderer
@@ -60,8 +61,8 @@ fun QuizEndContent(correct: Int, total: Int, coinsEarned: Int, streak: Int, bala
     Column(Modifier.fillMaxSize().background(BrushyColors.White), horizontalAlignment = Alignment.CenterHorizontally) {
         DashboardHeader(streak = streak, balance = balance)
         Box(Modifier.fillMaxWidth().height(270.dp), contentAlignment = Alignment.Center) {
-            if (bravo) Confetti(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 16.dp), count = 40, animate = animate)
-            MascotRenderer(MascotForm.Level(1), Modifier.size(width = 290.dp, height = 230.dp), mood = if (bravo) MascotMood.EXCITED else MascotMood.ENCOURAGING)
+            if (bravo) Confetti(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 30.dp), count = 32, animate = animate)
+            MascotRenderer(MascotForm.Level(1), Modifier.size(width = 336.dp, height = 248.dp), mood = if (bravo) MascotMood.EXCITED else MascotMood.ENCOURAGING)
         }
         Spacer(Modifier.height(48.dp))
         Text(
@@ -82,7 +83,11 @@ fun QuizEndContent(correct: Int, total: Int, coinsEarned: Int, streak: Int, bala
                 QuizVerdict.TRY_AGAIN -> R.string.quiz_end_try_again to BrushyColors.BrushyBlue
             }
             ResultCard(stringResource(label), color, Modifier.weight(1f)) {
-                if (bravo) BrushyIcon("check_box", Modifier.size(46.dp))
+                if (bravo) {
+                    Box(Modifier.size(46.dp).background(Color(0xFF07B58D), RoundedCornerShape(15.dp)), contentAlignment = Alignment.Center) {
+                        CheckMark(Modifier.size(32.dp), BrushyColors.White, strokeFraction = 0.20f)
+                    }
+                }
                 Text(
                     stringResource(R.string.quiz_end_score, correct, total),
                     style = BrushyType.Numeric.copy(fontSize = 37.sp, lineHeight = 40.sp),
