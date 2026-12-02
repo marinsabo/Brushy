@@ -381,7 +381,7 @@ private fun PillField(iconKey: String, active: Boolean, onClick: () -> Unit, mod
 private fun TermsRow(checked: Boolean, onChecked: (Boolean) -> Unit, onOpenPolicy: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(
-            Modifier.size(40.dp).clip(RoundedCornerShape(8.dp)).toggleable(checked, role = Role.Checkbox, onValueChange = onChecked),
+            Modifier.size(48.dp).clip(RoundedCornerShape(8.dp)).toggleable(checked, role = Role.Checkbox, onValueChange = onChecked),
             contentAlignment = Alignment.Center,
         ) {
             Box(
