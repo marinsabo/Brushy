@@ -1,3 +1,7 @@
+import com.android.build.gradle.tasks.ProcessApplicationManifest
+import javax.xml.parsers.DocumentBuilderFactory
+import org.w3c.dom.Element
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -5,6 +9,46 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.roborazzi)
+}
+
+abstract class VerifyReleasePermissions : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val manifest: RegularFileProperty
+
+    @TaskAction
+    fun verify() {
+        val allowed = setOf(
+            "android.permission.POST_NOTIFICATIONS",
+            "android.permission.RECEIVE_BOOT_COMPLETED",
+            "hr.brushy.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+            "android.permission.HIDE_OVERLAY_WINDOWS",
+        )
+        val permissions = DocumentBuilderFactory.newInstance()
+            .apply {
+                isNamespaceAware = true
+                setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
+            }
+            .newDocumentBuilder()
+            .parse(manifest.get().asFile)
+            .documentElement.getElementsByTagName("*")
+        val unexpected = (0 until permissions.length)
+            .map { permissions.item(it) as Element }
+            .filter { it.tagName == "uses-permission" || it.tagName.startsWith("uses-permission-sdk-") }
+            .map { it.getAttributeNS("http://schemas.android.com/apk/res/android", "name") }
+            .toSortedSet() - allowed
+        check(unexpected.isEmpty()) { "Unexpected release permissions: $unexpected" }
+    }
+}
+
+val verifyReleasePermissions by tasks.registering(VerifyReleasePermissions::class) {
+    manifest.set(tasks.named<ProcessApplicationManifest>("processReleaseMainManifest").flatMap {
+        it.mergedManifest
+    })
+}
+
+tasks.matching { it.name == "assembleRelease" }.configureEach {
+    dependsOn(verifyReleasePermissions)
 }
 
 android {
