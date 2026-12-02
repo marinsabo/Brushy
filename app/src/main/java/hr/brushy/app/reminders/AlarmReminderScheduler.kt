@@ -1,5 +1,6 @@
 package hr.brushy.app.reminders
 
+import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
@@ -35,6 +36,7 @@ class AlarmReminderScheduler(private val context: Context, private val clock: Cl
     }
 
     /** Books [kind] at the next [time] strictly after [after]. */
+    @SuppressLint("MissingPermission") // Exact alarms are gated by canScheduleExact().
     fun scheduleNext(kind: ReminderKind, time: LocalTime, after: Instant) {
         val at = ReminderRules.nextTrigger(after, clock.zone(), time)
         val pi = pendingIntent(kind, at)

@@ -56,11 +56,11 @@
     <string name="stored_child">Ime djeteta: %1$s</string>
     <string name="stored_birth_year">Godina rođenja: %1$s</string>
     <string name="stored_created">Datum izrade profila</string>
-    <string name="stored_sessions">Pranja zubi: %1$d završenih (vrijeme početka i kraja, trajanje, jutro ili večer)</string>
+    <string name="stored_sessions">Završena pranja zubi: %1$d (vrijeme početka i kraja, trajanje, jutro ili večer)</string>
     <string name="stored_streak">Niz: popravljeni dani i prikazane obavijesti o prekinutom nizu</string>
     <string name="stored_quiz">Napredak u kvizovima: najbolji rezultat za svaku odigranu razinu</string>
     <string name="stored_zubici">Zubići: popis zarađenih i potrošenih zubića (stanje: %1$d)</string>
-    <string name="stored_items">Predmeti iz trgovine: %1$d kupljenih i koji su opremljeni</string>
+    <string name="stored_items">Broj kupljenih predmeta iz trgovine: %1$d. Sprema se i popis opremljenih predmeta.</string>
     <string name="stored_lab">Laboratorij: koje je namirnice dijete pregledalo i kada (za tjedni zadatak)</string>
     <string name="stored_tasks">Tjedni zadaci: preuzete nagrade</string>
     <string name="stored_settings">Postavke: roditeljski PIN (samo kao zaštićeni sažetak, nikad sam PIN), trajanje pranja, vrijeme podsjetnika, jesu li upute već prikazane</string>
@@ -92,5 +92,5 @@
     <string name="credits_h_art">Ilustracije i ikone</string>
     <string name="credits_p_art">Lik Brushy i ilustracije zuba: generirano umjetnom inteligencijom (Gemini 3.1 Flash Image), uređeno za aplikaciju Brushy.\n\nIkone s Flaticona (besplatna licenca uz navođenje autora):\n• dizajn: Freepik, s Flaticona (jabuka, kalendar, slatkiš, zub, čisti zub, konfeti, sladoled, žarulja, munja, minus, sok od naranče, štit, kružni grafikon, korisnik)\n• dizajn: Pixel perfect, s Flaticona (kvačica, kruna, postavke)\n• dizajn: juicy_fish, s Flaticona (kućica s kvačicom)\n• dizajn: iconixar, s Flaticona (čokolada)\n• dizajn: ariefstudio, s Flaticona (zatvori)\n• dizajn: Nsit, s Flaticona (brončana i srebrna značka)\n• dizajn: edt.im, s Flaticona (pribor za jelo)\n• dizajn: max.icons, s Flaticona (ledeni kristali)\n• dizajn: Roundicons, s Flaticona (strelica natrag)\n• dizajn: Ina Mella, s Flaticona (čaša soka)\n• dizajn: inkubators, s Flaticona (pauza)\n• dizajn: Vitaly Gorbachev, s Flaticona (cvijet trešnje)\n• dizajn: Muhammad_Usman, s Flaticona (iskrice)\n\nEmoji ikone: Noto Emoji, Google (licenca Apache 2.0).</string>
     <string name="credits_h_font">Font</string>
-    <string name="credits_p_font">Nunito, autor Vernon Adams i suradnici (SIL Open Font License 1.1).</string>
+    <string name="credits_p_font">Nunito, dizajn Vernon Adams i suradnici (SIL Open Font License 1.1).</string>
 </resources>

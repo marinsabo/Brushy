@@ -188,7 +188,7 @@ Android drawables live in `app/src/main/res/drawable-nodpi/`. Resource names bel
 | `ic_tooth` | 256 × 256 | icons/FlatIcon/tooth - Freepik.png | Black utility glyph |
 | `ic_tooth_illustrated` | 256 × 256 | tools/draw_extra_icons.py | White enamel with blue-grey shading for a blue chapter card |
 | `ic_tooth_sparkle` | 256 × 256 | icons/FlatIcon/clean - Freepik.png | Flaticon illustration or utility glyph |
-| `ic_toothbrush` | 256 × 256 | icons/AI generated/Toothbrush.png | Trimmed original with cleaned alpha |
+| `ic_toothbrush` | 256 × 256 | icons/AI generated/Toothbrush.png | Content key. Drawable alias of `ic_nav_toothbrush` |
 | `ic_toothpaste` | 256 × 256 | tools/draw_extra_icons.py | Original flat illustration |
 | `ic_treasure` | 256 × 256 | icons/AI generated/Treassure.png | Trimmed original with cleaned alpha |
 | `ic_u0030_20e3` | 128 × 128 | Noto Emoji 2D · emoji_u0030_20e3.png | Quiz / food emoji |

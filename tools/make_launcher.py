@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Adaptive launcher icon: Brushy face (AI 'Brushy.png', sky keyed out) on Cyan #13D5F3.
 
-Writes mipmap-anydpi-v26/ic_launcher(.xml, _round.xml) with foreground / background /
-monochrome layers (PNG per density) and legacy ic_launcher / ic_launcher_round PNGs.
+Writes mipmap-anydpi/ic_launcher.xml with foreground, background and monochrome
+layers (PNG per density).
 """
 from pathlib import Path
 import cv2
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "app/src/main/res"
@@ -73,9 +73,9 @@ XML = """<?xml version="1.0" encoding="utf-8"?>
 
 def main():
     face_cut()
-    (RES / "mipmap-anydpi-v26").mkdir(parents=True, exist_ok=True)
-    for n in ("ic_launcher", "ic_launcher_round"):
-        (RES / "mipmap-anydpi-v26" / f"{n}.xml").write_text(XML)
+    out = RES / "mipmap-anydpi"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "ic_launcher.xml").write_text(XML)
     for d, f in DENS.items():
         out = RES / f"mipmap-{d}"
         out.mkdir(parents=True, exist_ok=True)
@@ -84,24 +84,6 @@ def main():
         fg.save(out / "ic_launcher_foreground.png", optimize=True)
         Image.new("RGBA", (layer, layer), CYAN).save(out / "ic_launcher_background.png", optimize=True)
         monochrome(fg).save(out / "ic_launcher_monochrome.png", optimize=True)
-        # legacy (pre-26): 48dp, artwork inside a 44dp shape
-        L = int(48 * f) * 4
-        big = foreground(int(L * 108 / 72))
-        off = (big.width - L) // 2
-        big = big.crop((off, off, off + L, off + L))
-        for name, rnd in (("ic_launcher", False), ("ic_launcher_round", True)):
-            m = Image.new("L", (L, L), 0)
-            pad = L // 24
-            dr = ImageDraw.Draw(m)
-            if rnd:
-                dr.ellipse((pad, pad, L - pad, L - pad), fill=255)
-            else:
-                dr.rounded_rectangle((pad, pad, L - pad, L - pad), radius=L // 5, fill=255)
-            icon = Image.new("RGBA", (L, L), CYAN)
-            icon.alpha_composite(big)
-            res = Image.new("RGBA", (L, L), (0, 0, 0, 0))
-            res.paste(icon, (0, 0), m)
-            res.resize((L // 4, L // 4), Image.LANCZOS).save(out / f"{name}.png", optimize=True)
     print("launcher done")
 
 
