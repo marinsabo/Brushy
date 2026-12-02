@@ -95,7 +95,7 @@ Repositories expose `Flow`s; ViewModels never see DAOs. One `clearAllData()`.
               { "id": "c", "label": "Sok", "icon": "juice_glass" },
               { "id": "d", "label": "Jabuku", "icon": "apple" } ],
             "correct": "a",
-            "explanation": "Za pranje zubi trebamo četkicu, a ne jabuku!",
+            "explanation": "Za pranje zuba trebamo četkicu, a ne jabuku!",
             "source": "ADA – Brushing Your Teeth"
         } ] } ] } ] }
 ```

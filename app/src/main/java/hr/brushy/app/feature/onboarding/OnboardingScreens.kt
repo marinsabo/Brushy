@@ -408,7 +408,23 @@ private fun TermsRow(checked: Boolean, onChecked: (Boolean) -> Unit, onOpenPolic
     }
 }
 
-/** In-app privacy policy text (`privacy_policy_text`, shared with the parent panel). */
+/** Heading/body pairs of the in-app privacy policy, shared by the onboarding dialog and the parent panel. */
+internal val PrivacySections = listOf(
+    R.string.privacy_h_summary to R.string.privacy_p_summary,
+    R.string.privacy_h_who to R.string.privacy_p_who,
+    R.string.privacy_h_controller to R.string.privacy_p_controller,
+    R.string.privacy_h_offline to R.string.privacy_p_offline,
+    R.string.privacy_h_what to R.string.privacy_p_what,
+    R.string.privacy_h_retention to R.string.privacy_p_retention,
+    R.string.privacy_h_pin to R.string.privacy_p_pin,
+    R.string.privacy_h_notifications to R.string.privacy_p_notifications,
+    R.string.privacy_h_rights to R.string.privacy_p_rights,
+    R.string.privacy_h_complaint to R.string.privacy_p_complaint,
+    R.string.privacy_h_children to R.string.privacy_p_children,
+    R.string.privacy_h_changes to R.string.privacy_p_changes,
+)
+
+/** In-app privacy policy text ([PrivacySections], shared with the parent panel). */
 @Composable
 fun PrivacyPolicyDialog(onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss) {
@@ -421,11 +437,12 @@ fun PrivacyPolicyCard(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     BrushyCard(modifier.fillMaxWidth().heightIn(max = 600.dp), horizontalAlignment = Alignment.CenterHorizontally, contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp)) {
         Text(stringResource(R.string.privacy_policy_title), style = BrushyType.Title, textAlign = TextAlign.Center)
         Spacer(Modifier.height(12.dp))
-        Text(
-            stringResource(R.string.privacy_policy_text),
-            Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
-            style = BrushyType.Body.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
-        )
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+            PrivacySections.forEach { (h, p) ->
+                Text(stringResource(h), style = BrushyType.Body.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold), modifier = Modifier.padding(top = 10.dp))
+                Text(stringResource(p), style = BrushyType.Body.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold))
+            }
+        }
         Spacer(Modifier.height(16.dp))
         BrushyButton(stringResource(R.string.privacy_policy_close), onDismiss, variant = ButtonVariant.Blue, size = ButtonSize.Small, modifier = Modifier.width(140.dp))
     }

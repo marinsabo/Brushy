@@ -57,6 +57,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import hr.brushy.app.LocalAppContainer
 import hr.brushy.app.R
+import hr.brushy.app.feature.onboarding.PrivacySections
 import hr.brushy.app.core.assets.AssetKeys
 import hr.brushy.app.core.ui.components.BrushyButton
 import hr.brushy.app.core.ui.components.BrushyCard
@@ -506,16 +507,7 @@ fun StoredDataContent(state: StoredDataState, onBack: () -> Unit) {
 fun PrivacyPolicyScreen(onBack: () -> Unit) {
     TextScreen(R.string.privacy_title, onBack) {
         Text(stringResource(R.string.privacy_updated), style = BrushyType.Caption, color = BrushyColors.TextSecondary)
-        listOf(
-            R.string.privacy_h_who to R.string.privacy_p_who,
-            R.string.privacy_h_offline to R.string.privacy_p_offline,
-            R.string.privacy_h_what to R.string.privacy_p_what,
-            R.string.privacy_h_pin to R.string.privacy_p_pin,
-            R.string.privacy_h_notifications to R.string.privacy_p_notifications,
-            R.string.privacy_h_rights to R.string.privacy_p_rights,
-            R.string.privacy_h_children to R.string.privacy_p_children,
-            R.string.privacy_h_changes to R.string.privacy_p_changes,
-        ).forEach { (h, p) ->
+        PrivacySections.forEach { (h, p) ->
             Heading(stringResource(h))
             Paragraph(stringResource(p))
         }

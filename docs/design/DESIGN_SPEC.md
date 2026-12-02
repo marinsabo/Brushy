@@ -148,7 +148,7 @@ Bottom-nav icons are the AI-generated blue set: `Lab.png` (flask), `Quiz.png` (?
 - "‹ Nazad". Title "Dodajmo Vaše dijete!" + caption "(moguće je dodati jedno dijete po uređaju)".
 - Label "Ime djeteta:" + pill field with black user icon (system text keyboard).
 - Label "Godina rođenja:" + pill field with calendar icon (custom numeric keypad shown, 4 digits).
-- Terms line (added, small, Caption): checkbox "Prihvaćam uvjete korištenja i politiku
+- Terms line (added, small, Caption): checkbox "Roditelj sam ili skrbnik djeteta, pristajem na spremanje podataka na ovom uređaju i prihvaćam uvjete korištenja i politiku
   privatnosti" (link opens policy text). Sits between the fields and the button.
 - Yellow pill **"Spremi profil"** (disabled until name, valid year 2010–current, and terms).
 
@@ -293,7 +293,7 @@ Plain white, parent-facing (black icons, compact text):
   red 0; future days: no ring). Month navigation chevrons (added).
 - Text "Dijete nije bilo u mogućnosti zabilježiti jedan od dana? Nema problema." + yellow pill
   **"Popravi niz"**.
-- Divider. **Kontrole** (gear): "Trajanje pranja zubi" segmented toggle **2 min | 3 min**;
+- Divider. **Kontrole** (gear): "Trajanje pranja zuba" segmented toggle **2 min | 3 min**;
   "Jutarnji podsjetnik" pill "08:00"; "Večernji podsjetnik" pill "20:00"; "Promijeni PIN".
 - Divider. **Sigurnost** (shield): "Spremljeni podaci", "Politika privatnosti",
   red "Obriši korisnički račun i sve podatke".
