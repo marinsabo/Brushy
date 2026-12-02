@@ -115,7 +115,8 @@ fun BrushyButton(
             style = BrushyType.Label.copy(fontSize = size.fontSize.sp, lineHeight = (size.fontSize * 1.2).sp),
             color = if (enabled) variant.content else BrushyColors.White,
             textAlign = TextAlign.Center,
-            maxLines = 1,
+            // Two lines so long Croatian labels wrap at large font sizes instead of being cut off.
+            maxLines = 2,
         )
         trailing?.invoke(this)
     }
