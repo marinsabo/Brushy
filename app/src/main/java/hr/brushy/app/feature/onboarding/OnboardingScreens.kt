@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
@@ -340,7 +342,7 @@ fun AddChildContent(
             BrushyButton(
                 stringResource(R.string.add_child_save),
                 onSave,
-                Modifier.width(172.dp),
+                Modifier.widthIn(min = 172.dp),
                 size = ButtonSize.Medium,
                 enabled = state.canSave,
             )
@@ -474,32 +476,45 @@ fun NotificationPermissionScreen(vm: OnboardingViewModel, onDone: () -> Unit) {
 fun NotificationPermissionContent(needsRequest: Boolean, onAllow: () -> Unit, onSkip: () -> Unit) {
     val catalog = rememberAssetCatalog()
     OnboardingPage(onBack = null, Modifier.fillMaxSize().background(BrushyColors.SkyGradient), scroll = false) {
-        Spacer(Modifier.height(48.dp))
-        Text(stringResource(R.string.notifications_title), Modifier.padding(horizontal = 24.dp), style = BrushyType.Headline, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(24.dp))
-        Image(painterResource(catalog.mascotParent()), null, Modifier.width(200.dp).height(176.dp), contentScale = ContentScale.Fit)
-        Spacer(Modifier.height(24.dp))
-        BrushyCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp)) {
-            Text(stringResource(R.string.notifications_body), style = BrushyType.Body.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold))
+        // Buttons sit at the bottom when everything fits; on a small screen or with a large font
+        // the page scrolls instead of pushing "Ne sada" off-screen.
+        BoxWithConstraints(Modifier.weight(1f)) {
+            Column(
+                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Spacer(Modifier.height(48.dp))
+                    Text(stringResource(R.string.notifications_title), Modifier.padding(horizontal = 24.dp), style = BrushyType.Headline, textAlign = TextAlign.Center)
+                    Spacer(Modifier.height(24.dp))
+                    Image(painterResource(catalog.mascotParent()), null, Modifier.width(200.dp).height(176.dp), contentScale = ContentScale.Fit)
+                    Spacer(Modifier.height(24.dp))
+                    BrushyCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp)) {
+                        Text(stringResource(R.string.notifications_body), style = BrushyType.Body.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold))
+                    }
+                }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Spacer(Modifier.height(24.dp))
+                    BrushyButton(
+                        stringResource(if (needsRequest) R.string.notifications_allow else R.string.notifications_continue),
+                        onAllow,
+                        Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+                    )
+                    if (needsRequest) {
+                        Text(
+                            stringResource(R.string.notifications_skip),
+                            Modifier.padding(top = 8.dp).clip(BrushyShapes.Pill).clickable(role = Role.Button, onClick = onSkip).padding(horizontal = 24.dp, vertical = 12.dp),
+                            style = BrushyType.Label,
+                            color = BrushyColors.TextSecondary,
+                        )
+                    } else {
+                        Spacer(Modifier.height(56.dp))
+                    }
+                    Spacer(Modifier.height(16.dp))
+                }
+            }
         }
-        Spacer(Modifier.weight(1f))
-        Spacer(Modifier.height(24.dp))
-        BrushyButton(
-            stringResource(if (needsRequest) R.string.notifications_allow else R.string.notifications_continue),
-            onAllow,
-            Modifier.fillMaxWidth().padding(horizontal = 24.dp),
-        )
-        if (needsRequest) {
-            Text(
-                stringResource(R.string.notifications_skip),
-                Modifier.padding(top = 8.dp).clip(BrushyShapes.Pill).clickable(role = Role.Button, onClick = onSkip).padding(horizontal = 24.dp, vertical = 12.dp),
-                style = BrushyType.Label,
-                color = BrushyColors.TextSecondary,
-            )
-        } else {
-            Spacer(Modifier.height(56.dp))
-        }
-        Spacer(Modifier.height(16.dp))
     }
 }
 

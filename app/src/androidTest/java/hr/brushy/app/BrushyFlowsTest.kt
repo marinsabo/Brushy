@@ -61,7 +61,7 @@ class BrushyFlowsTest {
 
         awaitText(R.string.notifications_title)
         val next = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) R.string.notifications_skip else R.string.notifications_continue
-        compose.onNodeWithText(string(next)).performClick()
+        compose.onNodeWithText(string(next)).performScrollTo().performClick()
         awaitText(R.string.dashboard_week_title)
         awaitText(R.string.tutorial_1_body)
         val profile = runBlocking { container.profileRepository.get() }

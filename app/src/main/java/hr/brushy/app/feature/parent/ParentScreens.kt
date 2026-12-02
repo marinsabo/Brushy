@@ -111,9 +111,11 @@ fun PinScreen(
     Column(Modifier.fillMaxSize().background(BrushyColors.White), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(Modifier.weight(1f).fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars), horizontalAlignment = Alignment.CenterHorizontally) {
             BackLink(onBack, Modifier.align(Alignment.Start))
-            Spacer(Modifier.height(72.dp))
+            // Design gaps, shrunk proportionally when a small screen or large font leaves less room,
+            // so the error line under the dots never ends up hidden behind the keypad.
+            Spacer(Modifier.weight(72f).heightIn(max = 72.dp))
             Text(stringResource(title), style = BrushyType.Headline, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 32.dp))
-            Spacer(Modifier.height(70.dp))
+            Spacer(Modifier.weight(70f).heightIn(max = 70.dp))
             Text(
                 stringResource(subtitle),
                 style = BrushyType.Body.copy(fontSize = 15.sp, lineHeight = 22.sp, fontWeight = FontWeight.ExtraBold),
@@ -121,7 +123,7 @@ fun PinScreen(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 64.dp),
             )
-            Spacer(Modifier.height(100.dp))
+            Spacer(Modifier.weight(100f).heightIn(max = 100.dp))
             PinDots(entry.digits.length, error = error != null && entry.digits.isEmpty())
             Text(
                 error.orEmpty(),
