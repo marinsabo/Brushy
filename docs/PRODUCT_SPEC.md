@@ -194,7 +194,7 @@ Balance can never go negative; purchase + ownership insert is one transaction.
 - Morning and evening local notifications at the parent's times; channel "Podsjetnici".
 - Skip if a completed session already exists in that slot today.
 - Re-schedule on boot, time change, time-zone change and after settings change.
-- Copy: morning "Dobro jutro! ☀️ Brushy te čeka za jutarnje pranje zubi." / evening
+- Copy: morning "Dobro jutro! ☀️ Vrijeme je za jutarnje pranje zubi s Brushyjem." / evening
   "Prije spavanja još jedna misija! 🌙 Operi zube s Brushyjem." Tap → Timer.
 - Use inexact-window alarms when exact alarms aren't permitted (no SCHEDULE_EXACT_ALARM
   requirement for Play policy).

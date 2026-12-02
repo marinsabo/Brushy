@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="reminders_channel">Podsjetnici</string>
-    <string name="reminders_morning">Dobro jutro! ☀️ Brushy te čeka za jutarnje pranje zubi.</string>
+    <string name="reminders_morning">Dobro jutro! ☀️ Vrijeme je za jutarnje pranje zubi s Brushyjem.</string>
     <string name="reminders_evening">Prije spavanja još jedna misija! 🌙 Operi zube s Brushyjem.</string>
 </resources>

@@ -148,7 +148,7 @@ Bottom-nav icons are the AI-generated blue set: `Lab.png` (flask), `Quiz.png` (?
 - "‹ Nazad". Title "Dodajmo Vaše dijete!" + caption "(moguće je dodati jedno dijete po uređaju)".
 - Label "Ime djeteta:" + pill field with black user icon (system text keyboard).
 - Label "Godina rođenja:" + pill field with calendar icon (custom numeric keypad shown, 4 digits).
-- Terms line (added, small, Caption): checkbox "Prihvaćam uvjete korištenja i politiku
+- Terms line (added, small, Caption): checkbox "Roditelj sam ili skrbnik djeteta, pristajem na spremanje podataka na ovom uređaju i prihvaćam uvjete korištenja i politiku
   privatnosti" (link opens policy text). Sits between the fields and the button.
 - Yellow pill **"Spremi profil"** (disabled until name, valid year 2010–current, and terms).
 

@@ -22,7 +22,7 @@
     <string name="add_child_caption">(moguće je dodati jedno dijete po uređaju)</string>
     <string name="add_child_name_label">Ime djeteta:</string>
     <string name="add_child_year_label">Godina rođenja:</string>
-    <string name="add_child_terms_prefix">"Prihvaćam "</string>
+    <string name="add_child_terms_prefix">"Roditelj sam ili skrbnik djeteta, pristajem na spremanje podataka na ovom uređaju i prihvaćam "</string>
     <string name="add_child_terms_link">uvjete korištenja i politiku privatnosti</string>
     <string name="add_child_save">Spremi profil</string>
     <string name="add_child_name_error">Samo slova, razmaci i crtica (do 20 znakova).</string>
@@ -37,8 +37,7 @@
     <string name="notifications_continue">Dalje</string>
     <string name="notifications_skip">Ne sada</string>
 
-    <!-- Privacy policy (shared with the parent panel) -->
+    <!-- Privacy policy chrome (the text itself is the privacy_h_/privacy_p_ sections in strings_parent.xml) -->
     <string name="privacy_policy_title">Politika privatnosti</string>
     <string name="privacy_policy_close">Zatvori</string>
-    <string name="privacy_policy_text">Brushy je aplikacija za djecu koja radi potpuno na ovom uređaju.\n\nKoje podatke spremamo: ime djeteta, godinu rođenja, zapise o pranju zubi, napredak u kvizovima, pregledane namirnice, Zubiće, kupljene predmete i postavke (uključujući roditeljski PIN, koji se sprema samo u zaštićenom, šifriranom obliku).\n\nGdje se podaci nalaze: isključivo u memoriji ovog uređaja. Aplikacija nema pristup internetu, ne koristi analitiku, oglase ni korisničke račune i ne dijeli podatke s trećim stranama.\n\nZašto ih spremamo: kako bi aplikacija mogla pratiti niz pranja, dodjeljivati nagrade, prilagoditi kvizove dobi djeteta i slati podsjetnike koje ste uključili.\n\nVaša prava: u roditeljskom panelu (Sigurnost) možete vidjeti koji su podaci spremljeni i u svakom ih trenutku trajno obrisati opcijom „Obriši korisnički račun i sve podatke”. Brisanjem aplikacije također se brišu svi podaci.\n\nUvjeti korištenja: aplikacija je namijenjena djeci od 7 do 11 godina uz nadzor roditelja i ne zamjenjuje savjet stomatologa.</string>
 </resources>

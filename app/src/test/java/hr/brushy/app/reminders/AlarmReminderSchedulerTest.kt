@@ -66,7 +66,7 @@ class AlarmReminderSchedulerTest {
         assertEquals(context.getString(R.string.reminders_channel), manager.getNotificationChannel(NotificationHelper.CHANNEL_ID).name)
         val posted = shadowOf(manager).allNotifications.single()
         assertEquals(R.drawable.ic_stat_brushy, posted.smallIcon.resId)
-        assertEquals("Dobro jutro! ☀️ Brushy te čeka za jutarnje pranje zubi.", shadowOf(posted).contentText)
+        assertEquals("Dobro jutro! ☀️ Vrijeme je za jutarnje pranje zubi s Brushyjem.", shadowOf(posted).contentText)
         val tap = shadowOf(posted.contentIntent).savedIntent
         assertEquals(Route.OPEN_TIMER, tap.getStringExtra(Route.EXTRA_OPEN))
     }
