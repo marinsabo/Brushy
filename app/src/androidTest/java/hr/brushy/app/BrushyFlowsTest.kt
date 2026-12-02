@@ -4,9 +4,14 @@ import android.os.Build
 import androidx.activity.ComponentActivity
 import androidx.annotation.StringRes
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -18,6 +23,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hr.brushy.app.core.ui.theme.BrushyTheme
 import hr.brushy.app.data.content.QuizLevel
@@ -25,8 +32,9 @@ import hr.brushy.app.domain.activity.ActivityResult
 import hr.brushy.app.domain.economy.LedgerReason
 import hr.brushy.app.domain.timer.TimerResult
 import hr.brushy.app.navigation.BrushyNavHost
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -60,20 +68,36 @@ class BrushyFlowsTest {
         enterDigits(PIN)
 
         awaitText(R.string.add_child_title)
-        compose.onNodeWithContentDescription(string(R.string.cd_name_field), useUnmergedTree = true)
-            .performScrollTo().performTextInput(CHILD_NAME)
+        val name = compose.onNodeWithContentDescription(string(R.string.cd_name_field), useUnmergedTree = true)
+        name.performScrollTo().performTextInput(CHILD_NAME)
+        name.assert(hasText(CHILD_NAME))
         compose.onNodeWithContentDescription(string(R.string.cd_year_field)).performScrollTo().performClick()
         enterDigits(BIRTH_YEAR.toString())
+        description(R.string.cd_year_field).assert(hasText(BIRTH_YEAR.toString()))
         compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.onNodeWithText(string(R.string.add_child_save)).assertIsNotEnabled()
-        compose.onNode(isToggleable()).performScrollTo().performClick()
-        compose.onNodeWithText(string(R.string.add_child_save)).performScrollTo().performClick()
+        val terms = compose.onNode(isToggleable()).performScrollTo()
+        // Tap the checkbox. The text in the same row includes a separate privacy-policy link.
+        terms.performTouchInput { click(Offset(24.dp.toPx(), centerY)) }.assertIsOn()
+        textNode(R.string.add_child_save).performScrollTo().assertIsEnabled().performClick()
 
         awaitText(R.string.notifications_title)
         val next = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) R.string.notifications_skip else R.string.notifications_continue
         compose.onNodeWithText(string(next)).performScrollTo().performClick()
         awaitText(R.string.dashboard_week_title)
-        awaitText(R.string.tutorial_1_body)
+        for (body in listOf(
+            R.string.tutorial_1_body,
+            R.string.tutorial_2_body,
+            R.string.tutorial_3_body,
+            R.string.tutorial_4_body,
+            R.string.tutorial_6_body,
+        )) {
+            awaitText(body)
+            click(R.string.tutorial_next)
+        }
+        awaitText(R.string.tutorial_brush_body)
+        click(R.string.tutorial_finish)
+        compose.waitUntil(5_000) { runBlocking { container.settingsRepository.current().tutorialDone } }
         val profile = runBlocking { container.profileRepository.get() }
         assertEquals(CHILD_NAME, profile?.name)
         assertEquals(BIRTH_YEAR, profile?.birthYear)
@@ -162,7 +186,7 @@ class BrushyFlowsTest {
         awaitText(R.string.quiz_end_bravo)
         awaitText(R.string.quiz_end_great)
         awaitNode(hasContentDescription(string(R.string.cd_quiz_end_score, 4, 5)))
-        awaitNode(hasText("+20"))
+        awaitNode(hasContentDescription(string(R.string.cd_streak_earned, 20)))
         assertEquals(20, runBlocking { container.economyRepository.balance() })
         openCompletedQuizPreview()
         awaitText(R.string.quiz_start, 15)
@@ -170,7 +194,7 @@ class BrushyFlowsTest {
 
         answerQuiz(level)
         awaitNode(hasContentDescription(string(R.string.cd_quiz_end_score, 5, 5)))
-        awaitNode(hasText("+15"))
+        awaitNode(hasContentDescription(string(R.string.cd_streak_earned, 15)))
         assertEquals(35, runBlocking { container.economyRepository.balance() })
         openCompletedQuizPreview()
         awaitText(R.string.quiz_replay)
@@ -182,7 +206,6 @@ class BrushyFlowsTest {
             val correct = index != wrongAt
             val answer = question.answers.first { (it.id == question.correct) == correct }
             val answerButton = hasText(answer.label) and hasClickAction()
-            awaitNode(answerButton)
             compose.onNode(answerButton).performScrollTo().performClick()
             if (!correct) {
                 awaitText(R.string.quiz_wrong_title)
@@ -282,8 +305,16 @@ class BrushyFlowsTest {
     @Test
     fun reminderRequestOpensTheTimer() {
         launch()
-        // This is the request MainActivity emits after consuming the notification intent.
-        runBlocking { openTimerRequests.emit(Unit) }
+        // MainActivity receives a notification intent on the UI thread.
+        compose.runOnIdle { assertTrue(openTimer.trySend(Unit).isSuccess) }
+        awaitText(R.string.timer_upper_right)
+        awaitNode(hasText("2:00"))
+    }
+
+    @Test
+    fun reminderRequestQueuedBeforeNavHostOpensTheTimer() {
+        compose.runOnUiThread { assertTrue(openTimer.trySend(Unit).isSuccess) }
+        launch(waitForDashboard = false)
         awaitText(R.string.timer_upper_right)
         awaitNode(hasText("2:00"))
     }
@@ -318,7 +349,8 @@ class BrushyFlowsTest {
         assertTrue(runBlocking { container.shopRepository.owned.first().isEmpty() })
     }
 
-    private val openTimerRequests = MutableSharedFlow<Unit>(replay = 1)
+    private val openTimer = Channel<Unit>(Channel.CONFLATED)
+    private val openTimerRequests = openTimer.receiveAsFlow()
 
     private fun openTab(@StringRes res: Int) = description(res).performClick()
 
@@ -372,7 +404,9 @@ class BrushyFlowsTest {
     }
 
     private fun awaitNode(matcher: SemanticsMatcher, unmerged: Boolean = false) {
-        compose.waitUntil(5_000) { compose.onAllNodes(matcher, useUnmergedTree = unmerged).fetchSemanticsNodes().size == 1 }
+        compose.waitUntil(matcher.description, 5_000) {
+            compose.onAllNodes(matcher, useUnmergedTree = unmerged).fetchSemanticsNodes().size == 1
+        }
         compose.onNode(matcher, useUnmergedTree = unmerged).assertIsDisplayed()
     }
 
