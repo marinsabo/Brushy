@@ -110,7 +110,7 @@ Balance can never go negative; purchase + ownership insert is one transaction.
   1. Majstor kvizova — Završi 2 kviza. — 2 quiz levels completed
   2. Sveznalica — Riješi jedan kviz bez greške. — 1 perfect quiz
   3. Istraživač — Istraži 5 namirnica u Laboratoriju. — 5 distinct food lookups
-  4. Četkač — Operi zube 10 puta. — 10 completed sessions
+  4. Četkač — Operi zube 10 puta (ujutro i navečer se broji posebno). — 10 rewarded brushing slots (morning/evening; at most 2 per day, repeats in the same slot don't count, so it can't be farmed)
   5. Ranoranilac — Operi zube ujutro 5 puta. — 5 morning sessions
   6. Noćna straža — Operi zube navečer 5 puta. — 5 evening sessions
   7. Savršen dan — 3 dana operi zube i ujutro i navečer. — 3 days with both slots
