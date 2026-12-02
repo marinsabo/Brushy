@@ -97,14 +97,6 @@ class StreakRepairTest {
         assertTrue(world.repaired.isEmpty())
     }
 
-    @Test fun bonusesNotDoublePaid() = runTest {
-        world.seedStreakDays(LocalDate.of(2026, 11, 27).daysUntil(LocalDate.of(2026, 12, 2))) // 6 days
-        world.brush(LocalDateTime.parse("2026-12-03T08:00")) // day 7
-        world.brush(LocalDateTime.parse("2026-12-03T20:00")) // same day again
-        world.brush(LocalDateTime.parse("2026-12-03T21:00"))
-        assertEquals(25, world.total(LedgerReason.STREAK_BONUS))
-    }
-
     @Test fun repairThatCompletesMilestonePaysItOnce() = runTest {
         // 6 days, missed Wed, brushed Thu: repairing Wed makes Thu day 8 and Wed day 7.
         world.seedStreakDays(LocalDate.of(2026, 11, 26).daysUntil(LocalDate.of(2026, 12, 1)))

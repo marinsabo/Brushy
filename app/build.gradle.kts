@@ -3,6 +3,7 @@ import javax.xml.parsers.DocumentBuilderFactory
 import org.w3c.dom.Element
 
 plugins {
+    jacoco
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
@@ -135,4 +136,34 @@ dependencies {
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)
     testImplementation(libs.roborazzi.junit.rule)
+}
+
+val debugUnitTests = tasks.withType<Test>().matching { it.name == "testDebugUnitTest" }
+debugUnitTests.configureEach {
+    extensions.configure<JacocoTaskExtension> {
+        // Robolectric loads instrumented classes through its own class loader.
+        isIncludeNoLocationClasses = true
+        excludes = listOf("jdk.internal.*")
+    }
+}
+
+tasks.register<JacocoReport>("jacocoDebugUnitTestReport") {
+    dependsOn(debugUnitTests)
+    executionData(layout.buildDirectory.file("outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec"))
+    classDirectories.from(
+        fileTree(layout.buildDirectory.dir("tmp/kotlin-classes/debug")) {
+            exclude(
+                "**/*_Impl*.class", "**/*\$\$serializer.class",
+                "**/ComposableSingletons*.class", "**/R.class", "**/R\$*.class",
+                "**/BuildConfig.class",
+            )
+        },
+    )
+    sourceDirectories.from("src/main/java")
+    reports {
+        html.required.set(true)
+        html.outputLocation.set(layout.buildDirectory.dir("reports/jacoco/html"))
+        xml.required.set(true)
+        xml.outputLocation.set(layout.buildDirectory.file("reports/jacoco/report.xml"))
+    }
 }

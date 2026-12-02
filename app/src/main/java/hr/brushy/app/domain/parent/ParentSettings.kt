@@ -195,6 +195,13 @@ class ParentSettingsProxy(
         authorized = false
     }
 
+    /** Clear persisted attempts and invalidate the live cache while PIN checks are blocked. */
+    internal suspend fun clearForWipe(clearSettings: suspend () -> Unit) = gate.withLock {
+        endSession()
+        clearSettings()
+        attempts = null
+    }
+
     private fun check() {
         if (!authorized) throw ParentAccessDeniedException()
     }

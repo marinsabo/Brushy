@@ -27,12 +27,14 @@ import java.time.LocalDateTime
 class MascotAndProgressionTest {
     @Test fun levelThresholds() {
         assertEquals(1, LevelRules.levelFor(0))
-        assertEquals(1, LevelRules.levelFor(499))
-        assertEquals(2, LevelRules.levelFor(500))
-        assertEquals(7, LevelRules.levelFor(15_499))
-        assertEquals(8, LevelRules.levelFor(15_500))
+        val thresholds = listOf(500, 1_500, 3_000, 5_000, 8_000, 11_500, 15_500)
+        thresholds.forEachIndexed { index, threshold ->
+            val previousLevel = index + 1
+            assertEquals("Before $threshold", previousLevel, LevelRules.levelFor(threshold - 1))
+            assertEquals("At $threshold", previousLevel + 1, LevelRules.levelFor(threshold))
+            assertEquals(threshold, LevelRules.nextThreshold(previousLevel))
+        }
         assertEquals(8, LevelRules.levelFor(1_000_000))
-        assertEquals(1_500, LevelRules.nextThreshold(2))
         assertNull(LevelRules.nextThreshold(8))
     }
 
