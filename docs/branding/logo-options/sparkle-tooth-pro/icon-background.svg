@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="108" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#3A86DC"/><stop offset="0.55" stop-color="#2B72C9"/><stop offset="1" stop-color="#1D58A3"/>
+  </linearGradient>
+  <radialGradient id="glow" cx="52" cy="50" r="40" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#6FB0F2" stop-opacity="0.55"/><stop offset="1" stop-color="#6FB0F2" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="enamel" x1="0" y1="26" x2="0" y2="84" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#F4F9FF"/><stop offset="1" stop-color="#DCE8F7"/>
+  </linearGradient>
+</defs>
+<g id="background">
+  <rect width="108" height="108" fill="url(#bg)"/>
+  <rect width="108" height="108" fill="url(#glow)"/>
+</g>
+</svg>
