@@ -88,6 +88,14 @@ class StreakCalculatorTest {
         assertEquals(DayMark.DONE, StreakCalculator(setOf(sunday)).weekStrip(sunday).last())
     }
 
+    @Test fun weekStripDoesNotMarkDaysBeforeTheProfileAsMissed() {
+        // Profile created on Wednesday (today is Thursday): Mon/Tue are empty, Wed is missed.
+        assertEquals(
+            listOf(DayMark.EMPTY, DayMark.EMPTY, DayMark.MISSED, DayMark.EMPTY, DayMark.EMPTY, DayMark.EMPTY, DayMark.CHEST),
+            StreakCalculator(emptySet()).weekStrip(today, startDate = LocalDate.of(2026, 12, 2)),
+        )
+    }
+
     @Test fun currentRunListsDatesOldestFirst() {
         val run = StreakCalculator(today.minusDays(2).daysUntil(today).toSet()).currentRun(today)
         assertEquals(listOf(today.minusDays(2), today.minusDays(1), today), run)

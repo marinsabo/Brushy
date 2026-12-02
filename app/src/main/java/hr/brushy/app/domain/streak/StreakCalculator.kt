@@ -70,12 +70,15 @@ class StreakCalculator(private val streakDays: Set<LocalDate>) {
         return StreakBreak(firstMissed, missed, snapshot(last))
     }
 
-    /** Mon..Sun of the current week: done / missed (past) / empty (today, future) / chest (Sunday). */
-    fun weekStrip(today: LocalDate): List<DayMark> = DayRules.weekDays(today).map { d ->
+    /**
+     * Mon..Sun of the current week: done / missed (past) / empty (today, future, or before the
+     * profile existed on [startDate]) / chest (Sunday).
+     */
+    fun weekStrip(today: LocalDate, startDate: LocalDate? = null): List<DayMark> = DayRules.weekDays(today).map { d ->
         when {
             d in streakDays -> DayMark.DONE
             d.dayOfWeek == DayOfWeek.SUNDAY -> DayMark.CHEST
-            d < today -> DayMark.MISSED
+            d < today && (startDate == null || d >= startDate) -> DayMark.MISSED
             else -> DayMark.EMPTY
         }
     }

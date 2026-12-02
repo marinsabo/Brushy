@@ -51,7 +51,7 @@ class BrushingRepository(
     val streak: Flow<StreakInfo> = streakDaysFlow.map { days ->
         val calc = StreakCalculator(days)
         val today = clock.today()
-        StreakInfo(calc.current(today), calc.weekStrip(today))
+        StreakInfo(calc.current(today), calc.weekStrip(today, profile.createdOn()))
     }
 
     val completedSessionCount: Flow<Int> = dao.observeCompletedCount()
