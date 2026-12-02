@@ -63,6 +63,7 @@ import hr.brushy.app.core.ui.components.Confetti
 import hr.brushy.app.core.ui.components.DayCircle
 import hr.brushy.app.core.ui.theme.BrushyColors
 import hr.brushy.app.core.ui.theme.BrushyType
+import hr.brushy.app.core.ui.theme.LargeTextAsIs
 import hr.brushy.app.domain.economy.RewardRules
 import hr.brushy.app.domain.mascot.LevelRules
 import hr.brushy.app.domain.mascot.MascotContext
@@ -215,7 +216,7 @@ fun CelebrationLayout(
         Spacer(Modifier.height(26.dp))
         // Long titles ("ZLATNI BRUSHY!") step down so they stay on one line at 390 dp.
         val size = if (title.length > 13) 36 else 44
-        Text(title, style = BrushyType.Display.copy(fontSize = size.sp, lineHeight = 52.sp), color = BrushyColors.White, textAlign = TextAlign.Center, maxLines = 1)
+        LargeTextAsIs { Text(title, style = BrushyType.Display.copy(fontSize = size.sp, lineHeight = 52.sp), color = BrushyColors.White, textAlign = TextAlign.Center, maxLines = 1) }
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             if (confetti) Confetti(Modifier.fillMaxWidth(0.87f).fillMaxHeight(0.62f), count = 22, animate = animate)
             val pop = rememberPopIn(animate)

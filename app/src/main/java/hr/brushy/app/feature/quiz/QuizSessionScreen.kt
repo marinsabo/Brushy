@@ -235,7 +235,7 @@ private fun HintPill(text: String) {
         Modifier
             .padding(horizontal = 32.dp)
             .fillMaxWidth()
-            .height(43.dp)
+            .heightIn(min = 43.dp)
             .background(BrushyColors.White, BrushyShapes.Pill)
             .border(1.5.dp, BrushyColors.Yellow, BrushyShapes.Pill)
             .padding(horizontal = 12.dp),

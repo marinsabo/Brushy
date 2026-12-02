@@ -1,10 +1,14 @@
 package hr.brushy.app.core.ui.theme
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.sp
 import hr.brushy.app.R
 
@@ -37,4 +41,14 @@ object BrushyType {
     val Caption = style(FontWeight.SemiBold, 13)
     /** Timer "1:30", streak "4", "0 DANA". */
     val Numeric = style(FontWeight.Black, 48, 1.1)
+}
+
+/**
+ * Runs [content] with the system font scale capped at 1.0. For the 36–44 sp ALL-CAPS display
+ * titles that already count as large text and must stay on one line ("ZLATNI BRUSHY!").
+ */
+@Composable
+fun LargeTextAsIs(content: @Composable () -> Unit) {
+    val density = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = minOf(density.fontScale, 1f)), content = content)
 }
