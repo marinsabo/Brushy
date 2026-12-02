@@ -5,6 +5,7 @@ import android.view.ViewGroup
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -150,6 +151,10 @@ class BrushyNavigationTest {
         launch()
         compose.runOnIdle { nav.navigate(Route.ParentPanel) }
         awaitRoute<Route.ParentPanel>()
+        // Loading the calendar expands the panel above the delete row and can undo the scroll.
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithContentDescription("1").fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithText(compose.activity.getString(R.string.parent_delete)).performScrollTo().performClick()
         compose.onNodeWithText(compose.activity.getString(R.string.parent_delete_continue)).performClick()
         "1234".forEach { compose.onNodeWithText(it.toString()).performClick() }
