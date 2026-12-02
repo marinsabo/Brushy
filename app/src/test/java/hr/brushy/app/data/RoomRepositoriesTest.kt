@@ -1,29 +1,42 @@
 package hr.brushy.app.data
 
 import android.content.Context
+import android.database.sqlite.SQLiteConstraintException
+import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.cash.turbine.test
 import hr.brushy.app.AppContainer
 import hr.brushy.app.data.db.BrushyDatabase
+import hr.brushy.app.data.db.StreakBreakAckEntity
+import hr.brushy.app.data.prefs.AppSettings
 import hr.brushy.app.data.repo.PurchaseResult
 import hr.brushy.app.domain.activity.ActivityResult
 import hr.brushy.app.domain.activity.BrushingOutcome
+import hr.brushy.app.domain.activity.QuizInput
 import hr.brushy.app.domain.economy.LedgerReason
 import hr.brushy.app.domain.mascot.CosmeticCategory
 import hr.brushy.app.domain.mascot.ShopCatalog
+import hr.brushy.app.domain.parent.GateResult
+import hr.brushy.app.domain.parent.PinAttempts
+import hr.brushy.app.domain.parent.WallElapsedClock
 import hr.brushy.app.domain.streak.DayMark
 import hr.brushy.app.domain.streak.RepairOption
 import hr.brushy.app.domain.streak.RepairResult
+import hr.brushy.app.domain.tasks.WeeklyTaskType
 import hr.brushy.app.domain.timer.TimerResult
 import hr.brushy.app.testing.FakeClock
+import hr.brushy.app.testing.ZAGREB
+import hr.brushy.app.reminders.ReminderScheduler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -36,8 +49,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
-import java.time.LocalDateTime
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.ZoneId
+import kotlin.random.Random
 
 /** Room-backed repositories + full AppContainer wiring, in memory (Robolectric). */
 @RunWith(AndroidJUnit4::class)
@@ -48,15 +64,24 @@ class RoomRepositoriesTest {
     private val clock = FakeClock.at(LocalDateTime.parse("2026-12-03T08:00"))
     private val storeScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private lateinit var db: BrushyDatabase
+    private lateinit var store: DataStore<Preferences>
     private lateinit var c: AppContainer
+
+    private var cancelledReminders = 0
+    private val reminders = object : ReminderScheduler {
+        override fun schedule(morning: LocalTime, evening: LocalTime) = Unit
+        override fun cancelAll() { cancelledReminders++ }
+    }
 
     @Before fun setUp() {
         db = BrushyDatabase.inMemory(context)
-        val store = PreferenceDataStoreFactory.create(scope = storeScope) { tmp.newFile("settings.preferences_pb") }
-        c = AppContainer(context, clock, db, store)
+        val settingsFile = tmp.root.resolve("settings.preferences_pb")
+        store = PreferenceDataStoreFactory.create(scope = storeScope) { settingsFile }
+        c = AppContainer(context, clock, db, store, reminderScheduler = reminders, elapsedClock = WallElapsedClock(clock))
     }
 
     @After fun tearDown() {
+        c.appScope.cancel()
         db.close()
         storeScope.cancel()
     }
@@ -87,7 +112,7 @@ class RoomRepositoriesTest {
         }
     }
 
-    @Test fun purchaseIsAtomic() = runBlocking {
+    @Test fun purchaseRequiresFundsAndAllowsEquippingOnlyOwnedItems() = runBlocking {
         val crown = ShopCatalog.item("crown_cvijece")!!
         c.economyRepository.post(499, LedgerReason.QUIZ, "seed")
         assertEquals(PurchaseResult.NotEnough(1), c.shopRepository.purchase(crown))
@@ -104,6 +129,29 @@ class RoomRepositoriesTest {
         assertFalse(c.shopRepository.equip(ShopCatalog.item("crown_ledena")!!))
         assertTrue(c.shopRepository.equip(crown))
         assertEquals(crown.id, c.shopRepository.loadout.first().slot(CosmeticCategory.CROWN).item?.id)
+    }
+
+    @Test fun failedOwnershipInsertRollsBackPurchaseDebitAndAllowsRetry() = runBlocking {
+        val item = ShopCatalog.item("crown_cvijece")!!
+        c.economyRepository.post(item.price, LedgerReason.QUIZ, "seed")
+        val sqlite = withContext(Dispatchers.IO) { db.openHelper.writableDatabase }
+        withContext(Dispatchers.IO) {
+            sqlite.execSQL(
+                "CREATE TRIGGER reject_owned_item BEFORE INSERT ON owned_item " +
+                    "BEGIN SELECT RAISE(ABORT, 'test ownership failure'); END",
+            )
+        }
+
+        val failure = runCatching { c.shopRepository.purchase(item) }.exceptionOrNull()
+        assertTrue("Expected the ownership trigger to abort the purchase: $failure",
+            failure is SQLiteConstraintException && failure.message.orEmpty().contains("test ownership failure"))
+        assertEquals(item.price, c.economyRepository.balance())
+        assertTrue(c.shopRepository.owned.first().isEmpty())
+
+        withContext(Dispatchers.IO) { sqlite.execSQL("DROP TRIGGER reject_owned_item") }
+        assertEquals(PurchaseResult.Purchased, c.shopRepository.purchase(item))
+        assertEquals(0, c.economyRepository.balance())
+        assertEquals(setOf(item.id), c.shopRepository.owned.first())
     }
 
     @Test fun paidRepairRollsBackWhenDebitFails() = runBlocking {
@@ -158,18 +206,147 @@ class RoomRepositoriesTest {
         assertEquals("2026-W50", c.weeklyTaskRepository.state.first().weekId)
     }
 
-    @Test fun clearAllDataWipesEverything() = runBlocking {
-        brush("2026-12-03T08:00")
+    @Test fun movingWestPreservesTheStreakDaysStoredInZagreb() = runBlocking {
+        brush("2026-03-28T20:00")
+        val sunday = LocalDate.of(2026, 3, 29)
+        assertEquals(0, brush("2026-03-29T00:01").reward)
+
+        clock.zoneId = ZoneId.of("America/Los_Angeles")
+        brush("2026-03-30T08:00")
+
+        val recorded = c.brushingRepository.sessionsBetween(sunday, sunday).single()
+        assertEquals(ZAGREB, recorded.zoneId)
+        assertEquals(sunday, recorded.localDate)
+        assertEquals(sunday.minusDays(1), recorded.startedAt.atZone(clock.zoneId).toLocalDate())
+        assertEquals(3, c.brushingRepository.streak.first().current)
+    }
+
+    @Test fun seededEconomySequencesPreserveLedgerOwnershipAndRepairInvariants() = runBlocking {
+        val random = Random(0xB205)
+        val wallet = c.economyRepository
+        val items = c.shopRepository.catalog.filter { it.price <= 1500 }
+        // Each cycle offers an actual one-day break. Shuffling operations varies the
+        // available balance at repair/purchase time while retaining a reproducible trace.
+        val expectedOwned = mutableSetOf<String>()
+        val expectedCredits = mutableMapOf<String, Int>()
+        var successfulRepairs = 0
+        var rejectedRepairs = 0
+        var rejectedPurchases = 0
+        repeat(24) { cycle ->
+            val start = LocalDate.of(2026, 12, 3).plusDays(cycle * 3L)
+            brush("${start}T08:00")
+            val today = start.plusDays(2)
+            clock.setLocal(today)
+            repeat(2) {
+                for (operation in (0..2).shuffled(random)) {
+                    val before = wallet.balance()
+                    val rowsBefore = db.ledgerDao().all()
+                    when (operation) {
+                        0 -> {
+                            val key = "generated-earn:${random.nextInt(16)}"
+                            val amount = random.nextInt(75, 401)
+                            val fresh = key !in expectedCredits
+                            assertEquals(fresh, wallet.post(amount, LedgerReason.QUIZ, key))
+                            if (fresh) expectedCredits[key] = amount
+                            assertEquals(before + if (fresh) amount else 0, wallet.balance())
+                        }
+                        1 -> {
+                            val item = items.random(random)
+                            val expected = when {
+                                item.id in expectedOwned -> PurchaseResult.AlreadyOwned
+                                before < item.price -> PurchaseResult.NotEnough(item.price - before)
+                                else -> PurchaseResult.Purchased
+                            }
+                            assertEquals(expected, c.shopRepository.purchase(item))
+                            if (expected == PurchaseResult.Purchased) {
+                                expectedOwned += item.id
+                                assertEquals(before - item.price, wallet.balance())
+                            } else {
+                                if (expected is PurchaseResult.NotEnough) rejectedPurchases++
+                                assertEquals(rowsBefore, db.ledgerDao().all())
+                            }
+                        }
+                        else -> {
+                            val repairsBefore = db.brushingDao().repairs()
+                            val yesterday = today.minusDays(1).toString()
+                            val alreadyRepaired = repairsBefore.any { it.localDate == yesterday }
+                            val result = c.streakRepair.repairPaid()
+                            if (!alreadyRepaired && before >= 200) {
+                                assertTrue(result is RepairResult.Repaired)
+                                assertEquals(before - 200, wallet.balance())
+                                assertEquals(repairsBefore.size + 1, db.brushingDao().repairs().size)
+                                assertTrue(db.brushingDao().repairs().any { it.localDate == yesterday })
+                                successfulRepairs++
+                            } else {
+                                assertFalse(result is RepairResult.Repaired)
+                                assertEquals(rowsBefore, db.ledgerDao().all())
+                                assertEquals(repairsBefore, db.brushingDao().repairs())
+                                rejectedRepairs++
+                            }
+                        }
+                    }
+                    val entries = db.ledgerDao().all()
+                    assertEquals(entries.sumOf { it.amount }, wallet.balance())
+                    assertTrue(wallet.balance() >= 0)
+                    assertEquals(entries.size, entries.map { it.refKey }.toSet().size)
+                    assertEquals(expectedOwned, c.shopRepository.owned.first())
+                    assertEquals(expectedCredits, entries.filter { it.refKey?.startsWith("generated-earn:") == true }
+                        .associate { it.refKey!! to it.amount })
+                }
+            }
+        }
+        assertTrue(successfulRepairs > 0 && rejectedRepairs > 0 && rejectedPurchases > 0 && expectedOwned.isNotEmpty())
+    }
+
+    @Test fun clearAllDataWipesEveryTableSettingsAndPinAttemptsAndCancelsReminders() = runBlocking {
+        val date = LocalDate.parse("2026-12-03")
+        val item = ShopCatalog.item("crown_cvijece")!!
+        c.profileRepository.save("Ana", 2018)
+        brush("${date}T08:00")
+        c.economyRepository.post(500, LedgerReason.BRUSHING, "seed")
+        assertEquals(PurchaseResult.Purchased, c.shopRepository.purchase(item))
+        assertTrue(c.shopRepository.equip(item))
+        val level = c.quizRepository.levelOrder().first()
+        assertTrue(c.quizActivity.execute(QuizInput(level, 5, 5)) is ActivityResult.Done)
+        c.weeklyTaskRepository.recordFoodLookup("apple", date, clock.now())
+        assertTrue(c.weeklyTaskRepository.recordClaim("2026-W49", WeeklyTaskType.entries.first(), clock.now()))
+        assertTrue(c.brushingRepository.recordParentRepair(date.minusDays(1), clock.now()))
+        db.brushingDao().insertAck(StreakBreakAckEntity(date.minusDays(2).toString()))
         c.settingsRepository.setPin("1234")
         c.settingsRepository.setOnboardingDone()
-        c.profileRepository.save("Ana", 2018)
+        c.settingsRepository.setTutorialDone()
+        c.settingsRepository.setDuration(3)
+        c.settingsRepository.setMorningReminder(LocalTime.of(9, 15))
+        c.settingsRepository.setEveningReminder(LocalTime.of(19, 45))
+        c.settingsRepository.setCelebratedLevel(3)
+        c.settingsRepository.unlockGolden()
+        repeat(5) { c.parentSettings.unlock("0000") }
+        assertTrue(c.parentSettings.lockoutSecondsLeft() > 0)
+        assertTrue(c.settingsRepository.load() != PinAttempts())
+
         c.clearAllData()
-        assertEquals(0, c.economyRepository.balance())
+
         assertNull(c.profileRepository.get())
-        assertEquals(0, c.brushingRepository.streak.first().current)
-        val s = c.settingsRepository.current()
-        assertFalse(s.onboardingDone)
-        assertFalse(s.hasPin)
+        assertTrue(c.brushingRepository.sessionsBetween(date.minusDays(2), date).isEmpty())
+        assertTrue(c.brushingRepository.repairs().isEmpty())
+        assertTrue(c.brushingRepository.acknowledgedBreaks().isEmpty())
+        assertTrue(db.ledgerDao().all().isEmpty())
+        assertNull(c.quizRepository.result(level))
+        assertTrue(db.quizDao().attemptsBetween(date.toString(), date.toString()).isEmpty())
+        assertTrue(c.weeklyTaskRepository.weekActivity(date.minusDays(3)).foodsViewed.isEmpty())
+        assertTrue(c.weeklyTaskRepository.claimedTasks("2026-W49").isEmpty())
+        assertTrue(c.shopRepository.owned.first().isEmpty())
+        assertTrue(db.shopDao().observeEquipped().first().isEmpty())
+        assertEquals(AppSettings(), c.settingsRepository.current())
+        assertEquals(PinAttempts(), c.settingsRepository.load())
+        assertTrue(store.data.first().asMap().isEmpty())
+        assertEquals(0L, c.parentSettings.lockoutSecondsLeft())
+        assertFalse(c.settingsRepository.verify("1234"))
+        assertEquals(1, cancelledReminders)
+
+        c.settingsRepository.setPin("2468")
+        assertEquals(GateResult.Wrong(4), c.parentSettings.unlock("0000"))
+        assertEquals(GateResult.Granted, c.parentSettings.unlock("2468"))
     }
 
     @Test fun parentProxyGuardsRealSettings() = runBlocking {

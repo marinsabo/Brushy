@@ -41,6 +41,20 @@ class QuizTest {
         assertEquals(5, world.results["ch1_l1"]!!.bestCorrect)
     }
 
+    @Test fun previewReportsOnlyCoinsStillObtainableAndZeroForReplay() = runTest {
+        suspend fun obtainable() = LevelNode.of(
+            "ch1_l1", "Level", (1..5).map { "q$it" }, world.result("ch1_l1"),
+        ).zubiciObtainable
+
+        assertEquals(35, obtainable())
+        play("ch1_l1", 3)
+        assertEquals(20, obtainable())
+        play("ch1_l1", 2)
+        assertEquals(20, obtainable())
+        play("ch1_l1", 5)
+        assertEquals(0, obtainable())
+    }
+
     @Test fun firstPerfectPays35() = runTest {
         assertEquals(35, reward("ch1_l1", 5))
     }

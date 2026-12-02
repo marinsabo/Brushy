@@ -17,16 +17,25 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hr.brushy.app.core.ui.theme.BrushyTheme
+import hr.brushy.app.data.content.QuizLevel
+import hr.brushy.app.domain.activity.ActivityResult
 import hr.brushy.app.domain.economy.LedgerReason
+import hr.brushy.app.domain.timer.TimerResult
 import hr.brushy.app.navigation.BrushyNavHost
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
+import java.time.LocalDate
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -136,7 +145,201 @@ class BrushyFlowsTest {
         awaitText(R.string.parent_analytics)
     }
 
-    private fun launch(onboarded: Boolean = true) {
+    @Test
+    fun childFinishesQuizWithCorrectAndIncorrectAnswersAndReceivesCoins() {
+        launch()
+        val level = runBlocking {
+            container.quizRepository.level(container.quizRepository.levelOrder().first())!!
+        }
+        openTab(R.string.cd_nav_quiz)
+        awaitNode(hasContentDescription(string(R.string.cd_quiz_level_current)))
+        description(R.string.cd_quiz_level_current).performClick()
+        awaitText(R.string.quiz_start, 35)
+        click(R.string.quiz_start, 35)
+
+        answerQuiz(level, wrongAt = 1)
+        awaitText(R.string.quiz_end_bravo)
+        awaitText(R.string.quiz_end_great)
+        awaitText(R.string.quiz_end_score, 4, 5)
+        awaitNode(hasText("+20"))
+        assertEquals(20, runBlocking { container.economyRepository.balance() })
+        openCompletedQuizPreview()
+        awaitText(R.string.quiz_start, 15)
+        click(R.string.quiz_start, 15)
+
+        answerQuiz(level)
+        awaitText(R.string.quiz_end_score, 5, 5)
+        awaitNode(hasText("+15"))
+        assertEquals(35, runBlocking { container.economyRepository.balance() })
+        openCompletedQuizPreview()
+        awaitText(R.string.quiz_replay)
+    }
+
+    private fun answerQuiz(level: QuizLevel, wrongAt: Int? = null) {
+        level.questions.forEachIndexed { index, question ->
+            awaitNode(hasText(question.text))
+            val correct = index != wrongAt
+            val answer = question.answers.first { (it.id == question.correct) == correct }
+            val answerButton = hasText(answer.label) and hasClickAction()
+            awaitNode(answerButton)
+            compose.onNode(answerButton).performClick()
+            if (!correct) {
+                awaitText(R.string.quiz_wrong_title)
+                awaitNode(hasText(question.explanationFor(answer)))
+                click(R.string.quiz_next)
+            }
+        }
+    }
+
+    private fun openCompletedQuizPreview() {
+        click(R.string.quiz_continue)
+        awaitNode(hasContentDescription(string(R.string.cd_quiz_level_done)))
+        description(R.string.cd_quiz_level_done).performClick()
+    }
+
+    @Test
+    fun childSearchesTheLabByTypingAndByQuickButtons() {
+        launch()
+        openTab(R.string.cd_nav_lab)
+        val field = compose.onNodeWithContentDescription(string(R.string.cd_lab_food_field), useUnmergedTree = true)
+        field.performScrollTo().performTextInput("cokolada")
+        textNode(R.string.lab_search).performScrollTo().performClick()
+        awaitFood("Čokolada", 3)
+        description(R.string.cd_lab_back_to_search).performClick()
+
+        for ((button, result, score) in listOf(
+            Triple(R.string.lab_quick_apple, "Jabuka", 10),
+            Triple(R.string.lab_quick_juice, "Sok", 3),
+            Triple(R.string.lab_quick_chocolate, "Čokolada", 3),
+        )) {
+            textNode(button).performScrollTo().performClick()
+            awaitFood(result, score)
+            description(R.string.cd_lab_back_to_search).performClick()
+        }
+
+        field.performScrollTo().performTextReplacement("nepoznatanamirnica")
+        textNode(R.string.lab_search).performScrollTo().performClick()
+        textNode(R.string.lab_not_found).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun parentChangesPinAndUsesNewPinAtTheGate() {
+        launch()
+        openParent()
+        textNode(R.string.parent_change_pin).performScrollTo().performClick()
+        awaitText(R.string.change_pin_old)
+        enterDigits(PIN)
+        awaitText(R.string.change_pin_new)
+        enterDigits("2468")
+        awaitText(R.string.change_pin_confirm)
+        enterDigits("2468")
+        val panel = hasText(string(R.string.parent_analytics))
+        compose.waitUntil(5_000) { compose.onAllNodes(panel).fetchSemanticsNodes().size == 1 }
+        textNode(R.string.back_label).performScrollTo().performClick()
+
+        openTab(R.string.cd_nav_parent)
+        awaitText(R.string.parent_gate_title)
+        enterDigits(PIN)
+        awaitText(R.string.parent_pin_wrong, 4)
+        enterDigits("2468")
+        awaitText(R.string.parent_analytics)
+    }
+
+    @Test
+    fun parentSetsThreeMinutesAndChildGetsFortyFiveSecondQuadrants() {
+        launch()
+        openParent()
+        textNode(R.string.parent_duration_3).performScrollTo().performClick()
+        compose.waitUntil(5_000) { runBlocking { container.settingsRepository.current().durationMin == 3 } }
+        textNode(R.string.back_label).performScrollTo().performClick()
+
+        openTab(R.string.cd_nav_timer)
+        awaitNode(hasText("3:00"))
+        advance(44.seconds)
+        awaitNode(hasText("2:16"))
+        awaitText(R.string.timer_upper_right)
+        advance(1.seconds)
+        awaitNode(hasText("2:15"))
+        awaitText(R.string.timer_upper_left)
+    }
+
+    @Test
+    fun parentConfirmsWipeTwiceAndReturnsToWelcome() {
+        launch()
+        openParent()
+        textNode(R.string.parent_delete).performScrollTo().performClick()
+        awaitText(R.string.parent_delete_confirm_title)
+        assertEquals(CHILD_NAME, runBlocking { container.profileRepository.get()?.name })
+        click(R.string.parent_delete_continue)
+        awaitText(R.string.parent_delete_pin_title)
+        assertEquals(CHILD_NAME, runBlocking { container.profileRepository.get()?.name })
+        enterDigits(PIN)
+        awaitText(R.string.welcome_title)
+        assertNull(runBlocking { container.profileRepository.get() })
+    }
+
+    @Test
+    fun reminderRequestOpensTheTimer() {
+        launch()
+        // This is the request MainActivity emits after consuming the notification intent.
+        runBlocking { openTimerRequests.emit(Unit) }
+        awaitText(R.string.timer_upper_right)
+        awaitNode(hasText("2:00"))
+    }
+
+    @Test
+    fun childCanBuyBackExactlyOneMissedStreakDay() {
+        runBlocking {
+            val earlier = container.clock.now().minusSeconds(2 * 24 * 60 * 60L)
+            val brushing = TimerResult(earlier, earlier.plusSeconds(120), 120, 4, true)
+            assertTrue(container.brushingActivity.execute(brushing) is ActivityResult.Done)
+            container.economyRepository.post(100, LedgerReason.QUIZ, "test-repair-seed")
+        }
+        launch(waitForDashboard = false)
+        awaitText(R.string.streak_broken_title)
+        awaitText(R.string.streak_repair, 200)
+        click(R.string.streak_repair, 200)
+        awaitText(R.string.dashboard_week_title)
+        assertEquals(0, runBlocking { container.economyRepository.balance() })
+        assertEquals(2, runBlocking { container.brushingRepository.streak.first().current })
+        assertEquals(LocalDate.parse("2026-12-01"), runBlocking { container.brushingRepository.repairs().single().date })
+    }
+
+    @Test
+    fun childSeesHowManyCoinsAreMissingInTheStore() {
+        launch()
+        openTab(R.string.cd_nav_shop)
+        awaitText(R.string.shop_section_effects)
+        val item = container.shopRepository.catalog.single { it.id == "fx_iskrice" }
+        compose.onNodeWithText(item.name).performClick()
+        awaitText(R.string.shop_need_more, item.price)
+        textNode(R.string.shop_buy, item.price).assertIsNotEnabled()
+        assertTrue(runBlocking { container.shopRepository.owned.first().isEmpty() })
+    }
+
+    private val openTimerRequests = MutableSharedFlow<Unit>(replay = 1)
+
+    private fun openTab(@StringRes res: Int) = description(res).performClick()
+
+    private fun openParent() {
+        openTab(R.string.cd_nav_parent)
+        awaitText(R.string.parent_gate_title)
+        enterDigits(PIN)
+        awaitText(R.string.parent_analytics)
+    }
+
+    private fun description(@StringRes res: Int) = compose.onNodeWithContentDescription(string(res))
+
+    private fun textNode(@StringRes res: Int, vararg args: Any) = compose.onNodeWithText(string(res, *args))
+
+    private fun click(@StringRes res: Int, vararg args: Any) = textNode(res, *args).performClick()
+
+    private fun awaitFood(name: String, score: Int) {
+        awaitNode(hasText(name.uppercase()) and hasContentDescription(string(R.string.cd_lab_back_to_search)))
+        awaitText(R.string.lab_score_value, score)
+    }
+
+    private fun launch(onboarded: Boolean = true, waitForDashboard: Boolean = onboarded) {
         if (onboarded) runBlocking {
             container.profileRepository.save(CHILD_NAME, BIRTH_YEAR)
             container.settingsRepository.setPin(PIN)
@@ -146,11 +349,11 @@ class BrushyFlowsTest {
         compose.setContent {
             BrushyTheme {
                 CompositionLocalProvider(LocalAppContainer provides container) {
-                    BrushyNavHost(container, onboardingDone = onboarded)
+                    BrushyNavHost(container, onboardingDone = onboarded, openTimerRequests = openTimerRequests)
                 }
             }
         }
-        if (onboarded) awaitText(R.string.dashboard_week_title)
+        if (waitForDashboard) awaitText(R.string.dashboard_week_title)
     }
 
     private fun enterDigits(digits: String) {

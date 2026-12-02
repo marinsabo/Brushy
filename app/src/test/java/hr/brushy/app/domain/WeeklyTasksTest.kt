@@ -6,9 +6,10 @@ import hr.brushy.app.domain.activity.QuizInput
 import hr.brushy.app.domain.economy.LedgerReason
 import hr.brushy.app.domain.events.ActivityEvent
 import hr.brushy.app.domain.tasks.TaskStatus
-import hr.brushy.app.domain.tasks.WeekActivity
 import hr.brushy.app.domain.tasks.WeeklyTaskGenerator
 import hr.brushy.app.domain.tasks.WeeklyTaskType
+import hr.brushy.app.domain.tasks.WeeklyTaskState
+import hr.brushy.app.domain.tasks.WeeklyTasksState
 import hr.brushy.app.testing.FakeClock
 import hr.brushy.app.testing.FakeWorld
 import kotlinx.coroutines.test.runTest
@@ -39,9 +40,17 @@ class WeeklyTasksTest {
 
     @Test fun yearBoundaryWeekIsOneWeek() {
         // 2026-W53 spans Mon 2026-12-28 .. Sun 2027-01-03.
-        val tasks = WeeklyTaskGenerator.tasksFor(LocalDate.of(2026, 12, 28))
-        assertEquals(tasks, WeeklyTaskGenerator.tasksFor(LocalDate.of(2027, 1, 3)))
-        assertEquals(3, WeeklyTaskGenerator.tasksFor(LocalDate.of(2027, 1, 4)).toSet().size)
+        val start = LocalDate.of(2026, 12, 28)
+        val tasks = WeeklyTaskGenerator.tasksFor(start)
+        assertEquals(3, tasks.toSet().size)
+        for (offset in 0L..6L) {
+            val day = start.plusDays(offset)
+            assertEquals("2026-W53", DayRules.weekId(day))
+            assertEquals(tasks, WeeklyTaskGenerator.tasksFor(day))
+        }
+        val next = start.plusWeeks(1)
+        assertEquals("2027-W01", DayRules.weekId(next))
+        assertEquals(3, WeeklyTaskGenerator.tasksFor(next).toSet().size)
     }
 
     @Test fun everyTaskEventuallyAppears() {
@@ -75,10 +84,14 @@ class WeeklyTasksTest {
     }
 
     @Test fun ringPercentIsMeanOfCappedRatios() {
-        val s = WeeklyTaskGenerator.state(monday, WeekActivity(emptyList(), emptyList(), setOf("a", "b", "c", "d", "e", "f", "g")), emptySet())
-        val expected = s.tasks.sumOf { minOf(it.progress.toDouble() / it.target, 1.0) } / 3 * 100
-        assertEquals(Math.round(expected).toInt(), s.ringPercent)
-        assertEquals(0, WeeklyTaskGenerator.state(monday, WeekActivity(emptyList(), emptyList(), emptySet()), emptySet()).ringPercent)
+        val tasks = listOf(
+            WeeklyTaskState(WeeklyTaskType.SVEZNALICA, 0, TaskStatus.IN_PROGRESS),
+            WeeklyTaskState(WeeklyTaskType.ISTRAZIVAC, 7, TaskStatus.COMPLETED),
+            WeeklyTaskState(WeeklyTaskType.CETKAC, 1, TaskStatus.IN_PROGRESS),
+        )
+        val state = WeeklyTasksState("2026-W49", tasks)
+        assertEquals(37, state.ringPercent)
+        assertEquals(0, state.copy(tasks = tasks.map { it.copy(progress = 0) }).ringPercent)
     }
 
     @Test fun claimIsIdempotentAndRequiresCompletion() = runTest {

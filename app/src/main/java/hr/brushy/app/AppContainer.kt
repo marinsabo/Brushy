@@ -124,10 +124,9 @@ class AppContainer(
     /** GDPR wipe: Room + DataStore + alarms. The app then restarts at Welcome. */
     suspend fun clearAllData() {
         withContext(Dispatchers.IO) { database.clearAllTables() }
-        settingsRepository.clear()
+        parentSettings.clearForWipe { settingsRepository.clear() }
         progression.refresh()
         reminderScheduler.cancelAll()
-        parentSettings.endSession()
     }
 
     /** ViewModel factory for `viewModel(factory = container.vmFactory { ... })`. */
