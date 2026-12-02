@@ -64,16 +64,32 @@ institutions and at health and tech conferences.
 - Agents: reuse `brand-strategist`, and add `pitch-writer` and `deck-designer`. Cost: L for the
   guidelines, plus M per deck.
 
-### 4. Update the Laboratorij food database
-Update the food items a child can search in Laboratorij: `app/src/main/assets/content/foods.json`,
-currently 108 foods and drinks.
-- Possible scope: add the foods Croatian children actually eat and search for (school snacks,
-  typical Croatian dishes and drinks, brands as aliases), review the Zubi Scores against sources,
-  and fill the gaps in the search aliases.
-- Confirm the exact scope with the owner before starting.
-- Constraints: `python3 -I docs/content/validate_content.py` must print OK, then the hr-copy-editor
-  and hr-lektor check the new texts.
-- Cost: M (research and content), with the language check on top.
+### 4. Update the Laboratorij food database: more foods plus a science-backed scoring formula
+The owner confirmed the scope on 2026-12-02: both parts.
+
+1. **Scoring formula.** Replace the hand-assigned Zubi Scores with a documented, reproducible
+   formula built from published evidence on cariogenicity and erosion. Candidate inputs:
+   - free sugar per 100 g or per serving (WHO free-sugar guidance);
+   - stickiness and retention time;
+   - acidity and pH, which drive erosion;
+   - how often it is eaten and whether it comes with a meal;
+   - protective factors: calcium, phosphate and casein (cheese), fibre and chewing that
+     stimulates saliva, and xylitol.
+   Cite each weight, for example the cariogenic potential index and food cariogenicity studies,
+   ADA and EAPD guidance, and erosion studies of pH and titratable acidity. Write it up in
+   `docs/content/ZUBI_SCORE.md` (method, sources, limitations), and implement it as a script
+   that computes the scores from per-food nutrient data, so the scores are reproducible and
+   auditable.
+2. **More foods.** Add the foods Croatian children actually eat: school snacks, typical Croatian
+   dishes and drinks, and brands as search aliases. Take the nutrient data from a citable source
+   (for example the Croatian food composition tables or USDA FoodData Central), record that
+   source per food, and recompute every score, old foods included, with the formula.
+
+- Constraints: `python3 -I docs/content/validate_content.py` must print OK. The property pills
+  and Brushy comments must match the computed score. Then the hr-copy-editor and hr-lektor check
+  the new texts.
+- Agents: a researcher for the formula and its sources, then Codex for the script and data entry.
+  Cost: L.
 
 ## Done (recent)
 
