@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 648" width="900" height="648">
+<rect width="900" height="648" fill="#FFFFFF"/>
+<text x="20" y="34" font-family="Nunito, Arial, sans-serif" font-size="18" font-weight="800" fill="#404040" text-anchor="start">Paleta / palette (BrushyColors, Color.kt)</text>
+<rect x="20" y="52" width="160" height="120" rx="20" fill="#2B72C9" stroke="#E0E4E7" stroke-width="1.5"/>
+<text x="34" y="82" font-family="Nunito, Arial, sans-serif" font-size="13" font-weight="800" fill="#FFFFFF" text-anchor="start">BrushyBlue</text>
+<text x="34" y="156" font-family="Nunito, Arial, sans-serif" font-size="15" font-weight="900" fill="#FFFFFF" text-anchor="start">#2B72C9</text>
+<rect x="192" y="52" width="160" height="120" rx="20" fill="#1D58A3" stroke="#E0E4E7" stroke-width="1.5"/>
+<text x="206" y="82" font-family="Nunito, Arial, sans-serif" font-size="13" font-weight="800" fill="#FFFFFF" text-anchor="start">BrushyBlueShadow</text>
+<text x="206" y="156" font-family="Nunito, Arial, sans-serif" font-size="15" font-weight="900" fill="#FFFFFF" text-anchor="start">#1D58A3</text>
+<rect x="364" y="52" width="160" height="120" rx="20" fill="#13D5F3" stroke="#E0E4E7" stroke-width="1.5"/>
+<text x="378" y="82" font-family="Nunito, Arial, sans-serif" font-size="13" font-weight="800" fill="#404040" text-anchor="start">Cyan</text>
+<text x="378" y="156" font-family="Nunito, Arial, sans-serif" font-size="15" font-weight="900" fill="#404040" text-anchor="start">#13D5F3</text>
+<rect x="536" y="52" width="160" height="120" rx="20" fill="#BAF3FD" stroke="#E0E4E7" stroke-width="1.5"/>
+<text x="550" y="82" font-family="Nunito, Arial, sans-serif" font-size="13" font-weight="800" fill="#404040" text-anchor="start">CyanLight</text>
+<text x="550" y="156" font-family="Nunito, Arial, sans-serif" font-size="15" font-weight="900" fill="#404040" text-anchor="start">#BAF3FD</text>
+<rect x="708" y="52" width="160" height="120" rx="20" fill="#FFC800" stroke="#E0E4E7" stroke-width="1.5"/>
+<text x="722" y="82" font-family="Nunito, Arial, sans-serif" font-size="13" font-weight="800" fill="#404040" text-anchor="start">Yellow</text>
+<text x="722" y="156" font-family="Nunito, Arial, sans-serif" font-size="15" font-weight="900" fill="#404040" text-anchor="start">#FFC800</text>
+<rect x="20" y="184" width="160" height="120" rx="20" fill="#E0A800" stroke="#E0E4E7" stroke-width="1.5"/>
+<text x="34" y="214" font-family="Nunito, Arial, sans-serif" font-size="13" font-weight="800" fill="#404040" text-anchor="start">YellowShadow</text>
+<text x="34" y="288" font-family="Nunito, Arial, sans-serif" font-size="15" font-weight="900" fill="#404040" text-anchor="start">#E0A800</text>
+<rect x="192" y="184" width="160" height="120" rx="20" fill="#404040" stroke="#E0E4E7" stroke-width="1.5"/>
+<text x="206" y="214" font-family="Nunito, Arial, sans-serif" font-size="13" font-weight="800" fill="#FFFFFF" text-anchor="start">TextPrimary</text>
+<text x="206" y="288" font-family="Nunito, Arial, sans-serif" font-size="15" font-weight="900" fill="#FFFFFF" text-anchor="start">#404040</text>
+<rect x="364" y="184" width="160" height="120" rx="20" fill="#F8F8F8" stroke="#E0E4E7" stroke-width="1.5"/>
+<text x="378" y="214" font-family="Nunito, Arial, sans-serif" font-size="13" font-weight="800" fill="#404040" text-anchor="start">ScreenBg</text>
+<text x="378" y="288" font-family="Nunito, Arial, sans-serif" font-size="15" font-weight="900" fill="#404040" text-anchor="start">#F8F8F8</text>
+<rect x="536" y="184" width="160" height="120" rx="20" fill="#59CC01" stroke="#E0E4E7" stroke-width="1.5"/>
+<text x="550" y="214" font-family="Nunito, Arial, sans-serif" font-size="13" font-weight="800" fill="#404040" text-anchor="start">Green (semantic)</text>
+<text x="550" y="288" font-family="Nunito, Arial, sans-serif" font-size="15" font-weight="900" fill="#404040" text-anchor="start">#59CC01</text>
+<rect x="708" y="184" width="160" height="120" rx="20" fill="#F96161" stroke="#E0E4E7" stroke-width="1.5"/>
+<text x="722" y="214" font-family="Nunito, Arial, sans-serif" font-size="13" font-weight="800" fill="#404040" text-anchor="start">Red (semantic)</text>
+<text x="722" y="288" font-family="Nunito, Arial, sans-serif" font-size="15" font-weight="900" fill="#404040" text-anchor="start">#F96161</text>
+<text x="20" y="346" font-family="Nunito, Arial, sans-serif" font-size="18" font-weight="800" fill="#404040" text-anchor="start">Parovi teksta / text pairings (WCAG 2.2 contrast)</text>
+<rect x="20" y="362" width="200" height="72" rx="16" fill="#2B72C9" stroke="#C6CCD1" stroke-width="1.5"/>
+<text x="34" y="396" font-family="Nunito, Arial, sans-serif" font-size="20" font-weight="900" fill="#FFFFFF" text-anchor="start">Aa Brushy</text>
+<text x="34" y="420" font-family="Nunito, Arial, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="start">#FFFFFF / #2B72C9</text>
+<rect x="138" y="370" width="74" height="20" rx="10" fill="#FFFFFF" stroke="#2E7D32" stroke-width="1.5"/>
+<text x="175" y="384" font-family="Nunito, Arial, sans-serif" font-size="10" font-weight="800" fill="#2E7D32" text-anchor="middle">4.8 AA</text>
+<rect x="235" y="362" width="200" height="72" rx="16" fill="#1D58A3" stroke="#C6CCD1" stroke-width="1.5"/>
+<text x="249" y="396" font-family="Nunito, Arial, sans-serif" font-size="20" font-weight="900" fill="#FFFFFF" text-anchor="start">Aa Brushy</text>
+<text x="249" y="420" font-family="Nunito, Arial, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="start">#FFFFFF / #1D58A3</text>
+<rect x="353" y="370" width="74" height="20" rx="10" fill="#FFFFFF" stroke="#2E7D32" stroke-width="1.5"/>
+<text x="390" y="384" font-family="Nunito, Arial, sans-serif" font-size="10" font-weight="800" fill="#2E7D32" text-anchor="middle">7.1 AA</text>
+<rect x="450" y="362" width="200" height="72" rx="16" fill="#FFFFFF" stroke="#C6CCD1" stroke-width="1.5"/>
+<text x="464" y="396" font-family="Nunito, Arial, sans-serif" font-size="20" font-weight="900" fill="#2B72C9" text-anchor="start">Aa Brushy</text>
+<text x="464" y="420" font-family="Nunito, Arial, sans-serif" font-size="10" font-weight="700" fill="#2B72C9" text-anchor="start">#2B72C9 / #FFFFFF</text>
+<rect x="568" y="370" width="74" height="20" rx="10" fill="#FFFFFF" stroke="#2E7D32" stroke-width="1.5"/>
+<text x="605" y="384" font-family="Nunito, Arial, sans-serif" font-size="10" font-weight="800" fill="#2E7D32" text-anchor="middle">4.8 AA</text>
+<rect x="665" y="362" width="200" height="72" rx="16" fill="#FFFFFF" stroke="#C6CCD1" stroke-width="1.5"/>
+<text x="679" y="396" font-family="Nunito, Arial, sans-serif" font-size="20" font-weight="900" fill="#404040" text-anchor="start">Aa Brushy</text>
+<text x="679" y="420" font-family="Nunito, Arial, sans-serif" font-size="10" font-weight="700" fill="#404040" text-anchor="start">#404040 / #FFFFFF</text>
+<rect x="783" y="370" width="74" height="20" rx="10" fill="#FFFFFF" stroke="#2E7D32" stroke-width="1.5"/>
+<text x="820" y="384" font-family="Nunito, Arial, sans-serif" font-size="10" font-weight="800" fill="#2E7D32" text-anchor="middle">10.4 AA</text>
+<rect x="20" y="446" width="200" height="72" rx="16" fill="#13D5F3" stroke="#C6CCD1" stroke-width="1.5"/>
+<text x="34" y="480" font-family="Nunito, Arial, sans-serif" font-size="20" font-weight="900" fill="#404040" text-anchor="start">Aa Brushy</text>
+<text x="34" y="504" font-family="Nunito, Arial, sans-serif" font-size="10" font-weight="700" fill="#404040" text-anchor="start">#404040 / #13D5F3</text>
+<rect x="138" y="454" width="74" height="20" rx="10" fill="#FFFFFF" stroke="#2E7D32" stroke-width="1.5"/>
+<text x="175" y="468" font-family="Nunito, Arial, sans-serif" font-size="10" font-weight="800" fill="#2E7D32" text-anchor="middle">5.8 AA</text>
+<rect x="235" y="446" width="200" height="72" rx="16" fill="#FFC800" stroke="#C6CCD1" stroke-width="1.5"/>
+<text x="249" y="480" font-family="Nunito, Arial, sans-serif" font-size="20" font-weight="900" fill="#404040" text-anchor="start">Aa Brushy</text>
+<text x="249" y="504" font-family="Nunito, Arial, sans-serif" font-size="10" font-weight="700" fill="#404040" text-anchor="start">#404040 / #FFC800</text>
+<rect x="353" y="454" width="74" height="20" rx="10" fill="#FFFFFF" stroke="#2E7D32" stroke-width="1.5"/>
+<text x="390" y="468" font-family="Nunito, Arial, sans-serif" font-size="10" font-weight="800" fill="#2E7D32" text-anchor="middle">6.7 AA</text>
+<rect x="450" y="446" width="200" height="72" rx="16" fill="#FFFFFF" stroke="#C6CCD1" stroke-width="1.5"/>
+<text x="464" y="480" font-family="Nunito, Arial, sans-serif" font-size="20" font-weight="900" fill="#775800" text-anchor="start">Aa Brushy</text>
+<text x="464" y="504" font-family="Nunito, Arial, sans-serif" font-size="10" font-weight="700" fill="#775800" text-anchor="start">#775800 / #FFFFFF</text>
+<rect x="568" y="454" width="74" height="20" rx="10" fill="#FFFFFF" stroke="#2E7D32" stroke-width="1.5"/>
+<text x="605" y="468" font-family="Nunito, Arial, sans-serif" font-size="10" font-weight="800" fill="#2E7D32" text-anchor="middle">6.6 AA</text>
+<rect x="665" y="446" width="200" height="72" rx="16" fill="#59CC01" stroke="#C6CCD1" stroke-width="1.5"/>
+<text x="679" y="480" font-family="Nunito, Arial, sans-serif" font-size="20" font-weight="900" fill="#404040" text-anchor="start">Aa Brushy</text>
+<text x="679" y="504" font-family="Nunito, Arial, sans-serif" font-size="10" font-weight="700" fill="#404040" text-anchor="start">#404040 / #59CC01</text>
+<rect x="783" y="454" width="74" height="20" rx="10" fill="#FFFFFF" stroke="#2E7D32" stroke-width="1.5"/>
+<text x="820" y="468" font-family="Nunito, Arial, sans-serif" font-size="10" font-weight="800" fill="#2E7D32" text-anchor="middle">5.0 AA</text>
+<rect x="20" y="530" width="200" height="72" rx="16" fill="#13D5F3" stroke="#C6CCD1" stroke-width="1.5"/>
+<text x="34" y="564" font-family="Nunito, Arial, sans-serif" font-size="20" font-weight="900" fill="#FFFFFF" text-anchor="start">Aa Brushy</text>
+<text x="34" y="588" font-family="Nunito, Arial, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="start">#FFFFFF / #13D5F3</text>
+<rect x="138" y="538" width="74" height="20" rx="10" fill="#FFFFFF" stroke="#B3261E" stroke-width="1.5"/>
+<text x="175" y="552" font-family="Nunito, Arial, sans-serif" font-size="10" font-weight="800" fill="#B3261E" text-anchor="middle">1.8 FAIL</text>
+<rect x="235" y="530" width="200" height="72" rx="16" fill="#FFC800" stroke="#C6CCD1" stroke-width="1.5"/>
+<text x="249" y="564" font-family="Nunito, Arial, sans-serif" font-size="20" font-weight="900" fill="#FFFFFF" text-anchor="start">Aa Brushy</text>
+<text x="249" y="588" font-family="Nunito, Arial, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="start">#FFFFFF / #FFC800</text>
+<rect x="353" y="538" width="74" height="20" rx="10" fill="#FFFFFF" stroke="#B3261E" stroke-width="1.5"/>
+<text x="390" y="552" font-family="Nunito, Arial, sans-serif" font-size="10" font-weight="800" fill="#B3261E" text-anchor="middle">1.6 FAIL</text>
+<rect x="450" y="530" width="200" height="72" rx="16" fill="#59CC01" stroke="#C6CCD1" stroke-width="1.5"/>
+<text x="464" y="564" font-family="Nunito, Arial, sans-serif" font-size="20" font-weight="900" fill="#FFFFFF" text-anchor="start">Aa Brushy</text>
+<text x="464" y="588" font-family="Nunito, Arial, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="start">#FFFFFF / #59CC01</text>
+<rect x="568" y="538" width="74" height="20" rx="10" fill="#FFFFFF" stroke="#B3261E" stroke-width="1.5"/>
+<text x="605" y="552" font-family="Nunito, Arial, sans-serif" font-size="10" font-weight="800" fill="#B3261E" text-anchor="middle">2.1 FAIL</text>
+<rect x="665" y="530" width="200" height="72" rx="16" fill="#FFFFFF" stroke="#C6CCD1" stroke-width="1.5"/>
+<text x="679" y="564" font-family="Nunito, Arial, sans-serif" font-size="20" font-weight="900" fill="#FFC800" text-anchor="start">Aa Brushy</text>
+<text x="679" y="588" font-family="Nunito, Arial, sans-serif" font-size="10" font-weight="700" fill="#FFC800" text-anchor="start">#FFC800 / #FFFFFF</text>
+<rect x="783" y="538" width="74" height="20" rx="10" fill="#FFFFFF" stroke="#B3261E" stroke-width="1.5"/>
+<text x="820" y="552" font-family="Nunito, Arial, sans-serif" font-size="10" font-weight="800" fill="#B3261E" text-anchor="middle">1.6 FAIL</text>
+<text x="20" y="628" font-family="Nunito, Arial, sans-serif" font-size="12" font-weight="700" fill="#5B6670" text-anchor="start">AA = 4.5:1+ for body text · L = 3:1+, only for text 24 px+ (or 18.7 px+ bold) · FAIL = never for text</text>
+</svg>
