@@ -117,5 +117,13 @@ class StreakRepairTest {
         assertEquals(25, world.total(LedgerReason.STREAK_BONUS))
     }
 
+    @Test fun parentRepairOfHistoricalRunPaysNewMilestone() = runTest {
+        val start = LocalDate.of(2026, 11, 20)
+        world.seedStreakDays(start.daysUntil(start.plusDays(5)))
+        assertTrue(world.repairs.repairByParent(start.plusDays(6)) is RepairResult.Repaired)
+        assertEquals(25, world.total(LedgerReason.STREAK_BONUS))
+        assertEquals(0, streak())
+    }
+
     private suspend fun FakeWorld.balance(filter: (FakeWorld.Entry) -> Boolean) = entries.filter(filter).sumOf { it.amount }
 }

@@ -22,6 +22,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -35,6 +37,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import java.time.LocalDateTime
+import java.time.LocalDate
 
 /** Room-backed repositories + full AppContainer wiring, in memory (Robolectric). */
 @RunWith(AndroidJUnit4::class)
@@ -132,6 +135,27 @@ class RoomRepositoriesTest {
         val tasks = c.weeklyTaskRepository.state.first()
         assertEquals(3, tasks.tasks.size)
         assertEquals("2026-W49", tasks.weekId)
+    }
+
+    @Test fun concurrentSameSlotCompletionsOnlyPayOnce() = runBlocking {
+        val start = clock.now()
+        val result = TimerResult(start, start.plusSeconds(120), 120, 4, true)
+        val outcomes = List(2) {
+            async { (c.brushingActivity.execute(result) as ActivityResult.Done).outcome }
+        }.awaitAll()
+        assertEquals(listOf(0, 100), outcomes.map { it.reward }.sorted())
+        assertEquals(1, outcomes.count { it.firstCompletedToday })
+        assertEquals(100, c.economyRepository.balance())
+    }
+
+    @Test fun mondayEarlyMorningStartsNewTaskWeekButSharesSundayEveningReward() = runBlocking {
+        assertEquals(100, brush("2026-12-06T20:00").reward)
+        assertEquals(0, brush("2026-12-07T01:00").reward)
+        val sundayWeek = c.weeklyTaskRepository.weekActivity(LocalDate.parse("2026-11-30"))
+        val mondayWeek = c.weeklyTaskRepository.weekActivity(LocalDate.parse("2026-12-07"))
+        assertEquals(LocalDate.parse("2026-12-06"), sundayWeek.sessions.single().localDate)
+        assertEquals(LocalDate.parse("2026-12-07"), mondayWeek.sessions.single().localDate)
+        assertEquals("2026-W50", c.weeklyTaskRepository.state.first().weekId)
     }
 
     @Test fun clearAllDataWipesEverything() = runBlocking {

@@ -34,18 +34,23 @@ class WalletObserver(private val ledger: Ledger) : ActivityObserver {
 }
 
 /**
- * Observer: pays streak bonuses when a day becomes a streak day (session or repair). Every milestone
- * day of the current run is checked, so a repair that merges two runs pays the milestones it
- * creates; refKey `streak-bonus:<date>` guarantees each date is paid at most once.
+ * Observer: pays milestones in the run containing a newly completed or repaired day.
+ * A repair can extend or join historical runs, and the ledger pays each date at most once.
  */
 class StreakObserver(
     private val history: StreakHistory,
     private val ledger: Ledger,
-    private val clock: Clock,
 ) : ActivityObserver {
     override suspend fun onEvent(event: ActivityEvent) {
-        if (event !is ActivityEvent.BrushingCompleted && event !is ActivityEvent.StreakRepaired) return
-        StreakCalculator(history.streakDays()).currentRun(clock.today()).forEachIndexed { i, date ->
+        val day = when (event) {
+            is ActivityEvent.BrushingCompleted -> event.session.localDate
+            is ActivityEvent.StreakRepaired -> event.date
+            else -> return
+        }
+        val days = history.streakDays()
+        var end = day
+        while (end.plusDays(1) in days) end = end.plusDays(1)
+        StreakCalculator(days).currentRun(end).forEachIndexed { i, date ->
             val bonus = RewardRules.streakBonus(i + 1)
             if (bonus > 0) ledger.post(bonus, LedgerReason.STREAK_BONUS, RefKeys.streakBonus(date))
         }

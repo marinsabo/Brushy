@@ -7,6 +7,8 @@ import hr.brushy.app.domain.economy.Ledger
 import hr.brushy.app.domain.economy.RewardRules
 import hr.brushy.app.domain.events.ActivityEvent
 import hr.brushy.app.domain.events.ActivityEventBus
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.time.Instant
 import java.time.LocalDate
 
@@ -56,6 +58,8 @@ class StreakRepairService(
     private val bus: ActivityEventBus,
     private val clock: Clock,
 ) {
+    private val repairLock = Mutex()
+
     suspend fun calculator() = StreakCalculator(history.streakDays())
 
     suspend fun pendingBreak(): StreakBreak? = calculator().pendingBreak(clock.today(), history.acknowledgedBreaks())
@@ -68,7 +72,7 @@ class StreakRepairService(
     }
 
     /** "POPRAVI NIZ! (200 🦷)". */
-    suspend fun repairPaid(): RepairResult {
+    suspend fun repairPaid(): RepairResult = repairLock.withLock {
         val brk = pendingBreak() ?: return RepairResult.NotAllowed(RepairResult.Reason.NO_BREAK)
         if (!brk.repairableByChild) return RepairResult.NotAllowed(RepairResult.Reason.MORE_THAN_ONE_DAY)
         val missing = RewardRules.STREAK_REPAIR_COST - ledger.balance()
@@ -93,7 +97,7 @@ class StreakRepairService(
     }
 
     /** Parent approves a red past day from the panel calendar. */
-    suspend fun repairByParent(date: LocalDate): RepairResult {
+    suspend fun repairByParent(date: LocalDate): RepairResult = repairLock.withLock {
         val today = clock.today()
         val calc = calculator()
         when {
