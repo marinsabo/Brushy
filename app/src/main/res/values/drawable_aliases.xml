@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Quiz content and bottom navigation use different keys for the same art. -->
+    <item type="drawable" name="ic_toothbrush">@drawable/ic_nav_toothbrush</item>
+</resources>

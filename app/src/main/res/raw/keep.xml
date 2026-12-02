@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AssetCatalog resolves these names from content keys and the asset naming contract.
+     The mascot compositor also loads layers, masks and patterns from the mascot rig. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_*,@drawable/fallback_*,@drawable/mascot_*,@drawable/item_*,@drawable/layer_*,@drawable/mask_*,@drawable/pattern_*,@drawable/teeth_*,@drawable/fx_sparkle" />

@@ -3,7 +3,6 @@
     <!-- Shared component copy (Foundation). Feature copy goes into strings_<feature>.xml. -->
     <string name="week_letters">PUSČPSN</string>
     <string name="cd_close">Zatvori</string>
-    <string name="cd_back">Nazad</string>
     <string name="back_label">Nazad</string>
     <string name="cd_backspace">Obriši</string>
     <string name="cd_streak">Niz</string>

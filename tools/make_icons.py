@@ -52,7 +52,7 @@ AIGEN = {
     "nav_lab": "Lab.png",
     "nav_quiz": "Quiz.png",
     "nav_toothbrush": "Toothbrush.png",
-    "toothbrush": "Toothbrush.png",           # content key; same art as the nav icon
+    # The toothbrush content key aliases nav_toothbrush in res/values/drawable_aliases.xml.
     "nav_lock": "Parental-Control.png",
     "nav_account": "Account.png",
     "treasure": "Treassure.png",
