@@ -17,6 +17,8 @@ import hr.brushy.app.domain.tasks.WeeklyTaskState
 import hr.brushy.app.domain.tasks.WeeklyTaskType
 import hr.brushy.app.domain.tasks.WeeklyTasksState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -25,6 +27,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.Duration
 import java.time.LocalDate
 
 /** Everything the dashboard draws (DESIGN_SPEC §3.4). */
@@ -69,9 +72,10 @@ class DashboardViewModel(
     look: Flow<MascotLook>,
     tasks: Flow<WeeklyTasksState>,
     private val weeklyTaskActivity: WeeklyTaskActivity,
-    clock: Clock,
+    private val clock: Clock,
 ) : ViewModel() {
     private val resumes = MutableStateFlow(0)
+    private var midnightRefresh: Job? = null
 
     val state: StateFlow<DashboardUiState> = resumes
         .flatMapLatest { combine(streak, balance, look, tasks) { s, b, l, t -> DashboardUiState.from(s, b, l, t) } }
@@ -79,6 +83,20 @@ class DashboardViewModel(
 
     fun onResume() {
         resumes.value++
+        midnightRefresh?.cancel()
+        midnightRefresh = viewModelScope.launch {
+            while (true) {
+                val now = clock.now()
+                val zone = clock.zone()
+                val midnight = now.atZone(zone).toLocalDate().plusDays(1).atStartOfDay(zone).toInstant()
+                delay(Duration.between(now, midnight).toMillis().coerceAtLeast(1))
+                resumes.value++
+            }
+        }
+    }
+
+    fun onPause() {
+        midnightRefresh?.cancel()
     }
 
     /** "Preuzmi": credits +40 through the Template Method activity (refused unless completed & unclaimed). */

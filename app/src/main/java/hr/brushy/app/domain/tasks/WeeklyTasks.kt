@@ -38,7 +38,7 @@ data class WeeklyTasksState(val weekId: String, val tasks: List<WeeklyTaskState>
 
 /** Everything the child did in one ISO week that weekly tasks count. */
 data class WeekActivity(
-    /** Sessions whose slot date falls in the week. */
+    /** Sessions whose calendar date falls in the week. */
     val sessions: List<BrushingRecord>,
     val quizAttempts: List<QuizAttemptRecord>,
     /** Distinct food ids looked up in the week. */
@@ -69,17 +69,17 @@ object WeeklyTaskGenerator {
         return List(TASKS_PER_WEEK) { pool[(start + it) % pool.size] }
     }
 
-    /** Raw progress of [type] (uncapped). Brushing counts distinct slot instances, so re-brushing can't farm. */
+    /** Raw progress of [type] from the completed activities in the calendar week. */
     fun progress(type: WeeklyTaskType, week: WeekActivity): Int {
-        val slots = week.sessions.filter { it.completed }.map { it.slotDate to it.slot }.toSet()
-        fun daysWith(slot: Slot) = slots.filter { it.second == slot }.map { it.first }.toSet()
+        val sessions = week.sessions.filter { it.completed }
+        fun daysWith(slot: Slot) = sessions.filter { it.slot == slot }.map { it.localDate }.toSet()
         return when (type) {
             WeeklyTaskType.MAJSTOR_KVIZOVA -> week.quizAttempts.map { it.levelId }.distinct().size
             WeeklyTaskType.SVEZNALICA -> week.quizAttempts.count { it.perfect }
             WeeklyTaskType.ISTRAZIVAC -> week.foodsViewed.size
-            WeeklyTaskType.CETKAC -> slots.size
-            WeeklyTaskType.RANORANILAC -> daysWith(Slot.MORNING).size
-            WeeklyTaskType.NOCNA_STRAZA -> daysWith(Slot.EVENING).size
+            WeeklyTaskType.CETKAC -> sessions.size
+            WeeklyTaskType.RANORANILAC -> sessions.count { it.slot == Slot.MORNING }
+            WeeklyTaskType.NOCNA_STRAZA -> sessions.count { it.slot == Slot.EVENING }
             WeeklyTaskType.SAVRSEN_DAN -> daysWith(Slot.MORNING).intersect(daysWith(Slot.EVENING)).size
         }
     }
