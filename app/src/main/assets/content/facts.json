@@ -1,7 +1,7 @@
 {
   "facts": [
     {
-      "text": "Sir je super-hrana za zube! On neutralizira kiseline i vraća kalcij tvojim zubima. Grickaj sir za jači osmijeh!",
+      "text": "Sir je dobar za zube! Ima kalcija, a žvakanje tjera slinu da pere zube. Uz obrok ili kao užina, sir je pametan izbor.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -13,7 +13,7 @@
       "source": "ADA – Tooth eruption charts"
     },
     {
-      "text": "Prvi trajni kutnjak niče oko 6. godine, iza mliječnih zuba. Lako ga je ne primijetiti, zato ga četkaj sve do kraja!",
+      "text": "Prvi trajni kutnjak niče oko 6. godine, iza mliječnih zuba. Lako ga je previdjeti, zato ga četkaj sve do kraja!",
       "source": "ADA – Tooth eruption charts"
     },
     {
@@ -49,11 +49,11 @@
       "source": "ADA – Brushing Your Teeth"
     },
     {
-      "text": "Zubaru idemo na pregled svakih 6 mjeseci, čak i kad ništa ne boli. Tako zubar pronađe malu rupicu prije nego što naraste.",
+      "text": "Većina djece ide zubaru na pregled otprilike svakih 6 mjeseci, čak i kad ništa ne boli. Tako zubar pronađe malu rupicu prije nego što naraste.",
       "source": "ADA – Regular dental visits"
     },
     {
-      "text": "Svaki zub ima pet strana! Tri očisti četkica, a dvije između zuba konac.",
+      "text": "Kutnjak ima pet strana! Tri očisti četkica, a dvije između zuba čisti konac.",
       "source": "ADA – Floss / Interdental cleaners"
     },
     {
@@ -61,7 +61,7 @@
       "source": "ADA – Floss / Interdental cleaners"
     },
     {
-      "text": "Jedna limenka gaziranog soka može imati više od 7 žličica šećera! Uz to ima i kiselinu koja otapa caklinu.",
+      "text": "Jedna limenka gaziranog soka može imati i do 8 žličica šećera! Uz to ima i kiselinu koja nagriza caklinu.",
       "source": "WHO 2015 – Sugars guideline"
     },
     {
@@ -69,7 +69,7 @@
       "source": "WHO 2015 – Sugars guideline"
     },
     {
-      "text": "Suho voće slatko je i ljepljivo kao bombon. Najbolje ga je jesti uz obrok i poslije popiti vodu.",
+      "text": "Suho voće je slatko i ljepljivo kao bombon. Najbolje ga je jesti uz obrok, a poslije popiti vodu.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -77,8 +77,8 @@
       "source": "WHO 2015 – Sugars guideline"
     },
     {
-      "text": "Žvakaća guma s ksilitolom, bez šećera, tjera slinu da pere zube. Bakterije od ksilitola ne mogu napraviti kiselinu.",
-      "source": "ADA – Xylitol / sugar-free gum"
+      "text": "Žvakaća guma bez šećera tjera slinu da pere zube. Ali ne zamjenjuje četkicu!",
+      "source": "ADA – Chewing gum; ADA – Xylitol"
     },
     {
       "text": "Mliječni zubi čuvaju mjesto za trajne zube. Zato i njih treba prati svaki dan!",
@@ -97,7 +97,7 @@
       "source": "ADA – Brushing Your Teeth"
     },
     {
-      "text": "Ako ti ispadne trajni zub, primi ga za bijeli dio i stavi ga u mlijeko. Odmah idite zubaru!",
+      "text": "Ako ti ispadne trajni zub, primi ga za bijeli dio, a ne za korijen, i stavi ga u mlijeko. Odmah idite zubaru!",
       "source": "IADT 2020 – Dental trauma guidelines"
     },
     {
@@ -109,7 +109,7 @@
       "source": "WHO 2015 – Sugars guideline"
     },
     {
-      "text": "Kad nešto radiš svaki dan, to postane navika. Nakon otprilike dva mjeseca pranje zuba ide samo od sebe!",
+      "text": "Kad nešto radiš svaki dan, to postane navika. Nakon nekoliko mjeseci pranje zuba ide gotovo samo od sebe!",
       "source": "Lally i sur. 2010 (formiranje navika)"
     },
     {
