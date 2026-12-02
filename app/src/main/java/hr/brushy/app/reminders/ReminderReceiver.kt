@@ -23,12 +23,12 @@ class ReminderReceiver : BroadcastReceiver() {
                 if (!settings.onboardingDone) return@launch
                 val now = container.clock.now()
                 val zone = container.clock.zone()
-                val date = ReminderRules.slotDate(now, zone)
+                val bookedFor = Instant.ofEpochMilli(intent.getLongExtra(EXTRA_TRIGGER_AT, now.toEpochMilli()))
+                val date = ReminderRules.slotDate(bookedFor, zone)
                 val sessions = container.brushingRepository.sessionsBetween(date, date.plusDays(1))
-                if (!ReminderRules.alreadyBrushed(kind, now, zone, sessions)) NotificationHelper.show(context, kind)
+                if (!ReminderRules.alreadyBrushed(kind, bookedFor, zone, sessions)) NotificationHelper.show(context, kind)
 
                 // Never before the trigger we were booked for, so an early delivery can't re-book today.
-                val bookedFor = Instant.ofEpochMilli(intent.getLongExtra(EXTRA_TRIGGER_AT, 0L))
                 val time = if (kind == ReminderKind.MORNING) settings.morningReminder else settings.eveningReminder
                 (container.reminderScheduler as? AlarmReminderScheduler)?.scheduleNext(kind, time, maxOf(now, bookedFor))
                     ?: container.reminderScheduler.schedule(settings.morningReminder, settings.eveningReminder)

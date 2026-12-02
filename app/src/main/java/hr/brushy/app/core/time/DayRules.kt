@@ -7,6 +7,7 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.temporal.IsoFields
 import java.time.temporal.TemporalAdjusters
+import java.util.Locale
 
 /** Brushing reward slot (PRODUCT_SPEC §3): morning 04:00–13:59, evening 14:00–03:59 local time. */
 enum class Slot { MORNING, EVENING }
@@ -37,7 +38,7 @@ object DayRules {
 
     /** ISO week id, e.g. `2026-W49` (week-based year, so 2027-01-01 can be `2026-W53`). */
     fun weekId(date: LocalDate): String =
-        "%d-W%02d".format(date.get(IsoFields.WEEK_BASED_YEAR), date.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR))
+        "%d-W%02d".format(Locale.ROOT, date.get(IsoFields.WEEK_BASED_YEAR), date.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR))
 
     fun weekStart(date: LocalDate): LocalDate = date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
 

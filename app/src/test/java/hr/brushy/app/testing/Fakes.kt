@@ -120,7 +120,7 @@ class FakeWorld(val clock: FakeClock, var profileCreated: LocalDate? = null) :
     override suspend fun weekActivity(weekStart: LocalDate): WeekActivity {
         val week = weekStart..weekStart.plusDays(6)
         return WeekActivity(
-            sessions = sessions.filter { it.slotDate in week },
+            sessions = sessions.filter { it.localDate in week },
             quizAttempts = attempts.filter { it.localDate in week },
             foodsViewed = foodLookups.filter { it.second in week }.map { it.first }.toSet(),
         )
@@ -140,7 +140,7 @@ class FakeWorld(val clock: FakeClock, var profileCreated: LocalDate? = null) :
     val progression = ProgressionObserver(this, this, this, clock)
     init {
         bus.subscribe(WalletObserver(this))
-        bus.subscribe(StreakObserver(this, this, clock))
+        bus.subscribe(StreakObserver(this, this))
         bus.subscribe(WeeklyTasksObserver(this))
         bus.subscribe(progression)
     }

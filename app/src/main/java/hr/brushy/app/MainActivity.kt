@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 /** Single activity (portrait, edge-to-edge) hosting [BrushyNavHost]. */
 class MainActivity : ComponentActivity() {
     private val openTimer = Channel<Unit>(Channel.CONFLATED)
+    private val openTimerRequests = openTimer.receiveAsFlow()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -38,7 +39,7 @@ class MainActivity : ComponentActivity() {
                     }
                     when (val done = onboardingDone) {
                         null -> Box(Modifier.fillMaxSize().background(BrushyColors.White))
-                        else -> BrushyNavHost(container, done, openTimer.receiveAsFlow())
+                        else -> BrushyNavHost(container, done, openTimerRequests)
                     }
                 }
             }
@@ -51,6 +52,9 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handle(intent: Intent?) {
-        if (intent?.getStringExtra(Route.EXTRA_OPEN) == Route.OPEN_TIMER) openTimer.trySend(Unit)
+        if (intent?.getStringExtra(Route.EXTRA_OPEN) == Route.OPEN_TIMER) {
+            intent.removeExtra(Route.EXTRA_OPEN)
+            openTimer.trySend(Unit)
+        }
     }
 }

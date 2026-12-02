@@ -94,7 +94,7 @@ class AppContainer(
 
     init {
         eventBus.subscribe(WalletObserver(economyRepository))
-        eventBus.subscribe(StreakObserver(brushingRepository, economyRepository, clock))
+        eventBus.subscribe(StreakObserver(brushingRepository, economyRepository))
         eventBus.subscribe(WeeklyTasksObserver(weeklyTaskRepository))
         eventBus.subscribe(progression)
     }
@@ -119,6 +119,7 @@ class AppContainer(
     suspend fun clearAllData() {
         withContext(Dispatchers.IO) { database.clearAllTables() }
         settingsRepository.clear()
+        progression.refresh()
         reminderScheduler.cancelAll()
         parentSettings.endSession()
     }

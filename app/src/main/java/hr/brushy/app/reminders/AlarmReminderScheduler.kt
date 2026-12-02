@@ -18,7 +18,7 @@ import java.time.LocalTime
 
 /**
  * AlarmManager reminders. Exact (`setExactAndAllowWhileIdle`) when the system allows exact alarms,
- * otherwise inexact `setAndAllowWhileIdle` — the app never requests SCHEDULE_EXACT_ALARM /
+ * otherwise an inexact ten-minute window — the app never requests SCHEDULE_EXACT_ALARM /
  * USE_EXACT_ALARM (PRODUCT_SPEC §12). Each alarm is one-shot; [ReminderReceiver] books the next day.
  */
 class AlarmReminderScheduler(private val context: Context, private val clock: Clock) : ReminderScheduler {
@@ -42,7 +42,7 @@ class AlarmReminderScheduler(private val context: Context, private val clock: Cl
         if (canScheduleExact(manager)) {
             manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.toEpochMilli(), pi)
         } else {
-            manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.toEpochMilli(), pi)
+            manager.setWindow(AlarmManager.RTC_WAKEUP, at.toEpochMilli(), 10 * 60 * 1000L, pi)
         }
     }
 

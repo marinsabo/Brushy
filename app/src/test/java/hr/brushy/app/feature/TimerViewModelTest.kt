@@ -24,6 +24,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDateTime
+import java.time.ZoneId
+import hr.brushy.app.core.time.Slot
 import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -134,6 +136,18 @@ class TimerViewModelTest {
         assertTrue(world.sessions.isEmpty())
     }
 
+    @Test fun backgroundDuringQuitConfirmationKeepsTimerPausedWhenDialogCloses() = runTest {
+        val vm = vm()
+        advance(10)
+        vm.requestQuit()
+        vm.onBackground()
+        vm.onForeground()
+        vm.dismissQuit()
+        advance(10)
+        assertTrue(vm.ui.value.paused)
+        assertEquals(110, vm.ui.value.remainingSec)
+    }
+
     @Test fun threeMinuteSettingIsUsed() = runTest {
         val vm = vm(minutes = 3)
         assertEquals(180, vm.ui.value.remainingSec)
@@ -148,6 +162,8 @@ class TimerViewModelTest {
         // Process dies (its engine stops ticking); a new ViewModel gets the same saved state.
         first.onBackground()
         runCurrent()
+        val startZone = clock.zoneId
+        clock.zoneId = ZoneId.of("America/New_York")
         val restored = vm(saved)
         assertTrue(restored.ui.value.paused)
         assertEquals(50, restored.ui.value.remainingSec)
@@ -159,6 +175,8 @@ class TimerViewModelTest {
             assertEquals(TimerOutcome.Finished(100, true), awaitItem())
         }
         assertEquals(1, world.sessions.size)
+        assertEquals(startZone, world.sessions.single().zoneId)
+        assertEquals(Slot.MORNING, world.sessions.single().slot)
         assertEquals(100, world.balance())
     }
 }

@@ -44,9 +44,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.DefaultLifecycleObserver
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import hr.brushy.app.AppContainer
@@ -71,7 +68,6 @@ import hr.brushy.app.domain.mascot.MascotMood
 import hr.brushy.app.domain.mascot.MascotMoodResolver
 import hr.brushy.app.domain.streak.DayMark
 import hr.brushy.app.domain.streak.RepairOption
-import java.time.LocalDate
 
 /**
  * "BLISTAVO!" (DESIGN_SPEC §3.8) after the first completed session of the day. [onGoldenUnlocked]
@@ -96,32 +92,6 @@ fun StreakBrokenScreen(onDone: () -> Unit) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     LaunchedEffect(vm) { vm.done.collect { onDone() } }
     StreakBrokenContent(ui.streak, ui.week, ui.option, onRepair = vm::repair, onStartOver = vm::startOver, enabled = !ui.busy)
-}
-
-/**
- * Start/resume hook: the nav host calls this whenever the dashboard resumes and shows
- * StreakBroken when it returns true. A break is offered once per foreground visit, so leaving the
- * screen with system back doesn't trap the child; it comes back after the app was in the background.
- */
-object StreakBreakCheck {
-    private var shownFor: LocalDate? = null
-    private var observing = false
-
-    suspend fun shouldShow(container: AppContainer): Boolean {
-        val brk = container.streakRepair.pendingBreak() ?: return false
-        if (brk.firstMissedDay == shownFor) return false
-        shownFor = brk.firstMissedDay
-        observeBackground()
-        return true
-    }
-
-    private fun observeBackground() {
-        if (observing) return
-        observing = true
-        ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
-            override fun onStop(owner: LifecycleOwner) { shownFor = null }
-        })
-    }
 }
 
 /** Stateless "BLISTAVO!" (screenshot tests drive it directly). */

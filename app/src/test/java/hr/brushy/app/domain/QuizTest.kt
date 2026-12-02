@@ -108,6 +108,12 @@ class QuizTest {
         assertNull(tree(mapOf("ch1_l1" to LevelResult("ch1_l1", 1, false, Instant.EPOCH), "ch1_l2" to LevelResult("ch1_l2", 2, false, Instant.EPOCH), "ch2_l1" to LevelResult("ch2_l1", 2, false, Instant.EPOCH))).currentLevel)
     }
 
+    @Test fun ageEightIsYoungAndAgeNineUsesNormalOrder() {
+        val today = java.time.LocalDate.of(2026, 12, 1)
+        assertTrue(hr.brushy.app.domain.model.ProfileRules.isYoung(2018, today))
+        assertFalse(hr.brushy.app.domain.model.ProfileRules.isYoung(2017, today))
+    }
+
     @Test fun youngChaptersFirst() {
         val t = tree(emptyMap())
         assertEquals(listOf("ch2", "ch1"), QuizTree.ordered(t.chapters, young = true).chapters.map { it.id })

@@ -1,6 +1,5 @@
 package hr.brushy.app.feature.lab
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -93,7 +92,6 @@ fun LabScreen(onClose: () -> Unit, onOpenShop: (() -> Unit)? = null) {
 
     val food = state.result
     if (food != null) {
-        BackHandler(onBack = vm::backToSearch)
         LabResultContent(food, balance, onClose, onBackToSearch = vm::backToSearch, onOpenShop = onOpenShop)
     } else {
         LabSearchContent(

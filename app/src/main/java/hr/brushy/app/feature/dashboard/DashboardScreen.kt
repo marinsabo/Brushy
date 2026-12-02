@@ -96,7 +96,7 @@ fun DashboardScreen(onOpenShop: () -> Unit, anchors: TutorialAnchors? = null) {
     // Re-collect "today"-dependent state on every resume (midnight / new week while backgrounded).
     LifecycleResumeEffect(vm) {
         vm.onResume()
-        onPauseOrDispose { }
+        onPauseOrDispose { vm.onPause() }
     }
     val state by vm.state.collectAsState()
     DashboardContent(state, onOpenShop = onOpenShop, onClaim = vm::claim, anchors = anchors)
