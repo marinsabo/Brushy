@@ -2,6 +2,7 @@ package hr.brushy.app.feature.onboarding
 
 import android.Manifest
 import android.os.Build
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.Animatable
@@ -345,6 +346,7 @@ fun AddChildContent(
             )
             Spacer(Modifier.height(20.dp))
         }
+        BackHandler(enabled = state.yearActive) { onYearActive(false) }
         if (state.yearActive) PinPad(onYearDigit, onYearBackspace, panelColor = BrushyColors.Keypad.copy(alpha = 0.55f))
     }
     if (policyOpen) PrivacyPolicyDialog(onDismiss = { policyOpen = false })

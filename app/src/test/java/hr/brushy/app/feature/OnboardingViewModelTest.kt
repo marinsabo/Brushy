@@ -148,6 +148,7 @@ class OnboardingViewModelTest {
     @Test fun birthYearKeypadAcceptsFourDigitsOnly() {
         "20189".forEach(vm::yearDigit)
         assertEquals("2018", vm.child.value.birthYear)
+        assertFalse(vm.child.value.yearActive) // keypad closes so the save button shows
         vm.yearBackspace()
         assertEquals("201", vm.child.value.birthYear)
     }

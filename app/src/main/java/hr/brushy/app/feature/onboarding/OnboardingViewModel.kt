@@ -99,7 +99,13 @@ class OnboardingViewModel(
 
     fun setName(raw: String) = _child.update { it.copy(name = raw) }
 
-    fun yearDigit(c: Char) = _child.update { if (it.birthYear.length < 4) it.copy(birthYear = it.birthYear + c) else it }
+    /** The keypad closes after the 4th digit so the save button is in view. */
+    fun yearDigit(c: Char) = _child.update {
+        if (it.birthYear.length < 4) {
+            val year = it.birthYear + c
+            it.copy(birthYear = year, yearActive = year.length < 4)
+        } else it
+    }
 
     fun yearBackspace() = _child.update { it.copy(birthYear = it.birthYear.dropLast(1)) }
 
