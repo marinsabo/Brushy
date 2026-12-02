@@ -1,5 +1,7 @@
 package hr.brushy.app.core.ui.components
 
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -20,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -29,6 +32,8 @@ import hr.brushy.app.core.ui.theme.BrushyColors
 import hr.brushy.app.core.ui.theme.BrushyDimens
 import hr.brushy.app.core.ui.theme.BrushyShapes
 import hr.brushy.app.core.ui.theme.BrushyType
+import hr.brushy.app.core.ui.theme.pressScale
+import hr.brushy.app.core.ui.theme.tick
 
 /** Face / bottom-edge / content colours of the 3D buttons (DESIGN_SPEC §1.3). */
 enum class ButtonVariant(val face: Color, val edge: Color, val content: Color) {
@@ -70,15 +75,19 @@ fun Brushy3DSurface(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
+    val haptics = LocalHapticFeedback.current
     val down = pressed && enabled
+    val faceTop = animateDpAsState(if (down) edge else 0.dp, tween(70), label = "face").value.coerceIn(0.dp, edge)
     Box(
-        modifier = modifier.clickable(interaction, indication = null, enabled = enabled, role = Role.Button, onClick = onClick),
+        modifier = modifier
+            .pressScale(interaction, if (enabled) 0.97f else 1f)
+            .clickable(interaction, indication = null, enabled = enabled, role = Role.Button, onClick = { haptics.tick(); onClick() }),
         propagateMinConstraints = true,
     ) {
         Box(Modifier.matchParentSize().padding(top = edge).background(edgeColor, shape))
         Box(
             modifier = Modifier
-                .padding(top = if (down) edge else 0.dp, bottom = if (down) 0.dp else edge)
+                .padding(top = faceTop, bottom = edge - faceTop)
                 .heightIn(min = minHeight)
                 .background(face, shape)
                 .padding(horizontal = contentPadding),

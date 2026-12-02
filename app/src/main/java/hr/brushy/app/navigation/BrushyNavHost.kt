@@ -1,5 +1,9 @@
 package hr.brushy.app.navigation
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -25,6 +29,7 @@ import androidx.navigation.toRoute
 import hr.brushy.app.AppContainer
 import hr.brushy.app.core.ui.components.BottomNavBar
 import hr.brushy.app.core.ui.components.BottomTab
+import hr.brushy.app.core.ui.theme.BrushyMotion
 import hr.brushy.app.domain.mascot.LevelRules
 import hr.brushy.app.feature.dashboard.DashboardScreen
 import hr.brushy.app.feature.lab.LabScreen
@@ -86,7 +91,14 @@ fun BrushyNavHost(
         }
     }
 
-    NavHost(navController, startDestination = if (onboardingDone) Route.Dashboard else Route.Onboarding) {
+    NavHost(
+        navController,
+        startDestination = if (onboardingDone) Route.Dashboard else Route.Onboarding,
+        enterTransition = { fadeIn(tween(BrushyMotion.ScreenMillis, delayMillis = 40)) + scaleIn(tween(BrushyMotion.ScreenMillis), initialScale = 0.97f) },
+        exitTransition = { fadeOut(tween(140)) },
+        popEnterTransition = { fadeIn(tween(BrushyMotion.ScreenMillis, delayMillis = 40)) + scaleIn(tween(BrushyMotion.ScreenMillis), initialScale = 0.97f) },
+        popExitTransition = { fadeOut(tween(140)) },
+    ) {
         navigation<Route.Onboarding>(startDestination = Route.Welcome) {
             composable<Route.Welcome> {
                 WelcomeScreen(onParent = { navController.navigate(Route.PinSetup) }, onChild = { navController.navigate(Route.AskParent) })

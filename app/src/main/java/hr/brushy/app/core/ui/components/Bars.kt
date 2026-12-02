@@ -20,7 +20,10 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -39,6 +42,8 @@ import hr.brushy.app.R
 import hr.brushy.app.core.assets.AssetKeys
 import hr.brushy.app.core.ui.theme.BrushyColors
 import hr.brushy.app.core.ui.theme.BrushyDimens
+import hr.brushy.app.core.ui.theme.pressScale
+import hr.brushy.app.core.ui.theme.tick
 
 /**
  * Child-area top bar (DESIGN_SPEC §2.1): cyan, X on the left (→ Dashboard), Zubići chip on the
@@ -52,8 +57,11 @@ fun ChildTopBar(balance: Int, onClose: () -> Unit, modifier: Modifier = Modifier
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            val closeInteraction = remember { MutableInteractionSource() }
+            val haptics = LocalHapticFeedback.current
             Box(
-                Modifier.size(BrushyDimens.MinTouch).clip(CircleShape).clickable(role = Role.Button, onClick = onClose),
+                Modifier.size(BrushyDimens.MinTouch).pressScale(closeInteraction, 0.88f).clip(CircleShape)
+                    .clickable(closeInteraction, indication = null, role = Role.Button) { haptics.tick(); onClose() },
                 contentAlignment = Alignment.Center,
             ) { BrushyIcon(AssetKeys.CLOSE, Modifier.size(30.dp), stringResource(R.string.cd_close), tint = BrushyColors.Icon) }
             ZubiciChip(balance, Modifier.padding(end = 4.dp), onBalanceClick)
@@ -136,6 +144,7 @@ enum class BottomTab(val iconKey: String) {
  */
 @Composable
 fun BottomNavBar(selected: BottomTab?, onSelect: (BottomTab) -> Unit, modifier: Modifier = Modifier) {
+    val haptics = LocalHapticFeedback.current
     val descriptions = mapOf(
         BottomTab.Lab to stringResource(R.string.cd_nav_lab),
         BottomTab.Quiz to stringResource(R.string.cd_nav_quiz),
@@ -158,12 +167,14 @@ fun BottomNavBar(selected: BottomTab?, onSelect: (BottomTab) -> Unit, modifier: 
                     if (tab == BottomTab.Timer) {
                         Spacer(Modifier.weight(1.8f))
                     } else {
+                        val tabInteraction = remember { MutableInteractionSource() }
                         Box(
                             Modifier
                                 .weight(1f)
                                 .height(BrushyDimens.BottomBarHeight)
                                 .semantics { this.selected = tab == selected }
-                                .clickable(role = Role.Tab) { onSelect(tab) },
+                                .pressScale(tabInteraction, 0.9f)
+                                .clickable(tabInteraction, indication = null, role = Role.Tab) { haptics.tick(); onSelect(tab) },
                             contentAlignment = Alignment.Center,
                         ) {
                             val opacity = if (tab == BottomTab.Parent) 0.6f else 1f
