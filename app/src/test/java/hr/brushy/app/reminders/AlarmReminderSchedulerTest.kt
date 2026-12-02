@@ -3,6 +3,7 @@ package hr.brushy.app.reminders
 import android.app.AlarmManager
 import android.app.NotificationManager
 import android.content.Context
+import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hr.brushy.app.R
@@ -37,7 +38,7 @@ class AlarmReminderSchedulerTest {
         ShadowAlarmManager.setCanScheduleExactAlarms(false)
         try {
             AlarmReminderScheduler(context, clock).schedule(LocalTime.of(8, 0), LocalTime.of(20, 0))
-            assertEquals(2, alarms.scheduledAlarms.size)
+            assertEquals(listOf(600_000L, 600_000L), alarms.scheduledAlarms.map { it.windowLengthMs })
         } finally {
             ShadowAlarmManager.setCanScheduleExactAlarms(true)
         }
@@ -50,6 +51,13 @@ class AlarmReminderSchedulerTest {
         assertEquals(listOf(at("2026-12-01T19:00"), at("2026-12-02T07:30")), alarms.scheduledAlarms.map { it.triggerAtMs }.sorted())
         scheduler.cancelAll()
         assertTrue(alarms.scheduledAlarms.isEmpty())
+    }
+
+    @Test fun manifestRoutesBootAndClockChangesToRescheduler() {
+        listOf(Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED).forEach { action ->
+            val receivers = context.packageManager.queryBroadcastReceivers(Intent(action).setPackage(context.packageName), 0)
+            assertTrue(action, receivers.any { it.activityInfo.name == BootReceiver::class.java.name })
+        }
     }
 
     @Test fun notificationUsesChannelCopyAndOpensTimer() {
