@@ -8,12 +8,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -21,6 +25,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.toRoute
 import hr.brushy.app.AppContainer
 import hr.brushy.app.core.ui.components.BottomNavBar
@@ -45,7 +50,6 @@ import hr.brushy.app.feature.quiz.QuizEndScreen
 import hr.brushy.app.feature.quiz.QuizMapScreen
 import hr.brushy.app.feature.quiz.QuizSessionScreen
 import hr.brushy.app.feature.shop.ShopScreen
-import hr.brushy.app.feature.streak.StreakBreakCheck
 import hr.brushy.app.feature.streak.StreakBrokenScreen
 import hr.brushy.app.feature.streak.StreakExtendedScreen
 import hr.brushy.app.feature.timer.TimerEndScreen
@@ -55,6 +59,7 @@ import hr.brushy.app.feature.tutorial.TutorialOverlay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 /**
  * The app's navigation graph (PRODUCT_SPEC §1). Feature screens are called with plain callbacks;
@@ -72,8 +77,35 @@ fun BrushyNavHost(
 ) {
     val scope = rememberCoroutineScope()
 
-    LaunchedEffect(navController, onboardingDone) {
-        if (onboardingDone) openTimerRequests.collect { navController.navigate(Route.Timer) { launchSingleTop = true } }
+    val settings by container.settingsRepository.settings.collectAsState(initial = null)
+    var shownBreak by remember { mutableStateOf<LocalDate?>(null) }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LifecycleResumeEffect(navController, settings?.onboardingDone) {
+        val job = lifecycleOwner.lifecycleScope.launch {
+            if (settings?.onboardingDone != true) return@launch
+            val entry = navController.currentBackStackEntry ?: return@launch
+            if (entry.destination.hasRoute<Route.StreakBroken>()) return@launch
+            val pending = container.streakRepair.pendingBreak() ?: return@launch
+            if (navController.currentBackStackEntry == entry && pending.firstMissedDay != shownBreak) {
+                shownBreak = pending.firstMissedDay
+                navController.navigate(Route.StreakBroken)
+            }
+        }
+        onPauseOrDispose {
+            job.cancel()
+            shownBreak = null
+        }
+    }
+
+    LaunchedEffect(navController, settings?.onboardingDone, openTimerRequests) {
+        if (settings?.onboardingDone == true) {
+            openTimerRequests.collect {
+                if (navController.currentDestination?.hasRoute<Route.Timer>() != true) {
+                    navController.navigateTab(Route.Timer)
+                }
+            }
+        }
     }
 
     /** After a reward screen: LevelUp if a new level is waiting, else back to [home]. */
@@ -118,14 +150,6 @@ fun BrushyNavHost(
         }
 
         composable<Route.Dashboard> {
-            val settings by container.settingsRepository.settings.collectAsState(initial = null)
-            // StreakBroken hook: on every start/resume of the dashboard (PRODUCT_SPEC §4).
-            LifecycleResumeEffect(Unit) {
-                val job = scope.launch {
-                    if (StreakBreakCheck.shouldShow(container)) navController.navigate(Route.StreakBroken) { launchSingleTop = true }
-                }
-                onPauseOrDispose { job.cancel() }
-            }
             val anchors = remember { TutorialAnchors() }
             ChildArea(selected = null, navController) {
                 DashboardScreen(onOpenShop = { navController.navigateTab(Route.Shop) }, anchors = anchors)
@@ -135,7 +159,7 @@ fun BrushyNavHost(
             }
         }
         composable<Route.StreakBroken> {
-            StreakBrokenScreen(onDone = { navController.backTo(Route.Dashboard) })
+            StreakBrokenScreen(onDone = navController::popBackStack)
         }
         composable<Route.StreakExtended> { entry ->
             StreakExtendedScreen(

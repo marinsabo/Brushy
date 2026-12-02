@@ -1,0 +1,160 @@
+package hr.brushy.app.navigation
+
+import android.view.View
+import android.view.ViewGroup
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.core.view.children
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.lifecycle.Lifecycle
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import hr.brushy.app.AppContainer
+import hr.brushy.app.LocalAppContainer
+import hr.brushy.app.R
+import hr.brushy.app.core.ui.theme.BrushyTheme
+import hr.brushy.app.data.db.BrushyDatabase
+import hr.brushy.app.domain.timer.TimerResult
+import hr.brushy.app.reminders.NoOpReminderScheduler
+import hr.brushy.app.testing.FakeClock
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import java.time.LocalDateTime
+
+@RunWith(AndroidJUnit4::class)
+class BrushyNavigationTest {
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+    @get:Rule val tmp = TemporaryFolder()
+
+    private val clock = FakeClock.at(LocalDateTime.parse("2026-12-01T08:00"))
+    private val storeScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val requests = Channel<Unit>(Channel.CONFLATED)
+    private lateinit var container: AppContainer
+    private lateinit var nav: NavHostController
+
+    @Before fun setUp() {
+        val context = compose.activity.applicationContext
+        val file = tmp.root.resolve("settings.preferences_pb")
+        container = AppContainer(
+            context, clock, BrushyDatabase.inMemory(context),
+            PreferenceDataStoreFactory.create(scope = storeScope) { file },
+            NoOpReminderScheduler,
+        )
+        runBlocking {
+            container.settingsRepository.setOnboardingDone()
+            container.settingsRepository.setTutorialDone()
+        }
+    }
+
+    @After fun tearDown() {
+        compose.activityRule.scenario.moveToState(Lifecycle.State.DESTROYED)
+        storeScope.cancel()
+        container.database.close()
+    }
+
+    private fun launch() {
+        val openTimer = requests.receiveAsFlow()
+        compose.setContent {
+            nav = rememberNavController()
+            BrushyTheme {
+                CompositionLocalProvider(LocalAppContainer provides container) {
+                    BrushyNavHost(container, true, openTimer, nav)
+                }
+            }
+        }
+        compose.waitForIdle()
+    }
+
+    private fun brush() = runBlocking {
+        val start = clock.now()
+        container.brushingActivity.execute(TimerResult(start, start.plusSeconds(120), 120, 4, true))
+        Unit
+    }
+
+    private inline fun <reified T : Route> awaitRoute() {
+        compose.waitUntil(5_000) {
+            compose.runOnIdle { nav.currentDestination?.hasRoute<T>() == true }
+        }
+    }
+
+    @Test fun startShowsUndismissedBreak() {
+        brush()
+        clock.setLocal(LocalDateTime.parse("2026-12-03T08:00"))
+        launch()
+        awaitRoute<Route.StreakBroken>()
+    }
+
+    @Test fun resumeFromLabChecksForNewBreak() {
+        brush()
+        launch()
+        compose.runOnIdle { nav.navigate(Route.Lab) }
+        awaitRoute<Route.Lab>()
+        compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+        clock.setLocal(LocalDateTime.parse("2026-12-03T08:00"))
+        compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        awaitRoute<Route.StreakBroken>()
+    }
+
+    @Test fun reminderOpensTimerAndBackStackReturnsToDashboard() {
+        launch()
+        compose.runOnIdle { nav.navigate(Route.Lab) }
+        assertTrue(requests.trySend(Unit).isSuccess)
+        awaitRoute<Route.Timer>()
+        fun View.keepsDisplayOn(): Boolean =
+            keepScreenOn || (this is ViewGroup && children.any { it.keepsDisplayOn() })
+        compose.runOnIdle {
+            assertTrue(compose.activity.window.decorView.keepsDisplayOn())
+            nav.popBackStack()
+        }
+        awaitRoute<Route.Dashboard>()
+    }
+    @Test fun labResultCloseAndSystemBackBothReturnToDashboard() {
+        launch()
+        fun openResult() {
+            compose.runOnIdle { nav.navigate(Route.Lab) }
+            awaitRoute<Route.Lab>()
+            compose.onNodeWithText(compose.activity.getString(R.string.lab_quick_apple)).performClick()
+        }
+        openResult()
+        compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        awaitRoute<Route.Dashboard>()
+        openResult()
+        compose.onNodeWithContentDescription(compose.activity.getString(R.string.cd_close)).performClick()
+        awaitRoute<Route.Dashboard>()
+    }
+
+    @Test fun confirmedWipeRestartsAtWelcome() {
+        runBlocking {
+            container.settingsRepository.setPin("1234")
+            container.parentSettings.unlock("1234")
+        }
+        launch()
+        compose.runOnIdle { nav.navigate(Route.ParentPanel) }
+        awaitRoute<Route.ParentPanel>()
+        compose.onNodeWithText(compose.activity.getString(R.string.parent_delete)).performScrollTo().performClick()
+        compose.onNodeWithText(compose.activity.getString(R.string.parent_delete_continue)).performClick()
+        "1234".forEach { compose.onNodeWithText(it.toString()).performClick() }
+        awaitRoute<Route.Welcome>()
+        assertTrue(runBlocking { !container.settingsRepository.current().onboardingDone })
+    }
+
+}
