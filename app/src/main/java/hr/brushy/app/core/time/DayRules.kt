@@ -17,8 +17,8 @@ enum class Slot { MORNING, EVENING }
  *
  * - Streak day = calendar date at local midnight in the zone the session happened in.
  * - Slot instance date ("slot date"): the evening slot crosses midnight, so 00:00–03:59 belongs to
- *   the *previous* date's evening. Brushing rewards use slot dates. Streak and weekly task
- *   progress use calendar dates.
+ *   the *previous* date's evening. The 2-rewarded-sessions/day cap and slot-based weekly tasks
+ *   are keyed by slot date; the streak is keyed by calendar date.
  */
 object DayRules {
     val MORNING_START: LocalTime = LocalTime.of(4, 0)

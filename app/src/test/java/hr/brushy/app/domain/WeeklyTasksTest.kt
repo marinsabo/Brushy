@@ -51,10 +51,10 @@ class WeeklyTasksTest {
 
     @Test fun progressDerivedFromHistory() = runTest {
         world.brush(LocalDateTime.parse("2026-11-30T08:00"))
-        world.brush(LocalDateTime.parse("2026-11-30T08:05")) // same slot: counts for task progress
+        world.brush(LocalDateTime.parse("2026-11-30T08:05")) // same slot: doesn't count twice
         world.brush(LocalDateTime.parse("2026-11-30T20:00"))
         world.brush(LocalDateTime.parse("2026-12-01T08:00"))
-        world.brush(LocalDateTime.parse("2026-12-02T01:00")) // Dec 2 calendar day
+        world.brush(LocalDateTime.parse("2026-12-02T01:00")) // Dec 1 evening
         world.brush(LocalDateTime.parse("2026-12-02T09:00"), completed = false)
         world.levelOrder = listOf("a", "b")
         world.quiz.execute(QuizInput("a", 5, 5))
@@ -65,10 +65,10 @@ class WeeklyTasksTest {
         }
         val week = world.weekActivity(monday)
         fun p(t: WeeklyTaskType) = WeeklyTaskGenerator.progress(t, week)
-        assertEquals(5, p(WeeklyTaskType.CETKAC))
-        assertEquals(3, p(WeeklyTaskType.RANORANILAC))
+        assertEquals(4, p(WeeklyTaskType.CETKAC))
+        assertEquals(2, p(WeeklyTaskType.RANORANILAC))
         assertEquals(2, p(WeeklyTaskType.NOCNA_STRAZA))
-        assertEquals(1, p(WeeklyTaskType.SAVRSEN_DAN))
+        assertEquals(2, p(WeeklyTaskType.SAVRSEN_DAN))
         assertEquals(2, p(WeeklyTaskType.MAJSTOR_KVIZOVA))
         assertEquals(1, p(WeeklyTaskType.SVEZNALICA))
         assertEquals(2, p(WeeklyTaskType.ISTRAZIVAC))

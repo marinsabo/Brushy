@@ -148,13 +148,13 @@ class RoomRepositoriesTest {
         assertEquals(100, c.economyRepository.balance())
     }
 
-    @Test fun mondayEarlyMorningStartsNewTaskWeekButSharesSundayEveningReward() = runBlocking {
+    @Test fun mondayEarlyMorningBelongsToSundayEveningForRewardsAndTasks() = runBlocking {
         assertEquals(100, brush("2026-12-06T20:00").reward)
         assertEquals(0, brush("2026-12-07T01:00").reward)
         val sundayWeek = c.weeklyTaskRepository.weekActivity(LocalDate.parse("2026-11-30"))
         val mondayWeek = c.weeklyTaskRepository.weekActivity(LocalDate.parse("2026-12-07"))
-        assertEquals(LocalDate.parse("2026-12-06"), sundayWeek.sessions.single().localDate)
-        assertEquals(LocalDate.parse("2026-12-07"), mondayWeek.sessions.single().localDate)
+        assertEquals(2, sundayWeek.sessions.size)
+        assertEquals(0, mondayWeek.sessions.size)
         assertEquals("2026-W50", c.weeklyTaskRepository.state.first().weekId)
     }
 

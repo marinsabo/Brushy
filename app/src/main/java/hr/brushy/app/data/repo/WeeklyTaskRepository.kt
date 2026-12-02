@@ -35,7 +35,7 @@ class WeeklyTaskRepository(
     val state: Flow<WeeklyTasksState> = flow {
         val today = clock.today()
         val start = DayRules.weekStart(today)
-        val (from, to) = start.toString() to start.plusDays(6).toString()
+        val (from, to) = start.toString() to start.plusDays(7).toString()
         emitAll(
             combine(
                 db.brushingDao().observeBetween(from, to),
@@ -50,8 +50,10 @@ class WeeklyTaskRepository(
 
     override suspend fun weekActivity(weekStart: LocalDate): WeekActivity {
         val end = weekStart.plusDays(6)
+        val week = weekStart..end
         return WeekActivity(
-            sessions = brushing.sessionsBetween(weekStart, end),
+            // A session on Monday 01:00 of the next week still belongs to this Sunday's evening.
+            sessions = brushing.sessionsBetween(weekStart, end.plusDays(1)).filter { it.slotDate in week },
             quizAttempts = quizDao.attemptsBetween(weekStart.toString(), end.toString()).map {
                 QuizAttemptRecord(it.levelId, it.correct, it.total, Instant.ofEpochMilli(it.completedAt), LocalDate.parse(it.localDate))
             },
