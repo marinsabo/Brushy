@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
 import hr.brushy.app.core.time.Clock
 import hr.brushy.app.data.db.BrushyDatabase
+import hr.brushy.app.domain.parent.WallElapsedClock
 import hr.brushy.app.reminders.NoOpReminderScheduler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -43,6 +44,7 @@ internal class BrushyTestFixture : ExternalResource() {
             dataStore = store,
             reminderScheduler = NoOpReminderScheduler,
             timerTimeSource = timeSource,
+            elapsedClock = WallElapsedClock(clock),
         )
     }
 
