@@ -548,7 +548,7 @@
           "good": true
         },
         {
-          "text": "Bez šećera",
+          "text": "Bez dodanog šećera",
           "good": true
         },
         {
@@ -726,7 +726,7 @@
         "maslina",
         "maslinu"
       ],
-      "score": 9,
+      "score": 8,
       "icon": "u1fad2",
       "properties": [
         {
@@ -753,7 +753,8 @@
         "siru",
         "sirom",
         "tvrdi sir",
-        "gauda"
+        "gauda",
+        "sireve"
       ],
       "score": 10,
       "icon": "u1f9c0",
@@ -883,7 +884,7 @@
           "good": true
         }
       ],
-      "comment": "Kefir ima kalcij i nema dodanog šećera.",
+      "comment": "Običan kefir ima kalcij i nema dodanog šećera.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1036,7 +1037,7 @@
           "good": false
         }
       ],
-      "comment": "Maslac nema šećera, ali ga je dosta tanko namazati.",
+      "comment": "Maslac nema šećera, ali je masan, pa ga namaži tanko.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1106,7 +1107,9 @@
         "piletine",
         "piletinu",
         "piletinom",
-        "pohana piletina"
+        "pohana piletina",
+        "pileće meso",
+        "pilece meso"
       ],
       "score": 9,
       "icon": "u1f357",
@@ -1336,7 +1339,7 @@
           "good": true
         }
       ],
-      "comment": "Integralni kruh ima više vlakana i manje se lijepi.",
+      "comment": "Integralni kruh ima više vlakana i dulje te siti.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1373,7 +1376,7 @@
         "croissant",
         "kroason"
       ],
-      "score": 5,
+      "score": 4,
       "icon": "u1f950",
       "properties": [
         {
@@ -1603,7 +1606,8 @@
         "palačinku",
         "palacinku",
         "palačinka",
-        "palacinka"
+        "palacinka",
+        "palačinke s marmeladom"
       ],
       "score": 4,
       "icon": "u1f95e",
@@ -1677,7 +1681,8 @@
         "čipsa",
         "cipsa",
         "grickalice",
-        "flips"
+        "flips",
+        "čips"
       ],
       "score": 4,
       "icon": "u1f954",
@@ -1704,7 +1709,7 @@
         "slanci",
         "perece"
       ],
-      "score": 5,
+      "score": 4,
       "icon": "u1f968",
       "properties": [
         {
@@ -1727,7 +1732,7 @@
         "kreker",
         "slani krekeri"
       ],
-      "score": 5,
+      "score": 4,
       "icon": "u1f358",
       "properties": [
         {
@@ -1774,7 +1779,7 @@
         "prženi krumpir",
         "przeni krumpir"
       ],
-      "score": 5,
+      "score": 4,
       "icon": "u1f35f",
       "properties": [
         {
@@ -1801,7 +1806,11 @@
         "lješnjaci",
         "ljesnjaci",
         "orašasti",
-        "orasasti"
+        "orasasti",
+        "orah",
+        "badem",
+        "lješnjak",
+        "ljesnjak"
       ],
       "score": 9,
       "icon": "u1f95c",
@@ -1973,7 +1982,7 @@
           "good": false
         },
         {
-          "text": "Prirodni, ali šećer",
+          "text": "Prirodan, ali ipak šećer",
           "good": false
         }
       ],
@@ -2117,7 +2126,8 @@
         "žvakaće",
         "zvakace",
         "žvakaću",
-        "zvakacu"
+        "zvakacu",
+        "žvakaću gumu sa šećerom"
       ],
       "score": 1,
       "icon": "u1fae7",
@@ -2143,13 +2153,17 @@
         "ksilitolom",
         "zvakaca s ksilitolom",
         "žvakaća bez šećera",
-        "zvakaca bez secera"
+        "zvakaca bez secera",
+        "žvakaća guma bez šećera",
+        "žvakaću gumu bez šećera",
+        "zvakacu gumu bez secera",
+        "guma bez šećera"
       ],
       "score": 10,
       "icon": "u1fae7",
       "properties": [
         {
-          "text": "Ksilitol štiti zube",
+          "text": "Ne stvara kiselinu",
           "good": true
         },
         {
@@ -2404,7 +2418,7 @@
           "good": true
         },
         {
-          "text": "Mjehurići malo kisele",
+          "text": "Mjehurići su malo kiseli",
           "good": false
         }
       ],
@@ -2448,7 +2462,8 @@
         "zaslađeni čaj",
         "zasladeni caj",
         "čaj s medom",
-        "caj s medom"
+        "caj s medom",
+        "čaj sa šećerom"
       ],
       "score": 4,
       "icon": "u1f375",
@@ -2751,6 +2766,192 @@
       ],
       "comment": "Za trening je najbolja obična voda, a sportski napici imaju šećer.",
       "source": "ADA – Dental erosion; WHO 2015"
+    },
+    {
+      "id": "plum",
+      "name": "Šljiva",
+      "aliases": [
+        "sljiva",
+        "šljive",
+        "sljive",
+        "šljivu",
+        "sljivu",
+        "šljivi",
+        "šljivom"
+      ],
+      "score": 8,
+      "icon": "u1f347",
+      "properties": [
+        {
+          "text": "Izvor vlakana",
+          "good": true
+        },
+        {
+          "text": "Bogato vitaminima",
+          "good": true
+        },
+        {
+          "text": "Šećer skriven u vlaknima",
+          "good": true
+        }
+      ],
+      "comment": "Sočna šljiva najbolja je uz obrok.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "apricot",
+      "name": "Marelica",
+      "aliases": [
+        "marelice",
+        "marelicu",
+        "marelici",
+        "kajsija",
+        "kajsije"
+      ],
+      "score": 8,
+      "icon": "u1f351",
+      "properties": [
+        {
+          "text": "Bogato vitaminima",
+          "good": true
+        },
+        {
+          "text": "Izvor vlakana",
+          "good": true
+        },
+        {
+          "text": "Šećer skriven u vlaknima",
+          "good": true
+        }
+      ],
+      "comment": "Marelica je slatka od prirode, a vlakna pomažu zubima.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "melon",
+      "name": "Dinja",
+      "aliases": [
+        "dinje",
+        "dinju",
+        "dinji",
+        "dinjom",
+        "žuta dinja",
+        "zuta dinja"
+      ],
+      "score": 8,
+      "icon": "u1f349",
+      "properties": [
+        {
+          "text": "Gasi žeđ",
+          "good": true
+        },
+        {
+          "text": "Bogato vitaminima",
+          "good": true
+        },
+        {
+          "text": "Šećer skriven u vlaknima",
+          "good": true
+        }
+      ],
+      "comment": "Dinja je puna vode i dobra je ljetna užina.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "soup",
+      "name": "Juha",
+      "aliases": [
+        "juhe",
+        "juhu",
+        "juhi",
+        "juhom",
+        "kokošja juha",
+        "kokosja juha",
+        "čorba",
+        "corba",
+        "supa"
+      ],
+      "score": 8,
+      "icon": "u1f963",
+      "properties": [
+        {
+          "text": "Dobro uz obrok",
+          "good": true
+        },
+        {
+          "text": "Bez dodanog šećera",
+          "good": true
+        },
+        {
+          "text": "Toplo, ne lijepi se",
+          "good": true
+        }
+      ],
+      "comment": "Domaća juha je topao obrok i ne lijepi se za zube.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "sausage",
+      "name": "Kobasica",
+      "aliases": [
+        "kobasice",
+        "kobasicu",
+        "kobasici",
+        "kobasicom",
+        "kulen",
+        "kulenova seka"
+      ],
+      "score": 6,
+      "icon": "u1f32d",
+      "properties": [
+        {
+          "text": "Izvor bjelančevina",
+          "good": true
+        },
+        {
+          "text": "Bez šećera",
+          "good": true
+        },
+        {
+          "text": "Puno soli",
+          "good": false
+        }
+      ],
+      "comment": "Kobasica nema šećera, ali je slana, pa je jedi samo ponekad.",
+      "source": "ADA – Nutrition and Oral Health"
+    },
+    {
+      "id": "cereal_bar",
+      "name": "Žitna pločica",
+      "aliases": [
+        "zitna plocica",
+        "žitne pločice",
+        "zitne plocice",
+        "žitnu pločicu",
+        "zitnu plocicu",
+        "energetska pločica",
+        "energetska plocica",
+        "müsli pločica",
+        "musli plocica"
+      ],
+      "score": 3,
+      "icon": "u1f36a",
+      "properties": [
+        {
+          "text": "Često ima dodani šećer",
+          "good": false
+        },
+        {
+          "text": "Lijepi se za zube",
+          "good": false
+        },
+        {
+          "text": "Ima žitarica",
+          "good": true
+        }
+      ],
+      "comment": "Žitna pločica često je skriveni slatkiš, pa pročitaj koliko ima šećera.",
+      "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     }
   ]
 }

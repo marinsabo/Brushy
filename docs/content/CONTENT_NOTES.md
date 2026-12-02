@@ -9,7 +9,7 @@ Files (contracts in `docs/ARCHITECTURE.md` §4):
 | File | Contents |
 |---|---|
 | `quiz.json` | 4 chapters × 4 levels × 5 questions = 80 questions, 4 picture answers each |
-| `foods.json` | 102 foods and drinks with Zubi Score, 2–3 property chips, Brushy comment, aliases |
+| `foods.json` | 108 foods and drinks with Zubi Score, 2–3 property chips, Brushy comment, aliases |
 | `facts.json` | 36 "Jeste li znali?" facts |
 
 Check after every edit (from the repo root):
