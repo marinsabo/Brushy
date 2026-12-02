@@ -12,10 +12,11 @@ object ProfileRules {
     fun normalizeName(raw: String): String? =
         raw.trim().takeIf { it.length in 1..NAME_MAX && NAME_CHARS.matches(it) }
 
-    fun isValidBirthYear(year: Int, today: LocalDate): Boolean = year in MIN_BIRTH_YEAR..today.year
-
-    fun isValidBirthYear(raw: String, today: LocalDate): Boolean =
-        raw.length == 4 && raw.all(Char::isDigit) && isValidBirthYear(raw.toInt(), today)
+    fun isValidBirthYear(raw: String, currentYear: Int): Boolean {
+        if (raw.length != 4 || !raw.all(Char::isDigit)) return false
+        val year = raw.toIntOrNull() ?: return false
+        return year in MIN_BIRTH_YEAR..currentYear
+    }
 
     /** Age ≤ 8 puts `young` quiz chapters first. */
     fun isYoung(birthYear: Int, today: LocalDate): Boolean = today.year - birthYear <= 8

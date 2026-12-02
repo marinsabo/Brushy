@@ -124,12 +124,21 @@ class OnboardingViewModelTest {
         assertFalse(ok("Ana3").canSave)
     }
 
+    @Test fun nameLengthIsMeasuredAfterTrimmingTheFullInput() {
+        vm.setName(" ".repeat(30) + "Ana")
+        assertEquals("Ana", vm.child.value.normalizedName)
+        vm.setName("Ana" + " ".repeat(30) + "1")
+        assertNull(vm.child.value.normalizedName)
+    }
+
     @Test fun birthYearValidation() {
         fun s(year: String) = ChildFormState(name = "Ana", birthYear = year, termsAccepted = true, currentYear = 2026)
         assertTrue(s("2010").yearValid)
         assertTrue(s("2026").yearValid)
         assertFalse(s("2009").yearValid)
         assertFalse(s("2027").yearValid)
+        assertFalse(s("+999").yearValid)
+        assertFalse(s("20x6").yearValid)
         assertFalse(s("201").yearValid)
         assertFalse(s("201").yearError) // incomplete → no error yet
         assertTrue(s("2009").yearError)

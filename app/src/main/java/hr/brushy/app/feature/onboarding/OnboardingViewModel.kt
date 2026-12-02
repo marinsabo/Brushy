@@ -45,7 +45,7 @@ data class ChildFormState(
     val saving: Boolean = false,
 ) {
     val normalizedName: String? get() = ProfileRules.normalizeName(name)
-    val yearValid: Boolean get() = birthYear.length == 4 && birthYear.toInt() in ProfileRules.MIN_BIRTH_YEAR..currentYear
+    val yearValid: Boolean get() = ProfileRules.isValidBirthYear(birthYear, currentYear)
     val canSave: Boolean get() = normalizedName != null && yearValid && termsAccepted && !saving
     /** Shown only once the parent typed something that can't be valid. */
     val nameError: Boolean get() = name.isNotBlank() && normalizedName == null
@@ -97,7 +97,7 @@ class OnboardingViewModel(
 
     fun confirmBackspace() = _pin.update { if (it.saved) it else it.copy(confirm = it.confirm.dropLast(1)) }
 
-    fun setName(raw: String) = _child.update { it.copy(name = raw.take(ProfileRules.NAME_MAX + 5)) }
+    fun setName(raw: String) = _child.update { it.copy(name = raw) }
 
     fun yearDigit(c: Char) = _child.update { if (it.birthYear.length < 4) it.copy(birthYear = it.birthYear + c) else it }
 
