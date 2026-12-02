@@ -8,12 +8,12 @@
     <string name="quiz_wrong_title">Ups! Nije točno.</string>
     <string name="quiz_next">DALJE</string>
     <string name="quiz_pause_title">Pauza</string>
-    <string name="quiz_pause_continue">Nastavi</string>
-    <string name="quiz_pause_exit">Izađi</string>
+    <string name="quiz_pause_continue">NASTAVI</string>
+    <string name="quiz_pause_exit">IZAĐI</string>
     <string name="quiz_end_bravo">BRAVO!!!</string>
     <string name="quiz_end_good_try">DOBAR POKUŠAJ!</string>
     <string name="quiz_end_zubici">Zubići</string>
-    <string name="quiz_end_genius">Genije!</string>
+    <string name="quiz_end_genius">Genijalno!</string>
     <string name="quiz_end_great">Odlično!</string>
     <string name="quiz_end_try_again">Probaj opet!</string>
     <string name="quiz_end_score">%1$d/%2$d</string>

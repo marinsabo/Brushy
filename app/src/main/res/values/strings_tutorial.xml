@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Tutorial overlay (DESIGN_SPEC §3.5) -->
-    <string name="tutorial_next">Dalje</string>
-    <string name="tutorial_finish">Završi</string>
-    <string name="tutorial_1_body">Bok! Ja sam Brushy, tvoj zubni prijatelj! Provest ću te kroz aplikaciju.</string>
+    <string name="tutorial_next">DALJE</string>
+    <string name="tutorial_finish">ZAVRŠI</string>
+    <string name="tutorial_1_body">Bok! Ja sam Brushy, tvoj zubni prijatelj! Pokazat ću ti kako sve radi.</string>
     <string name="tutorial_2_title">Tvoj tjedni niz! 🔥</string>
-    <string name="tutorial_2_body">Ovdje vidiš tjedni niz. Munja na vrhu pokazuje koliko dana zaredom pereš zube. Četkaj svaki dan i gledaj kako niz raste!</string>
-    <string name="tutorial_3_title">Tjedni zadaci 📋</string>
-    <string name="tutorial_3_body">Ovo su tvoji tjedni zadaci! Završi ih sve i osvoji nagradu!</string>
-    <string name="tutorial_4_title">Skupljaj zubiće! 🦷</string>
-    <string name="tutorial_4_body">Za brojne aktivnosti dobivaš zubiće. Skupi ih i kupi nove stvari u trgovini!</string>
+    <string name="tutorial_2_body">Ovo je tvoj tjedni niz. Munja na vrhu pokazuje koliko dana zaredom pereš zube. Peri zube svaki dan i gledaj kako niz raste!</string>
+    <string name="tutorial_3_title">Tjedne misije 📋</string>
+    <string name="tutorial_3_body">Ovo su tvoje tjedne misije! Završi misiju i preuzmi nagradu!</string>
+    <string name="tutorial_4_title">Skupljaj Zubiće! 🦷</string>
+    <string name="tutorial_4_body">Zubiće dobivaš za pranje zuba, kvizove i misije. Njima kupuješ nove stvari u Trgovini!</string>
     <string name="tutorial_6_title">Sve znaš!</string>
-    <string name="tutorial_6_body">Sad je red na tebe — pokažimo karijesu i bakterijama tko je šef!</string>
-    <string name="tutorial_brush_body">Pritisni četkicu i peri zube sa mnom 2 minute!</string>
+    <string name="tutorial_6_body">Sad je red na tebe – pokažimo karijesu i bakterijama tko je šef!</string>
+    <string name="tutorial_brush_body">Pritisni četkicu i peri zube sa mnom!</string>
 </resources>

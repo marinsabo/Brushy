@@ -48,7 +48,7 @@ If you allow it, the app shows a local brushing reminder at the chosen times (de
 
 ## 6. Retention
 
-Until you delete the data in the Parent panel ("Sigurnost → Obriši korisnički račun i sve podatke", with double confirmation and PIN) or uninstall the app. Uninstalling permanently destroys the data; it cannot be recovered.
+Until you delete the data in the Parent panel ("Sigurnost → Obriši sve podatke" – Security → Delete all data, with double confirmation and PIN) or uninstall the app. Uninstalling permanently destroys the data; it cannot be recovered.
 
 ## 7. Your rights
 

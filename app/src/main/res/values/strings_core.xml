@@ -3,7 +3,7 @@
     <!-- Shared component copy (Foundation). Feature copy goes into strings_<feature>.xml. -->
     <string name="week_letters">PUSČPSN</string>
     <string name="cd_close">Zatvori</string>
-    <string name="back_label">Nazad</string>
+    <string name="back_label">Natrag</string>
     <string name="cd_backspace">Obriši</string>
     <string name="cd_streak">Niz</string>
     <string name="cd_zubici">Zubići</string>
@@ -17,9 +17,9 @@
     <string name="cd_nav_timer">Operi zube</string>
     <string name="cd_nav_shop">Trgovina</string>
     <string name="cd_nav_parent">Roditeljski panel</string>
-    <string name="cd_day_done">Opran</string>
+    <string name="cd_day_done">Zubi oprani</string>
     <string name="cd_day_missed">Propušten</string>
-    <string name="cd_day_empty">Nije još</string>
+    <string name="cd_day_empty">Još nije</string>
     <string name="cd_day_chest">Škrinja</string>
     <string name="cd_pin_entered">Uneseno %1$d od %2$d</string>
     <string name="cd_week_today">danas</string>

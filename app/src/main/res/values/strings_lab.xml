@@ -5,10 +5,10 @@
     <string name="lab_quick_chocolate">ČOKOLADA</string>
     <string name="lab_quick_apple">JABUKA</string>
     <string name="lab_quick_juice">SOK</string>
-    <string name="lab_type_food">UTIPKAJ HRANU</string>
+    <string name="lab_type_food">UPIŠI HRANU</string>
     <string name="lab_search">PRETRAŽI</string>
     <string name="lab_did_you_know">ZNAŠ LI?</string>
-    <string name="lab_choose">Koju hranu misliš?</string>
+    <string name="lab_choose">Na koju hranu misliš?</string>
     <string name="lab_not_found">Hmm, tu hranu još ne poznajem. Probaj nešto drugo!</string>
     <string name="lab_zubi_score">OCJENA ZA ZUBE</string>
     <string name="lab_score_value">%1$d/10</string>

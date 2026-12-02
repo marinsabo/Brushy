@@ -3,6 +3,7 @@
     <string name="streak_extended_title">BLISTAVO!</string>
     <plurals name="streak_extended_days">
         <item quantity="one">dan zaredom!</item>
+        <item quantity="few">dana zaredom!</item>
         <item quantity="other">dana zaredom!</item>
     </plurals>
     <string name="streak_extended_coins">Zubići</string>
@@ -17,10 +18,11 @@
     <string name="streak_start_over">Kreni ispočetka – danas je novi dan!</string>
     <string name="streak_repaired">Niz je popravljen!</string>
     <string name="cd_streak_repair">Popravi %1$s za %2$d Zubića</string>
-    <string name="cd_streak_earned">Zaradio si %d Zubića</string>
+    <string name="cd_streak_earned">Zubići: +%d</string>
     <plurals name="streak_previous_length">
-        <item quantity="one">Imao si %d dan!</item>
-        <item quantity="other">Imao si %d dana!</item>
+        <item quantity="one">Bravo za %d dan zaredom!</item>
+        <item quantity="few">Bravo za %d dana zaredom!</item>
+        <item quantity="other">Bravo za %d dana zaredom!</item>
     </plurals>
     <string-array name="streak_repair_weekdays">
         <item>ponedjeljak</item>
