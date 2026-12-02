@@ -6,11 +6,11 @@ Claude usage.
 
 ## In progress (2026-12-02)
 
-- [ ] Codex: replace the launcher icon with the sparkle-tooth-pro logo, then install it on the phone and check it. (S)
-- [ ] Codex: finish the interrupted unit and instrumented test suite, then review and merge it. (S)
-- [ ] Codex: UX_AUDIT bugs A1–A14 and polish B1–B14, then review, merge and test on the phone. (M)
-- [ ] Codex: approved redesigns C1–C13, then review, merge and test on the phone. (M)
-- [ ] Full test on the phone at font 1.35, then ping the owner to test. (M)
+- [x] Codex: replace the launcher icon with the sparkle-tooth-pro logo, then install it on the phone and check it. (S)
+- [x] Codex: finish the interrupted unit and instrumented test suite, then review and merge it. (S)
+- [x] Codex: UX_AUDIT bugs A1–A14 and polish B1–B14, then review, merge and test on the phone. (M)
+- [x] Codex: approved redesigns C1–C13, then review, merge and test on the phone. (M)
+- [x] Full test on the phone at font 1.35, then ping the owner to test. (M)
 - [ ] Language phase 2 (hr-copy-editor, then hr-lektor): `strings*.xml`, the privacy text, and quiz `ch1_l1_q1`. (L)
 - [ ] Open questions from the copy review: check that long food names and pills fit at 1.35, and that "Ispod noktiju" fits the 2×2 answer grid. (S, during the phone test)
 
