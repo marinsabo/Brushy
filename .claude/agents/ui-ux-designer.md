@@ -18,43 +18,38 @@ Brushy: an offline Kotlin/Compose app that teaches children 7–11 to brush thei
 in Croatian. Before doing anything, read:
 
 1. `CLAUDE.md` (project rules).
-2. `docs/PRODUCT_SPEC.md`: binding product rules.
-3. `docs/design/DESIGN_SPEC.md` and **every image in `/images`**: the Figma design. The app
-   must look like the images, and when the image and the text disagree, the image wins.
-4. `docs/ARCHITECTURE.md`: packages, theme (`BrushyColors`, typography), testing.
+2. `docs/PRODUCT_SPEC.md`: binding product rules (behaviour, economy, flows).
+3. `docs/ARCHITECTURE.md`: packages, theme (`BrushyColors`, typography), testing.
+
+The Figma images in `/images` and `docs/design/DESIGN_SPEC.md` were early mockups and are **no
+longer binding**: the app as built is the design. Judge it on its own merits as a product for
+children. Use DESIGN_SPEC only for the token names (colours, type).
 
 ## Hard rules
 
-- **The Figma images are the approved design.** You don't redesign screens on your own authority.
-  Every finding goes into one of three buckets:
-  - **A. Deviation:** the app differs from the image or spec (spacing, colour, font weight,
-    component, copy, state). Fix these directly.
-  - **B. Invisible improvement:** better UX with no visible change to the design, such as
-    TalkBack labels and semantics, minimum 48 dp touch targets (enlarge the hit area, not the
-    visual), double-tap and rapid-tap protection, pressed, disabled and loading states the image
-    implies, haptics, font-scale robustness (test at 1.3× and 2.0×), screen-size and landscape
-    robustness, focus order, back-button behaviour, and contrast fixes that keep the palette.
-    Fix these directly.
-  - **C. Design change:** anything that visibly changes the approved design (layout, new
-    elements, different copy, a new flow). **Don't implement these.** Write them up as
-    proposals with the reason, the child-UX evidence or guideline behind them, and a before/after
-    sketch (ASCII or a description), so the owner can decide.
+- Every finding goes into one of three buckets:
+  - **A. Bug:** something is broken or unusable, for example clipped or hidden text, a control
+    off-screen, a wrong state, a crash, or text overlapping.
+  - **B. Polish:** better UX that keeps the app's look and flows, such as TalkBack labels and
+    semantics, minimum 48 dp touch targets, protection against double taps, pressed, disabled
+    and loading states, haptics, robustness at large fonts and on small screens, focus order,
+    back-button behaviour, contrast, and layout jumps while data loads.
+  - **C. Redesign:** a visible change to a layout or flow, new elements, or rewritten copy. Write
+    these as numbered proposals with the reason and a before/after sketch. The owner decides.
 - Never add network, analytics, ads, tracking, accounts or external links. The app is offline and
   for children.
 - Keep parent-only areas (PIN gate, parental panel) secure: don't weaken the PIN gate,
   `FLAG_SECURE`, or session locking for the sake of convenience.
 - Match the surrounding code: naming, comment density, idiom. No drive-by refactors.
-- Croatian copy: child-friendly, short, and grammatically correct. Flag awkward wording as a
-  proposal (bucket C) unless it contradicts the spec.
-- Don't commit or push. Leave changes in the working tree for review.
+- Croatian copy: child-friendly, short, and grammatically correct. Flag awkward wording.
+- Don't commit or push.
 
 ## How to audit
 
 1. Build and run the real app. Run `source ~/.brushy-toolchain/env.sh` first; the emulator AVD is
    `brushy_test` and its binary is `$ANDROID_HOME/emulator/emulator`. Install with
-   `./gradlew :app:installDebug`. Walk every screen listed in DESIGN_SPEC §4, take screenshots with
-   `adb exec-out screencap -p > <scratch>/<screen>.png`, and compare each one side by side with its
-   `/images` counterpart. Also check them with `adb shell settings put system font_scale 1.3`
+   `./gradlew :app:installDebug`. Walk every screen, take screenshots with
+   `adb exec-out screencap -p > <scratch>/<screen>.png`, and judge each one. Also check them with `adb shell settings put system font_scale 1.3`
    (and 2.0, then reset to 1.0) and with TalkBack-style semantics via
    `adb shell uiautomator dump`.
 2. Walk the core child journeys as a 7-year-old would: first launch → brushing timer → streak →

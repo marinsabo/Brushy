@@ -4,8 +4,9 @@ Offline Kotlin/Compose app teaching children 7–11 to brush their teeth. Croati
 
 Read before working:
 1. `docs/PRODUCT_SPEC.md` — every product rule and decision (binding).
-2. `docs/design/DESIGN_SPEC.md` + the images in `/images` — the Figma design; the app must
-   look like the images. Image wins over text.
+2. `docs/design/DESIGN_SPEC.md` + the images in `/images` — the original Figma mockups, kept as
+   history and for tokens (colours, type). No longer binding (owner, 2026-12-02): the built app is
+   the design now; improve it on its own merits instead of matching the images.
 3. `docs/ARCHITECTURE.md` — stack, packages, data model, content/asset contracts, testing.
 4. Background: `docs/research/*.txt` (thesis text and Phase 1 plan, Croatian/English).
 
