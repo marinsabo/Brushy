@@ -247,7 +247,7 @@ def check_facts():
         if t in seen:
             err(w, "duplicate fact")
         seen.add(t)
-    sample = "Sir je super-hrana za zube! On neutralizira kiseline i vraća kalcij tvojim zubima. Grickaj sir za jači osmijeh!"
+    sample = "Sir je superhrana za zube! Smanjuje kiselinu i vraća kalcij tvojim zubima. Grickaj sir za jači osmijeh!"
     if sample not in seen:
         err("facts", "Laboratory sample fact missing")
     return len(facts)
