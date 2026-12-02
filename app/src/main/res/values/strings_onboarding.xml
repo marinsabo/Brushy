@@ -31,8 +31,8 @@
     <string name="cd_year_field">Godina rođenja</string>
 
     <!-- Notification permission step (PRODUCT_SPEC §2.3, parent-facing) -->
-    <string name="notifications_title">Podsjetnici za pranje zubi</string>
-    <string name="notifications_body">Brushy može ujutro u 08:00 i navečer u 20:00 podsjetiti dijete na pranje zubi. Vrijeme možete promijeniti u roditeljskom panelu.\n\nObavijesti se stvaraju samo na ovom uređaju — ništa se ne šalje na internet.</string>
+    <string name="notifications_title">Podsjetnici za pranje zuba</string>
+    <string name="notifications_body">Brushy može ujutro u 08:00 i navečer u 20:00 podsjetiti dijete na pranje zuba. Vrijeme možete promijeniti u roditeljskom panelu.\n\nObavijesti se stvaraju samo na ovom uređaju — ništa se ne šalje na internet.</string>
     <string name="notifications_allow">Uključi podsjetnike</string>
     <string name="notifications_continue">Dalje</string>
     <string name="notifications_skip">Ne sada</string>
@@ -40,5 +40,5 @@
     <!-- Privacy policy (shared with the parent panel) -->
     <string name="privacy_policy_title">Politika privatnosti</string>
     <string name="privacy_policy_close">Zatvori</string>
-    <string name="privacy_policy_text">Brushy je aplikacija za djecu koja radi potpuno na ovom uređaju.\n\nKoje podatke spremamo: ime djeteta, godinu rođenja, zapise o pranju zubi, napredak u kvizovima, pregledane namirnice, Zubiće, kupljene predmete i postavke (uključujući roditeljski PIN, koji se sprema samo u zaštićenom, šifriranom obliku).\n\nGdje se podaci nalaze: isključivo u memoriji ovog uređaja. Aplikacija nema pristup internetu, ne koristi analitiku, oglase ni korisničke račune i ne dijeli podatke s trećim stranama.\n\nZašto ih spremamo: kako bi aplikacija mogla pratiti niz pranja, dodjeljivati nagrade, prilagoditi kvizove dobi djeteta i slati podsjetnike koje ste uključili.\n\nVaša prava: u roditeljskom panelu (Sigurnost) možete vidjeti koji su podaci spremljeni i u svakom ih trenutku trajno obrisati opcijom „Obriši korisnički račun i sve podatke”. Brisanjem aplikacije također se brišu svi podaci.\n\nUvjeti korištenja: aplikacija je namijenjena djeci od 7 do 11 godina uz nadzor roditelja i ne zamjenjuje savjet stomatologa.</string>
+    <string name="privacy_policy_text">Brushy je aplikacija za djecu koja radi potpuno na ovom uređaju.\n\nKoje podatke spremamo: ime djeteta, godinu rođenja, zapise o pranju zuba, napredak u kvizovima, pregledane namirnice, Zubiće, kupljene predmete i postavke (uključujući roditeljski PIN, koji se sprema samo u zaštićenom, šifriranom obliku).\n\nGdje se podaci nalaze: isključivo u memoriji ovog uređaja. Aplikacija nema pristup internetu, ne koristi analitiku, oglase ni korisničke račune i ne dijeli podatke s trećim stranama.\n\nZašto ih spremamo: kako bi aplikacija mogla pratiti niz pranja, dodjeljivati nagrade, prilagoditi kvizove dobi djeteta i slati podsjetnike koje ste uključili.\n\nVaša prava: u roditeljskom panelu (Sigurnost) možete vidjeti koji su podaci spremljeni i u svakom ih trenutku trajno obrisati opcijom „Obriši korisnički račun i sve podatke”. Brisanjem aplikacije također se brišu svi podaci.\n\nUvjeti korištenja: aplikacija je namijenjena djeci od 7 do 11 godina uz nadzor roditelja i ne zamjenjuje savjet stomatologa.</string>
 </resources>

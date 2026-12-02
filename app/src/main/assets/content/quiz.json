@@ -224,7 +224,7 @@
                 }
               ],
               "correct": "d",
-              "explanation": "U cijelom voću šećer je skriven u vlaknima. U soku je šećer slobodan i lakše napada zube.",
+              "explanation": "U cijelom voću je šećer zatvoren u vlaknima. U soku je šećer slobodan i lakše napada zube. Zato je bolje pojesti voće nego popiti sok.",
               "source": "WHO 2015 – Sugars intake guideline; Moynihan & Kelly 2014"
             },
             {
@@ -385,8 +385,8 @@
             },
             {
               "id": "ch1_l3_q3",
-              "text": "Koja hrskava hrana pomaže zubima dok je grickaš?",
-              "hint": "Koje povrće je narančasto i hrska?",
+              "text": "Koje hrskavo povrće pomaže zubima dok ga grickaš?",
+              "hint": "Narančasto je i raste pod zemljom.",
               "answers": [
                 {
                   "id": "a",
@@ -420,7 +420,7 @@
               "answers": [
                 {
                   "id": "a",
-                  "label": "Žvakaća bez šećera",
+                  "label": "Žvakaća guma bez šećera",
                   "icon": "u1fae7"
                 },
                 {
@@ -701,8 +701,8 @@
                 }
               ],
               "correct": "a",
-              "explanation": "Dovoljno je paste koliko je veliko zrno graška.",
-              "source": "EAPD 2019 – Fluoride guidelines; ADA – Fluoride"
+              "explanation": "Djeci je dovoljno malo paste, otprilike veličine zrna graška. Više paste ne čisti bolje.",
+              "source": "ADA – Fluoride toothpaste; EAPD 2019 – Fluoride guidelines"
             },
             {
               "id": "ch2_l1_q3",
@@ -767,7 +767,7 @@
             {
               "id": "ch2_l1_q5",
               "text": "Brushy je oprao zube i ispljunuo pastu. Treba li sada isprati usta?",
-              "hint": "Treba li fluor ostati na zubima?",
+              "hint": "Što se dogodi s fluorom ako ga isperemo vodom?",
               "answers": [
                 {
                   "id": "a",
@@ -1139,7 +1139,7 @@
                 }
               ],
               "correct": "c",
-              "explanation": "Nova četkica treba svaka 3 mjeseca, ili ranije ako su dlačice raščupane.",
+              "explanation": "Četkicu treba mijenjati svaka 3 mjeseca, a ranije ako su dlačice raščupane.",
               "source": "ADA – Brushing Your Teeth"
             },
             {
@@ -1174,7 +1174,7 @@
             },
             {
               "id": "ch2_l4_q3",
-              "text": "Tko ti treba pomoći s koncem za zube?",
+              "text": "Tko ti može pomoći s koncem za zube?",
               "hint": "Tko je odrastao i ima spretne prste?",
               "answers": [
                 {
@@ -1459,7 +1459,7 @@
                 }
               ],
               "correct": "a",
-              "explanation": "Na pregled idemo svakih 6 mjeseci, i kad ništa ne boli!",
+              "explanation": "Većina djece ide na pregled svakih 6 mjeseci, i kad ništa ne boli. Zubar ti kaže ako treba doći češće.",
               "source": "ADA – Regular dental visits"
             },
             {
@@ -1494,7 +1494,7 @@
             },
             {
               "id": "ch3_l2_q3",
-              "text": "Ivan misli da zubaru treba ići svaki mjesec. Koliko je zapravo dosta za redoviti pregled?",
+              "text": "Ivan misli da zubaru treba ići svaki mjesec. Koliko je zapravo dovoljno za redoviti pregled?",
               "hint": "Koliko puta u godini prođe po 6 mjeseci?",
               "answers": [
                 {
@@ -1831,7 +1831,7 @@
                 }
               ],
               "correct": "d",
-              "explanation": "Primi zub za bijeli dio, stavi ga u mlijeko i odmah idite zubaru. Brzina je važna!",
+              "explanation": "Brzo reci odrasloj osobi. Zub primi za bijeli dio, ne za korijen, stavi ga u mlijeko i odmah idite zubaru. Brzina je važna!",
               "source": "IADT 2020 – Dental trauma guidelines"
             },
             {
@@ -2121,7 +2121,7 @@
                 }
               ],
               "correct": "a",
-              "explanation": "Caklina je najtvrđi dio tijela. Ali kiselina i šećer ipak je mogu oštetiti!",
+              "explanation": "Caklina je najtvrđi dio tijela. Ali kiselina ju ipak može oštetiti, zato je čuvaj četkicom!",
               "source": "ADA – Dental erosion; WHO 2015"
             },
             {
@@ -2181,7 +2181,7 @@
                 }
               ],
               "correct": "c",
-              "explanation": "U žlijebovima se skrivaju bakterije i hrana. Četkaj ih pažljivo, naprijed-natrag.",
+              "explanation": "U žlijebovima se skrivaju bakterije i hrana. Četkaj ih pažljivo, sve do dna žlijebova.",
               "source": "ADA – Dental sealants"
             },
             {
@@ -2367,7 +2367,7 @@
                 }
               ],
               "correct": "a",
-              "explanation": "Sendvič sa sirom i povrćem siti i čuva zube. Slatkiše ostavi za poseban dan.",
+              "explanation": "Sir je dobar za zube, a sendvič nema šećera. Slatkiše jedi rijetko i uz obrok.",
               "source": "WHO 2015 – Sugars intake guideline; Moynihan & Kelly 2014"
             }
           ]

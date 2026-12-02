@@ -37,7 +37,7 @@
     <string name="parent_delete">Obriši korisnički račun i sve podatke</string>
 
     <string name="parent_delete_confirm_title">Obrisati sve podatke?</string>
-    <string name="parent_delete_confirm_body">Bit će obrisani profil djeteta, sva pranja zubi, niz, zubići, kupljeni predmeti, napredak u kvizovima i postavke. Ovo se ne može poništiti.</string>
+    <string name="parent_delete_confirm_body">Bit će obrisani profil djeteta, sva pranja zuba, niz, zubići, kupljeni predmeti, napredak u kvizovima i postavke. Ovo se ne može poništiti.</string>
     <string name="parent_delete_continue">Nastavi</string>
     <string name="parent_cancel">Odustani</string>
     <string name="parent_delete_pin_title">Potvrdite brisanje</string>
@@ -56,7 +56,7 @@
     <string name="stored_child">Ime djeteta: %1$s</string>
     <string name="stored_birth_year">Godina rođenja: %1$s</string>
     <string name="stored_created">Datum izrade profila</string>
-    <string name="stored_sessions">Završena pranja zubi: %1$d (vrijeme početka i kraja, trajanje, jutro ili večer)</string>
+    <string name="stored_sessions">Završena pranja zuba: %1$d (vrijeme početka i kraja, trajanje, jutro ili večer)</string>
     <string name="stored_streak">Niz: popravljeni dani i prikazane obavijesti o prekinutom nizu</string>
     <string name="stored_quiz">Napredak u kvizovima: najbolji rezultat za svaku odigranu razinu</string>
     <string name="stored_zubici">Zubići: popis zarađenih i potrošenih zubića (stanje: %1$d)</string>
@@ -72,15 +72,15 @@
     <string name="privacy_title">Politika privatnosti</string>
     <string name="privacy_updated">Posljednja izmjena: prosinac 2026.</string>
     <string name="privacy_h_who">Za koga je Brushy</string>
-    <string name="privacy_p_who">Brushy je aplikacija koja djeci od 7 do 11 godina pomaže steći naviku pranja zubi. Aplikaciju postavlja roditelj ili skrbnik, koji je zaštićuje PIN-om.</string>
+    <string name="privacy_p_who">Brushy je aplikacija koja djeci od 7 do 11 godina pomaže steći naviku pranja zuba. Aplikaciju postavlja roditelj ili skrbnik, koji je zaštićuje PIN-om.</string>
     <string name="privacy_h_offline">Sve ostaje na uređaju</string>
     <string name="privacy_p_offline">Brushy radi potpuno bez interneta. Aplikacija nema dopuštenje za pristup internetu, nema korisničkih računa na poslužitelju, ne koristi analitiku, oglase ni usluge trećih strana. Nikome ne šaljemo i nikome ne prodajemo nikakve podatke.</string>
     <string name="privacy_h_what">Koje podatke spremamo</string>
-    <string name="privacy_p_what">Samo ono što je potrebno za rad aplikacije: ime i godinu rođenja djeteta, povijest pranja zubi, niz, zubiće, kupljene predmete, napredak u kvizovima, pregledane namirnice u Laboratoriju i postavke. Točan popis nalazi se u Roditeljskom panelu pod „Spremljeni podaci”. Godina rođenja služi samo za prilagodbu redoslijeda kvizova dobi djeteta.</string>
+    <string name="privacy_p_what">Samo ono što je potrebno za rad aplikacije: ime i godinu rođenja djeteta, povijest pranja zuba, niz, zubiće, kupljene predmete, napredak u kvizovima, pregledane namirnice u Laboratoriju i postavke. Točan popis nalazi se u Roditeljskom panelu pod „Spremljeni podaci”. Godina rođenja služi samo za prilagodbu redoslijeda kvizova dobi djeteta.</string>
     <string name="privacy_h_pin">Roditeljski PIN</string>
     <string name="privacy_p_pin">PIN se ne sprema kao takav, nego samo kao zaštićeni sažetak (SHA-256 sa slučajnom „soli”). Bez PIN-a dijete ne može mijenjati postavke ni brisati podatke.</string>
     <string name="privacy_h_notifications">Podsjetnici</string>
-    <string name="privacy_p_notifications">Ako to dopustite, aplikacija u odabrano vrijeme prikazuje lokalni podsjetnik za pranje zubi. Podsjetnike stvara sam uređaj; ne šalju se putem interneta.</string>
+    <string name="privacy_p_notifications">Ako to dopustite, aplikacija u odabrano vrijeme prikazuje lokalni podsjetnik za pranje zuba. Podsjetnike stvara sam uređaj; ne šalju se putem interneta.</string>
     <string name="privacy_h_rights">Vaša prava (GDPR)</string>
     <string name="privacy_p_rights">Budući da su svi podaci samo na Vašem uređaju, Vi imate potpunu kontrolu nad njima. U Roditeljskom panelu možete u svakom trenutku vidjeti što je spremljeno i trajno obrisati sve podatke („Obriši korisnički račun i sve podatke”). Brisanjem aplikacije s uređaja također se brišu svi podaci. Podaci se ne prenose u sigurnosne kopije u oblaku ni na drugi uređaj.</string>
     <string name="privacy_h_children">Zaštita djece</string>
