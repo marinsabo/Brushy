@@ -123,7 +123,14 @@ fun TutorialOverlay(anchors: TutorialAnchors, onFinish: () -> Unit, initialStep:
 
         val inHeader = step.anchor != TutorialAnchor.WEEK_CARD && step.anchor != TutorialAnchor.TASKS_CARD
         // Below a card the peeking Brushy needs room; under the header it overlaps the avatar's bottom edge.
-        val gap = with(density) { (if (step.peek == Peek.None) 14.dp else if (inHeader) 0.dp else 52.dp).toPx() }
+        val gap = with(density) {
+            when {
+                index == 0 -> 30.dp
+                step.peek == Peek.None -> 14.dp
+                inHeader -> 0.dp
+                else -> 60.dp
+            }.toPx()
+        }
         val below = maxOf(hole.bottom, if (inHeader) headerBottom ?: 0f else 0f)
         Box(
             Modifier
