@@ -157,4 +157,42 @@ class BrushyNavigationTest {
         assertTrue(runBlocking { !container.settingsRepository.current().onboardingDone })
     }
 
+    @Test fun parentScreensWithoutAnOpenSessionGoToThePinGate() {
+        runBlocking { container.settingsRepository.setPin("1234") }
+        launch()
+        // Reached without the gate (e.g. restored after process death): nothing is shown, the gate is.
+        compose.runOnIdle { nav.navigate(Route.StoredData) }
+        awaitRoute<Route.ParentPinGate>()
+        compose.runOnIdle { nav.navigate(Route.ParentPanel) }
+        awaitRoute<Route.ParentPinGate>()
+    }
+
+    @Test fun leavingTheAppLocksAnOpenParentPanel() {
+        runBlocking {
+            container.settingsRepository.setPin("1234")
+            container.parentSettings.unlock("1234")
+        }
+        launch()
+        compose.runOnIdle { nav.navigate(Route.ParentPanel) }
+        awaitRoute<Route.ParentPanel>()
+        compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+        container.parentSettings.endSession() // what BrushyApp does when the process goes to the background
+        compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        awaitRoute<Route.ParentPinGate>()
+    }
+
+    @Test fun parentAndPinScreensAreSecureWindows() {
+        runBlocking { container.settingsRepository.setPin("1234") }
+        launch()
+        fun secure() = compose.runOnIdle {
+            compose.activity.window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_SECURE != 0
+        }
+        assertTrue(!secure())
+        compose.runOnIdle { nav.navigate(Route.ParentPinGate) }
+        awaitRoute<Route.ParentPinGate>()
+        assertTrue(secure())
+        compose.runOnIdle { nav.popBackStack() }
+        awaitRoute<Route.Dashboard>()
+        compose.waitUntil(5_000) { !secure() }
+    }
 }
