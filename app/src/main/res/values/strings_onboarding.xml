@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Welcome / role (DESIGN_SPEC §3.1) -->
-    <string name="welcome_title">Bok! Moje ime je Brushy</string>
+    <string name="welcome_title">Bok! Ja sam Brushy!</string>
     <string name="welcome_who">Tko koristi aplikaciju?</string>
     <string name="welcome_parent">Ja sam roditelj</string>
     <string name="welcome_child">Ja sam dijete</string>
 
     <!-- Ask a parent (PRODUCT_SPEC §2.1) -->
     <string name="ask_parent_title">Pozovi roditelja! 👋</string>
-    <string name="ask_parent_body">Roditelj treba postaviti aplikaciju prije nego krenemo.</string>
+    <string name="ask_parent_body">Roditelj prvo mora postaviti aplikaciju. Onda krećemo!</string>
     <string name="ask_parent_button">Roditelj je tu</string>
 
     <!-- PIN (DESIGN_SPEC §3.2) -->
@@ -32,7 +32,7 @@
 
     <!-- Notification permission step (PRODUCT_SPEC §2.3, parent-facing) -->
     <string name="notifications_title">Podsjetnici za pranje zuba</string>
-    <string name="notifications_body">Brushy može ujutro u 08:00 i navečer u 20:00 podsjetiti dijete na pranje zuba. Vrijeme možete promijeniti u roditeljskom panelu.\n\nObavijesti se stvaraju samo na ovom uređaju — ništa se ne šalje na internet.</string>
+    <string name="notifications_body">Brushy može ujutro u 08:00 i navečer u 20:00 podsjetiti dijete na pranje zuba. Vrijeme možete promijeniti u Roditeljskom panelu.\n\nObavijesti se stvaraju samo na ovom uređaju – ništa se ne šalje na internet.</string>
     <string name="notifications_allow">Uključi podsjetnike</string>
     <string name="notifications_continue">Dalje</string>
     <string name="notifications_skip">Ne sada</string>

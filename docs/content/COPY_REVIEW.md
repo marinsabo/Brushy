@@ -150,3 +150,93 @@ bubble. Comments were therefore shortened, not split.
 
 Next: `hr-lektor` checks the norm of the changed strings above (clitics *je/ju*, *ni* after
 negation, *kada/kad*, punctuation around the dash and colon).
+
+---
+
+# Phase 2: UI strings, privacy text and `ch1_l1_q1`
+
+Scope: every `app/src/main/res/values/strings*.xml`, `docs/PRIVACY_POLICY_HR.md` and quiz
+`ch1_l1_q1`. Keys, placeholders, plurals and XML escaping are unchanged.
+
+Checks: `validate_content.py` prints OK; `testDebugUnitTest` passes (265 tests) after
+`recordRoborazziDebug`. Two tests were updated: `StreakScreenshotTest` (*Bravo za 2 dana zaredom!*)
+and `FeatureAScreenshotTest` (*PREUZMI*). The 1.35 screenshots (`dashboardNavFontScale135`,
+`streakBrokenNeedMoreLargeText`) show the new texts fit. `BrushyButton` allows 2 lines, and the
+streak, Lab quick-search and welcome texts now wrap (A11 is fixed in code), so no text was shortened
+only for fit.
+
+## 1. Glossary additions
+
+| Term | Use | Don't use |
+|---|---|---|
+| **Tjedne misije** | the weekly tasks (child UI, tutorial) | tjedni zadaci (parent copy may keep it, see Q3) |
+| **Zubići** | capitalised in parent copy too | zubići |
+| **Trgovina** | the shop screen, capitalised like *Laboratorij* | trgovina |
+| **Roditeljski panel** | always capitalised | roditeljski panel |
+| **Natrag** | the back link | Nazad |
+| **upisati** | typing in a field | utipkati |
+| Child buttons | verb in capitals: DALJE, NASTAVI, ZAVRŠI, IZAĐI, PREKINI, PREUZMI, KUPI | Dalje, Nastavi |
+| Parent buttons | sentence case, calm: *Spremi profil*, *Nastavi*, *Odustani* | capitals |
+| Dash | spaced en dash *–* | em dash *—* |
+
+## 2. Before / after
+
+| File / key | Before | After | Reason |
+|---|---|---|---|
+| core `back_label` | Nazad | Natrag | Standard; matches *Natrag na pretragu*. |
+| core `cd_day_done` | Opran | Zubi oprani | TalkBack read "1. prosinca, Opran"; a day isn't washed. |
+| core `cd_day_empty` | Nije još | Još nije | Natural word order. |
+| dashboard `dashboard_tasks_title` | Tjedni zadaci | Tjedne misije | Glossary term for child copy. |
+| dashboard `dashboard_claim` | Preuzmi | PREUZMI | Child button style. Fits at 1.35 (screenshot). |
+| dashboard `task_cetkac_desc` | Operi zube 10 puta (ujutro i navečer se broji posebno). | Operi zube 10 puta. Broji se jednom ujutro i jednom navečer. | No parenthesis; states the real anti-farm rule (UX A15/C12). |
+| lab `lab_type_food` | UTIPKAJ HRANU | UPIŠI HRANU | Standard verb; matches *Upiši hranu* (TalkBack). |
+| lab `lab_choose` | Koju hranu misliš? | Na koju hranu misliš? | *Misliti na* is the standard construction. |
+| onboarding `welcome_title` | Bok! Moje ime je Brushy | Bok! Ja sam Brushy! | Shorter; same as the tutorial greeting; final punctuation. |
+| onboarding `ask_parent_body` | Roditelj treba postaviti aplikaciju prije nego krenemo. | Roditelj prvo mora postaviti aplikaciju. Onda krećemo! | Two short ideas; *prije nego* lacked *što*. |
+| onboarding `notifications_body` | …u roditeljskom panelu… uređaju — ništa… | …u Roditeljskom panelu… uređaju – ništa… | Same capitalisation as elsewhere; en dash. |
+| parent `parent_analytics` | Analitika | Kalendar pranja | The section is a calendar. "Analitika" clashes with "ne koristi analitiku" in the privacy text. |
+| parent `parent_delete_confirm_body` | …niz, zubići, … | …niz, Zubići, … | Glossary capitalisation. |
+| parent `stored_zubici` | …potrošenih zubića… | …potrošenih Zubića… | Glossary capitalisation. |
+| parent `privacy_p_summary` + policy MD | …koliko si puta oprao/la zube… | …koliko puta pereš zube… | The slash form is hard for early readers; neutral; same data disclosed. |
+| policy MD (child summary) | …na tvom telefonu… | …na ovom telefonu… | Same as the in-app text. |
+| parent `privacy_p_what` | …niz, zubiće, … | …niz, Zubiće, … | Capitalisation only. |
+| parent `privacy_p_children` | …ne mogu se kupiti niti kupovati ništa izvan aplikacije. | …ne mogu se kupiti, a njima se ne može kupiti ništa izvan aplikacije. | Grammar: the old subject didn't fit *kupovati*. Same meaning (please confirm). |
+| policy MD §3 table | Pranja zubi | Pranja zuba | Standard genitive plural. |
+| quiz `quiz_pause_continue`, `quiz_pause_exit` | Nastavi / Izađi | NASTAVI / IZAĐI | Child button style, same as the other quiz buttons. |
+| streak `streak_previous_length` | Imao si %d dan(a)! | Bravo za %d dan(a) zaredom! | Neutral; praises what was done instead of stressing the loss. |
+| streak `cd_streak_earned` | Zaradio si %d Zubića | Zubići: +%d | Neutral; avoids the wrong form *1 Zubića* (not a plural resource). |
+| timer `timer_already_earned` | Super! Zubići za ovo pranje su već osvojeni. | Super! Zubiće za ovo pranje već imaš. | Active, addressed to the child. |
+| timer `timer_quit_question` | Sigurno želiš prestati? Brushy još nije gotov! | Sigurno želiš stati? Još malo i zubi su čisti! | A concrete, positive goal instead of "Brushy isn't done". |
+| timer `timer_quit_continue`, `timer_quit_stop` | Nastavi pranje / Prekini | NASTAVI PRANJE / PREKINI | Child button style. |
+| tutorial `tutorial_next`, `tutorial_finish` | Dalje / Završi | DALJE / ZAVRŠI | Child button style, same as the quiz *DALJE*. |
+| tutorial `tutorial_1_body` | …Provest ću te kroz aplikaciju. | …Pokazat ću ti kako sve radi. | Concrete words. |
+| tutorial `tutorial_2_body` | Ovdje vidiš tjedni niz. … Četkaj svaki dan… | Ovo je tvoj tjedni niz. … Peri zube svaki dan… | Glossary: *prati zube* for the whole act. |
+| tutorial `tutorial_3_title`, `_body` | Tjedni zadaci 📋 / Ovo su tvoji tjedni zadaci! Završi ih sve i osvoji nagradu! | Tjedne misije 📋 / Ovo su tvoje tjedne misije! Završi misiju i preuzmi nagradu! | Glossary term. Each mission pays on its own (+40); "all" was inaccurate. |
+| tutorial `tutorial_4_title`, `_body` | Skupljaj zubiće! / Za brojne aktivnosti dobivaš zubiće. Skupi ih i kupi nove stvari u trgovini! | Skupljaj Zubiće! / Zubiće dobivaš za pranje zuba, kvizove i misije. Njima kupuješ nove stvari u Trgovini! | Concrete sources instead of "brojne aktivnosti"; capitalisation. |
+| tutorial `tutorial_6_body` | …tebe — pokažimo… | …tebe – pokažimo… | En dash. |
+| tutorial `tutorial_brush_body` | …peri zube sa mnom 2 minute! | …peri zube sa mnom! | The parent can set 3 minutes, so "2 minute" can be false. |
+| quiz.json `ch1_l1_q1` hint | Ima dršku i sitne dlačice. | Što ima dršku i sitne dlačice? | Hints are nudge questions (writing rules). The explanation *Za pranje zuba trebamo četkicu, a ne {chosen}!* is unchanged. It reads correctly for *slatkiš*, *sok* and *jabuku*, and all labels stay accusative. |
+
+## 3. Open questions for the owner
+
+1. **Privacy: "Obriši korisnički račun i sve podatke".** The app has no account, and the policy says
+   *nema korisničkih računa*. The button label is quoted in `privacy_p_rights`, `stored_delete_hint` and
+   MD §6, so I didn't rename it. Proposal: *Obriši sve podatke*, changed in all four places at once.
+2. **Privacy: "uvjete korištenja".** The consent checkbox accepts *uvjete korištenja i politiku
+   privatnosti*, but there is no separate terms document. Either add one or drop the phrase. This is a
+   legal decision, so I haven't changed it.
+3. **Privacy: legal basis.** Neither text names the legal basis (consent, GDPR čl. 6(1)(a) and čl. 8)
+   or gives a postal address for the controller. Also, MD §5 mentions re-scheduling after a reboot and
+   the in-app text doesn't. Flagged for legal review; not edited.
+4. **"Tjedni zadaci" in parent copy** (`stored_tasks`, `privacy_p_what`) now differs from the child UI's
+   *Tjedne misije*. Align it? `privacy_p_what` is privacy text.
+5. **PRODUCT_SPEC quotes old copy:** §3 (*Zubići za ovo pranje su već osvojeni*), §6 (Četkač) and the
+   *Preuzmi* row state. Update the spec to match?
+6. **Nav label "Lab".** The glossary says *Laboratorij*, but it doesn't fit 5 slots at 1.35. Keep
+   *Lab* as a deliberate exception?
+7. **Gender.** Remaining masculine forms: *Genije!* (quiz end). Everything else in the UI is now neutral.
+
+## Hand-over (phase 2)
+
+Next: `hr-lektor` checks the phase 2 rows above. Focus on the new privacy sentence in `privacy_p_children`,
+*misliti na*, *Bravo za %d dan zaredom*, and en-dash spacing.

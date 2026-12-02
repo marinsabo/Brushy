@@ -120,7 +120,7 @@ class FeatureAScreenshotTest {
             }
         }
         val task = compose.onNodeWithText("Sveznalica", useUnmergedTree = true).getUnclippedBoundsInRoot()
-        val claim = compose.onNodeWithText("Preuzmi", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val claim = compose.onNodeWithText("PREUZMI", useUnmergedTree = true).getUnclippedBoundsInRoot()
         assertTrue(task.right < claim.left)
     }
 

@@ -4,7 +4,7 @@ Verzija 1.0 · Datum: prosinac 2026. · English version: [PRIVACY_POLICY_EN.md](
 
 ## Ukratko (za djecu)
 
-Brushy pamti tvoje ime, koliko si puta oprao/la zube i tvoje Zubiće. Sve to ostaje samo na tvom telefonu ili tabletu. Brushy ne može ništa poslati nikome jer nema internet. Roditelj može sve obrisati kad god želi.
+Brushy pamti tvoje ime, koliko puta pereš zube i tvoje Zubiće. Sve to ostaje samo na ovom telefonu ili tabletu. Brushy ne može ništa poslati nikome jer nema interneta. Roditelj može sve obrisati kad god želi.
 
 ## Ukratko (za roditelje)
 
@@ -29,9 +29,9 @@ Za djecu od 7 do 11 godina, uz roditelja ili skrbnika koji aplikaciju postavlja 
 |---|---|
 | Ime djeteta (do 20 znakova; može biti i nadimak) | Obraćanje djetetu u aplikaciji |
 | Godina rođenja | Prilagodba redoslijeda kvizova dobi |
-| Pranja zubi (početak, kraj, trajanje, jutro/večer) | Niz, kalendar, nagrade, tjedni zadaci |
+| Pranja zuba (početak, kraj, trajanje, jutro/večer) | Niz, kalendar, nagrade, tjedne misije |
 | Zubići (popis zarađenih i potrošenih), kupljeni i opremljeni predmeti | Nagrade i trgovina u aplikaciji |
-| Napredak u kvizovima, pregledane namirnice u Laboratoriju | Napredak i tjedni zadaci |
+| Napredak u kvizovima, pregledane namirnice u Laboratoriju | Napredak i tjedne misije |
 | Postavke: trajanje pranja, vrijeme podsjetnika, zaštićeni sažetak PIN-a | Rad aplikacije i roditeljska zaštita |
 
 PIN se ne sprema kao takav, nego samo kao zaštićeni sažetak (PBKDF2 sa slučajnom „soli” i ključem u sigurnosnom modulu uređaja).
@@ -40,7 +40,7 @@ Ne prikupljamo: lokaciju, kontakte, kameru, mikrofon, oglasni ili drugi identifi
 
 ## 4. Gdje su podaci i s kim se dijele
 
-Isključivo u memoriji Vašeg uređaja. Aplikacija nema dopuštenje za pristup internetu, pa ništa ne može poslati. Podaci se ne dijele, ne prodaju i ne uključuju u sigurnosne kopije u oblaku ni prijenos na novi uređaj. Nema primatelja ni prijenosa podataka u treće zemlje.
+Isključivo u memoriji Vašeg uređaja. Aplikacija nema dopuštenje za pristup internetu, pa ništa ne može poslati. Podaci se ne dijele, ne prodaju niti se uključuju u sigurnosne kopije u oblaku ni prijenos na novi uređaj. Nema primatelja ni prijenosa podataka u treće zemlje.
 
 ## 5. Obavijesti
 
@@ -48,7 +48,7 @@ Ako dopustite, aplikacija prikazuje lokalni podsjetnik za pranje zuba u odabrano
 
 ## 6. Koliko dugo čuvamo podatke
 
-Dok ih ne obrišete u Roditeljskom panelu („Sigurnost → Obriši korisnički račun i sve podatke”, uz dvostruku potvrdu i PIN) ili dok ne obrišete aplikaciju. Brisanjem aplikacije podaci se trajno gube i ne mogu se vratiti.
+Dok ih ne obrišete u Roditeljskom panelu („Sigurnost → Obriši sve podatke”, uz dvostruku potvrdu i PIN) ili dok ne obrišete aplikaciju. Brisanjem aplikacije podaci se trajno gube i ne mogu se vratiti.
 
 ## 7. Vaša prava
 

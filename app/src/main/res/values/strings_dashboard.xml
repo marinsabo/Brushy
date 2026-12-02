@@ -2,8 +2,8 @@
 <resources>
     <!-- Dashboard (DESIGN_SPEC §3.4) -->
     <string name="dashboard_week_title">Tjedni niz</string>
-    <string name="dashboard_tasks_title">Tjedni zadaci</string>
-    <string name="dashboard_claim">Preuzmi</string>
+    <string name="dashboard_tasks_title">Tjedne misije</string>
+    <string name="dashboard_claim">PREUZMI</string>
     <string name="dashboard_task_progress">%1$d / %2$d</string>
     <string name="cd_avatar">Brushy</string>
 
@@ -15,11 +15,11 @@
     <string name="task_istrazivac">Istraživač</string>
     <string name="task_istrazivac_desc">Istraži 5 namirnica u Laboratoriju.</string>
     <string name="task_cetkac">Četkač</string>
-    <string name="task_cetkac_desc">Operi zube 10 puta (ujutro i navečer se broji posebno).</string>
+    <string name="task_cetkac_desc">Operi zube 10 puta. Broji se jednom ujutro i jednom navečer.</string>
     <string name="task_ranoranilac">Ranoranilac</string>
     <string name="task_ranoranilac_desc">Operi zube ujutro 5 puta.</string>
     <string name="task_nocna_straza">Noćna straža</string>
     <string name="task_nocna_straza_desc">Operi zube navečer 5 puta.</string>
     <string name="task_savrsen_dan">Savršen dan</string>
-    <string name="task_savrsen_dan_desc">3 dana operi zube i ujutro i navečer.</string>
+    <string name="task_savrsen_dan_desc">Tri dana operi zube i ujutro i navečer.</string>
 </resources>

@@ -35,7 +35,7 @@ X on Laboratorij/Kvizovi/Trgovina returns to Dashboard. System back behaves the 
 ### 2.1 Role choice
 - "Ja sam roditelj" → PIN setup.
 - "Ja sam dijete" → **AskParent** screen: child Brushy + "Pozovi roditelja! 👋" / "Roditelj
-  treba postaviti aplikaciju prije nego krenemo." + blue pill "Roditelj je tu" → PIN setup.
+  prvo mora postaviti aplikaciju. Onda krećemo!" + blue pill "Roditelj je tu" → PIN setup.
   (Decision confirmed by the product owner.)
 
 ### 2.2 PIN
@@ -56,13 +56,13 @@ X on Laboratorij/Kvizovi/Trgovina returns to Dashboard. System back behaves the 
   order: **GORNJI DESNI → GORNJI LIJEVI → DONJI DESNI → DONJI LIJEVI** (research order).
 - Each finished quadrant: +25 shown in the top chip (pending), sparkle animation, haptic tick.
 - Zubići are **credited only when the whole session completes** (anti-farming). Quitting (X)
-  asks "Sigurno želiš prestati? Brushy još nije gotov!" [Nastavi pranje] [Prekini]; quitting
+  asks "Sigurno želiš stati? Još malo i zubi su čisti!" [NASTAVI PRANJE] [PREKINI]; quitting
   records an abandoned session (not shown to child, no rewards, no streak).
 - App to background / screen off → auto-pause. Pause button toggles. Screen kept on.
 - **Reward slots**: morning = 04:00–13:59, evening = 14:00–03:59 (local). The first completed
   session in each slot per day earns 4 × 25 = 100. Further sessions in the same slot are
   recorded (count for calendar) but earn 0 and the end chip shows "+0" with Brushy message
-  "Super! Zubići za ovo pranje su već osvojeni." (Keeps ≈ 200/day max from brushing, research
+  "Super! Zubiće za ovo pranje već imaš." (Keeps ≈ 200/day max from brushing, research
   Table 3.)
 - After TimerEnd: if this was the first completed session of the day → StreakExtended screen
   ("BLISTAVO!", new streak value, coins earned). Then LevelUp if the level changed.
@@ -104,7 +104,7 @@ correct answer, see §7), `QUIZ_PERFECT` (+10 once per level), `WEEKLY_TASK` (+4
 `STREAK_BONUS`, `PURCHASE` (−price), `STREAK_REPAIR` (−200).
 Balance can never go negative; purchase + ownership insert is one transaction.
 
-## 6. Weekly tasks (Tjedni zadaci)
+## 6. Weekly tasks (Tjedne misije)
 
 - 3 tasks per ISO week, chosen deterministically from the pool by week number (no repeats
   within a week), reset Monday 00:00. Reward +40 each (≈ 120/week).
@@ -112,11 +112,11 @@ Balance can never go negative; purchase + ownership insert is one transaction.
   1. Majstor kvizova — Završi 2 kviza. — 2 quiz levels completed
   2. Sveznalica — Riješi jedan kviz bez greške. — 1 perfect quiz
   3. Istraživač — Istraži 5 namirnica u Laboratoriju. — 5 distinct food lookups
-  4. Četkač — Operi zube 10 puta (ujutro i navečer se broji posebno). — 10 rewarded brushing slots (morning/evening; at most 2 per day, repeats in the same slot don't count, so it can't be farmed)
+  4. Četkač — Operi zube 10 puta. Broji se jednom ujutro i jednom navečer. — 10 rewarded brushing slots (morning/evening; at most 2 per day, repeats in the same slot don't count, so it can't be farmed)
   5. Ranoranilac — Operi zube ujutro 5 puta. — 5 morning sessions
   6. Noćna straža — Operi zube navečer 5 puta. — 5 evening sessions
-  7. Savršen dan — 3 dana operi zube i ujutro i navečer. — 3 days with both slots
-- Row states: in progress (shows +40), completed → green border + "Preuzmi" (tap credits),
+  7. Savršen dan — Tri dana operi zube i ujutro i navečer. — 3 days with both slots
+- Row states: in progress (shows +40), completed → green border + "PREUZMI" (tap credits),
   claimed → grey + ✓. Tapping a row shows its description in a small bubble.
 - Ring % = mean of min(progress/target, 1) over the 3 tasks, rounded.
 - The weekly tasks card must always render (even on day 1).
@@ -132,7 +132,7 @@ Balance can never go negative; purchase + ownership insert is one transaction.
   previous result** of that level (replays are allowed for practice and never pay twice).
 - Feedback: correct → green card, confetti, "+5" pill, auto-advance 1.5 s. Wrong → correct card
   green, chosen red, red bottom sheet with explanation, "DALJE".
-- End screen header text by score: 5 "Genije!", 3–4 "Odlično!", 0–2 "Probaj opet!";
+- End screen header text by score: 5 "Genijalno!", 3–4 "Odlično!", 0–2 "Probaj opet!";
   title "BRAVO!!!" for ≥ 3, "DOBAR POKUŠAJ!" for < 3.
 - Pause shows an overlay "Pauza" with [Nastavi] [Izađi]. X = quit without saving progress.
 - Preview button "POČNI +N" where N = the max Zubići still obtainable on that level
@@ -187,7 +187,7 @@ Balance can never go negative; purchase + ownership insert is one transaction.
 - Promijeni PIN. "Spremljeni podaci": plain list of exactly what is stored on the device
   (child name, birth year, brushing sessions count, quiz progress, Zubići, items, settings) and
   the statement that nothing leaves the device. "Politika privatnosti": in-app text.
-- "Obriši korisnički račun i sve podatke": two confirmations (second requires typing/entering
+- "Obriši sve podatke": two confirmations (second requires typing/entering
   the PIN) → wipe Room + DataStore + cancel alarms → restart at Welcome.
 - Access via PIN gate every time the panel is opened (session ends when leaving the panel).
 

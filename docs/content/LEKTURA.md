@@ -44,3 +44,100 @@ Izmjene: facts.json 1, quiz.json 4, foods.json 10 (uključujući dodani pseudoni
 Ostali tekst je u skladu s normom: padeži uz brojeve (*2 minute*, *svakih 6 mjeseci*, *8 žličica*),
 *je/ju* (*najbolje ju je jesti*), *bjelji*, posvojni pridjev *Brushyjev* i *u smoothieju*,
 crtice i povlake te mjesto enklitika. `validate_content.py` ispisuje OK, a `testDebugUnitTest` prolazi.
+
+---
+
+# Lektura – faza 2 (strings*.xml, PRIVACY_POLICY_HR.md, `ch1_l1_q1`)
+
+Pregledane su sve datoteke `app/src/main/res/values/strings*.xml` u cijelosti (ne samo retci koje je
+mijenjao `hr-copy-editor`), `docs/PRIVACY_POLICY_HR.md` i pitanje `ch1_l1_q1`. Primijenjene su i
+odluke voditelja (1–4); one su u tablici označene s *Odluka*. Ključevi, rezervirana mjesta i XML
+nisu mijenjani.
+
+## Provjereno i ispravno (bez izmjene)
+
+- **`privacy_p_children`**: *„Zubići” … ne mogu se kupiti, a njima se ne može kupiti ništa izvan
+  aplikacije.* Gramatički je ispravno: suprotni veznik *a* sa zarezom, enklitika *se* na drugom mjestu,
+  dvostruka negacija *ne može … ništa*. Značenje je isto kao prije, a rečenica je sad i točna.
+- **`lab_choose`**: *Na koju hranu misliš?* Glagol *misliti* u značenju „imati na umu” traži *na* +
+  akuzativ (HJP *misliti*: *misliti na koga, na što*).
+- **`streak_previous_length`**: *Bravo za %d dan / dana zaredom!* Prijedlog *za* traži akuzativ, a kod
+  neživoga *dan* on je jednak nominativu: *za 1 dan, za 21 dan, za 2 dana, za 5 dana, za 11 dana*.
+  Androidovo pravilo `one` za hrvatski (i % 10 = 1 i i % 100 ≠ 11) daje točan oblik. Dodana je stavka
+  `few` (vidi tablicu).
+- **Spojnica i crtica**: sve crtice u tekstu su razmaknute (*uređaju – ništa*, *ispočetka – danas*,
+  *tebe – pokažimo*). Raspon *3.10–3.11* u komentaru je bez razmaka, što je ispravno (IHJJ pravopis,
+  „Crtica”). Znak `—` u `stored_empty` nije interpunkcija nego oznaka za praznu vrijednost, pa ostaje.
+- **Vi**: u tekstu za roditelje dosljedno se piše veliko slovo (*Vaše dijete*, *Vašem uređaju*,
+  *Vaša prava*, *Vaši podaci*). Glagolski oblici *možete*, *unesite*, *ponovite* nemaju zamjenicu, pa
+  nema što pisati velikim slovom. Tekst za djecu koristi *ti* malim slovom. Odstupanja nema.
+- **Množine**: `cd_parent_brushings` (*1 pranje / 2 pranja / 5 pranja*) i `cd_streak_length` su točne.
+- **Ostalo**: *je li*, *bit će*, *ispočetka*, *sa mnom*, *s Brushyjem*, *Zubiće za ovo pranje već imaš*,
+  akuzativ dana u `streak_repair_weekdays` (*srijedu, subotu, nedjelju*), *2010.* s točkom za redni broj,
+  *100 %* s razmakom, navodnici „…”.
+- **`ch1_l1_q1`**: *Što ima dršku i sitne dlačice?* je ispravno. Objašnjenje sada glasi *pranje zuba*,
+  pa je zatvoreno pitanje 1 iz faze 1.
+
+## Izmjene
+
+| Datoteka | Ključ / mjesto | Prije | Poslije | Pravilo i izvor |
+|---|---|---|---|---|
+| strings_parent.xml | `parent_delete` | Obriši korisnički račun i sve podatke | Obriši sve podatke | *Odluka 1*: aplikacija nema računa (usp. *nema korisničkih računa* u `privacy_p_offline`) |
+| strings_parent.xml | `stored_delete_hint` | …Sigurnost → Obriši korisnički račun i sve podatke. | …Sigurnost → Obriši sve podatke. | *Odluka 1*, navod natpisa gumba |
+| strings_parent.xml | `privacy_p_rights` | („Obriši korisnički račun i sve podatke”) | („Obriši sve podatke”) | *Odluka 1*, navod natpisa gumba |
+| PRIVACY_POLICY_HR.md | §6 | („Sigurnost → Obriši korisnički račun i sve podatke”, …) | („Sigurnost → Obriši sve podatke”, …) | *Odluka 1* |
+| PRIVACY_POLICY_EN.md | §6 | ("Sigurnost → Obriši korisnički račun i sve podatke", …) | ("Sigurnost → Obriši sve podatke" – Security → Delete all data, …) | *Odluka 1*: hrvatski natpis zadržan jer ga korisnik vidi u aplikaciji, uz engleski prijevod |
+| strings_parent.xml | `stored_tasks` | Tjedni zadaci: preuzete nagrade | Tjedne misije: preuzete nagrade | *Odluka 2* |
+| strings_parent.xml | `stored_lab` | (za tjedni zadatak) | (za tjednu misiju) | *Odluka 2* |
+| strings_parent.xml | `privacy_p_what` | …dodjelu nagrada, tjedne zadatke i podsjetnike. | …dodjelu nagrada, tjedne misije i podsjetnike. | *Odluka 2* |
+| PRIVACY_POLICY_HR.md | §3 tablica (2 retka) | tjedni zadaci | tjedne misije | *Odluka 2*; malo slovo jer je to opća imenica u tekstu, a ne naslov |
+| strings_quiz.xml | `quiz_end_genius` | Genije! | Genijalno! | *Odluka 3*: *genije* je imenica muškoga roda; prilog *genijalno* je rodno neutralan (HJP *genijalan*) |
+| strings_parent.xml | `change_pin_old` | Unesite trenutni PIN | Unesite trenutačni PIN | IHJJ, Jezični savjeti „trenutačan i trenutan”: *trenutačan* = „sadašnji”, *trenutan* = „koji traje trenutak”. HJP dopušta oba oblika, a ovdje je odabran oblik IHJJ-a |
+| strings_parent.xml | `privacy_p_summary` | …jer nema internet. | …jer nema interneta. | Uz zanijekani *nemati* u značenju „ne postoji / ne raspolaže” dolazi dijelni genitiv (Babić/Brozović/Težak, genitiv uz niječne glagole; usp. *nema kruha*) |
+| PRIVACY_POLICY_HR.md | Ukratko (za djecu) | …jer nema internet. | …jer nema interneta. | isto; tekst ostaje jednak onome u aplikaciji |
+| strings_parent.xml | `privacy_p_who` | dijete mlađe od 16 godina ne može samo pristati | …ne može samostalno pristati | Dvoznačnost: *samo* se može čitati kao čestica „jedino” (= „može samo pristati”). *Samostalno* je jednoznačno i jednako tekstu u PRIVACY_POLICY_HR.md §2 (HJP *samostalno*) |
+| strings_parent.xml | `privacy_p_offline` | Nikome ne šaljemo i nikome ne prodajemo nikakve podatke. | Nikome ne šaljemo niti prodajemo nikakve podatke. | Zanijekane rečenice povezuje niječni sastavni veznik *ni/niti*, a ne *i* (Babić/Brozović/Težak, sastavni veznici). Varijanta s *i ne* je razgovorna |
+| PRIVACY_POLICY_HR.md | §4 | Podaci se ne dijele, ne prodaju i ne uključuju u… | Podaci se ne dijele, ne prodaju niti se uključuju u… | isto |
+| strings_parent.xml | `privacy_p_retention` | …ne mogu se vratiti, jer se ne spremaju nigdje drugdje. | …ne mogu se vratiti jer se ne spremaju nigdje drugdje. | Ispred zavisne rečenice koja dolazi iza glavne zarez se ne piše (IHJJ pravopis, „Zarez”, zavisnosložene rečenice); tako je i u `privacy_p_summary` |
+| strings_parent.xml | `stored_items` | …predmeta iz trgovine: | …predmeta iz Trgovine: | Naziv dijela aplikacije piše se velikim slovom, kao *Laboratorij* i *Roditeljski panel* (pojmovnik iz COPY_REVIEW §1; IHJJ pravopis, „Veliko početno slovo”, imena) |
+| strings_dashboard.xml | `task_savrsen_dan_desc` | 3 dana operi zube i ujutro i navečer. | Tri dana operi zube i ujutro i navečer. | Rečenica ne počinje brojkom; broj na početku rečenice piše se slovima (IHJJ pravopis, „Pisanje brojeva”) |
+| strings_streak.xml | `streak_extended_days` | samo `one` i `other` | + `<item quantity="few">dana zaredom!</item>` | Hrvatski u Androidu ima kategorije `one`, `few` i `other` (CLDR). Bez `few` se koristi `other`, što daje isti oblik (*2 dana*), ali Lint javlja *MissingQuantity*. Sad je dosljedno s `cd_streak_length` |
+| strings_streak.xml | `streak_previous_length` | samo `one` i `other` | + `<item quantity="few">Bravo za %d dana zaredom!</item>` | isto |
+| PRODUCT_SPEC.md | §2.1, §3 (2×), §6 (4×), §7, §11 | stari navodi | novi tekst iz `strings*.xml` | *Odluka 4*: promijenjen je samo navedeni tekst (*Roditelj prvo mora…*, *Sigurno želiš stati?…* [NASTAVI PRANJE] [PREKINI], *Zubiće za ovo pranje već imaš*, *Tjedne misije*, Četkač, *Tri dana…*, *PREUZMI*, *Genijalno!*, *Obriši sve podatke*). Pravila nisu mijenjana |
+| QuizScoring.kt | KDoc | 5 → "Genije!" | 5 → "Genijalno!" | komentar navodi tekst, *Odluka 3* |
+
+## Brojevi s imenicom u običnim nizovima (označeno, nije mijenjano)
+
+| Ključ | Tekst | Stanje |
+|---|---|---|
+| `streak_days` (StreakScreens.kt `DaysCard`) | **N** + *DANA* | **Pogreška za 1, 21, 31…** (*1 DANA* umjesto *1 DAN*). Treba ga pretvoriti u `<plurals>` (`one` DAN, `few`/`other` DANA) i u kodu pozvati `pluralStringResource`. To mijenja vrstu resursa i kod, pa nisam dirao. **Preporučeno ispraviti.** |
+| `cd_shop_buy` | Kupi za %d Zubića | Trenutačno je točno jer su cijene 500, 1500, 4000 i 10 000 (*za 500 Zubića*). Bilo bi pogrešno za cijenu koja završava na 1 (*za 21 Zubić*). Ako se cijene promijene, pretvoriti u `<plurals>`. |
+| `cd_streak_repair` | Popravi %1$s za %2$d Zubića | Cijena je stalna, 200 (`STREAK_REPAIR_COST`), pa je oblik točan. Vrijedi ista napomena. |
+
+## Pitanja za vlasnika
+
+1. **Naslov mjeseca u kalendaru** (ParentScreens.kt `MonthRow`, kod, a ne resurs): prikazuje
+   *prosinac, 2026*. Prema pravopisu piše se bez zareza i s točkom iza godine: *prosinac 2026.* Kao
+   samostalan naslov može i velikim slovom: *Prosinac 2026.* Format je u kodu, pa ga nisam mijenjao.
+2. **„crtica” u `add_child_name_error`**: u nazivlju IHJJ-a znak `-` zove se *spojnica*, a *crtica* je
+   `–`. U svakodnevnoj uporabi roditelji pod *crticom* misle na `-`, pa sam tekst ostavio. Zamijeniti
+   ga riječju *spojnica*?
+3. **„Kontrole”** (`parent_controls`): to je prevedenica engleskoga *Controls*. U HJP-u *kontrola*
+   znači „nadzor, provjera”. Prirodnije bi bilo *Postavke*, ali to je naslov odjeljka iz dizajna i
+   pitanje stila.
+4. **Vrijeme 08:00 / 20:00** (`notifications_body`, MD §5): IHJJ pravopis dopušta *8.00* i *8:00*. Nula
+   na početku je digitalni zapis. Ostavljeno je radi podudaranja s biračem vremena u aplikaciji.
+5. **„Zubi Score”**: u nizovima se više ne pojavljuje (`lab_zubi_score` = *OCJENA ZA ZUBE*). Brend se
+   još spominje u DESIGN_SPEC-u.
+6. **DESIGN_SPEC.md** još navodi stari tekst (*Genije!*, *Tjedni zadaci*, *Preuzmi*, *UTIPKAJ HRANU*,
+   *Analitika*, *Obriši korisnički račun i sve podatke*). Odluka 4 odnosila se samo na PRODUCT_SPEC, pa
+   DESIGN_SPEC nije mijenjan.
+7. **Pravna pitanja** (uvjete korištenja, pravna osnova, poštanska adresa): nisu mijenjana, kako je i
+   traženo. I dalje su otvorena za vlasnika (COPY_REVIEW faza 2, P2 i P3).
+
+## Kratko izvješće
+
+Izmjene: strings_parent.xml 12, strings_quiz.xml 1, strings_dashboard.xml 1, strings_streak.xml 2
+(stavke `few`), PRIVACY_POLICY_HR.md 5, PRIVACY_POLICY_EN.md 1, PRODUCT_SPEC.md 9 navoda,
+QuizScoring.kt 1 komentar. Izmjene `hr-copy-editor`a u fazi 2 su u skladu s normom. Jedina prava
+pogreška sa slaganjem broja i imenice je `streak_days` (*1 DANA*), za koju je potrebna izmjena koda.

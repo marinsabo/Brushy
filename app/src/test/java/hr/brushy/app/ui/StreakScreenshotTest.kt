@@ -87,7 +87,7 @@ class StreakScreenshotTest {
                 )
             }
         }
-        compose.onNodeWithText("Imao si 2 dana!").assertIsDisplayed()
+        compose.onNodeWithText("Bravo za 2 dana zaredom!").assertIsDisplayed()
         val start = compose.onNodeWithText("Kreni ispočetka – danas je novi dan!").assertIsDisplayed()
         val repair = compose.onNodeWithContentDescription("Popravi utorak za 200 Zubića")
             .assertIsDisplayed().assertIsNotEnabled()

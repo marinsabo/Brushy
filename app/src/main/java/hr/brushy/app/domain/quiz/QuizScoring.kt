@@ -34,7 +34,7 @@ object QuizScoring {
     /** Whether the answer at position [correctSoFar] (0-based count of correct answers so far) would pay "+5" now. */
     fun answerPays(correctSoFar: Int, previous: LevelResult?): Boolean = correctSoFar >= (previous?.bestCorrect ?: 0)
 
-    /** End-screen header: 5 → "Genije!", 3–4 → "Odlično!", 0–2 → "Probaj opet!" (scaled for other sizes). */
+    /** End-screen header: 5 → "Genijalno!", 3–4 → "Odlično!", 0–2 → "Probaj opet!" (scaled for other sizes). */
     fun verdict(correct: Int, total: Int): QuizVerdict = when {
         total > 0 && correct == total -> QuizVerdict.GENIUS
         correct * 5 >= total * 3 -> QuizVerdict.GREAT
