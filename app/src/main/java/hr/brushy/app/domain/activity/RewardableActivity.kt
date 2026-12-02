@@ -2,6 +2,8 @@ package hr.brushy.app.domain.activity
 
 import hr.brushy.app.domain.events.ActivityEvent
 import hr.brushy.app.domain.events.ActivityEventBus
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /** Result of [RewardableActivity.execute]. */
 sealed interface ActivityResult<out O> {
@@ -18,7 +20,9 @@ sealed interface ActivityResult<out O> {
  */
 abstract class RewardableActivity<I, P, E, O>(private val bus: ActivityEventBus) {
 
-    suspend fun execute(input: I): ActivityResult<O> {
+    private val execution = Mutex()
+
+    suspend fun execute(input: I): ActivityResult<O> = execution.withLock {
         canStart(input)?.let { return ActivityResult.Refused(it) }
         val performed = perform(input)
         val evaluation = evaluate(performed)

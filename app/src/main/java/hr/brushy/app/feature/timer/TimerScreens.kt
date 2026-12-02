@@ -117,7 +117,8 @@ fun TimerScreen(onFinished: (coinsEarned: Int, firstCompletedToday: Boolean) -> 
     val haptics = LocalHapticFeedback.current
 
     KeepScreenOn()
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { vm.onBackground() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.onForeground() }
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { vm.onBackground() }
     BackHandler { vm.requestQuit() }
     LaunchedEffect(vm) { vm.quadrantTicks.collect { haptics.performHapticFeedback(HapticFeedbackType.LongPress) } }
     LaunchedEffect(vm) {

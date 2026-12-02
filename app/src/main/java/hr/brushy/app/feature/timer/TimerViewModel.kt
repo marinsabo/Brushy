@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.launch
 import java.time.Instant
+import java.time.ZoneId
 import kotlin.time.Duration.Companion.milliseconds
 
 /** What the running timer screen draws (DESIGN_SPEC §3.6). */
@@ -72,6 +73,7 @@ class TimerViewModel(
     val quadrantTicks: SharedFlow<TimerEvent.QuadrantFinished> =
         engine.events.filterIsInstance<TimerEvent.QuadrantFinished>().shareIn(viewModelScope, SharingStarted.Eagerly)
 
+    private var backgrounded = false
     private var finishing = false
     private var wasRunningBeforeDialog = false
 
@@ -81,12 +83,15 @@ class TimerViewModel(
             val elapsedMs = saved.get<Long>(KEY_ELAPSED_MS)
             val startedAt = saved.get<Long>(KEY_STARTED_AT)
             if (minutes != null && elapsedMs != null && startedAt != null) {
-                engine.restore(minutes, elapsedMs.milliseconds, Instant.ofEpochMilli(startedAt))
+                val zone = saved.get<String>(KEY_ZONE)?.let(ZoneId::of) ?: clock.zone()
+                saved[KEY_ZONE] = zone.id
+                engine.restore(minutes, elapsedMs.milliseconds, Instant.ofEpochMilli(startedAt), zone)
             } else {
                 val m = durationMin()
                 saved[KEY_MINUTES] = m
                 saved[KEY_STARTED_AT] = clock.now().toEpochMilli()
-                engine.start(m)
+                saved[KEY_ZONE] = clock.zone().id
+                engine.start(m, paused = backgrounded)
             }
             engine.state.collect(::onState)
         }
@@ -98,7 +103,15 @@ class TimerViewModel(
     }
 
     /** App to background / screen off (PRODUCT_SPEC §3). Resuming is left to the child. */
-    fun onBackground() = engine.pause()
+    fun onBackground() {
+        backgrounded = true
+        wasRunningBeforeDialog = false
+        engine.pause()
+    }
+
+    fun onForeground() {
+        backgrounded = false
+    }
 
     /** X or system back: pause and ask "Sigurno želiš prestati?". */
     fun requestQuit() {
@@ -154,9 +167,11 @@ class TimerViewModel(
         saved.remove<Int>(KEY_MINUTES)
         saved.remove<Long>(KEY_ELAPSED_MS)
         saved.remove<Long>(KEY_STARTED_AT)
+        saved.remove<String>(KEY_ZONE)
     }
 
     private companion object {
+        const val KEY_ZONE = "timer_zone"
         const val KEY_MINUTES = "timer_minutes"
         const val KEY_ELAPSED_MS = "timer_elapsed_ms"
         const val KEY_STARTED_AT = "timer_started_at"

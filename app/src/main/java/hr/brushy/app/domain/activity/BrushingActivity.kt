@@ -46,7 +46,7 @@ class BrushingActivity(
     override suspend fun perform(input: TimerResult) = BrushingRecord.create(
         startedAt = input.startedAt,
         endedAt = input.endedAt,
-        zoneId = clock.zone(),
+        zoneId = input.zoneId ?: clock.zone(),
         durationSec = input.brushedSec,
         completedQuadrants = input.completedQuadrants,
         completed = input.completed,

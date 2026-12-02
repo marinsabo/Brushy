@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.time.Instant
+import java.time.ZoneId
 import kotlin.time.ComparableTimeMark
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -69,6 +70,7 @@ data class TimerResult(
     val brushedSec: Int,
     val completedQuadrants: Int,
     val completed: Boolean,
+    val zoneId: ZoneId? = null,
 )
 
 sealed interface TimerEvent {
@@ -100,28 +102,31 @@ class TimerEngine(
     private var elapsedBeforeResume: Duration = Duration.ZERO
     private var resumedAt: ComparableTimeMark? = null
     private var startedAt: Instant = Instant.EPOCH
+    private var zoneId: ZoneId? = null
     private var job: Job? = null
 
     /** Starts a new session of [minutes] (2 or 3). Ignored while a session is active. */
-    fun start(minutes: Int) {
+    fun start(minutes: Int, paused: Boolean = false) {
         if (_state.value is TimerState.Active) return
         total = minutes.minutes
         elapsedBeforeResume = Duration.ZERO
         startedAt = clock.now()
-        resume(force = true)
+        zoneId = clock.zone()
+        if (paused) _state.value = snapshot(paused = true) else resume(force = true)
     }
 
     /**
      * Recreates a session after process death, paused at [elapsed] (the child resumes it with play).
      * Ignored while a session is active.
      */
-    fun restore(minutes: Int, elapsed: Duration, startedAt: Instant) {
+    fun restore(minutes: Int, elapsed: Duration, startedAt: Instant, zoneId: ZoneId = clock.zone()) {
         if (_state.value is TimerState.Active) return
         job?.cancel()
         total = minutes.minutes
         elapsedBeforeResume = elapsed.coerceIn(Duration.ZERO, total - tick)
         resumedAt = null
         this.startedAt = startedAt
+        this.zoneId = zoneId
         _state.value = snapshot(paused = true)
     }
 
@@ -199,9 +204,10 @@ class TimerEngine(
 
     private fun result(completed: Boolean) = TimerResult(
         startedAt = startedAt,
-        endedAt = clock.now(),
+        endedAt = maxOf(clock.now(), startedAt),
         brushedSec = elapsed().inWholeSeconds.toInt(),
         completedQuadrants = if (completed) RewardRules.QUADRANTS else quadrantsDone(elapsed()),
         completed = completed,
+        zoneId = zoneId,
     )
 }
