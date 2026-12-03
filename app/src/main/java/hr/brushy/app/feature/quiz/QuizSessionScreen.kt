@@ -1,7 +1,5 @@
 package hr.brushy.app.feature.quiz
 
-import androidx.compose.runtime.snapshotFlow
-import kotlinx.coroutines.flow.first
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -21,7 +19,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -34,11 +31,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,7 +48,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -114,7 +112,7 @@ fun QuizSessionScreen(levelId: String, onQuit: () -> Unit, onFinished: (correct:
     )
 }
 
-/** Stateless session UI (also used by screenshot tests). */
+/** Session layout (also used by screenshot tests). */
 @Composable
 fun QuizSessionContent(
     state: QuizSessionUiState,
@@ -129,67 +127,75 @@ fun QuizSessionContent(
     confirmExit: Boolean = false,
 ) {
     val question = state.question
+    val hint = question?.hint.orEmpty()
+    val canShowHint = state.phase == AnswerPhase.ANSWERING && hint.isNotBlank()
+    var hintOpen by rememberSaveable(question?.id, state.index) { mutableStateOf(false) }
     Box(Modifier.fillMaxSize().background(QuizBackground)) {
-        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = 94.dp)) {
-            DashboardHeader(streak = streak, balance = balance)
-            val scroll = rememberScrollState()
-            LaunchedEffect(state.phase) {
-                if (state.phase == AnswerPhase.CORRECT) {
-                    val end = snapshotFlow { scroll.maxValue }.first { it != Int.MAX_VALUE }
-                    scroll.animateScrollTo(end)
-                }
-                if (state.phase == AnswerPhase.ANSWERING) scroll.scrollTo(0)
-            }
-            Column(Modifier.fillMaxWidth().verticalScroll(scroll)) {
-                Spacer(Modifier.height(15.dp))
-                QuizProgressBar(state.progress, Modifier.padding(horizontal = 16.dp))
-                Box(Modifier.fillMaxWidth().heightIn(min = 241.dp).padding(horizontal = 24.dp), contentAlignment = Alignment.Center) {
+        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars)) {
+            DashboardHeader(streak = streak, balance = balance, bandHeight = 56.dp)
+            QuizProgressBar(state.progress, Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
+            // The viewport only scrolls when the wrapped content exceeds the available height.
+            key(question?.id, state.phase) {
+                Column(
+                    Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+                ) {
                     when (state.phase) {
                         AnswerPhase.ANSWERING -> Text(
                             question?.text.orEmpty(),
-                            style = BrushyType.QuizQuestion.copy(fontSize = 23.sp, lineHeight = 34.sp),
+                            modifier = Modifier.fillMaxWidth(),
+                            style = BrushyType.QuizQuestion.copy(fontSize = 21.sp, lineHeight = 27.sp),
                             textAlign = TextAlign.Center,
                         )
-                        // Brushy replaces the question: winking on correct, standing on wrong.
-                        AnswerPhase.CORRECT -> MascotRenderer(modifier = Modifier.size(width = 230.dp, height = 184.dp), mood = MascotMood.ENCOURAGING)
-                        AnswerPhase.WRONG -> MascotRenderer(modifier = Modifier.size(width = 230.dp, height = 190.dp).offset(y = 8.dp), mood = MascotMood.HAPPY)
+                        AnswerPhase.CORRECT -> MascotRenderer(modifier = Modifier.size(112.dp), mood = MascotMood.ENCOURAGING)
+                        AnswerPhase.WRONG -> MascotRenderer(modifier = Modifier.size(88.dp), mood = MascotMood.HAPPY)
                     }
-                }
-                if (question != null) {
-                    Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
-                        question.answers.chunked(2).forEach { row ->
-                            Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                                row.forEach { answer ->
-                                    AnswerCard(
-                                        answer = answer,
-                                        look = cardLook(state, answer.id, question.correct),
-                                        celebrate = state.phase == AnswerPhase.CORRECT,
-                                        onClick = { onAnswer(answer.id) },
-                                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                                    )
+                    if (question != null) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            question.answers.chunked(2).forEach { row ->
+                                Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    row.forEach { answer ->
+                                        AnswerCard(
+                                            answer = answer,
+                                            look = cardLook(state, answer.id, question.correct),
+                                            celebrate = state.phase == AnswerPhase.CORRECT,
+                                            onClick = { onAnswer(answer.id) },
+                                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
+                    if (state.phase == AnswerPhase.CORRECT && state.rewardPill) RewardPill(5)
                 }
-                Spacer(Modifier.height(22.dp))
-                Box(Modifier.fillMaxWidth().heightIn(min = 56.dp), contentAlignment = Alignment.Center) {
-                    when {
-                        state.phase == AnswerPhase.ANSWERING && !question?.hint.isNullOrBlank() -> HintPill(question!!.hint)
-                        state.phase == AnswerPhase.CORRECT && state.rewardPill -> RewardPill(5)
+            }
+            if (state.phase == AnswerPhase.WRONG && question != null) {
+                WrongSheet(question.explanationFor(state.chosenAnswer ?: question.answers.first()), onNext)
+            } else {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    FadedRoundButton(onRequestExit, ButtonVariant.Blue, AssetKeys.CLOSE, stringResource(R.string.cd_close))
+                    if (canShowHint) {
+                        BrushyButton(stringResource(R.string.quiz_hint), { hintOpen = true }, Modifier.heightIn(min = 48.dp), size = ButtonSize.Medium)
                     }
+                    FadedRoundButton(onPause, ButtonVariant.Yellow, AssetKeys.PAUSE, stringResource(R.string.cd_quiz_pause))
                 }
             }
         }
-        Row(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 12.dp, vertical = 18.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            FadedRoundButton(onRequestExit, ButtonVariant.Blue, AssetKeys.CLOSE, stringResource(R.string.cd_close))
-            FadedRoundButton(onPause, ButtonVariant.Yellow, AssetKeys.PAUSE, stringResource(R.string.cd_quiz_pause))
-        }
-        if (state.phase == AnswerPhase.WRONG && question != null) {
-            WrongSheet(question.explanationFor(state.chosenAnswer ?: question.answers.first()), onNext, Modifier.align(Alignment.BottomCenter))
+        if (canShowHint && hintOpen && !state.paused) {
+            AlertDialog(
+                onDismissRequest = { hintOpen = false },
+                title = { Text(stringResource(R.string.quiz_hint)) },
+                text = { Text(hint, style = BrushyType.Body) },
+                confirmButton = {
+                    BrushyButton(stringResource(R.string.quiz_hint_close), { hintOpen = false }, Modifier.heightIn(min = 48.dp), size = ButtonSize.Medium)
+                },
+            )
         }
         if (state.paused) PauseOverlay(onResume, onQuit, confirmExit)
     }
@@ -209,7 +215,7 @@ private fun cardLook(state: QuizSessionUiState, id: String, correct: String) = w
 
 @Composable
 private fun QuizProgressBar(progress: Float, modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxWidth().height(26.dp).clip(BrushyShapes.Pill).background(BrushyColors.YellowLight)) {
+    Box(modifier.fillMaxWidth().height(12.dp).clip(BrushyShapes.Pill).background(BrushyColors.YellowLight)) {
         if (progress > 0f) Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).fillMaxHeight().clip(BrushyShapes.Pill).background(BrushyColors.Yellow))
     }
 }
@@ -227,7 +233,7 @@ private fun AnswerCard(answer: QuizAnswer, look: CardLook, celebrate: Boolean, o
     val haptics = LocalHapticFeedback.current
     // The right answer pops.
     val pop by animateFloatAsState(if (look == CardLook.Correct) 1.04f else 1f, BrushyMotion.pop(), label = "pop")
-    Box(modifier.heightIn(min = 152.dp)) {
+    Box(modifier.heightIn(min = 48.dp)) {
         Column(
             Modifier
                 .fillMaxSize()
@@ -237,34 +243,18 @@ private fun AnswerCard(answer: QuizAnswer, look: CardLook, celebrate: Boolean, o
                 .background(fill, AnswerShape)
                 .then(if (border != null) Modifier.border(2.dp, border, AnswerShape) else Modifier)
                 .clickable(interaction, indication = null, role = Role.Button) { haptics.tick(); onClick() }
-                .padding(top = 14.dp, bottom = 12.dp),
+                .padding(horizontal = 6.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
         ) {
-            BrushyIcon(answer.icon, Modifier.size(88.dp))
-            Spacer(Modifier.weight(1f))
-            Text(answer.label, style = BrushyType.Body.copy(fontSize = 19.sp, lineHeight = 23.sp), textAlign = TextAlign.Center, maxLines = 2)
+            BrushyIcon(answer.icon, Modifier.size(52.dp))
+            Text(answer.label, modifier = Modifier.fillMaxWidth(), style = BrushyType.Body.copy(fontSize = 17.sp, lineHeight = 21.sp), textAlign = TextAlign.Center)
         }
         if (look == CardLook.Correct && celebrate) {
             // Confetti bursts on the top corners (Quiz_correct-answer.webp).
             BrushyIcon("confetti", Modifier.size(54.dp).align(Alignment.TopStart).offset(x = (-10).dp, y = (-28).dp))
             BrushyIcon("confetti", Modifier.size(54.dp).align(Alignment.TopEnd).offset(x = 10.dp, y = (-28).dp))
         }
-    }
-}
-
-@Composable
-private fun HintPill(text: String) {
-    Box(
-        Modifier
-            .padding(horizontal = 32.dp)
-            .fillMaxWidth()
-            .heightIn(min = 43.dp)
-            .background(BrushyColors.White, BrushyShapes.Pill)
-            .border(1.5.dp, BrushyColors.Yellow, BrushyShapes.Pill)
-            .padding(horizontal = 12.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(text, style = BrushyType.Caption.copy(fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 15.sp), textAlign = TextAlign.Center)
     }
 }
 
@@ -288,30 +278,25 @@ private fun RewardPill(amount: Int) {
 /** The quiz's X / pause buttons look muted in the design (they are secondary to the answers). */
 @Composable
 private fun FadedRoundButton(onClick: () -> Unit, variant: ButtonVariant, icon: String, description: String) {
-    BrushyRoundButton(onClick, Modifier.alpha(0.6f), variant = variant, diameter = 58.dp) {
+    BrushyRoundButton(onClick, Modifier.alpha(0.6f), variant = variant, diameter = 48.dp) {
         BrushyIcon(icon, Modifier.size(28.dp), description, tint = BrushyColors.White)
     }
 }
 
 @Composable
-private fun WrongSheet(explanation: String, onNext: () -> Unit, modifier: Modifier = Modifier) {
+private fun WrongSheet(explanation: String, onNext: () -> Unit) {
     Column(
-        modifier
-            .fillMaxWidth()
+        Modifier.fillMaxWidth()
             .background(BrushyColors.Red, BrushyShapes.Sheet)
-            .clickable(remember { MutableInteractionSource() }, indication = null) { }
-            .windowInsetsPadding(WindowInsets.navigationBars)
             .verticalScroll(rememberScrollState())
-            .padding(start = 22.dp, end = 22.dp, top = 18.dp, bottom = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(Modifier.width(58.dp).height(4.dp).background(BrushyColors.White, BrushyShapes.Pill))
-        Spacer(Modifier.height(34.dp))
         Text(stringResource(R.string.quiz_wrong_title), style = BrushyType.Title.copy(fontSize = 22.sp), color = BrushyColors.White, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(22.dp))
         Text(explanation, style = BrushyType.Body.copy(fontSize = 18.sp, lineHeight = 28.sp), color = BrushyColors.White, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(14.dp))
-        Brushy3DSurface(onNext, BrushyColors.White, BrushyColors.BrushyBlue, Modifier.width(204.dp), edge = 3.dp, minHeight = 31.dp) {
+        Brushy3DSurface(onNext, BrushyColors.White, BrushyColors.BrushyBlue, Modifier.width(204.dp), edge = 3.dp, minHeight = 48.dp) {
             Text(stringResource(R.string.quiz_next), style = BrushyType.Label.copy(fontSize = 19.sp, lineHeight = 21.sp), color = BrushyColors.BrushyBlue)
         }
     }
