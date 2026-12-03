@@ -115,6 +115,38 @@ Hitno i pasta lives behind the parent PIN.
   - **The owner picks.** Then the art brief, the economy rebalance, and the build.
   Cost: L. Run it after the shop art fix lands, so the renderer is solid.
 
+- [ ] **Owner rule (2026-12-03): no new ideas until this list is done.** Finish what is here first.
+- [ ] **Bug: back from a food goes to Dom.** In Laboratorij, the system back from a food result jumps to Dom,
+  so the child has to open Lab and the category again. Back must return to the list or search the food was
+  opened from, keeping the category, the search text and the scroll position. Add a navigation test. (S)
+- [ ] **Haptics: a full haptic design language** (owner: "make it or break it"; every button must feel like a
+  real physical button). Run it as a serious, research-first job:
+  - **Research:** how Duolingo designs haptics (talks, posts, teardown of the app: distinct patterns per
+    event, haptics that follow what is on screen, e.g. rising strength as a bar fills); Android's
+    `VibrationEffect.Composition` primitives (CLICK, TICK, LOW_TICK, THUD, SPIN, QUICK_RISE, SLOW_RISE,
+    QUICK_FALL), amplitude control and the fallbacks on phones without them (the owner's OPPO);
+    `View.performHapticFeedback` constants; and children's sensory design.
+  - **Spec** (`docs/design/HAPTICS.md`): one pattern per event family:
+    - every button press (down and up, like a real key) and tab switch;
+    - correct answer vs. wrong answer (gentle, never punishing);
+    - Zubići count-up and progress bars that ramp with the value;
+    - timer zone changes and the countdown;
+    - purchases and equips, level-up, streak, journey stop, diploma.
+    No monotone buzz, and it respects the system haptics setting.
+  - **Build:** one `Haptics` engine with named patterns, used everywhere; unit tests on which pattern fires.
+  - **Phone test with the owner,** tuned by feel. (L)
+- [ ] **Brushy must react in the quiz** (owner: now it "just stands there, has no real purpose"). Brushy
+  needs to animate like a living character: idle breathing and blinking; a jump or cheer on a correct
+  answer; an encouraging gesture on a wrong one; short speech bubbles that react to what happened, e.g.
+  "Točno!", a hint nudge, the streak in the level. Use Compose motion (squash and stretch, tilt, bounce) plus
+  pose swaps, timed with the haptics and sounds. Reduced motion shows the pose only. Extend it to the timer
+  and Dom where it fits. (M)
+- [ ] Food texts (copy pass 4) follow-ups: 66 of the 168 food names are cut off on the Lab result screen at
+  1.35 (give the name 2 lines or auto-size it, and do the same for the match pills); pills that break the
+  ZUBI_SCORE §7 trigger table ("Dodani šećer" on 4 foods under the limit, "Ima žitarica" as the only
+  green pill on red foods, "Dobro uz obrok" under 15 g starch, the new "Malo se lijepi" pill); derive the
+  pills from the score components in zubi_score.py instead of by hand. (M)
+
 ## Next
 
 ### 1. Full UX audit of the whole app, including structure (not only screens)
