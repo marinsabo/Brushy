@@ -146,7 +146,7 @@ Hitno i pasta lives behind the parent PIN.
   "Točno!", a hint nudge, the streak in the level. Use Compose motion (squash and stretch, tilt, bounce) plus
   pose swaps, timed with the haptics and sounds. Reduced motion shows the pose only. Extend it to the timer
   and Dom where it fits. (M)
-- [ ] Food texts (copy pass 4) follow-ups: 66 of the 168 food names are cut off on the Lab result screen at
+- [x] Food texts (copy pass 4) follow-ups: 66 of the 168 food names are cut off on the Lab result screen at
   1.35 (give the name 2 lines or auto-size it, and do the same for the match pills); pills that break the
   ZUBI_SCORE §7 trigger table ("Dodani šećer" on 4 foods under the limit, "Ima žitarica" as the only
   green pill on red foods, "Dobro uz obrok" under 15 g starch, the new "Malo se lijepi" pill); derive the

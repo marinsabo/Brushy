@@ -205,8 +205,9 @@ profile and does not change the balance or lifetime earnings.
 - Search: case- and diacritic-insensitive ("cokolada" finds "Čokolada"), matches name and
   aliases; exact match → result; several matches → a list of pills to choose; none → doctor
   Brushy "Hmm, tu hranu još ne poznajem. Probaj nešto drugo!".
-- Zubi Score uses the approved [v2 nutrient formula](content/ZUBI_SCORE.md). Property pills and
-  Brushy's comment reflect the score components.
+- Zubi Score uses the approved [v2 nutrient formula](content/ZUBI_SCORE.md). Property pills are generated
+  from the score components using §7 of that method. Brushy's comment reflects the score components.
+- The result name and search match pills can wrap to two lines and step down in size before ellipsis.
 - Score colour: ≥ 5 green, ≤ 4 red. Property chip border: green = good, red = bad.
 - Doctor Brushy: thumbs-up for score ≥ 5, worried/neutral pose for ≤ 4.
 - "Jeste li znali?" — ≥ 30 facts (`facts.json`), random, changes on entry and on tap.

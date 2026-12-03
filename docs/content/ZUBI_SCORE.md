@@ -295,16 +295,17 @@ Notes for the CSV:
 Pills and the comment are chosen from the components, so the text can never contradict the
 score.
 
-**Pill rules.** Each food shows 2–3 pills (sentence case; the UI uppercases). Candidate pills
+**Pill rules.** Each food shows 2–3 pills (sentence case, uppercased in the UI). Candidate pills
 with their trigger:
 
 | Pill | Colour | Trigger |
 |---|---|---|
 | *Puno šećera* | red | SUGAR ≥ 4 |
 | *Dodani šećer* | red | red line hit and SUGAR < 4 |
-| *Šećer bez vlakana* | red | free sugar comes from juice / smoothie |
+| *Šećer bez vlakana* | red | free sugar comes from juice, fruit nectar or smoothie |
 | *Lijepi se za zube* | red | RETENTION ≥ 1 and sugars > starch |
 | *Škrob se lijepi* | red | STARCH + RETENTION ≥ 1 and starch ≥ sugars |
+| *Malo se lijepi* | red | 0 < RETENTION < 1 and neither stronger sticking pill applies |
 | *Kiselo za caklinu* | red | ACID ≥ 2 |
 | *Malo kiselo* | red | 0.5 ≤ ACID < 2 |
 | *Pijuckanje šteti* / *Dugo u ustima* | red | CONTACT = 1 (drink / solid) |
@@ -313,15 +314,27 @@ with their trigger:
 | *Puno kalcija* | green | calcium ≥ 100 mg |
 | *Jača zube* | green | calcium credit ≥ 1 (≈ 400 mg) |
 | *Smanjuje kiselinu* | green | calcium ≥ 100 mg and ACID = 0 with pH < 5.5 (shielded), or hard cheese |
-| *Potiče slinu* / *Hrskavo* | green | chewing credit |
+| *Potiče slinu* | green | chewing credit |
 | *Ne stvara kiselinu* | green | polyol credit |
 | *Dobro uz obrok* | green | `eating_context = meal` and starch ≥ 15 g |
 
-Order: rank pills by the size of their component. If the score is ≥ 5 the first pill is
-green; if ≤ 4 the first pill is red and names the largest penalty. A red food may keep one
-green pill (e.g. chocolate milk: *Dodani šećer*, *Pijuckanje šteti*, *Puno kalcija*), but a
-green pill never leads on a red food. Non-dental pills (*Puno soli*, *Bogato vitaminima*,
-*Ima kofein*) may fill the third slot only.
+For foods with too few eligible pills, use the first applicable green fallback to lead on a
+green score or to reach two pills. Each fallback can appear once.
+
+| Fallback pill | Colour | Trigger |
+|---|---|---|
+| *Malo šećera* | green | 1 ≤ total sugars < 5 g |
+| *Bez dodanog šećera* | green | free sugars = 0 and total sugars ≥ 1 g |
+| *Ne lijepi se* | green | solid with `sticky_retentive = no` |
+| *Gasi žeđ* | green | drink with zero total sugars and ACID = 0 |
+
+Rank pills by the magnitude of the component in the trigger, using the table order for ties.
+Rank *Škrob se lijepi* by STARCH + RETENTION and *Dobro uz obrok* by the meal discount.
+Use the calcium, chewing and polyol credits before the overall protection cap and sugar fade.
+Rank *Bez šećera* at zero. Lead with the highest-ranked green pill for scores ≥ 5 and the
+highest-ranked red pill for scores ≤ 4. Fill the other slots in rank order, with at most one
+green pill on foods scoring ≤ 4. The bundled catalog uses the dental triggers and fallbacks
+in these tables.
 
 **Comment rules.** One or two short sentences (≤ 90 characters), in the voice of the existing
 comments:
