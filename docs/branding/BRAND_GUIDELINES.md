@@ -47,8 +47,9 @@ no ads, no tracking and no pressure.
 ### The problem in one paragraph
 
 Dental caries is the most common chronic disease of childhood. It affects 60–90 % of
-school-age children worldwide [S1]. In Croatia, the DMFT (KEP) index of 12-year-olds was 4.18,
-which is among the highest in Europe and well above the Western European average [S2]. Children
+school-age children worldwide [S1]. In Croatia, the DMFT (KEP) index of 12-year-olds was about 4 around 2015 [S2] and fell to 2.6
+in the 2017/18 Zubna putovnica cohort [S2a]: improving, but still about five times Germany's 0.5
+[S2b]. Children
 with early childhood caries are about three times more likely to develop caries in their
 permanent teeth [S3]. The years from 7 to 11 are the mixed dentition, when newly erupted
 permanent teeth are at their most vulnerable [S4]. These are also the years when children start
@@ -404,21 +405,21 @@ the meaning must not change.
 - **One-liner HR:** "Brushy je offline mHealth aplikacija za djecu od 7 do 11 godina čija je
   svaka značajka izvedena iz presječnog istraživanja njihovih navika, znanja i stavova o oralnoj
   higijeni."
-- **30 s EN:** "Caries remains highly prevalent in Croatia: the DMFT of 12-year-olds was 4.18.
+- **30 s EN:** "Caries remains common in Croatia: the DMFT of 12-year-olds is 2.6, about five times Germany's.
   Education changes knowledge more than behaviour. We surveyed 70 children aged 7–11 with
   instruments adapted from the HU-DBI and the TPB: 97 % brush unsupervised, and the main reasons
   for skipping were forgetting and tiredness. We translated each finding into a feature of a
   gamified, fully offline Android app. The efficacy hypothesis is untested, and we are looking for
   partners for usability testing and an RCT."
-- **30 s HR:** "Karijes je u Hrvatskoj i dalje vrlo raširen: KEP 12-godišnjaka iznosio je 4,18.
+- **30 s HR:** "Karijes je u Hrvatskoj i dalje čest: KEP 12-godišnjaka iznosi 2,6, oko pet puta više nego u Njemačkoj.
   Edukacija mijenja znanje više nego ponašanje. Anketirali smo 70 djece od 7 do 11 godina
   instrumentima prilagođenima iz HU-DBI-ja i TPB-a: 97 % pere zube bez nadzora, a glavni
   razlozi propuštanja su zaborav i umor. Svaki nalaz pretvorili smo u značajku igrificirane
   aplikacije za Android koja potpuno radi bez interneta. Hipoteza o učinkovitosti još nije
   testirana i tražimo partnere za testiranje upotrebljivosti i RCT."
 - **2 min EN:**
-  "Dental caries affects 60–90 % of school-age children worldwide, and Croatia's DMFT of 4.18 in
-  12-year-olds is among the highest in Europe. Ages 7 to 11 matter twice over. Newly erupted
+  "Dental caries affects 60–90 % of school-age children worldwide, and Croatia's DMFT of 2.6 in
+  12-year-olds is falling but still about five times Germany's. Ages 7 to 11 matter twice over. Newly erupted
   permanent teeth are most caries-susceptible in their first two to four years, and this is when
   children take over brushing from their parents. Systematic reviews show that oral-health
   education improves knowledge and attitudes, but its effect on long-term behaviour is modest.
@@ -525,7 +526,7 @@ Use these as worded. Quote the source on the slide, as a footnote with the ID or
 | ID | Claim (EN) | Tvrdnja (HR) | Source |
 |---|---|---|---|
 | F1 | Caries affects 60–90 % of school-age children worldwide. | Karijes pogađa 60–90 % djece školske dobi u svijetu. | [S1] |
-| F2 | In Croatia, the DMFT (KEP) index of 12-year-olds was 4.18, among the highest in Europe. | U Hrvatskoj je KEP indeks 12-godišnjaka iznosio 4,18, među najvišima u Europi. | [S2] |
+| F2 | In Croatia, the DMFT (KEP) index of 12-year-olds fell to 2.6 (2017/18), still about five times Germany's 0.5. Never quote the older 4.18 as current. | U Hrvatskoj je KEP indeks 12-godišnjaka pao na 2,6 (2017./18.), i dalje oko pet puta više nego u Njemačkoj (0,5). Stariji podatak 4,18 nikad ne navoditi kao aktualan. | [S2a], [S2b] |
 | F3 | Children with early childhood caries are about three times as likely to develop caries in permanent teeth. | Djeca s karijesom ranog djetinjstva imaju oko tri puta veću vjerojatnost karijesa trajnih zuba. | [S3] |
 | F4 | Newly erupted permanent teeth are most vulnerable to caries in their first 2–4 years. | Novoniknuti trajni zubi najosjetljiviji su na karijes u prve 2–4 godine. | [S4] |
 | F5 | The WHO recommends brushing at least twice a day, for at least two minutes. | SZO preporučuje pranje zuba najmanje dvaput dnevno, najmanje dvije minute. | [S7] |
@@ -553,6 +554,8 @@ to social desirability. Don't use the 88 % figure as a fact about technique.
 
 - **[S1]** Petersen PE. The World Oral Health Report 2003. *Community Dent Oral Epidemiol.* 2003;31 Suppl 1:3–23.
 - **[S2]** Radić M, Benjak T, Dečković Vukres V, Rotim Ž, Filipović Zore I. Prikaz kretanja KEP indeksa u Hrvatskoj i Europi. *Acta Stomatol Croat.* 2015;49(4):275–284.
+- **[S2a]** HZJZ. Zubna putovnica – Kamo putujemo (6th-grade KEP 2.6, 2017/18); Pavić Šimetin I et al. *Acta Stomatol Croat.* 2020;54(2):121–129.
+- **[S2b]** DMS 6: Caries experience and care in Germany. *Quintessence Int.* 2025 (supplement).
 - **[S3]** Lam PPY, Chua H, Ekambaram M, Lo ECM, Yiu CKY. Does early childhood caries increase caries development among school children and adolescents? *Int J Environ Res Public Health.* 2022;19(20):13459.
 - **[S4]** Lynch RJM. The primary and mixed dentition, post-eruptive enamel maturation and dental caries: a review. *Int Dent J.* 2013;63 Suppl 2:3–13.
 - **[S5]** Lemac K, Sabo M. *Brushy: Razvoj edukativne aplikacije za unaprjeđenje znanja i navika djece.* FDMZ Osijek and FERIT Osijek, 2026 (`docs/research/Brushy_cijeli-final_ISPRAVLJENO.txt`, §5–6, §9.3–9.4).
@@ -720,8 +723,8 @@ Rules:
 - Keep line length to about 60 characters or less, and put no more than about 30 words on a slide
   (excluding sources).
 - Don't use italic Nunito for emphasis. Use ExtraBold or BrushyBlue.
-- Always put a space before % and use a decimal comma in Croatian (4,18 and 82 %); in English use
-  a decimal point (4.18 and 82 %).
+- Always put a space before % and use a decimal comma in Croatian (2,6 and 82 %); in English use
+  a decimal point (2.6 and 82 %).
 
 ### 5.4 Mascot illustrations and icon style
 
