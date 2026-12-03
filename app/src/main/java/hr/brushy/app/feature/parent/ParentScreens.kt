@@ -797,6 +797,9 @@ fun StoredDataContent(state: StoredDataState, onBack: () -> Unit) {
             stringResource(R.string.stored_lab),
             stringResource(R.string.stored_tasks),
             stringResource(R.string.stored_settings),
+            stringResource(R.string.stored_pin),
+            stringResource(R.string.stored_progress),
+            stringResource(R.string.stored_setup),
             stringResource(R.string.stored_dentist),
         ).forEach { Bullet(it) }
         Callout(stringResource(R.string.stored_nothing_leaves))

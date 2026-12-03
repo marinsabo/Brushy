@@ -7,6 +7,8 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.animation.core.Animatable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -34,7 +36,7 @@ private data class Piece(val x: Float, val y: Float, val kind: PieceKind, val co
  * Fills [modifier]'s bounds; draw it behind or around the mascot.
  */
 @Composable
-fun Confetti(modifier: Modifier = Modifier, count: Int = 26, seed: Int = 7, animate: Boolean = true) {
+fun Confetti(modifier: Modifier = Modifier, count: Int = 26, seed: Int = 7, animate: Boolean = true, burstMillis: Int? = null) {
     val pieces = remember(count, seed) {
         val r = Random(seed)
         val palette = mapOf(
@@ -46,7 +48,12 @@ fun Confetti(modifier: Modifier = Modifier, count: Int = 26, seed: Int = 7, anim
             Piece(r.nextFloat(), r.nextFloat(), kind, if (kind == PieceKind.Bar && r.nextBoolean()) BrushyColors.Cyan else palette.getValue(kind), 0.6f + r.nextFloat() * 0.6f, r.nextFloat() * 360f, r.nextFloat())
         }
     }
-    val t = if (animate) {
+    val burst = if (animate && burstMillis != null) {
+        val progress = remember { Animatable(0f) }
+        LaunchedEffect(burstMillis) { progress.animateTo(1f, tween(burstMillis)) }
+        progress.value
+    } else 1f
+    val t = if (animate && burstMillis == null) {
         val transition = rememberInfiniteTransition(label = "confetti")
         transition.animateFloat(0f, 1f, infiniteRepeatable(tween(2600, easing = LinearEasing), RepeatMode.Reverse), label = "t").value
     } else 0f
@@ -54,7 +61,10 @@ fun Confetti(modifier: Modifier = Modifier, count: Int = 26, seed: Int = 7, anim
         val unit = size.minDimension / 22f
         pieces.forEach { p ->
             val dy = sin((t + p.phase) * 2 * PI).toFloat() * unit * 0.6f
-            val c = Offset(p.x * size.width, p.y * size.height + dy)
+            val c = Offset(
+                (0.5f + (p.x - 0.5f) * burst) * size.width,
+                (0.5f + (p.y - 0.5f) * burst) * size.height + dy,
+            )
             rotate(p.angle + t * 40f, c) { drawPiece(p, c, unit * p.size) }
         }
     }

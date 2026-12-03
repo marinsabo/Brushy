@@ -1,5 +1,10 @@
 package hr.brushy.app.feature.quiz
 
+import androidx.compose.runtime.key
+import hr.brushy.app.core.ui.components.Confetti
+import hr.brushy.app.domain.reward.RewardEvent
+import hr.brushy.app.domain.reward.RewardFeedback
+import hr.brushy.app.feature.timer.rememberRewardAnimation
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -14,7 +19,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,7 +29,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -71,7 +74,6 @@ import hr.brushy.app.core.ui.theme.BrushyMotion
 import hr.brushy.app.core.ui.theme.BrushyShapes
 import hr.brushy.app.core.ui.theme.BrushyType
 import hr.brushy.app.core.ui.theme.pressScale
-import hr.brushy.app.core.ui.theme.tick
 import hr.brushy.app.data.content.QuizAnswer
 import hr.brushy.app.domain.mascot.MascotMood
 
@@ -116,8 +118,13 @@ fun QuizSessionScreen(levelId: String, onQuit: () -> Unit, onFinished: (correct:
     val resume = { confirmExit = false; vm.resume() }
     BackHandler { if (state.paused) resume() else requestExit() }
 
+    val sparkle = if (state.phase == AnswerPhase.CORRECT) {
+        key(state.question?.id) { rememberRewardAnimation(RewardFeedback(RewardEvent.CORRECT_ANSWER)) }
+    } else false
+
     QuizSessionContent(
         state = state,
+        animateSparkle = sparkle,
         streak = streak?.current ?: 0,
         balance = balance,
         onAnswer = vm::answer,
@@ -143,6 +150,7 @@ fun QuizSessionContent(
     onQuit: () -> Unit,
     onRequestExit: () -> Unit = onPause,
     confirmExit: Boolean = false,
+    animateSparkle: Boolean = false,
 ) {
     val question = state.question
     val hint = question?.hint.orEmpty()
@@ -178,6 +186,7 @@ fun QuizSessionContent(
                                             answer = answer,
                                             look = cardLook(state, answer.id, question.correct),
                                             celebrate = state.phase == AnswerPhase.CORRECT,
+                                            animateSparkle = animateSparkle,
                                             onClick = { onAnswer(answer.id) },
                                             modifier = Modifier.weight(1f).fillMaxHeight(),
                                         )
@@ -241,14 +250,13 @@ private fun QuizProgressBar(progress: Float, modifier: Modifier = Modifier) {
 private val AnswerShape = RoundedCornerShape(20.dp)
 
 @Composable
-private fun AnswerCard(answer: QuizAnswer, look: CardLook, celebrate: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun AnswerCard(answer: QuizAnswer, look: CardLook, celebrate: Boolean, animateSparkle: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val (fill, border) = when (look) {
         CardLook.Plain -> BrushyColors.White to null
         CardLook.Correct -> BrushyColors.GreenLight to BrushyColors.Green
         CardLook.Wrong -> BrushyColors.RedLight to BrushyColors.Red
     }
     val interaction = remember { MutableInteractionSource() }
-    val haptics = LocalHapticFeedback.current
     // The right answer pops.
     val pop by animateFloatAsState(if (look == CardLook.Correct) 1.04f else 1f, BrushyMotion.pop(), label = "pop")
     Box(modifier.heightIn(min = 48.dp)) {
@@ -260,7 +268,7 @@ private fun AnswerCard(answer: QuizAnswer, look: CardLook, celebrate: Boolean, o
                 .shadow(6.dp, AnswerShape, ambientColor = Color.Black.copy(alpha = 0.18f), spotColor = Color.Black.copy(alpha = 0.18f))
                 .background(fill, AnswerShape)
                 .then(if (border != null) Modifier.border(2.dp, border, AnswerShape) else Modifier)
-                .clickable(interaction, indication = null, role = Role.Button) { haptics.tick(); onClick() }
+                .clickable(interaction, indication = null, role = Role.Button) { onClick() }
                 .padding(horizontal = 6.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
@@ -269,9 +277,9 @@ private fun AnswerCard(answer: QuizAnswer, look: CardLook, celebrate: Boolean, o
             Text(answer.label, modifier = Modifier.fillMaxWidth(), style = BrushyType.Body.copy(fontSize = 17.sp, lineHeight = 21.sp), textAlign = TextAlign.Center)
         }
         if (look == CardLook.Correct && celebrate) {
-            // Confetti bursts on the top corners (Quiz_correct-answer.webp).
-            BrushyIcon("confetti", Modifier.size(54.dp).align(Alignment.TopStart).offset(x = (-10).dp, y = (-28).dp))
-            BrushyIcon("confetti", Modifier.size(54.dp).align(Alignment.TopEnd).offset(x = 10.dp, y = (-28).dp))
+            val feedback = RewardFeedback(RewardEvent.CORRECT_ANSWER)
+            Confetti(Modifier.size(48.dp).align(Alignment.TopEnd), count = feedback.particles,
+                animate = animateSparkle, burstMillis = feedback.durationMillis)
         }
     }
 }

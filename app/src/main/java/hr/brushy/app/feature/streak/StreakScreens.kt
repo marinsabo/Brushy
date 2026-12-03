@@ -53,6 +53,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import hr.brushy.app.LocalAppContainer
+import hr.brushy.app.domain.reward.RewardEvent
+import hr.brushy.app.domain.reward.RewardFeedback
 import hr.brushy.app.R
 import hr.brushy.app.core.assets.AssetKeys
 import hr.brushy.app.core.time.today
@@ -115,11 +117,13 @@ fun BravoContent(
     newStreak: Boolean = false,
     note: String? = null,
     animate: Boolean = true,
+    feedback: RewardFeedback = RewardFeedback(RewardEvent.FINISHED_BRUSHING),
+    onSkip: (() -> Unit)? = null,
 ) {
-    val haptics = LocalHapticFeedback.current
-    LaunchedEffect(Unit) { if (animate) haptics.tick() }
     Column(
-        Modifier.fillMaxSize().background(BrushyColors.Cyan).statusBarsPadding().navigationBarsPadding()
+        Modifier.fillMaxSize()
+            .then(if (onSkip == null) Modifier else Modifier.pointerInput(Unit) { detectTapGestures { onSkip() } })
+            .background(BrushyColors.Cyan).statusBarsPadding().navigationBarsPadding()
             .verticalScroll(rememberScrollState()).padding(horizontal = 15.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -131,11 +135,17 @@ fun BravoContent(
             )
         }
         Box(Modifier.fillMaxWidth().height(170.dp), contentAlignment = Alignment.Center) {
-            Confetti(Modifier.fillMaxWidth(0.87f).fillMaxHeight(), count = 22, animate = animate)
+            Confetti(Modifier.fillMaxWidth(0.87f).fillMaxHeight(), count = feedback.particles, animate = animate, burstMillis = feedback.durationMillis)
             val pop = rememberPopIn(animate)
-            MoodMascot(
-                MascotMoodResolver.resolve(MascotContext.REWARD),
-                Modifier.fillMaxHeight().graphicsLayer { scaleX = 0.5f + 0.5f * pop; scaleY = 0.5f + 0.5f * pop; alpha = pop.coerceIn(0f, 1f) },
+            MascotRenderer(
+                mood = MascotMoodResolver.resolve(MascotContext.REWARD),
+                modifier = Modifier.fillMaxHeight().graphicsLayer {
+                    val scale = if (feedback.bedtime) 0.9f + 0.1f * pop else 0.65f + 0.35f * pop
+                    scaleX = scale
+                    scaleY = scale
+                    translationY = -size.height * (if (feedback.bedtime) 0.05f else 0.22f) * (pop - 1f)
+                },
+                animateEffects = animate && !feedback.bedtime,
             )
         }
         today()
@@ -151,7 +161,12 @@ fun BravoContent(
             }
             LabeledValueCard(earnedLabel, Modifier.weight(1f).fillMaxHeight().clearAndSetSemantics { contentDescription = earnedDescription }) {
                 BrushyIcon(AssetKeys.ZUBICI, Modifier.size(42.dp))
-                Text("+${rememberCountUp(coinsEarned, animate)}", style = BrushyType.Numeric.copy(fontSize = 39.sp, lineHeight = 44.sp), color = BrushyColors.RewardText)
+                val earned = rememberCountUp(
+                    coinsEarned, animate,
+                    durationMillis = if (feedback.bedtime) 450 else 800,
+                    delayMillis = if (feedback.bedtime) 100 else 250,
+                )
+                Text("+$earned", style = BrushyType.Numeric.copy(fontSize = 39.sp, lineHeight = 44.sp), color = BrushyColors.RewardText)
             }
         }
         val notes = listOfNotNull(
@@ -252,10 +267,11 @@ fun CelebrationLayout(
     animate: Boolean,
     titleModifier: Modifier = Modifier,
     onTap: (() -> Unit)? = null,
+    feedback: RewardFeedback? = null,
     bottom: @Composable ColumnScope.() -> Unit,
 ) {
     val haptics = LocalHapticFeedback.current
-    LaunchedEffect(Unit) { if (animate) haptics.tick() }
+    LaunchedEffect(Unit) { if (animate && feedback == null) haptics.tick() }
     Column(
         Modifier.fillMaxSize().then(if (onTap == null) Modifier else Modifier.pointerInput(onTap) { detectTapGestures { onTap() } })
             .background(BrushyColors.Cyan).statusBarsPadding().navigationBarsPadding().padding(horizontal = 15.dp),
@@ -266,7 +282,7 @@ fun CelebrationLayout(
         val size = if (title.length > 13) 36 else 44
         LargeTextAsIs { Text(title, titleModifier, style = BrushyType.Display.copy(fontSize = size.sp, lineHeight = 52.sp), color = BrushyColors.OnCyan, textAlign = TextAlign.Center, maxLines = 1) }
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-            if (confetti) Confetti(Modifier.fillMaxWidth(0.87f).fillMaxHeight(0.62f), count = 22, animate = animate)
+            if (confetti) Confetti(Modifier.fillMaxWidth(0.87f).fillMaxHeight(0.62f), count = feedback?.particles ?: 22, animate = animate, burstMillis = feedback?.durationMillis)
             val pop = rememberPopIn(animate)
             mascot(Modifier.fillMaxHeight(0.88f).fillMaxWidth(if (confetti) 0.9f else 0.68f).graphicsLayer { scaleX = 0.5f + 0.5f * pop; scaleY = 0.5f + 0.5f * pop; alpha = pop.coerceIn(0f, 1f) })
         }

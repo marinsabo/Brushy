@@ -42,17 +42,19 @@ fun Modifier.pressScale(interaction: InteractionSource, pressedScale: Float = 0.
 
 /** Counts up from 0 to [target] on first composition (reward amounts); [animate] false shows [target] at once. */
 @Composable
-fun rememberCountUp(target: Int, animate: Boolean = true): Int {
-    var started by remember { mutableStateOf(!animate) }
+fun rememberCountUp(target: Int, animate: Boolean = true, durationMillis: Int = 800, delayMillis: Int = 250): Int {
+    if (!animate) return target
+    var started by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { started = true }
-    val value by animateIntAsState(if (started) target else 0, tween(800, delayMillis = 250, easing = FastOutSlowInEasing), label = "count")
+    val value by animateIntAsState(if (started) target else 0, tween(durationMillis, delayMillis = delayMillis, easing = FastOutSlowInEasing), label = "count")
     return value
 }
 
 /** 0 → 1 with a bouncy overshoot once, for reward entrances; stays 1 when [animate] is false. */
 @Composable
 fun rememberPopIn(animate: Boolean = true): Float {
-    var started by remember { mutableStateOf(!animate) }
+    if (!animate) return 1f
+    var started by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { started = true }
     val value by animateFloatAsState(if (started) 1f else 0f, BrushyMotion.pop(), label = "pop-in")
     return value

@@ -33,3 +33,8 @@ if __name__ == "__main__":
     RAW.mkdir(parents=True, exist_ok=True)
     write_cue("brushy_chime", [(659.25, 0, 0.27)])
     write_cue("brushy_finish", [(523.25, 0, 0.20), (659.25, 0.10, 0.20), (783.99, 0.20, 0.28)])
+    write_cue("brushy_reward_calm", [(440, 0, 0.20), (587.33, 0.08, 0.22)])
+    write_cue("brushy_reward_milestone", [
+        (523.25, 0, 0.22), (659.25, 0.09, 0.24), (783.99, 0.18, 0.26),
+        (1046.50, 0.29, 0.34), (659.25, 0.29, 0.32),
+    ])

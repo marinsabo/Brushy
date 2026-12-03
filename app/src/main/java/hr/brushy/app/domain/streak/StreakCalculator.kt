@@ -57,6 +57,15 @@ class StreakCalculator(private val streakDays: Set<LocalDate>) {
         return (length - 1 downTo 0).map { end.minusDays(it.toLong()) }
     }
 
+    /** A strict personal best or one of the four path milestones, reached on this day. */
+    fun achievedMilestone(today: LocalDate): Boolean {
+        val length = runEndingAt(today)
+        if (length in setOf(7, 14, 30, 66)) return true
+        if (length == 0) return false
+        val currentStart = today.minusDays(length.toLong() - 1)
+        return streakDays.none { it < currentStart && it.plusDays(1) !in streakDays && runEndingAt(it) >= length }
+    }
+
     fun snapshot(at: LocalDate) = StreakSnapshot(at, runEndingAt(at))
 
     /** Returns the break to show on app start, or null (PRODUCT_SPEC §4 "Broken"). */

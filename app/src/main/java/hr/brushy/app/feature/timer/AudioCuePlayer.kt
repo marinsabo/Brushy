@@ -9,6 +9,9 @@ import android.media.MediaPlayer
 import hr.brushy.app.R
 import hr.brushy.app.core.time.Clock
 import hr.brushy.app.data.repo.SettingsRepository
+import hr.brushy.app.domain.reward.RewardEvent
+import hr.brushy.app.domain.reward.RewardFeedback
+import hr.brushy.app.domain.reward.RewardIntensity
 import java.io.IOException
 import kotlin.coroutines.resume
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -49,7 +52,21 @@ internal class AudioCuePlayer(
         }
     }
 
-    private fun deviceAllowsAudio(): Boolean =
+    suspend fun playReward(feedback: RewardFeedback) {
+        if (feedback.volume == 0f || !settings.current().brushingSound) return
+        val resource = when {
+            feedback.bedtime -> R.raw.brushy_reward_calm
+            feedback.event.intensity == RewardIntensity.MILESTONE -> R.raw.brushy_reward_milestone
+            else -> R.raw.brushy_finish
+        }
+        playClip(resource, feedback.volume, AudioAttributes.CONTENT_TYPE_SONIFICATION)
+        if (feedback.event in BrushingRewards && settings.current().brushingVoice) {
+            val voice = voiceResource(AudioCue.FINISH, feedback.bedtime)
+            if (voice != 0) playClip(voice, feedback.volume, AudioAttributes.CONTENT_TYPE_SPEECH)
+        }
+    }
+
+    internal fun deviceAllowsAudio(): Boolean =
         audio.ringerMode == AudioManager.RINGER_MODE_NORMAL &&
             !audio.isStreamMute(AudioManager.STREAM_MUSIC) &&
             audio.getStreamVolume(AudioManager.STREAM_MUSIC) > 0 &&
@@ -98,3 +115,6 @@ internal class AudioCuePlayer(
         }
     }
 }
+
+
+private val BrushingRewards = setOf(RewardEvent.FINISHED_BRUSHING, RewardEvent.STREAK, RewardEvent.JOURNEY_STOP)

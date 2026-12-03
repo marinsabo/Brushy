@@ -76,14 +76,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.repeatOnLifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import hr.brushy.app.domain.reward.RewardEvent
+import hr.brushy.app.domain.reward.RewardFeedback
+import hr.brushy.app.domain.streak.StreakCalculator
+import kotlinx.coroutines.flow.first
 import hr.brushy.app.LocalAppContainer
 import hr.brushy.app.BrushyLocale
 import hr.brushy.app.R
@@ -121,7 +123,7 @@ import hr.brushy.app.domain.mascot.MascotForm
  */
 @Composable
 fun TimerScreen(
-    onFinished: (coinsEarned: Int, firstCompletedToday: Boolean, newStreak: Boolean, ending: BrushingEnding) -> Unit,
+    onFinished: (TimerOutcome.Finished) -> Unit,
     onAbandoned: () -> Unit,
 ) {
     val container = LocalAppContainer.current
@@ -139,6 +141,14 @@ fun TimerScreen(
                     playAudio = AudioCuePlayer(context, container.clock, container.settingsRepository)::play,
                     proBrushing = { container.settingsRepository.current().proBrushing },
                     restartedStreakOn = container.streakRepair::restartedOn,
+                    rewardEventFor = { date ->
+                        val history = container.brushingRepository
+                        when {
+                            Journey.progress(history.brushedDays.first()).arrivedToday != null -> RewardEvent.JOURNEY_STOP
+                            StreakCalculator(history.streakDays()).achievedMilestone(date) -> RewardEvent.STREAK
+                            else -> RewardEvent.FINISHED_BRUSHING
+                        }
+                    },
                 )
             }
         },
@@ -161,7 +171,7 @@ fun TimerScreen(
     LaunchedEffect(vm) {
         vm.outcome.collect {
             when (it) {
-                is TimerOutcome.Finished -> finished(it.coinsEarned, it.firstCompletedToday, it.newStreak, it.ending)
+                is TimerOutcome.Finished -> finished(it)
                 TimerOutcome.Abandoned -> abandoned()
             }
         }
@@ -185,25 +195,18 @@ fun TimerEndScreen(
     newStreak: Boolean = false,
     ending: BrushingEnding = BrushingEnding.MORNING,
     firstCompletedToday: Boolean = false,
+    rewardEvent: RewardEvent = RewardEvent.FINISHED_BRUSHING,
     onContinue: () -> Unit,
 ) {
     val container = LocalAppContainer.current
-    val context = LocalContext.current
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    var finishCuePlayed by rememberSaveable { mutableStateOf(false) }
+    var skipped by rememberSaveable { mutableStateOf(false) }
+    val feedback = RewardFeedback(rewardEvent, ending == BrushingEnding.BEDTIME)
+    val animate = rememberRewardAnimation(feedback, skipped = skipped)
     var done by remember { mutableStateOf(false) }
     val proceed = {
         if (!done) {
             done = true
             onContinue()
-        }
-    }
-    LaunchedEffect(lifecycle, container, context) {
-        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            if (!finishCuePlayed) {
-                finishCuePlayed = true
-                AudioCuePlayer(context, container.clock, container.settingsRepository).play(listOf(AudioCue.FINISH))
-            }
         }
     }
     BackHandler { proceed() }
@@ -227,6 +230,9 @@ fun TimerEndScreen(
         today = { TodayCard(slots, onBrush = null) },
         newStreak = newStreak,
         note = arrived?.let { stringResource(R.string.journey_arrived, it.name) },
+        animate = animate,
+        feedback = feedback,
+        onSkip = { skipped = true },
     )
 }
 

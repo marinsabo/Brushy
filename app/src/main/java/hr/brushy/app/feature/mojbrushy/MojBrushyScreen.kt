@@ -44,6 +44,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.runtime.key
+import hr.brushy.app.core.ui.components.Confetti
+import hr.brushy.app.domain.reward.RewardEvent
+import hr.brushy.app.domain.reward.RewardFeedback
+import hr.brushy.app.feature.timer.rememberRewardAnimation
 import hr.brushy.app.LocalAppContainer
 import hr.brushy.app.R
 import hr.brushy.app.core.assets.AssetKeys
@@ -86,7 +91,13 @@ fun MojBrushyScreen(header: @Composable () -> Unit, onOpenShop: () -> Unit, onOp
         },
     )
     val state by vm.state.collectAsStateWithLifecycle()
-    MojBrushyContent(state, header, onOpenShop, onOpenDiploma, vm::toggle)
+    val equipped by vm.equipped.collectAsStateWithLifecycle()
+    val animate = equipped?.let { item ->
+        key(item.id) { rememberRewardAnimation(RewardFeedback(RewardEvent.EQUIP)) }
+    } ?: false
+    MojBrushyContent(state, header, onOpenShop, onOpenDiploma, vm::toggle,
+        equipped = equipped,
+        animateSparkle = animate)
 }
 
 /** Stateless Moj Brushy (screenshot tests drive it directly). */
@@ -98,6 +109,8 @@ fun MojBrushyContent(
     onOpenDiploma: () -> Unit,
     onToggle: (CosmeticItem) -> Unit,
     animateEffects: Boolean = true,
+    equipped: CosmeticItem? = null,
+    animateSparkle: Boolean = false,
 ) {
     Column(Modifier.fillMaxSize().background(BrushyColors.White)) {
         header()
@@ -110,7 +123,7 @@ fun MojBrushyContent(
             GoldenPathCard(state.streak, state.goldenUnlocked)
             JourneyCard(state.journey, onOpenDiploma)
             SavingsCard(state.goal)
-            WardrobeCard(state.owned, state.look?.loadout ?: Loadout(), onToggle)
+            WardrobeCard(state.owned, state.look?.loadout ?: Loadout(), onToggle, equipped, animateSparkle)
             BrushyButton(
                 stringResource(R.string.brushy_shop), onOpenShop, Modifier.fillMaxWidth(),
                 leading = { BrushyIcon(AssetKeys.NAV_SHOP, Modifier.size(28.dp)) },
@@ -295,7 +308,13 @@ fun SavingsBar(goal: SavingsGoal, modifier: Modifier = Modifier, compact: Boolea
 /** Owned items; a tap wears or takes off (one item per category, §9). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun WardrobeCard(owned: List<CosmeticItem>, loadout: Loadout, onToggle: (CosmeticItem) -> Unit) {
+private fun WardrobeCard(
+    owned: List<CosmeticItem>,
+    loadout: Loadout,
+    onToggle: (CosmeticItem) -> Unit,
+    equipped: CosmeticItem?,
+    animateSparkle: Boolean,
+) {
     BrushyCard(Modifier.fillMaxWidth(), elevation = 4.dp) {
         SectionTitle(stringResource(R.string.brushy_wardrobe_title))
         Spacer(Modifier.height(8.dp))
@@ -319,6 +338,11 @@ private fun WardrobeCard(owned: List<CosmeticItem>, loadout: Loadout, onToggle: 
                 ) {
                     Box(contentAlignment = Alignment.TopEnd) {
                         Image(painterResource(catalog.item(item.id)), null, Modifier.size(52.dp), contentScale = ContentScale.Fit)
+                        if (worn && equipped == item) {
+                            val feedback = RewardFeedback(RewardEvent.EQUIP)
+                            Confetti(Modifier.size(42.dp), count = feedback.particles,
+                                animate = animateSparkle, burstMillis = feedback.durationMillis)
+                        }
                         if (worn) BrushyIcon(AssetKeys.CHECK, Modifier.size(18.dp).background(BrushyColors.Green, RoundedCornerShape(50)), tint = BrushyColors.White)
                     }
                     Text(item.name, style = BrushyType.Caption, textAlign = TextAlign.Center, maxLines = 2)

@@ -1,5 +1,9 @@
 package hr.brushy.app.feature.quiz
 
+import hr.brushy.app.domain.reward.RewardEvent
+import hr.brushy.app.domain.reward.RewardFeedback
+import hr.brushy.app.feature.timer.rememberRewardAnimation
+import hr.brushy.app.data.repo.QuizRepository
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -59,19 +63,23 @@ fun QuizEndScreen(levelId: String, correct: Int, total: Int, coinsEarned: Int, o
     val balance by container.economyRepository.balance.collectAsState(initial = 0)
     val streak by container.brushingRepository.streak.collectAsState(initial = null)
     BackHandler(onBack = onContinue)
-    QuizEndContent(correct, total, coinsEarned, streak?.current ?: 0, balance, onContinue)
+    val feedback = RewardFeedback(
+        if (levelId.startsWith(QuizRepository.DAILY_PREFIX)) RewardEvent.DAILY_QUIZ else RewardEvent.QUIZ_LEVEL,
+    )
+    val animate = rememberRewardAnimation(feedback)
+    QuizEndContent(correct, total, coinsEarned, streak?.current ?: 0, balance, onContinue, animate, feedback)
 }
 
 @Composable
-fun QuizEndContent(correct: Int, total: Int, coinsEarned: Int, streak: Int, balance: Int, onContinue: () -> Unit, animate: Boolean = true) {
+fun QuizEndContent(correct: Int, total: Int, coinsEarned: Int, streak: Int, balance: Int, onContinue: () -> Unit, animate: Boolean = true, feedback: RewardFeedback? = null) {
     val bravo = QuizScoring.isBravo(correct, total)
     val verdict = QuizScoring.verdict(correct, total)
     BoxWithConstraints(Modifier.fillMaxSize().pointerInput(onContinue) { detectTapGestures { onContinue() } }.background(BrushyColors.White)) {
         Column(Modifier.verticalScroll(rememberScrollState()).heightIn(min = maxHeight), horizontalAlignment = Alignment.CenterHorizontally) {
             DashboardHeader(streak = streak, balance = balance)
             Box(Modifier.fillMaxWidth().height(270.dp), contentAlignment = Alignment.Center) {
-                if (bravo) Confetti(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 30.dp), count = 32, animate = animate)
-                MascotRenderer(modifier = Modifier.size(width = 336.dp, height = 248.dp), mood = if (bravo) MascotMood.EXCITED else MascotMood.ENCOURAGING)
+                if (bravo || feedback != null) Confetti(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 30.dp), count = feedback?.particles ?: 32, animate = animate, burstMillis = feedback?.durationMillis)
+                MascotRenderer(modifier = Modifier.size(width = 336.dp, height = 248.dp), mood = if (bravo) MascotMood.EXCITED else MascotMood.ENCOURAGING, animateEffects = animate)
             }
             Spacer(Modifier.height(48.dp))
             LargeTextAsIs {
