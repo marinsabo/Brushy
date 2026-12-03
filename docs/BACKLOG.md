@@ -93,6 +93,23 @@ Hitno i pasta lives behind the parent PIN.
 - [ ] Owner recordings for Brushy govori: `docs/content/audio/VOICE_SCRIPT.md` (16 lines incl. Pro pranje).
 - [ ] Art for journey stops Pula, Split and Dubrovnik (`journey_<id>`), and better art for the first three.
 
+- [ ] **Shop and reward design department: decide what the shop sells.** The current 21 items (capes,
+  belts, crowns, brushes, effects) were the owner's first ideas, not a researched set. Run it like the
+  branding process:
+  - **Research:** what children aged 7–11 actually value in collectible and cosmetic rewards (games and
+    apps they use, collecting and identity, ownership and self-expression, social proof without
+    networking), plus the evidence on reward design for habit apps (what keeps motivation after the
+    novelty fades, and the over-justification risk of extrinsic rewards).
+  - **Independent idea teams** from different angles: a child persona per age (7, 9 and 11), a game
+    designer (progression and economy), a child psychologist (healthy motivation, no compulsion
+    loops), and the brand (Brushy as a superhero tooth vs. Šećerna Vila). Each brings a full item
+    catalogue: item types beyond cosmetics (e.g. Brushy's room or base, companions, story unlocks,
+    journey postcards, titles), price tiers, and what unlocks by behaviour vs. by Zubići.
+  - **A judge** scores the catalogues on motivation over 66+ days, fit with the economy (PRODUCT_SPEC §5),
+    the cost to make the art, ethics (no loot boxes, no pay-to-win, no FOMO timers), and the brand.
+  - **The owner picks.** Then the art brief, the economy rebalance, and the build.
+  Cost: L. Run it after the shop art fix lands, so the renderer is solid.
+
 ## Next
 
 ### 1. Full UX audit of the whole app, including structure (not only screens)
