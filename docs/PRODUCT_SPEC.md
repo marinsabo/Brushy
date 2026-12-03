@@ -147,6 +147,8 @@ profile and does not change the balance or lifetime earnings.
 - Levels unlock strictly in order; chapter N+1 unlocks when chapter N is fully completed.
 - Each level = 5 questions, single-choice with 4 picture answers (2×2), one correct, a hint
   and an explanation shown when wrong.
+- The question and all four answers fit on one screen at 360 dp wide and font scale 1.35.
+  Scroll only when the content cannot fit. A hint opens on tap without moving the answers.
 - Rewards: +5 per correct answer and +10 for 5/5, but only for **improvement over the best
   previous result** of that level (replays are allowed for practice and never pay twice).
 - Feedback: correct → green card, confetti, "+5" pill, auto-advance 1.5 s. Wrong → correct card

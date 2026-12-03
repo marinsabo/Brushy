@@ -214,7 +214,7 @@ class BrushyFlowsTest {
             val correct = index != wrongAt
             val answer = question.answers.first { (it.id == question.correct) == correct }
             val answerButton = hasText(answer.label) and hasClickAction()
-            compose.onNode(answerButton).performScrollTo().performClick()
+            compose.onNode(answerButton).assertIsDisplayed().performClick()
             if (!correct) {
                 awaitText(R.string.quiz_wrong_title)
                 awaitNode(hasText(question.explanationFor(answer)))
