@@ -1,0 +1,169 @@
+id,name_hr,dataset,current_score,proposed_score,delta,SUGAR,STARCH,RETENTION,COMBO,ACID,CONTACT,PROTECT,raw,red_line,dominant,colour_change,boundary_4_5
+apple,Jabuka,current,10,8,-2,0.87,0.00,0.00,0.00,1.67,0.00,0.44,7.90,no,ACID,no,no
+pear,Kruška,current,9,8,-1,0.81,0.00,0.00,0.00,1.31,0.00,0.45,8.33,no,ACID,no,no
+banana,Banana,current,7,7,0,1.02,0.32,1.10,0.00,0.59,0.00,0.01,6.98,no,RETENTION,no,no
+orange,Naranča,current,7,8,1,0.78,0.00,0.00,0.00,1.34,0.00,0.52,8.40,no,ACID,no,no
+mandarin,Mandarina,current,7,8,1,0.88,0.00,0.00,0.00,1.85,0.00,0.50,7.76,no,ACID,no,no
+lemon,Limun,current,4,5,1,0.21,0.00,0.00,0.00,4.50,1.00,0.54,4.84,no,ACID,yes,no
+grapes,Grožđe,current,7,7,0,1.29,0.00,0.00,0.00,1.93,0.00,0.40,7.19,no,ACID,no,no
+strawberry,Jagode,current,8,8,0,0.41,0.00,0.00,0.00,1.84,0.00,0.50,8.25,no,ACID,no,no
+watermelon,Lubenica,current,8,10,2,0.52,0.00,0.00,0.00,0.10,0.00,0.47,9.85,no,SUGAR,no,no
+peach,Breskva,current,8,8,0,0.70,0.00,0.00,0.00,1.64,0.00,0.45,8.11,no,ACID,no,no
+cherries,Trešnje,current,8,8,0,1.07,0.00,0.00,0.00,1.10,0.00,0.43,8.26,no,ACID,no,no
+kiwi,Kivi,current,7,8,1,0.75,0.00,0.00,0.00,1.76,0.00,0.51,8.00,no,ACID,no,no
+pineapple,Ananas,current,6,8,2,0.82,0.00,0.00,0.00,1.71,0.00,0.45,7.92,no,ACID,no,no
+blueberries,Borovnice,current,8,8,0,0.83,0.00,0.00,0.00,2.05,0.00,0.44,7.56,no,ACID,no,no
+dried_fruit,Suho voće,current,3,3,0,5.43,0.00,0.00,0.00,1.16,0.00,0.02,3.43,no,SUGAR,no,no
+carrot,Mrkva,current,10,10,0,0.40,0.04,0.00,0.00,0.00,0.00,0.54,10.10,no,PROTECT,no,no
+cucumber,Krastavac,current,10,10,0,0.14,0.02,0.00,0.00,0.04,0.00,0.53,10.32,no,PROTECT,no,no
+broccoli,Brokula,current,10,10,0,0.12,0.00,0.00,0.00,0.00,0.00,0.59,10.47,no,PROTECT,no,no
+pepper,Paprika,current,10,10,0,0.35,0.00,0.00,0.00,0.40,0.00,0.49,9.73,no,PROTECT,no,no
+tomato,Rajčica,current,9,9,0,0.22,0.00,0.00,0.00,0.81,0.00,0.50,9.48,no,ACID,no,no
+lettuce,Zelena salata,current,10,10,0,0.07,0.00,0.00,0.00,0.00,0.00,0.58,10.52,no,PROTECT,no,no
+salad,Miješana salata,current,10,10,0,0.13,0.01,0.00,0.00,0.25,0.00,0.54,10.15,no,PROTECT,no,no
+corn,Kukuruz,current,8,10,2,0.38,0.22,0.00,0.00,0.00,0.00,0.47,9.88,no,PROTECT,no,no
+potato,Krumpir,current,7,10,3,0.08,0.50,0.00,0.00,0.00,0.00,0.51,9.93,no,PROTECT,no,no
+peas,Grašak,current,9,10,1,0.49,0.23,0.00,0.00,0.00,0.00,0.52,9.80,no,PROTECT,no,no
+beans,Grah,current,9,10,1,0.03,0.43,0.00,0.00,0.00,0.00,0.57,10.11,no,PROTECT,no,no
+olives,Masline,current,8,9,1,0.04,0.00,0.00,0.00,1.22,0.00,0.62,9.36,no,ACID,no,no
+cheese,Sir,current,10,10,0,0.00,0.00,0.00,0.00,0.00,0.00,2.00,12.00,no,PROTECT,no,no
+cottage_cheese,Svježi sir,current,10,10,0,0.22,0.00,0.00,0.00,0.29,0.00,0.68,10.16,no,PROTECT,no,no
+milk,Mlijeko,current,9,9,0,0.84,0.00,0.00,0.00,0.00,0.00,0.24,9.40,no,SUGAR,no,no
+yogurt,Jogurt,current,9,10,1,0.39,0.00,0.00,0.00,0.00,0.00,0.28,9.89,no,SUGAR,no,no
+kefir,Kefir,current,9,10,1,0.77,0.00,0.00,0.00,0.00,0.00,0.28,9.51,no,SUGAR,no,no
+fruit_yogurt,Voćni jogurt,current,4,4,0,1.98,0.07,0.00,0.00,0.13,0.00,0.18,8.00,yes,SUGAR,no,no
+chocolate_milk,Čokoladno mlijeko,current,4,4,0,3.13,0.00,0.00,0.00,0.00,1.00,0.12,5.99,yes,SUGAR,no,no
+cocoa,Kakao,current,4,3,-1,6.00,0.01,0.00,0.00,0.00,1.00,0.00,2.99,yes,SUGAR,no,no
+pudding,Puding,current,3,4,1,3.88,0.21,1.29,0.00,0.00,0.00,0.04,4.65,yes,SUGAR,no,no
+ice_cream,Sladoled,current,3,4,1,4.57,0.10,0.00,0.00,0.00,0.00,0.06,5.39,yes,SUGAR,no,no
+butter,Maslac,current,8,10,2,0.00,0.00,0.00,0.00,0.00,0.00,0.06,10.05,no,PROTECT,no,no
+egg,Jaje,current,9,10,1,0.09,0.00,0.00,0.00,0.00,0.00,0.61,10.52,no,PROTECT,no,no
+ham,Šunka,current,8,10,2,0.25,0.04,0.00,0.00,0.00,0.00,0.54,10.25,no,PROTECT,no,no
+chicken,Piletina,current,9,10,1,0.00,0.00,0.00,0.00,0.00,0.00,0.54,10.54,no,PROTECT,no,no
+fish,Riba,current,9,10,1,0.00,0.00,0.00,0.00,0.00,0.00,0.54,10.54,no,PROTECT,no,no
+tuna,Tuna,current,9,10,1,0.00,0.00,0.00,0.00,0.00,0.00,0.54,10.54,no,PROTECT,no,no
+pate,Pašteta,current,8,10,2,0.00,0.02,0.00,0.00,0.00,0.00,0.03,10.00,no,PROTECT,no,no
+hot_dog,Hrenovka,current,7,10,3,0.68,0.07,0.00,0.00,0.00,0.00,0.68,9.93,no,PROTECT,no,no
+cevapi,Ćevapi,current,8,10,2,0.00,0.00,0.00,0.00,0.00,0.00,0.55,10.54,no,PROTECT,no,no
+hamburger,Hamburger,current,6,4,-2,1.49,0.74,0.00,0.00,0.00,0.00,0.58,8.36,yes,SUGAR,yes,yes
+bread,Kruh,current,7,7,0,1.17,1.12,1.25,0.00,0.00,0.00,0.28,6.75,no,RETENTION,no,no
+wholegrain_bread,Integralni kruh,current,8,7,-1,1.06,0.86,1.03,0.00,0.00,0.00,0.33,7.37,no,SUGAR,no,no
+kiflica,Kiflica,current,6,3,-3,1.66,2.93,2.50,0.00,0.00,0.00,0.25,3.17,yes,STARCH,yes,no
+croissant,Kroasan,current,4,2,-2,2.69,2.28,2.50,0.50,0.00,0.00,0.05,2.08,yes,SUGAR,no,no
+choc_croissant,Čokoladni kroasan,current,3,1,-2,4.88,1.57,2.50,0.50,0.00,0.00,0.01,0.56,yes,SUGAR,no,no
+burek,Burek,current,6,7,1,0.18,1.23,1.42,0.00,0.00,0.00,0.22,7.38,no,RETENTION,no,no
+pizza,Pizza,current,6,8,2,0.65,0.81,0.95,0.00,0.00,0.00,0.42,8.00,no,RETENTION,no,no
+pasta,Tjestenina,current,7,8,1,0.05,0.78,0.83,0.00,0.00,0.00,0.02,8.36,no,RETENTION,no,no
+rice,Riža,current,7,8,1,0.00,0.93,0.97,0.00,0.00,0.00,0.02,8.11,no,RETENTION,no,no
+oats,Zobene pahuljice,current,8,8,0,0.08,1.50,1.25,0.00,0.00,0.00,1.11,8.28,no,STARCH,no,no
+cereal,Žitarice za doručak,current,3,1,-2,6.00,1.19,1.25,0.50,0.23,0.00,0.00,0.83,yes,SUGAR,no,no
+muesli,Musli,current,5,5,0,2.33,1.50,1.25,0.00,0.00,0.00,0.22,5.13,no,SUGAR,no,no
+pancakes,Palačinke,current,4,4,0,3.15,0.56,1.59,0.00,0.58,0.00,0.06,4.17,yes,SUGAR,no,no
+sandwich,Sendvič,current,7,8,1,0.89,0.52,0.65,0.00,0.00,0.00,0.36,8.30,no,SUGAR,no,no
+chestnuts,Kesteni,current,7,7,0,0.88,2.24,0.00,0.00,0.07,0.00,0.48,7.29,no,STARCH,no,no
+chips,Čips,current,4,5,1,0.03,3.00,2.50,0.00,0.00,0.00,0.05,4.52,no,STARCH,yes,yes
+pretzel_sticks,Slani štapići,current,4,4,0,0.55,3.00,2.50,0.00,0.00,0.00,0.06,4.01,no,STARCH,no,no
+crackers,Krekeri,current,4,4,0,0.32,3.00,2.50,0.00,0.00,0.00,0.04,4.22,no,STARCH,no,no
+popcorn,Kokice,current,6,4,-2,0.07,3.00,2.50,0.00,0.00,0.00,0.02,4.44,no,STARCH,yes,yes
+fries,Pomfrit,current,4,8,4,0.10,0.97,1.05,0.00,0.00,0.00,0.02,7.89,no,RETENTION,yes,no
+nuts,Orašasti plodovi,current,9,10,1,0.42,0.43,0.00,0.00,0.03,0.00,0.66,9.78,no,PROTECT,no,no
+peanuts,Kikiriki,current,9,10,1,0.41,0.26,0.00,0.00,0.00,0.00,0.60,9.93,no,PROTECT,no,no
+seeds,Sjemenke,current,9,9,0,0.22,0.98,0.00,0.00,0.00,0.00,0.67,9.47,no,STARCH,no,no
+chocolate,Čokolada,current,3,4,1,6.00,0.27,0.00,0.00,0.00,0.00,0.00,3.73,yes,SUGAR,no,no
+chocolate_spread,Čokoladni namaz,current,2,1,-1,6.00,0.05,2.50,0.00,0.00,0.00,0.00,1.45,yes,SUGAR,no,no
+jam,Marmelada,current,3,1,-2,6.00,0.00,1.25,0.00,1.35,0.00,0.00,1.40,yes,SUGAR,no,no
+honey,Med,current,3,1,-2,6.00,0.00,1.25,0.00,1.39,0.00,0.00,1.36,yes,SUGAR,no,no
+candy,Bomboni,current,1,0,-1,6.00,0.00,0.00,0.00,4.50,1.00,0.00,-1.50,yes,SUGAR,no,no
+gummies,Gumeni bomboni,current,1,0,-1,6.00,0.00,2.50,0.00,1.80,0.00,0.00,-0.30,yes,SUGAR,no,no
+sour_candy,Kiseli bomboni,current,0,0,0,6.00,0.00,2.50,0.00,2.25,0.00,0.00,-0.75,yes,SUGAR,no,no
+caramel,Karamele,current,1,4,3,6.00,0.00,0.00,0.00,0.00,0.00,0.00,4.00,yes,SUGAR,no,no
+lollipop,Lizalica,current,1,0,-1,6.00,0.00,0.00,0.00,4.50,1.00,0.00,-1.50,yes,SUGAR,no,no
+gum_sugar,Žvakaća guma sa šećerom,current,1,1,0,6.00,0.00,2.50,0.00,0.00,1.00,0.00,0.50,yes,SUGAR,no,no
+gum_xylitol,Žvakaća guma sa ksilitolom,current,10,10,0,0.00,0.00,0.00,0.00,0.00,0.00,1.05,11.05,no,PROTECT,no,no
+cookies,Keksi,current,3,0,-3,5.30,2.79,2.50,0.50,0.00,0.00,0.00,-1.09,yes,SUGAR,no,no
+cake,Kolač,current,3,1,-2,6.00,0.72,2.50,0.00,0.00,0.00,0.00,0.78,yes,SUGAR,no,no
+donut,Krafna,current,3,0,-3,6.00,1.69,2.50,0.50,0.32,0.00,0.00,-1.01,yes,SUGAR,no,no
+muffin,Mafin,current,3,0,-3,6.00,1.19,2.50,0.50,0.00,0.00,0.00,-0.19,yes,SUGAR,no,no
+wafers,Napolitanke,current,3,0,-3,6.00,1.56,2.50,0.50,0.00,0.00,0.00,-0.56,yes,SUGAR,no,no
+ice_lolly,Ledena lizalica,current,2,1,-1,3.42,0.00,0.00,0.00,4.50,1.00,0.00,1.08,yes,ACID,no,no
+ketchup,Kečap,current,4,4,0,4.94,0.03,0.00,0.00,1.44,0.00,0.00,3.59,yes,SUGAR,no,no
+water,Voda,current,10,10,0,0.00,0.00,0.00,0.00,0.00,0.00,0.01,10.01,no,PROTECT,no,no
+sparkling_water,Mineralna voda,current,8,10,2,0.00,0.00,0.00,0.00,0.00,0.00,0.01,10.01,no,PROTECT,no,no
+tea,Čaj bez šećera,current,9,10,1,0.00,0.00,0.00,0.00,0.00,0.00,0.01,10.01,no,PROTECT,no,no
+sweet_tea,Čaj sa šećerom,current,4,4,0,2.00,0.00,0.00,0.00,0.00,1.00,0.00,7.00,yes,SUGAR,no,no
+juice,Sok,current,3,1,-2,4.81,0.00,0.00,0.00,3.29,1.00,0.00,0.91,yes,SUGAR,no,no
+orange_juice,Sok od naranče,current,3,2,-1,4.20,0.00,0.00,0.00,3.16,1.00,0.01,1.65,yes,SUGAR,no,no
+smoothie,Smoothie,current,4,1,-3,5.00,0.07,0.00,0.00,3.06,1.00,0.00,0.88,yes,SUGAR,no,no
+syrup,Sirup,current,2,0,-2,4.62,0.01,0.00,0.00,4.50,1.00,0.01,-0.12,yes,SUGAR,no,no
+vitamin_drink,Vitaminski napitak,current,2,4,2,1.25,0.00,0.00,0.00,3.62,1.00,0.00,4.14,no,ACID,no,yes
+lemonade,Limunada,current,2,0,-2,5.85,0.00,0.00,0.00,3.91,1.00,0.00,-0.76,yes,SUGAR,no,no
+soda,Gazirani sok,current,1,0,-1,4.97,0.00,0.00,0.00,4.50,1.00,0.00,-0.47,yes,SUGAR,no,no
+ice_tea,Ledeni čaj,current,2,0,-2,4.75,0.00,0.00,0.00,3.91,1.00,0.00,0.35,yes,SUGAR,no,no
+energy_drink,Energetsko piće,current,0,0,0,5.10,0.00,0.00,0.00,3.87,1.00,0.00,0.03,yes,SUGAR,no,no
+sports_drink,Sportski napitak,current,2,2,0,2.62,0.00,0.00,0.00,4.50,1.00,0.00,1.88,yes,ACID,no,no
+plum,Šljiva,current,8,8,0,0.83,0.00,0.00,0.00,1.69,0.00,0.44,7.93,no,ACID,no,no
+apricot,Marelica,current,8,8,0,0.77,0.00,0.00,0.00,1.31,0.00,0.46,8.38,no,ACID,no,no
+melon,Dinja,current,8,10,2,0.66,0.00,0.00,0.00,0.00,0.00,0.46,9.80,no,SUGAR,no,no
+soup,Juha,current,8,10,2,0.07,0.14,0.00,0.00,0.00,0.00,0.52,10.31,no,PROTECT,no,no
+sausage,Kobasica,current,6,10,4,0.09,0.01,0.00,0.00,0.00,0.00,0.51,10.41,no,PROTECT,no,no
+cereal_bar,Žitna pločica,current,3,0,-3,6.00,1.72,2.50,0.50,0.23,0.00,0.00,-0.94,yes,SUGAR,no,no
+burek_cheese,Burek sa sirom,new,,7,,0.53,1.19,1.37,0.00,0.01,0.00,0.23,7.15,no,RETENTION,,no
+potato_pie,Pita s krumpirom,new,,7,,0.11,1.51,1.62,0.00,0.00,0.00,0.02,6.77,no,RETENTION,,no
+spinach_cheese_pie,Pita sa špinatom i sirom,new,,8,,0.15,0.86,0.98,0.00,0.00,0.00,0.18,8.19,no,RETENTION,,no
+plain_kifla,Kifla od bijelog brašna,new,,4,,0.73,3.00,2.50,0.00,0.01,0.00,0.11,3.87,no,STARCH,,no
+salty_roll,Slanac,new,,5,,0.09,2.93,2.50,0.00,0.00,0.00,0.21,4.69,no,STARCH,,no
+seed_roll,Pecivo sa sjemenkama,new,,5,,0.49,2.50,2.50,0.00,0.00,0.00,0.39,4.90,no,RETENTION,,yes
+corn_roll,Kukuruzno pecivo,new,,3,,1.26,3.00,2.50,0.00,0.00,0.00,0.21,3.45,no,STARCH,,no
+cheese_puff_pastry,Lisnato sa sirom,new,,9,,0.02,0.77,0.81,0.00,0.00,0.00,0.30,8.70,no,RETENTION,,no
+pate_sandwich,Sendvič s pilećom paštetom,new,,6,,0.88,1.68,2.02,0.00,0.00,0.00,0.23,5.65,no,RETENTION,,no
+tuna_roll,Pecivo s namazom od tune,new,,8,,0.75,0.71,0.94,0.00,0.00,0.00,0.15,7.75,no,RETENTION,,no
+ham_cheese_sandwich,Sendvič sa šunkom i sirom,new,,7,,0.77,1.36,1.64,0.00,0.00,0.00,0.44,6.67,no,RETENTION,,no
+spread_bread,Kruh sa sirnim namazom,new,,7,,0.96,0.84,1.03,0.00,0.00,0.00,0.27,7.45,no,RETENTION,,no
+hummus_bread,Kruh s namazom od slanutka,new,,8,,0.80,0.77,0.90,0.00,0.00,0.00,0.29,7.82,no,RETENTION,,no
+jam_bread,Kruh s maslacem i marmeladom,new,,4,,2.99,0.78,1.21,0.50,0.11,0.00,0.13,4.54,yes,SUGAR,,no
+chocolate_spread_bread,Kruh s čokoladnim namazom,new,,4,,3.93,0.84,1.25,0.50,0.00,0.00,0.10,3.58,yes,SUGAR,,no
+fried_bread,Pohani kruh,new,,4,,2.31,0.63,0.97,0.00,0.00,0.00,0.21,6.30,yes,SUGAR,,no
+semolina_cocoa,Mliječni griz s kakaom,new,,4,,2.10,0.21,0.56,0.00,0.00,0.00,0.26,7.39,yes,SUGAR,,no
+polenta_milk,Palenta s mlijekom,new,,9,,0.13,0.27,0.34,0.00,0.00,0.00,0.08,9.34,no,RETENTION,,no
+rice_milk_pudding,Riža na mlijeku,new,,4,,1.95,0.42,0.73,0.00,0.00,0.00,0.10,6.99,yes,SUGAR,,no
+cheese_strukli,Štrukli sa sirom,new,,9,,0.12,0.39,0.45,0.00,0.00,0.00,0.10,9.14,no,RETENTION,,no
+sarma,Sarma,new,,9,,0.50,0.12,0.24,0.00,0.45,0.00,0.06,8.76,no,SUGAR,,no
+stuffed_peppers,Punjena paprika,new,,9,,0.26,0.21,0.29,0.00,0.00,0.00,0.16,9.41,no,RETENTION,,no
+bean_stew_bacon,Varivo od graha sa slaninom,new,,10,,0.37,0.12,0.00,0.00,0.00,0.00,0.54,10.05,no,PROTECT,,no
+lentil_stew,Varivo od leće,new,,10,,0.14,0.14,0.00,0.00,0.00,0.00,0.53,10.24,no,PROTECT,,no
+green_bean_stew,Varivo od mahuna s piletinom,new,,10,,0.10,0.03,0.00,0.00,0.00,0.00,0.55,10.42,no,PROTECT,,no
+chicken_risotto,Pileći rižoto,new,,9,,0.05,0.63,0.68,0.00,0.00,0.00,0.03,8.68,no,RETENTION,,no
+rizi_bizi,Rizi-bizi,new,,9,,0.09,0.64,0.71,0.00,0.00,0.00,0.03,8.59,no,RETENTION,,no
+boiled_gnocchi,Njoki od krumpira,new,,9,,0.08,0.46,0.51,0.00,0.00,0.00,0.05,9.01,no,RETENTION,,no
+chicken_schnitzel,Pohani pileći odrezak,new,,9,,0.02,0.42,0.44,0.00,0.00,0.00,0.03,9.15,no,RETENTION,,no
+chicken_nuggets,Pileći medaljoni,new,,9,,0.04,0.61,0.65,0.00,0.00,0.00,0.08,8.79,no,RETENTION,,no
+fish_fingers,Riblji štapići,new,,8,,0.39,0.61,0.69,0.00,0.00,0.00,0.04,8.34,no,RETENTION,,no
+mashed_potatoes,Pire krumpir,new,,9,,0.18,0.45,0.53,0.00,0.00,0.00,0.06,8.90,no,RETENTION,,no
+spaghetti_bolognese,Špageti s umakom bolonjez,new,,9,,0.07,0.51,0.56,0.00,0.14,0.00,0.02,8.75,no,RETENTION,,no
+meatballs_tomato,Okruglice u umaku od rajčice,new,,10,,0.15,0.06,0.10,0.00,0.23,0.00,0.05,9.52,no,ACID,,no
+beef_stew,Juneći gulaš,new,,10,,0.05,0.13,0.00,0.00,0.23,0.00,0.52,10.12,no,PROTECT,,no
+potato_moussaka,Musaka od krumpira i mesa,new,,9,,0.05,0.30,0.33,0.00,0.00,0.00,0.03,9.34,no,RETENTION,,no
+meatloaf,Mesna štruca,new,,10,,0.22,0.15,0.21,0.00,0.00,0.00,0.15,9.57,no,SUGAR,,no
+chicken_mlinci,Piletina s mlincima,new,,9,,0.02,0.35,0.37,0.00,0.00,0.00,0.03,9.28,no,RETENTION,,no
+cherry_tomatoes,Cherry rajčice,new,,9,,0.22,0.00,0.00,0.00,0.81,0.00,0.50,9.48,no,ACID,,no
+sour_pickles,Kiseli krastavci,new,,9,,0.09,0.00,0.00,0.00,1.84,0.00,0.49,8.56,no,ACID,,no
+sauerkraut_side,Kiseli kupus,new,,9,,0.14,0.00,0.00,0.00,1.84,0.00,0.56,8.57,no,ACID,,no
+fruit_salad,Voćna salata,new,,8,,0.85,0.10,0.00,0.00,1.12,0.00,0.46,8.39,no,ACID,,no
+fruit_compote,Voćni kompot,new,,4,,2.58,0.00,0.00,0.00,1.53,0.00,0.28,6.17,yes,SUGAR,,no
+apple_puree,Kašica od jabuke,new,,4,,2.42,0.09,0.00,0.00,1.94,0.00,0.01,5.56,yes,SUGAR,,no
+apple_strudel,Savijača od jabuka,new,,1,,4.56,1.10,2.47,0.50,0.72,0.00,0.00,0.65,yes,SUGAR,,no
+spice_cookie,Medenjak,new,,0,,4.81,3.00,2.50,0.50,0.00,0.00,0.03,-0.78,yes,SUGAR,,no
+vanilla_biscuit,Keks s vanilijom,new,,0,,6.00,2.15,2.50,0.50,0.00,0.00,0.00,-1.15,yes,SUGAR,,no
+cheese_corn_puffs,Kukuruzni flips sa sirom,new,,4,,0.30,3.00,2.50,0.00,0.00,0.00,0.13,4.33,no,STARCH,,yes
+rice_cakes,Rižini krekeri,new,,4,,0.07,3.00,2.50,0.00,0.00,0.00,0.03,4.45,no,STARCH,,no
+choc_pretzels,Čokoladom preliveni pereci,new,,0,,6.00,1.67,2.50,0.50,0.00,0.00,0.00,-0.67,yes,SUGAR,,no
+nectar_peach,Nektar od breskve,new,,0,,6.00,0.00,0.00,0.00,3.65,1.00,0.00,-0.65,yes,SUGAR,,no
+nectar_apricot,Nektar od marelice,new,,0,,6.00,0.04,0.00,0.00,3.10,1.00,0.00,-0.14,yes,SUGAR,,no
+grape_juice,Sok od grožđa,new,,0,,6.00,0.00,0.00,0.00,4.50,1.00,0.00,-1.50,yes,SUGAR,,no
+tangerine_juice,Sok od mandarine,new,,0,,4.95,0.00,0.00,0.00,3.71,1.00,0.01,0.35,yes,SUGAR,,no
+lemon_lime_soda,Gazirani napitak od limuna i limete,new,,0,,5.19,0.00,0.00,0.00,4.50,1.00,0.00,-0.69,yes,SUGAR,,no
+orange_soda,Gazirani napitak od naranče,new,,3,,1.90,0.00,0.00,0.00,4.50,1.00,0.00,2.60,yes,ACID,,no
+diet_cola,Kola bez šećera,new,,5,,0.00,0.00,0.00,0.00,4.50,1.00,0.01,4.51,no,ACID,,no
+fruit_tea_honey,Voćni čaj s medom,new,,4,,1.64,0.00,0.00,0.00,0.72,1.00,0.00,6.64,yes,SUGAR,,no
+flavored_kefir,Kefir s jagodom,new,,4,,3.31,0.06,0.00,0.00,0.02,1.00,0.12,5.72,yes,SUGAR,,no
+drink_yogurt,Tekući obični jogurt,new,,9,,0.70,0.00,0.00,0.00,0.31,0.00,0.24,9.23,no,SUGAR,,no
