@@ -1,5 +1,6 @@
 package hr.brushy.app.ui
 
+import android.provider.Settings
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -44,6 +45,9 @@ import hr.brushy.app.feature.parent.ParentPanelState
 import hr.brushy.app.feature.quiz.AnswerPhase
 import hr.brushy.app.feature.quiz.QuizSessionContent
 import hr.brushy.app.feature.quiz.QuizSessionUiState
+import hr.brushy.app.domain.reward.RewardEvent
+import hr.brushy.app.domain.reward.RewardFeedback
+import hr.brushy.app.feature.timer.rememberRewardAnimation
 import hr.brushy.app.feature.timer.TimerEndScreen
 import hr.brushy.app.feature.timer.BrushingEnding
 import org.junit.Assert.assertEquals
@@ -213,6 +217,19 @@ class UXAuditTest {
         compose.runOnIdle { assertEquals(0, continuations) }
         compose.onNodeWithText(context.getString(R.string.streak_continue)).performClick()
         compose.runOnIdle { assertEquals(1, continuations) }
+    }
+
+    @Test fun systemAnimationSettingUsesStaticRewardFeedback() {
+        Settings.Global.putFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
+        val container = ApplicationProvider.getApplicationContext<BrushyApp>().container
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            CompositionLocalProvider(LocalAppContainer provides container) {
+                val animate = rememberRewardAnimation(RewardFeedback(RewardEvent.CORRECT_ANSWER))
+                Text(if (animate) "Animated" else "Static")
+            }
+        }
+        compose.onNodeWithText("Static").assertIsDisplayed()
     }
 
     @Test fun eveningBravoSaysGoodNightWithOneButton() {

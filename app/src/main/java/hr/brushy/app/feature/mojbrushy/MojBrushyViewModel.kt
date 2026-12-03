@@ -11,6 +11,8 @@ import hr.brushy.app.domain.journey.JourneyProgress
 import hr.brushy.app.domain.mascot.CosmeticItem
 import hr.brushy.app.domain.mascot.LevelRules
 import hr.brushy.app.domain.mascot.ShopCatalog
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -55,9 +57,19 @@ class MojBrushyViewModel(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MojBrushyUiState())
 
+    private val _equipped = MutableStateFlow<CosmeticItem?>(null)
+    val equipped = _equipped.asStateFlow()
+
     /** Wardrobe tap: wear an owned item, or take it off when it is already worn. */
     fun toggle(item: CosmeticItem) {
         val worn = state.value.look?.loadout?.slot(item.category)?.item?.id == item.id
-        viewModelScope.launch { if (worn) shop.unequip(item.category) else shop.equip(item) }
+        viewModelScope.launch {
+            if (worn) {
+                shop.unequip(item.category)
+                if (_equipped.value == item) _equipped.value = null
+            } else if (shop.equip(item)) {
+                _equipped.value = item
+            }
+        }
     }
 }

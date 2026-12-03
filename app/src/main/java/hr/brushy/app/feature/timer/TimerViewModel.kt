@@ -8,6 +8,7 @@ import hr.brushy.app.core.time.DayRules
 import hr.brushy.app.core.time.Slot
 import hr.brushy.app.domain.activity.ActivityResult
 import hr.brushy.app.domain.activity.BrushingOutcome
+import hr.brushy.app.domain.reward.RewardEvent
 import hr.brushy.app.domain.activity.BrushingActivity
 import hr.brushy.app.domain.timer.BrushingSurface
 import hr.brushy.app.domain.timer.Quadrant
@@ -70,6 +71,7 @@ sealed interface TimerOutcome {
         val firstCompletedToday: Boolean,
         val newStreak: Boolean = false,
         val ending: BrushingEnding = BrushingEnding.MORNING,
+        val rewardEvent: RewardEvent = RewardEvent.FINISHED_BRUSHING,
     ) : TimerOutcome
     data object Abandoned : TimerOutcome
 }
@@ -89,6 +91,7 @@ class TimerViewModel(
     private val playAudio: suspend (List<AudioCue>) -> Unit = {},
     private val restartedStreakOn: suspend (LocalDate) -> Boolean = { false },
     private val proBrushing: suspend () -> Boolean = { false },
+    private val rewardEventFor: suspend (LocalDate) -> RewardEvent = { RewardEvent.FINISHED_BRUSHING },
 ) : ViewModel() {
     private val engine = engineFactory(viewModelScope)
 
@@ -212,7 +215,8 @@ class TimerViewModel(
             is TimerState.Completed -> finish(state.result) {
                 val newStreak = it.firstCompletedToday && restartedStreakOn(it.session.localDate)
                 val ending = BrushingEnding.of(clock.now().atZone(clock.zone()).toLocalTime())
-                TimerOutcome.Finished(it.reward, it.firstCompletedToday, newStreak, ending)
+                val rewardEvent = if (it.firstCompletedToday) rewardEventFor(it.session.localDate) else RewardEvent.FINISHED_BRUSHING
+                TimerOutcome.Finished(it.reward, it.firstCompletedToday, newStreak, ending, rewardEvent)
             }
             is TimerState.Abandoned -> finish(state.result) { TimerOutcome.Abandoned }
             TimerState.Idle -> Unit

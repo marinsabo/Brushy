@@ -27,13 +27,16 @@ Children aged 7 to 11, with a parent or guardian who sets up the app and protect
 
 | Data | Purpose |
 |---|---|
-| Child's name (up to 20 characters; a nickname is fine) | Addressing the child in the app |
-| Birth year | Ordering quizzes to suit the child's age |
-| Brushing sessions (start, end, duration, morning/evening) | Streak, calendar, rewards, weekly tasks |
-| Zubići (ledger of earned and spent), purchased and equipped items | In-app rewards and store |
-| Quiz progress, foods viewed in the Lab | Progress and weekly tasks |
-| Settings: brushing duration, reminder times and switches, protected PIN digest | App operation and parental protection |
-| Next dentist check-up date and attendance confirmations | Reminder, story and reward for attending |
+| Child’s name and profile creation date | Addressing the child and identifying the first day of use |
+| Birth year | Age-appropriate quiz ordering and advice |
+| Completed and interrupted brushing sessions (start, end, time zone, date, duration, morning or evening, completed zones, completion and reward status), repaired days and acknowledged streak breaks | Streak, calendar, brushed-day totals, journey stops and diploma eligibility |
+| Zubići ledger (amount, reason, time and reference), acquired and equipped items, acquisition times, first-day gift claim and savings goal | Rewards and in-app shop |
+| Quiz attempts and best results, perfect-score awards, Question of the Day completion date and Zubići earned | Progress and rewards |
+| Foods viewed and when, claimed weekly mission rewards | Weekly missions |
+| Brushing duration and sound, Brushy voice, Pro brushing, closing after evening brushing and Smile Keeper | Brushing preferences |
+| Morning and evening reminder times and switches, dentist date, dentist reminder switch and attendance confirmations | Reminders, story and attendance reward |
+| Protected PIN digest, salt, verification method, failed attempts and lockout data | Parental protection |
+| Setup and device handoff status, tutorial and tips shown, diploma shown, golden Brushy unlocked and last celebrated level | First use and progression |
 
 The PIN is never stored as such, only as a protected digest (PBKDF2 with a random salt and a key held in the device's secure hardware).
 
@@ -49,7 +52,7 @@ If you allow it, the app shows a local brushing reminder at the chosen times (de
 
 ## 6. Retention
 
-Until you delete the data in the Parent panel ("Sigurnost → Obriši sve podatke" – Security → Delete all data, with double confirmation and PIN) or uninstall the app. Uninstalling permanently destroys the data; it cannot be recovered.
+Until you delete the data in the Parent panel ("Privatnost → Obriši sve podatke" – Privacy → Delete all data, with double confirmation and PIN) or uninstall the app. Uninstalling permanently destroys the data; it cannot be recovered.
 
 ## 7. Your rights
 

@@ -77,6 +77,7 @@ import hr.brushy.app.feature.mojbrushy.MojBrushyScreen
 import hr.brushy.app.feature.mojbrushy.SavingsLine
 import hr.brushy.app.domain.journey.Journey
 import hr.brushy.app.feature.timer.BedtimeScreen
+import hr.brushy.app.domain.reward.RewardEvent
 import hr.brushy.app.feature.timer.BrushingEnding
 import hr.brushy.app.feature.timer.TimerEndScreen
 import hr.brushy.app.feature.timer.TimerScreen
@@ -128,10 +129,10 @@ fun BrushyNavHost(
     }
 
     /** After BRAVO (and the diploma): the golden or level-up celebration, then sleep or Dom. */
-    fun continueAfterBravo(golden: Boolean, bedtime: Boolean) {
+    fun continueAfterBravo(golden: Boolean, bedtime: Boolean, calm: Boolean) {
         val level = container.progression.pendingLevelUp.value
         when {
-            golden || level != null -> navController.navigateTab(Route.LevelUp(level ?: LevelRules.MAX_LEVEL, golden = golden, bedtime = bedtime))
+            golden || level != null -> navController.navigateTab(Route.LevelUp(level ?: LevelRules.MAX_LEVEL, golden = golden, bedtime = bedtime, calm = calm))
             bedtime -> navController.navigateTab(Route.Bedtime)
             else -> navController.backTo(Route.Dashboard)
         }
@@ -257,7 +258,7 @@ fun BrushyNavHost(
             val route = entry.toRoute<Route.StreakExtended>()
             LaunchedEffect(entry) {
                 val ending = BrushingEnding.of(container.clock.now().atZone(container.clock.zone()).toLocalTime())
-                navController.navigate(Route.TimerEnd(route.coinsEarned, firstCompletedToday = true, ending = ending)) {
+                navController.navigate(Route.TimerEnd(route.coinsEarned, firstCompletedToday = true, ending = ending, rewardEvent = RewardEvent.STREAK)) {
                     popUpTo<Route.StreakExtended> { inclusive = true }
                 }
             }
@@ -265,7 +266,7 @@ fun BrushyNavHost(
         composable<Route.Bedtime> { BedtimeScreen() }
         composable<Route.LevelUp> { entry ->
             val route = entry.toRoute<Route.LevelUp>()
-            LevelUpScreen(route.level, golden = route.golden, onContinue = {
+            LevelUpScreen(route.level, golden = route.golden, calm = route.calm, onContinue = {
                 scope.launch { container.progression.acknowledgeLevelUp() }
                 if (route.bedtime) navController.navigateTab(Route.Bedtime)
                 else navController.backTo(if (route.toQuizMap) Route.QuizMap else Route.Dashboard)
@@ -274,34 +275,37 @@ fun BrushyNavHost(
 
         composable<Route.Timer> {
             TimerScreen(
-                onFinished = { coins, first, newStreak, ending ->
-                    navController.navigate(Route.TimerEnd(coins, first, newStreak, ending)) { popUpTo(Route.Timer) { inclusive = true } }
+                onFinished = { result ->
+                    navController.navigate(Route.TimerEnd(
+                        result.coinsEarned, result.firstCompletedToday, result.newStreak, result.ending, result.rewardEvent,
+                    )) { popUpTo(Route.Timer) { inclusive = true } }
                 },
                 onAbandoned = { navController.backTo(Route.Dashboard) },
             )
         }
         composable<Route.TimerEnd> { entry ->
             val route = entry.toRoute<Route.TimerEnd>()
-            TimerEndScreen(route.coinsEarned, route.newStreak, route.ending, route.firstCompletedToday, onContinue = {
+            TimerEndScreen(route.coinsEarned, route.newStreak, route.ending, route.firstCompletedToday, route.rewardEvent, onContinue = {
                 scope.launch(Dispatchers.Main.immediate) {
                     val current = container.settingsRepository.current()
                     // The parent can switch the sleep screen off; BRAVO still says good night.
-                    val bedtime = route.ending == BrushingEnding.BEDTIME && current.bedtimeEnding
+                    val calm = route.ending == BrushingEnding.BEDTIME
+                    val bedtime = calm && current.bedtimeEnding
                     val golden = route.firstCompletedToday && container.brushingRepository.streak.first().current == LevelRules.GOLDEN_STREAK
                     val diploma = !current.diplomaSeen && Journey.progress(container.brushingRepository.brushedDays.first()).diplomaEarned
                     if (diploma) {
                         container.settingsRepository.setDiplomaSeen()
-                        navController.navigateTab(Route.Diploma(golden, bedtime))
+                        navController.navigateTab(Route.Diploma(golden, bedtime, calm = calm))
                     } else {
-                        continueAfterBravo(golden, bedtime)
+                        continueAfterBravo(golden, bedtime, calm)
                     }
                 }
             })
         }
         composable<Route.Diploma> { entry ->
             val route = entry.toRoute<Route.Diploma>()
-            DiplomaScreen(onContinue = {
-                if (route.replay) navController.popBackStack() else continueAfterBravo(route.golden, route.bedtime)
+            DiplomaScreen(replay = route.replay, calm = route.calm, onContinue = {
+                if (route.replay) navController.popBackStack() else continueAfterBravo(route.golden, route.bedtime, route.calm)
             })
         }
 

@@ -81,7 +81,8 @@ Quiz map ─► level preview ─► QuizSession ─► QuizEnd ─► [LevelUp]
 - Brushy govori plays a chime at the start and each switch, and a distinct sound at completion.
   Bundled Croatian recordings can guide each zone, halfway, the last ten seconds and the finish.
   The first zone is named in the start line. Missing recordings are skipped. From 21:00 to local
-  midnight, the timer uses calmer recordings and lower volume. Audio respects silent, vibrate,
+  midnight, timer guidance uses calmer recordings and lower volume. BRAVO uses the bedtime rules
+  below. Audio respects silent, vibrate,
   Do Not Disturb and muted media. Pausing stops playback.
 - **Reward slots**: morning = 04:00–13:59, evening = 14:00–03:59 (local). The first completed
   session in each slot per day earns 4 × 25 = 100. Further sessions in the same slot are
@@ -95,6 +96,19 @@ Quiz map ─► level preview ─► QuizSession ─► QuizEnd ─► [LevelUp]
   or back closes the app. If the parent turns off "Nakon večernjeg pranja zatvori aplikaciju",
   the evening BRAVO leads back to Dom. The switch is on by default. Diploma, golden Brushy and
   LevelUp come between BRAVO and the ending.
+
+### Reward feedback
+
+- Every completed brushing celebrates on BRAVO, including repeat sessions that earn no Zubići.
+  Brushy cheers, brand-colour confetti bursts, the earned amount counts up, and a short success
+  cue and haptic pattern play. A new personal streak record, streak day 7/14/30/66, a journey
+  stop, a level or form unlock, the diploma, and a completed quiz level or Pitanje dana get
+  stronger feedback. A correct answer, purchase or equip gets a small sparkle and light tick.
+- Feedback is deterministic and does not change Zubići awards. The BEDTIME ending uses shorter,
+  softer feedback even if automatic closing is off. Audio follows the parent’s sound switch,
+  ringer mode, Do Not Disturb and media volume. Haptics follow the device setting.
+- Feedback ends within three seconds. A tap skips it and the continue button is always available.
+  The system’s remove-animations setting shows the final visuals and amount immediately.
 
 ## 4. Streak (Niz)
 
@@ -165,7 +179,7 @@ profile and does not change the balance or lifetime earnings.
   Scroll only when the content cannot fit. A hint opens on tap without moving the answers.
 - Rewards: +5 per correct answer and +10 for 5/5, but only for **improvement over the best
   previous result** of that level (replays are allowed for practice and never pay twice).
-- Feedback: correct → green card, confetti, "+5" pill, auto-advance 1.5 s. Wrong → correct card
+- Feedback: correct → green card, small sparkle, "+5" pill, auto-advance 1.5 s. Wrong → correct card
   green, chosen red, red bottom sheet with explanation, "DALJE".
 - End screen header text by score: 5 "Genijalno!", 3–4 "Odlično!", 0–2 "Probaj opet!";
   title "BRAVO!!!" for ≥ 3, "DOBAR POKUŠAJ!" for < 3.
@@ -266,8 +280,8 @@ profile and does not change the balance or lifetime earnings.
   PIN-protected, screenshot-blocked panel. The child Dom screen offers a five-page picture story
   from seven days before the scheduled visit through the visit date.
 - **Privatnost:** "Spremljeni podaci": plain list of exactly what is stored on the device
-  (child name, birth year, brushing sessions count, quiz progress, Zubići, items, settings,
-  scheduled dentist date and attendance confirmations) and the statement that nothing leaves the device. "Politika privatnosti": in-app text.
+  including profile, activity and reward records, progression flags, all preferences, and PIN protection
+  data, plus a statement that all data stays on the device. "Politika privatnosti": in-app text.
 - "Obriši sve podatke": two confirmations (second requires typing/entering
   the PIN) → wipe Room + DataStore + cancel alarms → restart at Welcome.
 - Access via PIN gate every time the panel is opened (session ends when leaving the panel).

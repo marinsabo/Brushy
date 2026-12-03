@@ -27,13 +27,16 @@ Za djecu od 7 do 11 godina, uz roditelja ili skrbnika koji aplikaciju postavlja 
 
 | Podatak | Svrha |
 |---|---|
-| Ime djeteta (do 20 znakova; može biti i nadimak) | Obraćanje djetetu u aplikaciji |
-| Godina rođenja | Prilagodba redoslijeda kvizova dobi |
-| Pranja zuba (početak, kraj, trajanje, jutro/večer) | Niz, kalendar, nagrade, tjedne misije |
-| Zubići (popis zarađenih i potrošenih), kupljeni i opremljeni predmeti | Nagrade i trgovina u aplikaciji |
-| Napredak u kvizovima, pregledane namirnice u Laboratoriju | Napredak i tjedne misije |
-| Postavke: trajanje pranja, vrijeme i stanje podsjetnika, zaštićeni sažetak PIN-a | Rad aplikacije i roditeljska zaštita |
-| Datum sljedećeg pregleda kod stomatologa i potvrde dolaska | Podsjetnik, priča i nagrada za dolazak |
+| Ime djeteta i datum izrade profila | Obraćanje djetetu i određivanje prvog dana korištenja |
+| Godina rođenja | Prilagodba redoslijeda kvizova i savjeta |
+| Završena i prekinuta pranja (početak, kraj, vremenska zona, datum, trajanje, jutro ili večer, broj opranih zona, završetak i dodjela nagrade), popravljeni dani i prikazani prekidi niza | Niz, kalendar, broj dana pranja, postaje putovanja i pravo na diplomu |
+| Zubići (iznos, razlog, vrijeme i oznaka zapisa), nabavljeni i opremljeni predmeti, vrijeme nabave, preuzimanje početnog dara i cilj štednje | Nagrade i trgovina |
+| Pokušaji i najbolji rezultati u kvizovima, nagrade za savršene rezultate, datum završetka i Zubići iz Pitanja dana | Napredak i nagrade |
+| Pregledane namirnice i vrijeme pregleda, preuzete nagrade tjednih misija | Tjedne misije |
+| Trajanje i zvuk pranja, Brushyjev glas, Pro pranje, zatvaranje nakon večernjeg pranja i Čuvar osmijeha | Postavke pranja |
+| Vrijeme i uključivanje jutarnjeg i večernjeg podsjetnika, datum pregleda, uključivanje podsjetnika za pregled i potvrde dolaska | Podsjetnici, priča i nagrada za dolazak |
+| Zaštićeni sažetak PIN-a, sol, način provjere, neuspjeli pokušaji i podaci o blokadi | Roditeljska zaštita |
+| Završetak postavljanja, predaja uređaja djetetu, prikaz uputa i savjeta, prikaz diplome, otključavanje zlatnog Brushyja i posljednja proslavljena razina | Početak korištenja i napredak |
 
 PIN se ne sprema kao takav, nego samo kao zaštićeni sažetak (PBKDF2 sa slučajnom „soli” i ključem u sigurnosnom modulu uređaja).
 
@@ -49,7 +52,7 @@ Ako dopustite, aplikacija prikazuje lokalni podsjetnik za pranje zuba u odabrano
 
 ## 6. Koliko dugo čuvamo podatke
 
-Dok ih ne obrišete u Roditeljskom panelu („Sigurnost → Obriši sve podatke”, uz dvostruku potvrdu i PIN) ili dok ne obrišete aplikaciju. Brisanjem aplikacije podaci se trajno gube i ne mogu se vratiti.
+Dok ih ne obrišete u Roditeljskom panelu („Privatnost → Obriši sve podatke”, uz dvostruku potvrdu i PIN) ili dok ne obrišete aplikaciju. Brisanjem aplikacije podaci se trajno gube i ne mogu se vratiti.
 
 ## 7. Vaša prava
 

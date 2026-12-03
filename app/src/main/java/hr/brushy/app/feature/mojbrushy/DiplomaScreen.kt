@@ -1,7 +1,10 @@
 package hr.brushy.app.feature.mojbrushy
 
+import hr.brushy.app.domain.reward.RewardEvent
+import hr.brushy.app.domain.reward.RewardFeedback
+import hr.brushy.app.feature.timer.rememberRewardAnimation
+import hr.brushy.app.core.ui.mascot.MascotRenderer
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,8 +15,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -22,7 +23,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hr.brushy.app.LocalAppContainer
 import hr.brushy.app.R
-import hr.brushy.app.core.assets.rememberAssetCatalog
 import hr.brushy.app.core.ui.components.BrushyCard
 import hr.brushy.app.core.ui.theme.BrushyColors
 import hr.brushy.app.core.ui.theme.BrushyShapes
@@ -33,20 +33,24 @@ import hr.brushy.app.feature.streak.CelebrationLayout
 
 /** The diploma at 66 brushed days (PRODUCT_SPEC §9a), shown once after BRAVO and again from Moj Brushy. */
 @Composable
-fun DiplomaScreen(onContinue: () -> Unit) {
+fun DiplomaScreen(replay: Boolean = false, calm: Boolean = false, onContinue: () -> Unit) {
     val container = LocalAppContainer.current
     val child by container.profileRepository.profile.collectAsStateWithLifecycle(initialValue = null)
     BackHandler(onBack = onContinue)
-    DiplomaContent(child?.name.orEmpty(), onContinue)
+    val feedback = RewardFeedback(RewardEvent.DIPLOMA, calm)
+    val animate = rememberRewardAnimation(feedback, enabled = !replay)
+    DiplomaContent(child?.name.orEmpty(), onContinue, animate, feedback)
 }
 
 @Composable
-fun DiplomaContent(name: String, onContinue: () -> Unit, animate: Boolean = true) {
+fun DiplomaContent(name: String, onContinue: () -> Unit, animate: Boolean = true, feedback: RewardFeedback? = null) {
     CelebrationLayout(
         title = stringResource(R.string.diploma_title),
-        mascot = { Image(painterResource(rememberAssetCatalog().mascot(MascotMood.EXCITED)), null, it, contentScale = ContentScale.Fit) },
+        mascot = { MascotRenderer(modifier = it, mood = MascotMood.EXCITED, animateEffects = animate) },
         confetti = true,
         animate = animate,
+        onTap = onContinue,
+        feedback = feedback,
     ) {
         BrushyCard(
             Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}

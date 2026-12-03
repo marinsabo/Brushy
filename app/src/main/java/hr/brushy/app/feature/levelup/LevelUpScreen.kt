@@ -1,5 +1,8 @@
 package hr.brushy.app.feature.levelup
 
+import hr.brushy.app.domain.reward.RewardEvent
+import hr.brushy.app.domain.reward.RewardFeedback
+import hr.brushy.app.feature.timer.rememberRewardAnimation
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
@@ -45,23 +48,26 @@ class LevelUpViewModel(look: Flow<MascotLook>) : ViewModel() {
  * "NASTAVI". [golden] = the permanent golden-Brushy unlock at a 66-day streak ("ZLATNI BRUSHY!").
  */
 @Composable
-fun LevelUpScreen(level: Int, onContinue: () -> Unit, golden: Boolean = false) {
+fun LevelUpScreen(level: Int, onContinue: () -> Unit, golden: Boolean = false, calm: Boolean = false) {
     val container = LocalAppContainer.current
     val vm: LevelUpViewModel = viewModel(factory = container.vmFactory { LevelUpViewModel(mascotRepository.look) })
     val look by vm.look.collectAsStateWithLifecycle()
     BackHandler { onContinue() }
-    LevelUpContent(level, golden, look?.loadout ?: Loadout(), onContinue)
+    val feedback = RewardFeedback(RewardEvent.LEVEL_UP, calm)
+    val animate = rememberRewardAnimation(feedback)
+    LevelUpContent(level, golden, look?.loadout ?: Loadout(), onContinue, animate, feedback)
 }
 
 /** Stateless level-up celebration (screenshot tests drive it directly). */
 @Composable
-fun LevelUpContent(level: Int, golden: Boolean, loadout: Loadout, onContinue: () -> Unit, animate: Boolean = true) {
+fun LevelUpContent(level: Int, golden: Boolean, loadout: Loadout, onContinue: () -> Unit, animate: Boolean = true, feedback: RewardFeedback? = null) {
     CelebrationLayout(
         title = stringResource(if (golden) R.string.levelup_golden_title else R.string.levelup_title),
-        mascot = { MascotRenderer(MascotForm.of(level, golden), it, loadout) },
+        mascot = { MascotRenderer(MascotForm.of(level, golden), it, loadout, animateEffects = animate) },
         confetti = true,
         onTap = onContinue,
         animate = animate,
+        feedback = feedback,
     ) {
         if (golden) {
             DaysCard(LevelRules.GOLDEN_STREAK, active = true)

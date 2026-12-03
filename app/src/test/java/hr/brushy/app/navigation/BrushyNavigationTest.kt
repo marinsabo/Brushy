@@ -290,10 +290,8 @@ class BrushyNavigationTest {
         launch()
         fun text(id: Int) = compose.onNodeWithText(compose.activity.getString(id))
         fun openParentGate() {
-            // The loaded brushing slots change the height of Dom above the parent link.
-            val brushNow = compose.activity.getString(R.string.dashboard_brush_now)
-            compose.waitUntil(5_000) { compose.onAllNodesWithText(brushNow).fetchSemanticsNodes().isNotEmpty() }
-            text(R.string.dashboard_for_parents).performScrollTo().performClick()
+            // Room can resize Dom while the link is being scrolled into view.
+            text(R.string.dashboard_for_parents).performSemanticsAction(SemanticsActions.OnClick)
         }
 
         openParentGate()

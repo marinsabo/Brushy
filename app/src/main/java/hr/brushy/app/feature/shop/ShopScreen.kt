@@ -1,8 +1,5 @@
 package hr.brushy.app.feature.shop
 
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.platform.LocalHapticFeedback
-import hr.brushy.app.core.ui.theme.tick
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -62,6 +59,10 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import hr.brushy.app.core.ui.components.Confetti
+import hr.brushy.app.domain.reward.RewardEvent
+import hr.brushy.app.domain.reward.RewardFeedback
+import hr.brushy.app.feature.timer.rememberRewardAnimation
 import hr.brushy.app.LocalAppContainer
 import hr.brushy.app.R
 import kotlinx.coroutines.flow.map
@@ -98,11 +99,10 @@ fun ShopScreen(header: @Composable () -> Unit, onOpenWardrobe: () -> Unit = {}) 
         },
     )
     val state by vm.state.collectAsStateWithLifecycle()
-    val haptics = LocalHapticFeedback.current
-    LaunchedEffect(state.purchased) { if (state.purchased != null) haptics.tick() }
+    val animatePurchase = if (state.purchased != null) rememberRewardAnimation(RewardFeedback(RewardEvent.PURCHASE)) else false
     ShopContent(
         state, header = header, onSelect = vm::select, onDismiss = vm::dismiss, onAct = vm::act,
-        onToggleGoal = vm::toggleGoal, onOpenWardrobe = onOpenWardrobe,
+        onToggleGoal = vm::toggleGoal, onOpenWardrobe = onOpenWardrobe, animatePurchase = animatePurchase,
     )
 }
 
@@ -125,6 +125,7 @@ fun ShopContent(
     animateEffects: Boolean = true,
     onToggleGoal: () -> Unit = {},
     onOpenWardrobe: () -> Unit = {},
+    animatePurchase: Boolean = false,
 ) {
     Box(Modifier.fillMaxSize().background(BrushyColors.White)) {
         Column(Modifier.fillMaxSize()) {
@@ -133,7 +134,7 @@ fun ShopContent(
                 sections.forEach { (title, category) -> ShopSection(title, ShopCatalog.byCategory(category), state, onSelect) }
             }
         }
-        state.selected?.let { item -> PreviewSheet(item, state, onDismiss, onAct, animateEffects, onToggleGoal, onOpenWardrobe) }
+        state.selected?.let { item -> PreviewSheet(item, state, onDismiss, onAct, animateEffects, onToggleGoal, onOpenWardrobe, animatePurchase) }
     }
 }
 
@@ -207,6 +208,7 @@ private fun PreviewSheet(
     animateEffects: Boolean,
     onToggleGoal: () -> Unit,
     onOpenWardrobe: () -> Unit,
+    animatePurchase: Boolean,
 ) {
     var drag by remember(item) { mutableFloatStateOf(0f) }
     val dismissPx = with(LocalDensity.current) { 90.dp.toPx() }
@@ -219,7 +221,7 @@ private fun PreviewSheet(
                 .shadow(18.dp, BrushyShapes.Sheet)
                 .background(BrushyColors.White, BrushyShapes.Sheet)
                 .border(1.5.dp, Color(0xFF8A8A8A), BrushyShapes.Sheet)
-                .clickable(enabled = false) {}
+                .clickable(enabled = false, onClick = {})
                 .padding(horizontal = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -245,7 +247,7 @@ private fun PreviewSheet(
                 animateEffects = animateEffects,
             )
             Text(item.name, style = BrushyType.Title.copy(fontSize = 24.sp), textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp, bottom = 14.dp))
-            SheetAction(state.action(item), onAct, state.purchasing != null, state.purchased == item.id, onOpenWardrobe)
+            SheetAction(state.action(item), onAct, state.purchasing != null, state.purchased == item.id, onOpenWardrobe, animatePurchase)
             if (!state.isOwned(item)) {
                 Spacer(Modifier.height(10.dp))
                 if (state.goal == item.id) {
@@ -266,11 +268,22 @@ private fun PreviewSheet(
 }
 
 @Composable
-private fun SheetAction(action: ItemAction, onAct: () -> Unit, busy: Boolean, purchased: Boolean, onOpenWardrobe: () -> Unit) {
+private fun SheetAction(
+    action: ItemAction,
+    onAct: () -> Unit,
+    busy: Boolean,
+    purchased: Boolean,
+    onOpenWardrobe: () -> Unit,
+    animatePurchase: Boolean,
+) {
     val modifier = Modifier.fillMaxWidth(0.85f)
     if (purchased) {
+        val feedback = RewardFeedback(RewardEvent.PURCHASE)
         BrushyPill({}, modifier, ButtonVariant.Green, ButtonSize.Large, enabled = false) {
-            BrushyIcon(AssetKeys.CHECK, Modifier.size(20.dp), tint = BrushyColors.White)
+            Box(contentAlignment = Alignment.Center) {
+                Confetti(Modifier.size(32.dp), count = feedback.particles, animate = animatePurchase, burstMillis = feedback.durationMillis)
+                BrushyIcon(AssetKeys.CHECK, Modifier.size(20.dp), tint = BrushyColors.White)
+            }
             Text(
                 stringResource(R.string.shop_purchased),
                 Modifier.semantics { liveRegion = LiveRegionMode.Polite },
