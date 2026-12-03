@@ -30,4 +30,14 @@
     <string name="timer_pro_outer">%1$s · VANI</string>
     <string name="timer_pro_inner">%1$s · UNUTRA</string>
     <string name="timer_pro_finish">ŽVAČNE PLOHE + JEZIK</string>
+    <!-- BRAVO and the bedtime ending (PRODUCT_SPEC §3). -->
+    <string name="timer_morning_message">Super jutro! Vidimo se večeras 🌙</string>
+    <string name="timer_afternoon_message">Zubi blistaju! Vidimo se sutra ujutro ☀️</string>
+    <string name="timer_evening_message">Laku noć, %1$s! Zubi blistaju ✨</string>
+    <string name="timer_goodnight">LAKU NOĆ</string>
+    <string name="timer_sleeping">Brushy spava</string>
+    <string name="timer_goodnight_name">Laku noć, %1$s!</string>
+    <string name="timer_morning_return">Vidimo se ujutro ☀️</string>
+    <string name="timer_tap_to_close">Dodirni zaslon za izlaz.</string>
+    <string name="timer_close_app">Zatvori aplikaciju</string>
 </resources>

@@ -86,6 +86,9 @@ interface LedgerDao {
 
     @Query("SELECT EXISTS(SELECT 1 FROM coin_transaction WHERE refKey = :refKey)")
     suspend fun hasRefKey(refKey: String): Boolean
+
+    @Query("SELECT EXISTS(SELECT 1 FROM coin_transaction WHERE refKey = :refKey)")
+    fun observeRefKey(refKey: String): Flow<Boolean>
 }
 
 @Dao

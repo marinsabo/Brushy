@@ -1,5 +1,6 @@
 package hr.brushy.app.navigation
 
+import hr.brushy.app.feature.timer.BrushingEnding
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -187,9 +188,38 @@ class BrushyNavigationTest {
         compose.onNodeWithText(compose.activity.getString(R.string.child_info_close)).performClick()
         control(R.string.cd_zubici).performClick()
         awaitRoute<Route.Shop>()
-        control(R.string.cd_nav_shop).assertIsSelected()
+        control(R.string.brushy_title).assertIsSelected()
         control(R.string.cd_zubici).performClick()
         compose.onNodeWithText(compose.activity.getString(R.string.shop_savings_title)).assertIsDisplayed()
+    }
+
+    @Test fun tappingTheDomAvatarOpensMojBrushyAndTheShopOnlySells() {
+        launch()
+        compose.onNodeWithContentDescription(compose.activity.getString(R.string.cd_avatar)).performClick()
+        awaitRoute<Route.MojBrushy>()
+        compose.onNodeWithContentDescription(compose.activity.getString(R.string.brushy_title)).assertIsSelected()
+        compose.onNodeWithText(compose.activity.getString(R.string.brushy_shop)).performScrollTo().performClick()
+        awaitRoute<Route.Shop>()
+        compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        awaitRoute<Route.MojBrushy>()
+        runBlocking { assertTrue(container.settingsRepository.current().avatarHintShown) }
+    }
+
+    @Test fun eveningBrushingEndsOnTheSleepScreenUnlessTheParentTurnsItOff() {
+        launch()
+        clock.setLocal(LocalDateTime.parse("2026-12-01T20:30"))
+        brush()
+        compose.runOnIdle { nav.navigate(Route.TimerEnd(100, true, ending = BrushingEnding.BEDTIME)) }
+        awaitRoute<Route.TimerEnd>()
+        compose.onNodeWithText(compose.activity.getString(R.string.timer_goodnight)).performScrollTo().performClick()
+        awaitRoute<Route.Bedtime>()
+        compose.onNodeWithText(compose.activity.getString(R.string.timer_morning_return)).assertIsDisplayed()
+
+        runBlocking { container.settingsRepository.setBedtimeEnding(false) }
+        compose.runOnIdle { nav.navigate(Route.TimerEnd(0, false, ending = BrushingEnding.BEDTIME)) }
+        awaitRoute<Route.TimerEnd>()
+        compose.onNodeWithText(compose.activity.getString(R.string.timer_goodnight)).performScrollTo().performClick()
+        awaitRoute<Route.Dashboard>()
     }
 
     @Test fun labResultHomeAndSystemBackBothReturnToDashboard() {
@@ -259,13 +289,19 @@ class BrushyNavigationTest {
         runBlocking { container.settingsRepository.setPin("1234") }
         launch()
         fun text(id: Int) = compose.onNodeWithText(compose.activity.getString(id))
+        fun openParentGate() {
+            // The loaded brushing slots change the height of Dom above the parent link.
+            val brushNow = compose.activity.getString(R.string.dashboard_brush_now)
+            compose.waitUntil(5_000) { compose.onAllNodesWithText(brushNow).fetchSemanticsNodes().isNotEmpty() }
+            text(R.string.dashboard_for_parents).performScrollTo().performClick()
+        }
 
-        text(R.string.dashboard_for_parents).performScrollTo().performClick()
+        openParentGate()
         awaitRoute<Route.ParentPinGate>()
         text(R.string.parent_gate_home).performClick()
         awaitRoute<Route.Dashboard>()
 
-        text(R.string.dashboard_for_parents).performScrollTo().performClick()
+        openParentGate()
         awaitRoute<Route.ParentPinGate>()
         "1234".forEach { compose.onNodeWithText(it.toString()).performClick() }
         awaitRoute<Route.ParentPanel>()

@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -22,8 +23,8 @@ sealed interface ItemAction {
     data class Buy(val price: Int) : ItemAction
     /** Grey "KUPI" + "Treba ti još N 🦷". */
     data class NeedMore(val price: Int, val missing: Int) : ItemAction
-    data object Equip : ItemAction
-    data object Unequip : ItemAction
+    /** Bought: wearing it happens in Moj Brushy (PRODUCT_SPEC §10). */
+    data object Owned : ItemAction
 }
 
 data class ShopUiState(
@@ -35,6 +36,8 @@ data class ShopUiState(
     val selected: CosmeticItem? = null,
     val purchasing: String? = null,
     val purchased: String? = null,
+    /** Item id of the savings goal ("Štedim za…"). */
+    val goal: String? = null,
 ) {
     fun isOwned(item: CosmeticItem) = item.id in owned
     fun isEquipped(item: CosmeticItem) = loadout.slot(item.category).item?.id == item.id
@@ -43,8 +46,7 @@ data class ShopUiState(
     val previewLoadout: Loadout get() = selected?.let(loadout::preview) ?: loadout
 
     fun action(item: CosmeticItem): ItemAction = when {
-        isEquipped(item) -> ItemAction.Unequip
-        isOwned(item) -> ItemAction.Equip
+        isOwned(item) -> ItemAction.Owned
         balance >= item.price -> ItemAction.Buy(item.price)
         else -> ItemAction.NeedMore(item.price, item.price - balance)
     }
@@ -54,6 +56,8 @@ class ShopViewModel(
     private val shop: ShopRepository,
     mascot: MascotRepository,
     balance: Flow<Int>,
+    goal: Flow<String?> = flowOf(null),
+    private val saveGoal: suspend (String?) -> Unit = {},
 ) : ViewModel() {
     private val selected = MutableStateFlow<CosmeticItem?>(null)
 
@@ -61,16 +65,26 @@ class ShopViewModel(
 
     private data class PurchaseFeedback(val itemId: String, val success: Boolean = false)
 
-    val state: StateFlow<ShopUiState> = combine(balance, shop.owned, mascot.look, selected, purchase) { b, owned, look, sel, feedback ->
-        ShopUiState(b, owned, look.loadout, look.form, sel, feedback?.itemId, feedback?.takeIf { it.success }?.itemId)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ShopUiState())
+    val state: StateFlow<ShopUiState> = combine(
+        combine(balance, shop.owned, mascot.look, selected, purchase) { b, owned, look, sel, feedback ->
+            ShopUiState(b, owned, look.loadout, look.form, sel, feedback?.itemId, feedback?.takeIf { it.success }?.itemId)
+        },
+        goal,
+    ) { state, g -> state.copy(goal = g) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ShopUiState())
 
     fun select(item: CosmeticItem) { selected.value = item }
 
     /** Closing the sheet discards the preview; nothing was changed. */
     fun dismiss() { selected.value = null }
 
-    /** KUPI / OPREMI / SKINI on the selected item. Purchase is one transaction in the repository. */
+    /** "ŽELIM OVO": save toward the selected item, or stop saving toward it. */
+    fun toggleGoal() {
+        val item = selected.value ?: return
+        val next = if (state.value.goal == item.id) null else item.id
+        viewModelScope.launch { saveGoal(next) }
+    }
+
+    /** KUPI on the selected item. Purchase is one transaction in the repository. */
     fun act() {
         val item = selected.value ?: return
         if (purchase.value != null) return
@@ -86,9 +100,7 @@ class ShopViewModel(
                 } finally {
                     purchase.value = null
                 }
-                ItemAction.Equip -> shop.equip(item)
-                ItemAction.Unequip -> shop.unequip(item.category)
-                is ItemAction.NeedMore -> Unit
+                is ItemAction.NeedMore, ItemAction.Owned -> Unit
             }
         }
     }

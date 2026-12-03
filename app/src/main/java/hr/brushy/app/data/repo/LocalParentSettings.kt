@@ -2,6 +2,7 @@ package hr.brushy.app.data.repo
 
 import hr.brushy.app.core.time.Clock
 import hr.brushy.app.core.time.today
+import hr.brushy.app.domain.journey.Journey
 import hr.brushy.app.domain.parent.CalendarDay
 import hr.brushy.app.domain.parent.DentistConfirmation
 import hr.brushy.app.domain.parent.ParentSettings
@@ -10,6 +11,7 @@ import hr.brushy.app.domain.streak.RepairResult
 import hr.brushy.app.domain.streak.StreakRepairService
 import hr.brushy.app.reminders.ReminderScheduler
 import hr.brushy.app.reminders.reminderSchedule
+import kotlinx.coroutines.flow.first
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.YearMonth
@@ -30,6 +32,12 @@ class LocalParentSettings(
 ) : ParentSettings {
     override suspend fun setBrushingSound(enabled: Boolean) = settings.setBrushingSound(enabled)
     override suspend fun setProBrushing(enabled: Boolean) = settings.setProBrushing(enabled)
+    override suspend fun setBedtimeEnding(enabled: Boolean) = settings.setBedtimeEnding(enabled)
+    override suspend fun setMaintenanceMode(enabled: Boolean) {
+        if (enabled && !Journey.progress(brushing.brushedDays.first()).diplomaEarned) return
+        settings.setMaintenanceMode(enabled)
+        reschedule()
+    }
     override suspend fun setBrushingVoice(enabled: Boolean) = settings.setBrushingVoice(enabled)
     override suspend fun setBrushingDuration(minutes: Int) = settings.setDuration(minutes)
 

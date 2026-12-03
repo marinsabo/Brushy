@@ -19,6 +19,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import java.time.Instant
+import java.time.LocalDate
+import hr.brushy.app.domain.economy.LedgerReason
+import hr.brushy.app.domain.economy.RewardRules
 
 /**
  * Quiz content (bundled JSON) + progress. [tree] is the Composite the quiz map renders;
@@ -45,6 +48,32 @@ class QuizRepository(
 
     /** Questions of [levelId] for a session, or null if unknown. */
     fun level(levelId: String): QuizLevel? = content.quiz.chapters.flatMap { it.levels }.firstOrNull { it.id == levelId }
+
+    /** "Pitanje dana" (PRODUCT_SPEC §7): played once [day] has its ledger row (even at +0). */
+    fun dailyPlayed(day: LocalDate): Flow<Boolean> = db.ledgerDao().observeRefKey(dailyId(day))
+
+    /** 3 questions from completed levels, fixed for [day]; no hints from age 9. Null if played or too few. */
+    suspend fun dailyLevel(day: LocalDate): QuizLevel? {
+        if (day != clock.today() || db.ledgerDao().hasRefKey(dailyId(day))) return null
+        val questions = tree.first().levels.filter { it.completed }.flatMap { level(it.id)?.questions.orEmpty() }
+        if (questions.size < DAILY_QUESTIONS) return null
+        val selected = questions.sortedBy { it.id }.shuffled(kotlin.random.Random(day.toEpochDay())).take(DAILY_QUESTIONS)
+        val young = profile.profile.first()?.let { ProfileRules.isYoung(it.birthYear, day) } ?: false
+        return QuizLevel(dailyId(day), "", if (young) selected else selected.map { it.copy(hint = "") })
+    }
+
+    /** +5 per correct answer, once per day (the refKey makes it idempotent). Returns the Zubići paid. */
+    suspend fun finishDaily(day: LocalDate, correct: Int, economy: EconomyRepository): Int {
+        if (day != clock.today()) return 0
+        val coins = correct.coerceIn(0, DAILY_QUESTIONS) * RewardRules.DAILY_QUESTION
+        return if (economy.post(coins, LedgerReason.DAILY_QUIZ, dailyId(day))) coins else 0
+    }
+
+    companion object {
+        const val DAILY_QUESTIONS = 3
+        const val DAILY_PREFIX = "daily-quiz:"
+        fun dailyId(day: LocalDate) = "$DAILY_PREFIX$day"
+    }
 
     override suspend fun result(levelId: String): LevelResult? = dao.result(levelId)?.toModel()
 

@@ -9,6 +9,7 @@ object RewardRules {
     const val PER_SESSION = QUADRANTS * PER_QUADRANT
     const val MAX_REWARDED_SESSIONS_PER_DAY = 2
     const val QUIZ_PER_CORRECT = 5
+    const val DAILY_QUESTION = 5
     const val QUIZ_PERFECT = 10
     const val WEEKLY_TASK = 40
     const val STREAK_REPAIR_COST = 200
@@ -27,7 +28,7 @@ object RewardRules {
 }
 
 /** Ledger reason codes (PRODUCT_SPEC §5). Stored by [name]. */
-enum class LedgerReason { BRUSHING, QUIZ, QUIZ_PERFECT, WEEKLY_TASK, STREAK_BONUS, PURCHASE, STREAK_REPAIR, FIRST_DAY_GIFT, DENTIST_VISIT }
+enum class LedgerReason { BRUSHING, QUIZ, DAILY_QUIZ, QUIZ_PERFECT, WEEKLY_TASK, STREAK_BONUS, PURCHASE, STREAK_REPAIR, FIRST_DAY_GIFT, DENTIST_VISIT }
 
 /** Idempotency keys: a ledger row with an existing refKey is never written twice. */
 object RefKeys {

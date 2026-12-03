@@ -17,9 +17,9 @@ data class ReminderSchedule(
 }
 
 fun AppSettings.reminderSchedule() = ReminderSchedule(
-    morningReminder.takeIf { morningReminderEnabled },
+    morningReminder.takeIf { morningReminderEnabled && !maintenanceMode },
     eveningReminder.takeIf { eveningReminderEnabled },
-    dentistDate.takeIf { dentistReminderEnabled },
+    dentistDate.takeIf { dentistReminderEnabled && !maintenanceMode },
 )
 
 interface ReminderScheduler {

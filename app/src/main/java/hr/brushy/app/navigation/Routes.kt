@@ -1,5 +1,6 @@
 package hr.brushy.app.navigation
 
+import hr.brushy.app.feature.timer.BrushingEnding
 import kotlinx.serialization.Serializable
 
 /**
@@ -20,20 +21,29 @@ sealed interface Route {
     @Serializable data object Dashboard : Route
     @Serializable data object DentistStory : Route
     @Serializable data class StreakExtended(val coinsEarned: Int) : Route
-    /** [toQuizMap]: return to the quiz map instead of the dashboard afterwards. [golden]: 66-day golden-Brushy unlock. */
-    @Serializable data class LevelUp(val level: Int, val toQuizMap: Boolean = false, val golden: Boolean = false) : Route
+    /** Calm sleep screen after evening brushing; the next tap closes the app. */
+    @Serializable data object Bedtime : Route
+    /**
+     * [toQuizMap]: return to the quiz map instead of the dashboard afterwards. [golden]: 66-day golden-Brushy unlock.
+     * [bedtime]: continue to [Bedtime].
+     */
+    @Serializable data class LevelUp(val level: Int, val toQuizMap: Boolean = false, val golden: Boolean = false, val bedtime: Boolean = false) : Route
 
     @Serializable data object Timer : Route
     @Serializable data class TimerEnd(
         val coinsEarned: Int,
         val firstCompletedToday: Boolean,
         val newStreak: Boolean = false,
+        val ending: BrushingEnding = BrushingEnding.MORNING,
     ) : Route
 
     @Serializable data object Lab : Route
     @Serializable data object QuizMap : Route
     @Serializable data class QuizSession(val levelId: String) : Route
     @Serializable data class QuizEnd(val levelId: String, val correct: Int, val total: Int, val coinsEarned: Int) : Route
+    @Serializable data object MojBrushy : Route
+    /** 66 brushed days (§9a). [replay]: opened from Moj Brushy, so it just goes back. */
+    @Serializable data class Diploma(val golden: Boolean = false, val bedtime: Boolean = false, val replay: Boolean = false) : Route
     @Serializable data object Shop : Route
 
     @Serializable data object ParentPinGate : Route

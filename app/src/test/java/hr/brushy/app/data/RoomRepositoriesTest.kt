@@ -14,10 +14,12 @@ import hr.brushy.app.data.db.BrushyDatabase
 import hr.brushy.app.data.db.StreakBreakAckEntity
 import hr.brushy.app.data.prefs.AppSettings
 import hr.brushy.app.data.repo.PurchaseResult
+import hr.brushy.app.data.repo.QuizRepository
 import hr.brushy.app.domain.activity.ActivityResult
 import hr.brushy.app.domain.activity.BrushingOutcome
 import hr.brushy.app.domain.activity.QuizInput
 import hr.brushy.app.domain.economy.LedgerReason
+import hr.brushy.app.domain.journey.Journey
 import hr.brushy.app.core.time.Slot
 import hr.brushy.app.domain.mascot.CosmeticCategory
 import hr.brushy.app.domain.mascot.ShopCatalog
@@ -38,6 +40,7 @@ import hr.brushy.app.reminders.ReminderKind
 import hr.brushy.app.reminders.deliverReminder
 import hr.brushy.app.reminders.ReminderSchedule
 import hr.brushy.app.reminders.ReminderScheduler
+import hr.brushy.app.reminders.reminderSchedule
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -154,6 +157,34 @@ class RoomRepositoriesTest {
         assertTrue(settings.current().eveningReminderEnabled)
     }
 
+    @Test fun brushingReminderScheduleAndDeliveryRespectBothSwitchesInMaintenanceMode() = runBlocking {
+        val notifications = context.getSystemService(NotificationManager::class.java)
+        val manager = shadowOf(notifications)
+        val settings = c.settingsRepository
+        settings.setOnboardingDone()
+
+        for (maintenance in listOf(false, true)) {
+            settings.setMaintenanceMode(maintenance)
+            for (morning in listOf(false, true)) {
+                settings.setMorningReminderEnabled(morning)
+                for (evening in listOf(false, true)) {
+                    settings.setEveningReminderEnabled(evening)
+                    val current = settings.current()
+                    val expected = ReminderSchedule(
+                        current.morningReminder.takeIf { morning && !maintenance },
+                        current.eveningReminder.takeIf { evening },
+                    )
+                    assertEquals(expected, current.reminderSchedule())
+                    for (kind in listOf(ReminderKind.MORNING, ReminderKind.EVENING)) {
+                        notifications.cancelAll()
+                        deliverReminder(context, c, kind, clock.now())
+                        assertEquals(expected.time(kind) != null, manager.allNotifications.isNotEmpty())
+                    }
+                }
+            }
+        }
+    }
+
     @Test fun inFlightAlarmsRespectTheCurrentSwitchesAndVisitDate() = runBlocking {
         val manager = shadowOf(context.getSystemService(NotificationManager::class.java))
         val settings = c.settingsRepository
@@ -174,6 +205,11 @@ class RoomRepositoriesTest {
         deliverReminder(context, c, ReminderKind.DENTIST, clock.now())
         assertTrue(manager.allNotifications.isEmpty())
         settings.setDentistReminderEnabled(true)
+        settings.setMaintenanceMode(true)
+        assertNull(settings.current().reminderSchedule().dentistDate)
+        deliverReminder(context, c, ReminderKind.DENTIST, clock.now())
+        assertTrue(manager.allNotifications.isEmpty())
+        settings.setMaintenanceMode(false)
         deliverReminder(context, c, ReminderKind.DENTIST, clock.now())
         assertEquals(1, manager.allNotifications.size)
     }
@@ -503,5 +539,36 @@ class RoomRepositoriesTest {
         assertTrue(c.settingsRepository.verify("1357"))
         c.parentSettings.endSession()
         assertTrue(runCatching { c.parentSettings.setBrushingDuration(2) }.isFailure)
+    }
+
+    @Test fun brushedDaysCountEveryDayWithACompletedBrushingAndNeverDrop() = runBlocking {
+        brush("2026-12-01T08:00")
+        brush("2026-12-01T20:00")
+        brush("2026-12-03T08:00") // 2 Dec missed: the streak breaks, the journey doesn't
+        clock.setLocal(LocalDateTime.parse("2026-12-04T08:00"))
+        val start = clock.now()
+        c.brushingActivity.execute(TimerResult(start, start.plusSeconds(30), 30, 1, false))
+        assertEquals(2, c.brushingRepository.brushedDays.first())
+        assertEquals(2, Journey.progress(c.brushingRepository.brushedDays.first()).brushedDays)
+    }
+
+    @Test fun dailyQuestionsNeedASolvedLevelAndPayOncePerDay() = runBlocking {
+        val today = clock.now().atZone(clock.zone()).toLocalDate()
+        assertNull(c.quizRepository.dailyLevel(today))
+        c.profileRepository.save("Ana", 2015) // 11: no hints
+        val level = c.quizRepository.levelOrder().first()
+        assertTrue(c.quizActivity.execute(QuizInput(level, 5, 5)) is ActivityResult.Done)
+        val daily = c.quizRepository.dailyLevel(today)!!
+        assertEquals(QuizRepository.DAILY_QUESTIONS, daily.questions.size)
+        assertEquals(daily.questions, c.quizRepository.dailyLevel(today)!!.questions) // fixed for the day
+        assertTrue(daily.questions.all { it.hint.isEmpty() })
+        assertFalse(c.quizRepository.dailyPlayed(today).first())
+        val before = c.economyRepository.balance()
+        assertEquals(10, c.quizRepository.finishDaily(today, 2, c.economyRepository))
+        assertEquals(0, c.quizRepository.finishDaily(today, 3, c.economyRepository))
+        assertEquals(before + 10, c.economyRepository.balance())
+        assertTrue(c.quizRepository.dailyPlayed(today).first())
+        assertNull(c.quizRepository.dailyLevel(today))
+        assertEquals(0, c.quizRepository.finishDaily(today.minusDays(1), 3, c.economyRepository))
     }
 }

@@ -106,6 +106,8 @@ fun interface PinVerifier {
 interface ParentSettings {
     suspend fun setBrushingSound(enabled: Boolean)
     suspend fun setProBrushing(enabled: Boolean)
+    suspend fun setBedtimeEnding(enabled: Boolean)
+    suspend fun setMaintenanceMode(enabled: Boolean)
     suspend fun setBrushingVoice(enabled: Boolean)
     suspend fun setBrushingDuration(minutes: Int)
     suspend fun setMorningReminder(time: LocalTime)
@@ -219,6 +221,8 @@ class ParentSettingsProxy(
 
     override suspend fun setBrushingSound(enabled: Boolean) { check(); real.setBrushingSound(enabled) }
     override suspend fun setProBrushing(enabled: Boolean) { check(); real.setProBrushing(enabled) }
+    override suspend fun setBedtimeEnding(enabled: Boolean) { check(); real.setBedtimeEnding(enabled) }
+    override suspend fun setMaintenanceMode(enabled: Boolean) = withReminderAccess { real.setMaintenanceMode(enabled) }
     override suspend fun setBrushingVoice(enabled: Boolean) { check(); real.setBrushingVoice(enabled) }
     override suspend fun setBrushingDuration(minutes: Int) { check(); real.setBrushingDuration(minutes) }
     private suspend fun <T> withReminderAccess(change: suspend () -> T): T = scheduledVisitsAndReminders.withLock {

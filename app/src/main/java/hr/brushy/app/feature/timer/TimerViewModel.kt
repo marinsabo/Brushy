@@ -4,6 +4,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import hr.brushy.app.core.time.Clock
+import hr.brushy.app.core.time.DayRules
+import hr.brushy.app.core.time.Slot
 import hr.brushy.app.domain.activity.ActivityResult
 import hr.brushy.app.domain.activity.BrushingOutcome
 import hr.brushy.app.domain.activity.BrushingActivity
@@ -24,6 +26,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -47,9 +50,27 @@ data class TimerUiState(
     val surface: BrushingSurface? = null,
 )
 
+/** What BRAVO names as the next step (PRODUCT_SPEC §3): tonight, tomorrow morning, or sleep. */
+enum class BrushingEnding {
+    MORNING, AFTERNOON, BEDTIME;
+
+    companion object {
+        fun of(time: LocalTime): BrushingEnding = when {
+            DayRules.slot(time) == Slot.MORNING -> MORNING
+            DayRules.isBedtime(time) -> BEDTIME
+            else -> AFTERNOON
+        }
+    }
+}
+
 /** One-shot navigation outcomes of a session. */
 sealed interface TimerOutcome {
-    data class Finished(val coinsEarned: Int, val firstCompletedToday: Boolean, val newStreak: Boolean = false) : TimerOutcome
+    data class Finished(
+        val coinsEarned: Int,
+        val firstCompletedToday: Boolean,
+        val newStreak: Boolean = false,
+        val ending: BrushingEnding = BrushingEnding.MORNING,
+    ) : TimerOutcome
     data object Abandoned : TimerOutcome
 }
 
@@ -190,7 +211,8 @@ class TimerViewModel(
             }
             is TimerState.Completed -> finish(state.result) {
                 val newStreak = it.firstCompletedToday && restartedStreakOn(it.session.localDate)
-                TimerOutcome.Finished(it.reward, it.firstCompletedToday, newStreak)
+                val ending = BrushingEnding.of(clock.now().atZone(clock.zone()).toLocalTime())
+                TimerOutcome.Finished(it.reward, it.firstCompletedToday, newStreak, ending)
             }
             is TimerState.Abandoned -> finish(state.result) { TimerOutcome.Abandoned }
             TimerState.Idle -> Unit

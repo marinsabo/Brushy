@@ -285,6 +285,8 @@ fun ParentPanelScreen(
             onDuration = vm::setDuration,
             onBrushingSound = vm::setBrushingSound,
             onProBrushing = vm::setProBrushing,
+            onBedtimeEnding = vm::setBedtimeEnding,
+            onMaintenanceMode = vm::setMaintenanceMode,
             onBrushingVoice = vm::setBrushingVoice,
             onMorning = { pickTime(state.morning, vm::setMorning) },
             onEvening = { pickTime(state.evening, vm::setEvening) },
@@ -365,6 +367,8 @@ class ParentPanelActions(
     val onNotificationSettings: () -> Unit = {},
     val onBrushingSound: (Boolean) -> Unit = {},
     val onProBrushing: (Boolean) -> Unit = {},
+    val onBedtimeEnding: (Boolean) -> Unit = {},
+    val onMaintenanceMode: (Boolean) -> Unit = {},
     val onBrushingVoice: (Boolean) -> Unit = {},
 )
 
@@ -446,11 +450,16 @@ fun ParentPanelContent(
                         if (state.morningEnabled) TimePill(state.morning, R.string.parent_morning, actions.onMorning)
                         ParentSwitch(R.string.parent_evening, state.eveningEnabled, actions.onEveningEnabled)
                         if (state.eveningEnabled) TimePill(state.evening, R.string.parent_evening, actions.onEvening)
+                        ParentSwitch(R.string.parent_bedtime_ending, state.bedtimeEnding, actions.onBedtimeEnding)
                         if (notificationsBlocked) {
                             Text(stringResource(R.string.parent_notifications_blocked), style = BrushyType.Body)
                             LinkRow(R.string.parent_notification_settings, actions.onNotificationSettings)
                         }
                         DentistSettings(state, actions)
+                        if (state.diplomaEarned) {
+                            ParentSwitch(R.string.parent_maintenance_mode, state.maintenanceMode, actions.onMaintenanceMode)
+                            Text(stringResource(R.string.parent_maintenance_note), style = BrushyType.Caption, color = BrushyColors.TextSecondary)
+                        }
                         LinkRow(R.string.parent_change_pin, actions.onChangePin)
                     }
                     ParentTab.PRIVACY -> Column(Modifier.padding(horizontal = 12.dp)) {

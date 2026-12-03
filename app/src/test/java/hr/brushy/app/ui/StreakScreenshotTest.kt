@@ -22,7 +22,7 @@ import hr.brushy.app.domain.streak.DayMark.MISSED
 import hr.brushy.app.domain.streak.RepairOption
 import hr.brushy.app.feature.levelup.LevelUpContent
 import hr.brushy.app.feature.streak.StreakBrokenContent
-import hr.brushy.app.feature.streak.StreakExtendedContent
+import hr.brushy.app.feature.streak.BravoContent
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -44,23 +44,27 @@ class StreakScreenshotTest {
         compose.onRoot().captureRoboImage()
     }
 
-    @Test fun streakExtended() = shoot {
-        StreakExtendedContent(4, listOf(DONE, DONE, MISSED, DONE, DONE, DONE, DONE), 100, onContinue = {}, animate = false)
+    @Test fun bravoMorning() = shoot {
+        BravoContent(4, 100, "Super jutro! Vidimo se večeras 🌙", "NASTAVI", onContinue = {}, today = {}, animate = false)
+    }
+
+    @Test fun bravoBedtimeAlreadyEarned() = shoot {
+        BravoContent(4, 0, "Laku noć, Mia! Zubi blistaju ✨", "LAKU NOĆ", onContinue = {}, today = {}, animate = false)
     }
 
     @Test
     @Config(qualifiers = "w360dp-h806dp-xhdpi")
-    fun streakExtendedFirstDayLargeText() = shoot {
+    fun bravoNewStreakLargeText() = shoot {
         CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
-            StreakExtendedContent(1, brokenWeek, 100, onContinue = {}, animate = false)
+            BravoContent(1, 100, "Super jutro! Vidimo se večeras 🌙", "NASTAVI", onContinue = {}, today = {}, newStreak = true, animate = false)
         }
     }
 
     @Test
     @Config(qualifiers = "w360dp-h806dp-xhdpi")
-    fun streakExtendedLargeText() = shoot {
+    fun bravoLargeText() = shoot {
         CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 1.35f)) {
-            StreakExtendedContent(4, brokenWeek, 100, onContinue = {}, animate = false)
+            BravoContent(4, 100, "Laku noć, Mia! Zubi blistaju ✨", "LAKU NOĆ", onContinue = {}, today = {}, animate = false)
         }
     }
 

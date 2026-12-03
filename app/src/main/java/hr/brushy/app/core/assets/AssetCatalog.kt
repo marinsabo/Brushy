@@ -23,6 +23,7 @@ object AssetKeys {
     const val NAV_QUIZ = "nav_quiz"
     const val NAV_TIMER = "nav_toothbrush"
     const val NAV_SHOP = "nav_shop"
+    const val NAV_BRUSHY = "nav_brushy"
     const val NAV_PARENT = "nav_lock"
     const val CLOSE = "close"
     const val BACK = "back"

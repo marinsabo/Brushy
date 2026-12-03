@@ -7,6 +7,7 @@ import hr.brushy.app.domain.timer.Quadrant
 import hr.brushy.app.domain.timer.TimerEngine
 import hr.brushy.app.domain.timer.BrushingSurface
 import hr.brushy.app.feature.timer.AudioCue
+import hr.brushy.app.feature.timer.BrushingEnding
 import hr.brushy.app.feature.timer.TimerOutcome
 import hr.brushy.app.feature.timer.TimerViewModel
 import hr.brushy.app.testing.FakeClock
@@ -309,7 +310,8 @@ class TimerViewModelTest {
         runCurrent()
         restored.outcome.test {
             advance(51)
-            assertEquals(TimerOutcome.Finished(100, true), awaitItem())
+            // 08:02 in Zagreb is 02:02 in New York. The ending follows the current local time.
+            assertEquals(TimerOutcome.Finished(100, true, ending = BrushingEnding.BEDTIME), awaitItem())
         }
         assertEquals(1, world.sessions.size)
         assertEquals(startZone, world.sessions.single().zoneId)

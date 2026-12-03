@@ -2,4 +2,6 @@
 <resources>
     <!-- Quiz content and bottom navigation use different keys for the same art. -->
     <item type="drawable" name="ic_toothbrush">@drawable/ic_nav_toothbrush</item>
+    <!-- The Moj Brushy tab shows Brushy's face. -->
+    <item type="drawable" name="ic_nav_brushy">@drawable/mascot_avatar_level_2</item>
 </resources>

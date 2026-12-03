@@ -36,7 +36,11 @@ class ParentAndEventsTest {
         var voice = true
         var pro = false
         override suspend fun setProBrushing(enabled: Boolean) { pro = enabled }
+        var bedtime = true
         override suspend fun setBrushingSound(enabled: Boolean) { sound = enabled }
+        override suspend fun setBedtimeEnding(enabled: Boolean) { bedtime = enabled }
+        var maintenance = false
+        override suspend fun setMaintenanceMode(enabled: Boolean) { maintenance = enabled }
         override suspend fun setBrushingVoice(enabled: Boolean) { voice = enabled }
         var wiped = false
         override suspend fun setBrushingDuration(minutes: Int) { duration = minutes }
@@ -66,7 +70,11 @@ class ParentAndEventsTest {
         proxy.setBrushingVoice(false)
         proxy.setProBrushing(true)
         assertTrue(real.pro)
+        proxy.setBedtimeEnding(false)
+        proxy.setMaintenanceMode(true)
+        assertTrue(real.maintenance)
         assertFalse(real.sound)
+        assertFalse(real.bedtime)
         assertFalse(real.voice)
         assertEquals(3, real.duration)
         proxy.endSession()
@@ -74,6 +82,8 @@ class ParentAndEventsTest {
         assertTrue(runCatching { proxy.setBrushingSound(true) }.exceptionOrNull() is ParentAccessDeniedException)
         assertTrue(runCatching { proxy.setBrushingVoice(true) }.exceptionOrNull() is ParentAccessDeniedException)
         assertTrue(runCatching { proxy.setProBrushing(false) }.exceptionOrNull() is ParentAccessDeniedException)
+        assertTrue(runCatching { proxy.setBedtimeEnding(true) }.exceptionOrNull() is ParentAccessDeniedException)
+        assertTrue(runCatching { proxy.setMaintenanceMode(false) }.exceptionOrNull() is ParentAccessDeniedException)
         assertTrue(runCatching { proxy.setBrushingDuration(2) }.exceptionOrNull() is ParentAccessDeniedException)
     }
 

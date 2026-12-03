@@ -21,11 +21,6 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** "BLISTAVO!": the streak just extended by today's first session. */
-class StreakExtendedViewModel(streak: Flow<StreakInfo>) : ViewModel() {
-    val streak: StateFlow<StreakInfo?> = streak.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-}
-
 data class StreakBrokenUi(
     val streakBreak: StreakBreak? = null,
     val week: List<DayMark>? = null,

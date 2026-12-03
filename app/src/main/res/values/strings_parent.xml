@@ -210,4 +210,7 @@
     <string name="parent_pro_brushing">Pro pranje</string>
     <string name="parent_pro_suggested">Preporučujemo Pro pranje. Možete ga uključiti ovdje.</string>
     <string name="parent_pro_details">Vodi dijete kroz vanjske i unutarnje plohe, pa kroz žvačne plohe i jezik.</string>
+    <string name="parent_bedtime_ending">Nakon večernjeg pranja zatvori aplikaciju</string>
+    <string name="parent_maintenance_mode">Čuvar osmijeha (nakon diplome)</string>
+    <string name="parent_maintenance_note">Stiže samo večernji podsjetnik ako je uključen. Na Domu i u Pregledu možete vidjeti večernja pranja.</string>
 </resources>

@@ -25,6 +25,7 @@ object SettingsKeys {
     val PIN_LOCK_BOOT = intPreferencesKey("pin_lock_boot")
     val BRUSHING_SOUND = booleanPreferencesKey("brushing_sound")
     val PRO_BRUSHING = booleanPreferencesKey("pro_brushing")
+    val BEDTIME_ENDING = booleanPreferencesKey("bedtime_ending")
     val BRUSHING_VOICE = booleanPreferencesKey("brushing_voice")
     val DURATION_MIN = intPreferencesKey("duration_min")
     /** Minutes after midnight. */
@@ -40,6 +41,13 @@ object SettingsKeys {
     val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
     val GOLDEN_UNLOCKED = booleanPreferencesKey("golden_unlocked")
     val CELEBRATED_LEVEL = intPreferencesKey("celebrated_level")
+    /** Store item id the child saves toward ("Štedim za…"). */
+    val SAVINGS_GOAL = stringPreferencesKey("savings_goal")
+    val DIPLOMA_SEEN = booleanPreferencesKey("diploma_seen")
+    /** The Dom avatar bounced once to show it opens Moj Brushy. */
+    val AVATAR_HINT_SHOWN = booleanPreferencesKey("avatar_hint_shown")
+    /** "Čuvar osmijeha" after the diploma; parent-only. */
+    val MAINTENANCE_MODE = booleanPreferencesKey("maintenance_mode")
 }
 
 data class AppSettings(
@@ -50,8 +58,10 @@ data class AppSettings(
     val onboardingDone: Boolean = false,
     val goldenUnlocked: Boolean = false,
     val celebratedLevel: Int = 1,
+    val savingsGoal: String? = null,
     val hasPin: Boolean = false,
     val brushingSound: Boolean = true,
+    val bedtimeEnding: Boolean = true,
     val brushingVoice: Boolean = true,
     val proBrushing: Boolean = false,
     val handoffPending: Boolean = false,
@@ -59,4 +69,7 @@ data class AppSettings(
     val eveningReminderEnabled: Boolean = true,
     val dentistDate: LocalDate? = null,
     val dentistReminderEnabled: Boolean = true,
+    val diplomaSeen: Boolean = false,
+    val avatarHintShown: Boolean = false,
+    val maintenanceMode: Boolean = false,
 )

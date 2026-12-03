@@ -1,5 +1,9 @@
 package hr.brushy.app.feature
 
+import hr.brushy.app.feature.mojbrushy.MojBrushyViewModel
+import hr.brushy.app.domain.economy.SavingsGoal
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import android.content.Context
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
@@ -113,9 +117,27 @@ class ShopAndParentFlowTest {
         val iskrice = ShopCatalog.item("fx_iskrice")!!
         assertEquals(ItemAction.NeedMore(500, 150), ShopUiState(balance = 350).action(iskrice))
         assertEquals(ItemAction.Buy(500), ShopUiState(balance = 500).action(iskrice))
-        assertEquals(ItemAction.Equip, ShopUiState(owned = setOf(iskrice.id)).action(iskrice))
+        assertEquals(ItemAction.Owned, ShopUiState(owned = setOf(iskrice.id)).action(iskrice))
         val worn = ShopUiState(owned = setOf(iskrice.id), loadout = hr.brushy.app.domain.mascot.Loadout().equip(iskrice))
-        assertEquals(ItemAction.Unequip, worn.action(iskrice))
+        assertEquals(ItemAction.Owned, worn.action(iskrice))
+    }
+
+    @Test fun savingsGoalIsSetFromTheSheetAndEndsWhenBought() = runBlocking<Unit> {
+        c.economyRepository.post(600, LedgerReason.QUIZ, "seed")
+        val vm = ShopViewModel(
+            c.shopRepository, c.mascotRepository, c.economyRepository.balance,
+            goal = c.settingsRepository.settings.map { it.savingsGoal }, saveGoal = c.settingsRepository::setSavingsGoal,
+        )
+        val cape = ShopCatalog.item("cape_zvjezdani")!!
+        vm.select(cape)
+        vm.state.await { it.selected == cape }
+        vm.toggleGoal()
+        vm.state.await { it.goal == cape.id }
+        val goal = SavingsGoal.of(c.settingsRepository.current().savingsGoal, emptySet(), 600)!!
+        assertEquals(900, goal.missing)
+        assertNull(SavingsGoal.of(cape.id, setOf(cape.id), 600))
+        vm.toggleGoal()
+        vm.state.await { it.goal == null }
     }
 
     @Test fun previewBuyEquipUnequip() = runBlocking {
@@ -144,13 +166,20 @@ class ShopAndParentFlowTest {
                 delay(10)
             }
         }
+        // The shop only sells; wearing happens in Moj Brushy.
+        assertEquals(ItemAction.Owned, vm.state.value.action(crown))
+        vm.act()
         assertFalse(vm.state.value.isEquipped(crown))
-        vm.act() // OPREMI
-        vm.state.await { it.isEquipped(crown) }
-        assertEquals(crown.id, c.shopRepository.loadout.first().slot(CosmeticCategory.CROWN).item?.id)
-        vm.act() // SKINI
-        vm.state.await { !it.isEquipped(crown) }
-        assertNull(c.shopRepository.loadout.first().slot(CosmeticCategory.CROWN).item)
+        val wardrobe = MojBrushyViewModel(
+            c.mascotRepository.look, c.economyRepository.lifetimeEarned, flowOf(0), c.economyRepository.balance,
+            c.settingsRepository.settings, c.brushingRepository.brushedDays, c.shopRepository,
+        )
+        wardrobe.state.await { crown in it.owned }
+        wardrobe.toggle(crown)
+        assertEquals(crown.id, withTimeout(5_000) { c.shopRepository.loadout.first { it.slot(CosmeticCategory.CROWN).item != null } }.slot(CosmeticCategory.CROWN).item?.id)
+        wardrobe.state.await { it.look?.loadout?.slot(CosmeticCategory.CROWN)?.item == crown }
+        wardrobe.toggle(crown)
+        withTimeout(5_000) { c.shopRepository.loadout.first { it.slot(CosmeticCategory.CROWN).item == null } }
 
         // Not enough Zubići: the button does nothing.
         val rare = ShopCatalog.item("crown_klasicna")!!

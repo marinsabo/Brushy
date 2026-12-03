@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -26,7 +27,9 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import hr.brushy.app.core.ui.mascot.LocalMascotLook
 import hr.brushy.app.core.ui.theme.BrushyTheme
 import hr.brushy.app.data.content.QuizLevel
 import hr.brushy.app.domain.activity.ActivityResult
@@ -126,10 +129,11 @@ class BrushyFlowsTest {
 
         advance(30.seconds)
         awaitNode(hasText(string(R.string.timer_bravo)), unmerged = true)
-        awaitNode(hasText("+100"), unmerged = true)
+        compose.onNodeWithContentDescription(string(R.string.cd_streak_earned, 100)).performScrollTo().assertIsDisplayed()
         assertEquals(100, runBlocking { container.economyRepository.balance() })
-        click(R.string.timer_end_continue)
-        awaitText(R.string.streak_extended_title)
+        // The fixture starts at 08:00 in Zagreb.
+        textNode(R.string.streak_continue).performScrollTo().performClick()
+        awaitText(R.string.dashboard_today)
     }
 
     @Test
@@ -139,7 +143,7 @@ class BrushyFlowsTest {
         runBlocking { container.economyRepository.post(startingBalance, LedgerReason.BRUSHING, "test-shop-seed") }
         launch()
 
-        compose.onNodeWithContentDescription(string(R.string.cd_nav_shop)).performClick()
+        compose.onNodeWithContentDescription(string(R.string.cd_zubici)).performClick()
         awaitText(R.string.shop_section_effects)
         awaitNode(hasText(startingBalance.toString()), unmerged = true)
         compose.onNodeWithText(item.name).performClick()
@@ -147,15 +151,20 @@ class BrushyFlowsTest {
         awaitNode(buy)
         compose.onNode(buy).performClick()
 
-        awaitText(R.string.shop_equip)
-        compose.onNodeWithContentDescription(string(R.string.cd_shop_sheet_handle)).performClick()
-        awaitNode(hasText(item.name) and hasContentDescription(string(R.string.shop_owned)))
+        // The shop only sells; the sheet sends the child to the wardrobe in Moj Brushy.
+        awaitText(R.string.shop_open_brushy)
         awaitNode(hasText((startingBalance - item.price).toString()), unmerged = true)
-        compose.onNodeWithText(item.name).performClick()
-        compose.onNodeWithText(string(R.string.shop_equip)).performClick()
-        awaitText(R.string.shop_unequip)
-        compose.onNodeWithContentDescription(string(R.string.cd_shop_sheet_handle)).performClick()
-        awaitNode(hasText(item.name) and hasContentDescription(string(R.string.shop_equipped)))
+        click(R.string.shop_open_brushy)
+        val wear = hasContentDescription(string(R.string.cd_brushy_wear, item.name))
+        compose.waitUntil(5_000) { compose.onAllNodes(wear).fetchSemanticsNodes().size == 1 }
+        compose.onNode(wear).performScrollTo().performClick()
+        awaitNode(hasContentDescription(string(R.string.cd_brushy_take_off, item.name)))
+
+        openTab(R.string.nav_home)
+        awaitText(R.string.dashboard_week_title)
+        compose.onNodeWithContentDescription(string(R.string.cd_mascot_outfit, string(R.string.cd_avatar), item.name)).performClick()
+        compose.onNodeWithContentDescription(string(R.string.cd_brushy_take_off, item.name))
+            .performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -368,7 +377,7 @@ class BrushyFlowsTest {
     @Test
     fun childSeesHowManyCoinsAreMissingInTheStore() {
         launch()
-        openTab(R.string.cd_nav_shop)
+        description(R.string.cd_zubici).performClick()
         awaitText(R.string.shop_section_effects)
         val item = container.shopRepository.catalog.single { it.id == "fx_iskrice" }
         compose.onNodeWithText(item.name).performClick()
@@ -424,7 +433,8 @@ class BrushyFlowsTest {
         }
         compose.setContent {
             BrushyTheme {
-                CompositionLocalProvider(LocalAppContainer provides container) {
+                val look by container.mascotRepository.look.collectAsStateWithLifecycle(initialValue = null)
+                CompositionLocalProvider(LocalAppContainer provides container, LocalMascotLook provides look) {
                     BrushyNavHost(container, onboardingDone = onboarded, openTimerRequests = openTimerRequests)
                 }
             }
