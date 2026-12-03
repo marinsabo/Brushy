@@ -41,6 +41,6 @@ object QuizScoring {
         else -> QuizVerdict.TRY_AGAIN
     }
 
-    /** Title "BRAVO!!!" for ≥ 3 of 5, else "DOBAR POKUŠAJ!". */
+    /** Title "BRAVO!" for ≥ 3 of 5, else "DOBAR POKUŠAJ!". */
     fun isBravo(correct: Int, total: Int): Boolean = correct * 5 >= total * 3
 }

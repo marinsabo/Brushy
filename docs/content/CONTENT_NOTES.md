@@ -348,9 +348,10 @@ HTTP 200 on 2026-12-01 and are listed in `VERIFIED_EMOJI` in the validator.
 
 Illustrated keys used: `apple`, `calendar`, `candy_cane`, `chocolate`, `cutlery`, `ice_cream`, `juice_glass`, `lightning`, `orange_juice`, `tooth`, `tooth_sparkle`, `toothbrush`
 
-## Parent guidance and Hitno i pasta
+## Parent guidance: Kako pomoći and Hitni slučajevi
 
-Sources checked on 2026-12-03. The Croatian copy is bundled in `strings_parent.xml`.
+Sources checked on 2026-12-03. The Croatian copy is bundled in `strings_parent.xml`. Hitni slučajevi
+holds the first two items; Kako pomoći holds the paste check and the general advice.
 
 - **Izbijen trajni zub.** [IADT 2020, avulsion of permanent teeth, §2](https://doi.org/10.1111/edt.12573).
   Hold by the crown, gently rinse if dirty, replant a confirmed permanent tooth when safe, or
@@ -362,12 +363,13 @@ Sources checked on 2026-12-03. The Croatian copy is bundled in `strings_parent.x
   These support the warning signs and escalation. Persistent gum bleeding warrants a dentist
   visit. The one-week example is a product prompt, with separate immediate-care advice for
   severe symptoms.
-- **Provjerite pastu.** [EAPD fluoride policy, 2019, table 5](https://www.eapd.eu/uploads/files/EAPD_Fluoride_Guidelines_2019.pdf)
+- **Koja pasta?** (in Kako pomoći) [EAPD fluoride policy, 2019, table 5](https://www.eapd.eu/uploads/files/EAPD_Fluoride_Guidelines_2019.pdf)
   specifies 1450 ppm F and up to a full brush length for children over 6.
   [HZJZ supervised brushing material](https://www.hzjz.hr/wp-content/uploads/2019/09/Nadzirano-%C4%8Detkanje-zubi-u-vrti%C4%87ima-i-%C5%A1kolama.pdf#page=11)
   uses 1450 ppm F and [HZJZ national standards](https://www.hzjz.hr/wp-content/uploads/2023/06/Nacionalni-standardi_nadzirano-cetkanje_SVE.pdf)
   use a pea-sized amount from age 3. Brushy follows the owner's approximate 1000–1450 ppm F
-  label check for age 7+, points toward 1450 ppm F, and uses the HZJZ pea-sized amount.
+  label check for age 7+ and points toward 1450 ppm F. The HZJZ pea-sized amount is stated once, in
+  "Pasta i pranje" next to it.
 - **Kako pomoći.** [NHS brushing guidance](https://www.nhs.uk/live-well/healthy-teeth-and-gums/how-to-keep-your-teeth-clean/)
   covers adult help and spitting after brushing without rinsing. [HZJZ Zubna putovnica](https://www.hzjz.hr/wp-content/uploads/2023/06/Zubna_putovnica_obrazac.pdf)
   includes a six-month check-up. Follow the child's dentist's interval. The advice on praising

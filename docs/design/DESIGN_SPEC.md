@@ -49,7 +49,7 @@ Rounded, heavy, high-contrast sans → **Nunito** (Google Fonts, OFL), bundled i
 
 | Style | Weight | Size (sp) | Used for |
 |---|---|---|---|
-| `Display` | Black 900 | 34–40 | "Ups, niz je stao!", "BLISTAVO!", "BRAVO!!!" (ALL CAPS) |
+| `Display` | Black 900 | 34–40 | "Ups, niz je stao!", "BLISTAVO!", "BRAVO!" (ALL CAPS) |
 | `Headline` | ExtraBold 800 | 28–30 | "Bok! Ja sam Brushy!", "Postavite roditeljski PIN", "Dodajmo Vaše dijete!" |
 | `Title` | ExtraBold 800 | 20–22 | "Tjedni niz", "Tjedne misije", "UPIŠI HRANU", section titles "Kalendar pranja" |
 | `QuizQuestion` | Bold 700 | 20 | Quiz question text, centred |
@@ -197,7 +197,7 @@ Six steps over the dimmed dashboard (exact copy):
 - White band at the very bottom behind the buttons.
 
 ### 3.7 Timer finished — `Timer-end.webp`
-- Same layout; title **"BRAVO!!!"**, sparkling clean teeth, chip "+100", timer "0:00".
+- Same layout; title **"BRAVO!"**, sparkling clean teeth, chip "+100", timer "0:00".
 - Auto-advances (≈ 2.5 s) or on tap.
 
 ### 3.8 Streak extended — `Streak_extended.webp`
@@ -265,7 +265,7 @@ Six steps over the dimmed dashboard (exact copy):
   white pill **"DALJE"** (`BrushyBlue` text).
 
 ### 3.17 Quiz end — `Quiz_end.webp`
-- White bg, celebrating Brushy with confetti, "BRAVO!!!" (Display, yellow).
+- White bg, celebrating Brushy with confetti, "BRAVO!" (Display, yellow).
 - Two cards with coloured header strips: yellow "Zubići" → sparkle tooth "+35";
   green "Genijalno!" → green check box "5/5".
 - Yellow **"NASTAVI"** CTA.

@@ -162,7 +162,7 @@ profile and does not change the balance or lifetime earnings.
   4. Četkač — Operi zube 10 puta. Broji se jednom ujutro i jednom navečer. — 10 rewarded brushing slots (morning/evening; at most 2 per day, repeats in the same slot don't count, so it can't be farmed)
   5. Ranoranilac — Operi zube ujutro 5 puta. — 5 morning sessions
   6. Noćna straža — Operi zube navečer 5 puta. — 5 evening sessions
-  7. Savršen dan — Tri dana operi zube i ujutro i navečer. — 3 days with both slots
+  7. Jutro i večer — Tri dana operi zube i ujutro i navečer. — 3 days with both slots
 - Row states: in progress (shows +40), completed → green border + "PREUZMI" (tap credits),
   claimed → grey + ✓. Tapping a row shows its description in a small bubble.
 - Ring % = mean of min(progress/target, 1) over the 3 tasks, rounded.
@@ -182,7 +182,7 @@ profile and does not change the balance or lifetime earnings.
 - Feedback: correct → green card, small sparkle, "+5" pill, auto-advance 1.5 s. Wrong → correct card
   green, chosen red, red bottom sheet with explanation, "DALJE".
 - End screen header text by score: 5 "Genijalno!", 3–4 "Odlično!", 0–2 "Probaj opet!";
-  title "BRAVO!!!" for ≥ 3, "DOBAR POKUŠAJ!" for < 3.
+  title "BRAVO!" for ≥ 3, "DOBAR POKUŠAJ!" for < 3.
 - Pause shows “Pauza”. X asks before exiting. Confirming exit discards the current attempt.
 - **Pitanje dana** card at the top of the quiz map: 3 questions drawn from completed levels, fixed
   for the day, +5 per correct answer, playable once a day (quitting early can be retried). Locked
@@ -286,9 +286,10 @@ profile and does not change the balance or lifetime earnings.
   the PIN) → wipe Room + DataStore + cancel alarms → restart at Welcome.
 - Access via PIN gate every time the panel is opened (session ends when leaving the panel).
   Forgot-PIN help explains that clearing app data in Android settings also irreversibly erases progress.
-- **Kako pomoći** and **Hitno i pasta** are offline pages within the unlocked panel. The former
-  adapts advice to age based on birth year. The latter covers a knocked-out permanent tooth,
-  warning signs and the fluoride label check, with escalation to a dentist or emergency services.
+- **Kako pomoći** and **Hitni slučajevi** are offline pages within the unlocked panel, each with
+  its sources and review date. Kako pomoći adapts advice to age based on birth year and includes the
+  fluoride label check ("Koja pasta?"). Hitni slučajevi covers a knocked-out permanent tooth and
+  warning signs, with escalation to a dentist or emergency services.
 
 ## 12. Reminders
 

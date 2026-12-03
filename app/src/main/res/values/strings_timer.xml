@@ -5,7 +5,7 @@
     <string name="timer_upper_left">GORNJI LIJEVI</string>
     <string name="timer_lower_right">DONJI DESNI</string>
     <string name="timer_lower_left">DONJI LIJEVI</string>
-    <string name="timer_bravo">BRAVO!!!</string>
+    <string name="timer_bravo">BRAVO!</string>
     <string name="timer_already_earned">Super! Zubiće za ovo pranje već imaš.</string>
     <string name="timer_quit_question">Sigurno želiš stati? Još malo i zubi su čisti!</string>
     <string name="timer_end_continue">NASTAVI</string>

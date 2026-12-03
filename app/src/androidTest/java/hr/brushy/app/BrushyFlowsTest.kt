@@ -269,7 +269,7 @@ class BrushyFlowsTest {
     fun parentGuidesRequirePinAndForgotPinOnlyShowsResetInfo() {
         launch()
         openParentGate()
-        compose.onNodeWithText(string(R.string.parent_urgent)).assertDoesNotExist()
+        compose.onNodeWithText(string(R.string.parent_emergency)).assertDoesNotExist()
         click(R.string.parent_forgot_pin)
         awaitText(R.string.parent_forgot_body)
         click(R.string.parent_close)
@@ -278,9 +278,10 @@ class BrushyFlowsTest {
         awaitText(R.string.parent_panel_title)
         textNode(R.string.parent_help).performScrollTo().performClick()
         awaitText(R.string.parent_help_evening)
+        textNode(R.string.parent_help_paste).performScrollTo().assertIsDisplayed()
         click(R.string.back_label)
-        textNode(R.string.parent_urgent).performScrollTo().performClick()
-        awaitText(R.string.parent_urgent_tooth)
+        textNode(R.string.parent_emergency).performScrollTo().performClick()
+        awaitText(R.string.parent_emergency_tooth)
     }
 
     @Test

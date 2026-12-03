@@ -102,7 +102,7 @@ The known calendar jump in the parental panel (A9) is included with a concrete f
 1. **Readable primary text (contrast).** White on `#FFC800` ≈ 1.6:1, white on `#13D5F3` ≈ 1.8:1, and `#FFC800`
    on white ≈ 1.5:1. All fail WCAG AA even for large text (3:1). Proposal: on yellow buttons use
    `TextPrimary #404040` (≈ 6.7:1). On cyan celebration screens, keep the white titles but add a 2 dp BrushyBlue
-   outline/shadow. Show yellow numbers on white ("+40", "BRAVO!!!", "+20") in `YellowShadow #E0A800` with a dark
+   outline/shadow. Show yellow numbers on white ("+40", "BRAVO!", "+20") in `YellowShadow #E0A800` with a dark
    outline, or as dark text on a yellow pill.
    Before: `[  Spremi profil  ]` white on yellow. After: `[  Spremi profil  ]` dark grey on yellow.
 2. **Tutorial teaches the main action.** Add a step anchored on the centre toothbrush: "Pritisni
