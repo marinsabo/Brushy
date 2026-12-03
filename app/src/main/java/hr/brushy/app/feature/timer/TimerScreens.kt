@@ -100,6 +100,7 @@ import hr.brushy.app.core.ui.components.PillChip
 import hr.brushy.app.core.ui.theme.BrushyColors
 import hr.brushy.app.core.ui.theme.BrushyType
 import hr.brushy.app.core.ui.theme.LargeTextAsIs
+import hr.brushy.app.domain.timer.BrushingSurface
 import hr.brushy.app.domain.timer.Quadrant
 import hr.brushy.app.core.ui.mascot.MascotRenderer
 import hr.brushy.app.data.repo.MascotLook
@@ -128,6 +129,7 @@ fun TimerScreen(
                     clock = container.clock,
                     claimSideHint = container.settingsRepository::claimTimerSideHint,
                     playAudio = AudioCuePlayer(context, container.clock, container.settingsRepository)::play,
+                    proBrushing = { container.settingsRepository.current().proBrushing },
                     restartedStreakOn = container.streakRepair::restartedOn,
                 )
             }
@@ -147,7 +149,7 @@ fun TimerScreen(
         confirmReadyExit = true
     }
     BackHandler { if (ui.ready) requestReadyExit() else vm.requestQuit() }
-    LaunchedEffect(vm) { vm.quadrantTicks.collect { haptics.performHapticFeedback(HapticFeedbackType.LongPress) } }
+    LaunchedEffect(vm) { vm.zoneTicks.collect { haptics.performHapticFeedback(HapticFeedbackType.LongPress) } }
     LaunchedEffect(vm) {
         vm.outcome.collect {
             when (it) {
@@ -233,19 +235,30 @@ private fun TimerReadyContent(countdown: Int?, look: MascotLook?, onStart: () ->
 @Composable
 fun TimerRunningContent(ui: TimerUiState, onQuit: () -> Unit, onTogglePause: () -> Unit, animate: Boolean = true) {
     TimerLayout(
-        title = stringResource(ui.quadrant.title()),
+        title = when (ui.surface) {
+            BrushingSurface.OUTER -> stringResource(R.string.timer_pro_outer, stringResource(ui.quadrant.title()))
+            BrushingSurface.INNER -> stringResource(R.string.timer_pro_inner, stringResource(ui.quadrant.title()))
+            BrushingSurface.FINISH -> stringResource(R.string.timer_pro_finish)
+            null -> stringResource(ui.quadrant.title())
+        },
+        proTitle = ui.surface != null,
         chipAmount = ui.pendingZubici,
         teeth = { modifier ->
             Teeth(
                 dirt = { q ->
                     when {
                         q.ordinal < ui.completedQuadrants -> 0f
-                        q == ui.quadrant -> 1f - ui.quadrantProgress
+                        q == ui.quadrant -> when (ui.surface) {
+                            BrushingSurface.OUTER -> 1f - ui.quadrantProgress / 2
+                            BrushingSurface.INNER -> (1f - ui.quadrantProgress) / 2
+                            else -> 1f - ui.quadrantProgress
+                        }
                         else -> 1f
                     }
                 },
                 sparkling = { q -> q.ordinal < ui.completedQuadrants },
                 highlight = ui.quadrant,
+                surface = ui.surface,
                 animate = animate && !ui.paused,
                 modifier = modifier,
             )
@@ -313,6 +326,7 @@ private fun TimerLayout(
     animate: Boolean,
     note: String? = null,
     showSideHint: Boolean = false,
+    proTitle: Boolean = false,
     onContinue: (() -> Unit)? = null,
 ) {
     BoxWithConstraints(Modifier.fillMaxSize().background(BrushyColors.Cyan)) {
@@ -348,7 +362,15 @@ private fun TimerLayout(
                 Text("+$chipAmount", style = BrushyType.Label.copy(fontSize = 30.sp, lineHeight = 34.sp), color = BrushyColors.RewardText)
             }
             Spacer(Modifier.height(TimerDimens.ChipToTitle))
-            LargeTextAsIs { Text(title, style = BrushyType.Display.copy(fontSize = 38.sp, lineHeight = 44.sp), color = BrushyColors.OnCyan, textAlign = TextAlign.Center, maxLines = 1) }
+            if (proTitle) {
+                Text(
+                    title, Modifier.padding(horizontal = 16.dp),
+                    style = BrushyType.Display.copy(fontSize = 25.sp, lineHeight = 30.sp),
+                    color = BrushyColors.OnCyan, textAlign = TextAlign.Center,
+                )
+            } else {
+                LargeTextAsIs { Text(title, style = BrushyType.Display.copy(fontSize = 38.sp, lineHeight = 44.sp), color = BrushyColors.OnCyan, textAlign = TextAlign.Center, maxLines = 1) }
+            }
             if (showSideHint) {
                 Text(
                     stringResource(R.string.timer_right_side_hint),
@@ -470,6 +492,7 @@ private fun Teeth(
     highlight: Quadrant?,
     animate: Boolean,
     modifier: Modifier = Modifier,
+    surface: BrushingSurface? = null,
 ) {
     val catalog = rememberAssetCatalog()
     val twinkle = if (animate) {
@@ -491,7 +514,15 @@ private fun Teeth(
                 rememberInfiniteTransition(label = "quadrant")
                     .animateFloat(0.7f, 1f, infiniteRepeatable(tween(1000), RepeatMode.Reverse), label = "alpha").value
             } else 1f
-            val rect = highlight.rect()
+            val quadrant = highlight.rect()
+            val middle = (quadrant.top + quadrant.bottom) / 2
+            val topHalf = (highlight.ordinal < 2) == (surface == BrushingSurface.OUTER)
+            val rect = when (surface) {
+                BrushingSurface.OUTER, BrushingSurface.INNER ->
+                    if (topHalf) quadrant.copy(bottom = middle) else quadrant.copy(top = middle)
+                BrushingSurface.FINISH -> FRect(0.06f, 0.34f, 0.94f, 0.66f)
+                null -> quadrant
+            }
             Box(
                 Modifier.offset(w * rect.left, h * rect.top)
                     .size(w * (rect.right - rect.left), h * (rect.bottom - rect.top))

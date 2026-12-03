@@ -68,6 +68,10 @@ Quiz map ─► level preview ─► QuizSession ─► QuizEnd ─► [LevelUp]
 - Duration 2 min (default) or 3 min (parent setting). 4 quadrants, equal length (30 s / 45 s),
   order: **GORNJI DESNI → GORNJI LIJEVI → DONJI DESNI → DONJI LIJEVI** (research order).
 - Each finished quadrant: +25 shown in the top chip (pending), sparkle animation, haptic tick.
+- **Pro pranje** (parent setting, off by default): the same 2/3 min split into 8 equal zones (outer,
+  then inner surface of each quadrant in the order above) and a final 10 s "ŽVAČNE PLOHE + JEZIK".
+  Each zone change gives a chime and a haptic tick; the pending chip grows in eighths of 100. The
+  parent panel recommends it from age 9 or Brushy level 4, but it never switches on by itself.
 - Zubići are **credited only when the whole session completes** (anti-farming). Quitting (X)
   asks "Sigurno želiš stati? Još malo i zubi su čisti!" [NASTAVI PRANJE] [PREKINI]; quitting
   records an abandoned session (not shown to child, no rewards, no streak).
@@ -162,7 +166,11 @@ profile and does not change the balance or lifetime earnings.
 ## 8. Laboratorij
 
 - ≥ 80 foods (`foods.json`), each: name, aliases, Zubi Score 0–10, properties (good/bad),
-  short Brushy comment, icon. Quick search buttons: Čokolada, Jabuka, Sok.
+  short Brushy comment, icon and a picture category.
+- Browsing: 7 picture tiles (Voće, Povrće, Slatkiši, Pića, Mliječno, Grickalice, Obroci) → a grid
+  of that category's foods → result. The on-screen back pills return to the grid, then to the
+  tiles; system back still returns to Dom (§1). Typed search sits below the tiles from age 9
+  (younger children browse by picture only).
 - Search: case- and diacritic-insensitive ("cokolada" finds "Čokolada"), matches name and
   aliases; exact match → result; several matches → a list of pills to choose; none → doctor
   Brushy "Hmm, tu hranu još ne poznajem. Probaj nešto drugo!".
@@ -214,7 +222,8 @@ profile and does not change the balance or lifetime earnings.
   settings, and Promijeni PIN. Brushing sound and Brushy voice are separate settings, both on by
   default. Turning sound off mutes all timer audio and preserves the voice preference. Turning voice
   off keeps the chimes. Morning and evening reminders have independent switches, both on by
-  default. Parents can set or remove the next dentist check-up date and confirm attendance.
+  default. The Pro pranje switch (§3) sits next to the duration setting. Parents can set or
+  remove the next dentist check-up date and confirm attendance.
 - **Za stomatologa** in Pregled shows completed sessions, the morning/evening split, their average
   duration and interruptions over the last 28 calendar days including today. It stays in the
   PIN-protected, screenshot-blocked panel. The child Dom screen offers a five-page picture story

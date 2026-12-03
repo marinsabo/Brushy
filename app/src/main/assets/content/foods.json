@@ -2,6 +2,7 @@
   "foods": [
     {
       "id": "apple",
+      "category": "fruit",
       "name": "Jabuka",
       "aliases": [
         "jabuke",
@@ -30,6 +31,7 @@
     },
     {
       "id": "pear",
+      "category": "fruit",
       "name": "Kruška",
       "aliases": [
         "kruska",
@@ -61,6 +63,7 @@
     },
     {
       "id": "banana",
+      "category": "fruit",
       "name": "Banana",
       "aliases": [
         "banane",
@@ -88,6 +91,7 @@
     },
     {
       "id": "orange",
+      "category": "fruit",
       "name": "Naranča",
       "aliases": [
         "naranca",
@@ -119,6 +123,7 @@
     },
     {
       "id": "mandarin",
+      "category": "fruit",
       "name": "Mandarina",
       "aliases": [
         "mandarine",
@@ -146,6 +151,7 @@
     },
     {
       "id": "lemon",
+      "category": "fruit",
       "name": "Limun",
       "aliases": [
         "limuna",
@@ -169,6 +175,7 @@
     },
     {
       "id": "grapes",
+      "category": "fruit",
       "name": "Grožđe",
       "aliases": [
         "grozde",
@@ -198,6 +205,7 @@
     },
     {
       "id": "strawberry",
+      "category": "fruit",
       "name": "Jagode",
       "aliases": [
         "jagoda",
@@ -225,6 +233,7 @@
     },
     {
       "id": "watermelon",
+      "category": "fruit",
       "name": "Lubenica",
       "aliases": [
         "lubenice",
@@ -252,6 +261,7 @@
     },
     {
       "id": "peach",
+      "category": "fruit",
       "name": "Breskva",
       "aliases": [
         "breskve",
@@ -279,6 +289,7 @@
     },
     {
       "id": "cherries",
+      "category": "fruit",
       "name": "Trešnje",
       "aliases": [
         "tresnje",
@@ -310,6 +321,7 @@
     },
     {
       "id": "kiwi",
+      "category": "fruit",
       "name": "Kivi",
       "aliases": [
         "kivija",
@@ -336,6 +348,7 @@
     },
     {
       "id": "pineapple",
+      "category": "fruit",
       "name": "Ananas",
       "aliases": [
         "ananasa",
@@ -358,6 +371,7 @@
     },
     {
       "id": "blueberries",
+      "category": "fruit",
       "name": "Borovnice",
       "aliases": [
         "borovnica",
@@ -384,6 +398,7 @@
     },
     {
       "id": "dried_fruit",
+      "category": "fruit",
       "name": "Suho voće",
       "aliases": [
         "suho voce",
@@ -420,6 +435,7 @@
     },
     {
       "id": "carrot",
+      "category": "vegetables",
       "name": "Mrkva",
       "aliases": [
         "mrkve",
@@ -448,6 +464,7 @@
     },
     {
       "id": "cucumber",
+      "category": "vegetables",
       "name": "Krastavac",
       "aliases": [
         "krastavca",
@@ -475,6 +492,7 @@
     },
     {
       "id": "broccoli",
+      "category": "vegetables",
       "name": "Brokula",
       "aliases": [
         "brokule",
@@ -502,6 +520,7 @@
     },
     {
       "id": "pepper",
+      "category": "vegetables",
       "name": "Paprika",
       "aliases": [
         "paprike",
@@ -529,6 +548,7 @@
     },
     {
       "id": "tomato",
+      "category": "vegetables",
       "name": "Rajčica",
       "aliases": [
         "rajcica",
@@ -561,6 +581,7 @@
     },
     {
       "id": "lettuce",
+      "category": "vegetables",
       "name": "Zelena salata",
       "aliases": [
         "salata",
@@ -589,6 +610,7 @@
     },
     {
       "id": "salad",
+      "category": "vegetables",
       "name": "Miješana salata",
       "aliases": [
         "mijesana salata",
@@ -618,6 +640,7 @@
     },
     {
       "id": "corn",
+      "category": "vegetables",
       "name": "Kukuruz",
       "aliases": [
         "kukuruza",
@@ -641,6 +664,7 @@
     },
     {
       "id": "potato",
+      "category": "vegetables",
       "name": "Krumpir",
       "aliases": [
         "krumpira",
@@ -665,6 +689,7 @@
     },
     {
       "id": "peas",
+      "category": "vegetables",
       "name": "Grašak",
       "aliases": [
         "grasak",
@@ -694,6 +719,7 @@
     },
     {
       "id": "beans",
+      "category": "vegetables",
       "name": "Grah",
       "aliases": [
         "graha",
@@ -721,6 +747,7 @@
     },
     {
       "id": "olives",
+      "category": "vegetables",
       "name": "Masline",
       "aliases": [
         "maslina",
@@ -747,6 +774,7 @@
     },
     {
       "id": "cheese",
+      "category": "dairy",
       "name": "Sir",
       "aliases": [
         "sira",
@@ -777,6 +805,7 @@
     },
     {
       "id": "cottage_cheese",
+      "category": "dairy",
       "name": "Svježi sir",
       "aliases": [
         "svjezi sir",
@@ -805,6 +834,7 @@
     },
     {
       "id": "milk",
+      "category": "dairy",
       "name": "Mlijeko",
       "aliases": [
         "mlijeka",
@@ -833,6 +863,7 @@
     },
     {
       "id": "yogurt",
+      "category": "dairy",
       "name": "Jogurt",
       "aliases": [
         "jogurta",
@@ -863,6 +894,7 @@
     },
     {
       "id": "kefir",
+      "category": "dairy",
       "name": "Kefir",
       "aliases": [
         "kefira",
@@ -889,6 +921,7 @@
     },
     {
       "id": "fruit_yogurt",
+      "category": "dairy",
       "name": "Voćni jogurt",
       "aliases": [
         "vocni jogurt",
@@ -916,6 +949,7 @@
     },
     {
       "id": "chocolate_milk",
+      "category": "drinks",
       "name": "Čokoladno mlijeko",
       "aliases": [
         "cokoladno mlijeko",
@@ -944,6 +978,7 @@
     },
     {
       "id": "cocoa",
+      "category": "drinks",
       "name": "Kakao",
       "aliases": [
         "kakaa",
@@ -974,6 +1009,7 @@
     },
     {
       "id": "pudding",
+      "category": "sweets",
       "name": "Puding",
       "aliases": [
         "pudinga",
@@ -996,6 +1032,7 @@
     },
     {
       "id": "ice_cream",
+      "category": "sweets",
       "name": "Sladoled",
       "aliases": [
         "sladoleda",
@@ -1019,6 +1056,7 @@
     },
     {
       "id": "butter",
+      "category": "dairy",
       "name": "Maslac",
       "aliases": [
         "maslaca",
@@ -1042,6 +1080,7 @@
     },
     {
       "id": "egg",
+      "category": "meals",
       "name": "Jaje",
       "aliases": [
         "jaja",
@@ -1071,6 +1110,7 @@
     },
     {
       "id": "ham",
+      "category": "meals",
       "name": "Šunka",
       "aliases": [
         "sunka",
@@ -1102,6 +1142,7 @@
     },
     {
       "id": "chicken",
+      "category": "meals",
       "name": "Piletina",
       "aliases": [
         "piletine",
@@ -1128,6 +1169,7 @@
     },
     {
       "id": "fish",
+      "category": "meals",
       "name": "Riba",
       "aliases": [
         "ribe",
@@ -1156,6 +1198,7 @@
     },
     {
       "id": "tuna",
+      "category": "meals",
       "name": "Tuna",
       "aliases": [
         "tune",
@@ -1179,6 +1222,7 @@
     },
     {
       "id": "pate",
+      "category": "meals",
       "name": "Pašteta",
       "aliases": [
         "pasteta",
@@ -1210,6 +1254,7 @@
     },
     {
       "id": "hot_dog",
+      "category": "meals",
       "name": "Hrenovka",
       "aliases": [
         "hrenovke",
@@ -1238,6 +1283,7 @@
     },
     {
       "id": "cevapi",
+      "category": "meals",
       "name": "Ćevapi",
       "aliases": [
         "cevapi",
@@ -1267,6 +1313,7 @@
     },
     {
       "id": "hamburger",
+      "category": "meals",
       "name": "Hamburger",
       "aliases": [
         "hamburgera",
@@ -1295,6 +1342,7 @@
     },
     {
       "id": "bread",
+      "category": "meals",
       "name": "Kruh",
       "aliases": [
         "kruha",
@@ -1319,6 +1367,7 @@
     },
     {
       "id": "wholegrain_bread",
+      "category": "meals",
       "name": "Integralni kruh",
       "aliases": [
         "integralnog kruha",
@@ -1344,6 +1393,7 @@
     },
     {
       "id": "kiflica",
+      "category": "meals",
       "name": "Kiflica",
       "aliases": [
         "kiflice",
@@ -1369,6 +1419,7 @@
     },
     {
       "id": "croissant",
+      "category": "meals",
       "name": "Kroasan",
       "aliases": [
         "kroasana",
@@ -1393,6 +1444,7 @@
     },
     {
       "id": "choc_croissant",
+      "category": "sweets",
       "name": "Čokoladni kroasan",
       "aliases": [
         "cokoladni kroasan",
@@ -1421,6 +1473,7 @@
     },
     {
       "id": "burek",
+      "category": "meals",
       "name": "Burek",
       "aliases": [
         "bureka",
@@ -1446,6 +1499,7 @@
     },
     {
       "id": "pizza",
+      "category": "meals",
       "name": "Pizza",
       "aliases": [
         "pizze",
@@ -1470,6 +1524,7 @@
     },
     {
       "id": "pasta",
+      "category": "meals",
       "name": "Tjestenina",
       "aliases": [
         "tjestenine",
@@ -1497,6 +1552,7 @@
     },
     {
       "id": "rice",
+      "category": "meals",
       "name": "Riža",
       "aliases": [
         "riza",
@@ -1523,6 +1579,7 @@
     },
     {
       "id": "oats",
+      "category": "meals",
       "name": "Zobene pahuljice",
       "aliases": [
         "zobenih pahuljica",
@@ -1548,6 +1605,7 @@
     },
     {
       "id": "cereal",
+      "category": "meals",
       "name": "Žitarice za doručak",
       "aliases": [
         "zitarice za dorucak",
@@ -1577,6 +1635,7 @@
     },
     {
       "id": "muesli",
+      "category": "meals",
       "name": "Musli",
       "aliases": [
         "muslija",
@@ -1600,6 +1659,7 @@
     },
     {
       "id": "pancakes",
+      "category": "meals",
       "name": "Palačinke",
       "aliases": [
         "palacinke",
@@ -1626,6 +1686,7 @@
     },
     {
       "id": "sandwich",
+      "category": "meals",
       "name": "Sendvič",
       "aliases": [
         "sendvic",
@@ -1651,6 +1712,7 @@
     },
     {
       "id": "chestnuts",
+      "category": "snacks",
       "name": "Kesteni",
       "aliases": [
         "kesten",
@@ -1675,6 +1737,7 @@
     },
     {
       "id": "chips",
+      "category": "snacks",
       "name": "Čips",
       "aliases": [
         "cips",
@@ -1701,6 +1764,7 @@
     },
     {
       "id": "pretzel_sticks",
+      "category": "snacks",
       "name": "Slani štapići",
       "aliases": [
         "slani stapici",
@@ -1726,6 +1790,7 @@
     },
     {
       "id": "crackers",
+      "category": "snacks",
       "name": "Krekeri",
       "aliases": [
         "krekera",
@@ -1749,6 +1814,7 @@
     },
     {
       "id": "popcorn",
+      "category": "snacks",
       "name": "Kokice",
       "aliases": [
         "kokica",
@@ -1772,6 +1838,7 @@
     },
     {
       "id": "fries",
+      "category": "snacks",
       "name": "Pomfrit",
       "aliases": [
         "pomfrita",
@@ -1796,6 +1863,7 @@
     },
     {
       "id": "nuts",
+      "category": "snacks",
       "name": "Orašasti plodovi",
       "aliases": [
         "orasasti plodovi",
@@ -1833,6 +1901,7 @@
     },
     {
       "id": "peanuts",
+      "category": "snacks",
       "name": "Kikiriki",
       "aliases": [
         "kikirikija",
@@ -1855,6 +1924,7 @@
     },
     {
       "id": "seeds",
+      "category": "snacks",
       "name": "Sjemenke",
       "aliases": [
         "sjemenki",
@@ -1881,6 +1951,7 @@
     },
     {
       "id": "chocolate",
+      "category": "sweets",
       "name": "Čokolada",
       "aliases": [
         "cokolada",
@@ -1912,6 +1983,7 @@
     },
     {
       "id": "chocolate_spread",
+      "category": "sweets",
       "name": "Čokoladni namaz",
       "aliases": [
         "cokoladni namaz",
@@ -1939,6 +2011,7 @@
     },
     {
       "id": "jam",
+      "category": "sweets",
       "name": "Marmelada",
       "aliases": [
         "marmelade",
@@ -1964,6 +2037,7 @@
     },
     {
       "id": "honey",
+      "category": "sweets",
       "name": "Med",
       "aliases": [
         "meda",
@@ -1991,6 +2065,7 @@
     },
     {
       "id": "candy",
+      "category": "sweets",
       "name": "Bomboni",
       "aliases": [
         "bombon",
@@ -2015,6 +2090,7 @@
     },
     {
       "id": "gummies",
+      "category": "sweets",
       "name": "Gumeni bomboni",
       "aliases": [
         "gumene bombone",
@@ -2040,6 +2116,7 @@
     },
     {
       "id": "sour_candy",
+      "category": "sweets",
       "name": "Kiseli bomboni",
       "aliases": [
         "kisele bombone",
@@ -2067,6 +2144,7 @@
     },
     {
       "id": "caramel",
+      "category": "sweets",
       "name": "Karamele",
       "aliases": [
         "karamela",
@@ -2092,6 +2170,7 @@
     },
     {
       "id": "lollipop",
+      "category": "sweets",
       "name": "Lizalica",
       "aliases": [
         "lizalice",
@@ -2116,6 +2195,7 @@
     },
     {
       "id": "gum_sugar",
+      "category": "sweets",
       "name": "Žvakaća guma sa šećerom",
       "aliases": [
         "zvakaca guma sa secerom",
@@ -2146,6 +2226,7 @@
     },
     {
       "id": "gum_xylitol",
+      "category": "sweets",
       "name": "Žvakaća guma sa ksilitolom",
       "aliases": [
         "zvakaca guma s ksilitolom",
@@ -2181,6 +2262,7 @@
     },
     {
       "id": "cookies",
+      "category": "sweets",
       "name": "Keksi",
       "aliases": [
         "keks",
@@ -2211,6 +2293,7 @@
     },
     {
       "id": "cake",
+      "category": "sweets",
       "name": "Kolač",
       "aliases": [
         "kolac",
@@ -2240,6 +2323,7 @@
     },
     {
       "id": "donut",
+      "category": "sweets",
       "name": "Krafna",
       "aliases": [
         "krafne",
@@ -2268,6 +2352,7 @@
     },
     {
       "id": "muffin",
+      "category": "sweets",
       "name": "Mafin",
       "aliases": [
         "mafina",
@@ -2293,6 +2378,7 @@
     },
     {
       "id": "wafers",
+      "category": "sweets",
       "name": "Napolitanke",
       "aliases": [
         "napolitanki",
@@ -2317,6 +2403,7 @@
     },
     {
       "id": "ice_lolly",
+      "category": "sweets",
       "name": "Ledena lizalica",
       "aliases": [
         "ledene lizalice",
@@ -2346,6 +2433,7 @@
     },
     {
       "id": "ketchup",
+      "category": "meals",
       "name": "Kečap",
       "aliases": [
         "kecap",
@@ -2372,6 +2460,7 @@
     },
     {
       "id": "water",
+      "category": "drinks",
       "name": "Voda",
       "aliases": [
         "vode",
@@ -2400,6 +2489,7 @@
     },
     {
       "id": "sparkling_water",
+      "category": "drinks",
       "name": "Mineralna voda",
       "aliases": [
         "mineralne vode",
@@ -2428,6 +2518,7 @@
     },
     {
       "id": "tea",
+      "category": "drinks",
       "name": "Čaj bez šećera",
       "aliases": [
         "caj bez secera",
@@ -2457,6 +2548,7 @@
     },
     {
       "id": "sweet_tea",
+      "category": "drinks",
       "name": "Čaj sa šećerom",
       "aliases": [
         "caj sa secerom",
@@ -2483,6 +2575,7 @@
     },
     {
       "id": "juice",
+      "category": "drinks",
       "name": "Sok",
       "aliases": [
         "soka",
@@ -2516,6 +2609,7 @@
     },
     {
       "id": "orange_juice",
+      "category": "drinks",
       "name": "Sok od naranče",
       "aliases": [
         "sok od narance",
@@ -2547,6 +2641,7 @@
     },
     {
       "id": "smoothie",
+      "category": "drinks",
       "name": "Smoothie",
       "aliases": [
         "smoothija",
@@ -2571,6 +2666,7 @@
     },
     {
       "id": "syrup",
+      "category": "drinks",
       "name": "Sirup",
       "aliases": [
         "sirupa",
@@ -2595,6 +2691,7 @@
     },
     {
       "id": "vitamin_drink",
+      "category": "drinks",
       "name": "Vitaminski napitak",
       "aliases": [
         "cedevita",
@@ -2623,6 +2720,7 @@
     },
     {
       "id": "lemonade",
+      "category": "drinks",
       "name": "Limunada",
       "aliases": [
         "limunade",
@@ -2650,6 +2748,7 @@
     },
     {
       "id": "soda",
+      "category": "drinks",
       "name": "Gazirani sok",
       "aliases": [
         "gazirani sokovi",
@@ -2684,6 +2783,7 @@
     },
     {
       "id": "ice_tea",
+      "category": "drinks",
       "name": "Ledeni čaj",
       "aliases": [
         "ledeni caj",
@@ -2713,6 +2813,7 @@
     },
     {
       "id": "energy_drink",
+      "category": "drinks",
       "name": "Energetsko piće",
       "aliases": [
         "energetsko pice",
@@ -2741,6 +2842,7 @@
     },
     {
       "id": "sports_drink",
+      "category": "drinks",
       "name": "Sportski napitak",
       "aliases": [
         "sportsko piće",
@@ -2770,6 +2872,7 @@
     },
     {
       "id": "plum",
+      "category": "fruit",
       "name": "Šljiva",
       "aliases": [
         "sljiva",
@@ -2801,6 +2904,7 @@
     },
     {
       "id": "apricot",
+      "category": "fruit",
       "name": "Marelica",
       "aliases": [
         "marelice",
@@ -2830,6 +2934,7 @@
     },
     {
       "id": "melon",
+      "category": "fruit",
       "name": "Dinja",
       "aliases": [
         "dinje",
@@ -2860,6 +2965,7 @@
     },
     {
       "id": "soup",
+      "category": "meals",
       "name": "Juha",
       "aliases": [
         "juhe",
@@ -2893,6 +2999,7 @@
     },
     {
       "id": "sausage",
+      "category": "meals",
       "name": "Kobasica",
       "aliases": [
         "kobasice",
@@ -2923,6 +3030,7 @@
     },
     {
       "id": "cereal_bar",
+      "category": "sweets",
       "name": "Žitna pločica",
       "aliases": [
         "zitna plocica",

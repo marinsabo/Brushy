@@ -197,7 +197,8 @@ class BrushyNavigationTest {
         fun openResult() {
             compose.runOnIdle { nav.navigate(Route.Lab) }
             awaitRoute<Route.Lab>()
-            compose.onNodeWithText(compose.activity.getString(R.string.lab_quick_apple)).performClick()
+            compose.onNodeWithText(compose.activity.getString(R.string.lab_fruit)).performClick()
+            compose.onNodeWithText("Jabuka").performClick()
         }
         openResult()
         compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
@@ -269,6 +270,7 @@ class BrushyNavigationTest {
         "1234".forEach { compose.onNodeWithText(it.toString()).performClick() }
         awaitRoute<Route.ParentPanel>()
         text(R.string.parent_controls).performClick()
+        text(R.string.parent_pro_brushing).performScrollTo().assertIsDisplayed()
         text(R.string.parent_brushing_sound).performScrollTo().assertIsDisplayed()
         text(R.string.parent_brushing_voice).performScrollTo().assertIsDisplayed()
         text(R.string.back_label).performClick()

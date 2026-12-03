@@ -34,6 +34,8 @@ class ParentAndEventsTest {
         var duration = 2
         var sound = true
         var voice = true
+        var pro = false
+        override suspend fun setProBrushing(enabled: Boolean) { pro = enabled }
         override suspend fun setBrushingSound(enabled: Boolean) { sound = enabled }
         override suspend fun setBrushingVoice(enabled: Boolean) { voice = enabled }
         var wiped = false
@@ -62,6 +64,8 @@ class ParentAndEventsTest {
         proxy.setBrushingDuration(3)
         proxy.setBrushingSound(false)
         proxy.setBrushingVoice(false)
+        proxy.setProBrushing(true)
+        assertTrue(real.pro)
         assertFalse(real.sound)
         assertFalse(real.voice)
         assertEquals(3, real.duration)
@@ -69,6 +73,7 @@ class ParentAndEventsTest {
         assertFalse(proxy.isAuthorized)
         assertTrue(runCatching { proxy.setBrushingSound(true) }.exceptionOrNull() is ParentAccessDeniedException)
         assertTrue(runCatching { proxy.setBrushingVoice(true) }.exceptionOrNull() is ParentAccessDeniedException)
+        assertTrue(runCatching { proxy.setProBrushing(false) }.exceptionOrNull() is ParentAccessDeniedException)
         assertTrue(runCatching { proxy.setBrushingDuration(2) }.exceptionOrNull() is ParentAccessDeniedException)
     }
 

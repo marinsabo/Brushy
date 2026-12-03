@@ -104,11 +104,12 @@ the accusative as written in `label`.)
 
 `foods.json`
 ```json
-{ "foods": [ { "id": "apple", "name": "Jabuka", "aliases": ["jabuke","jabuku"],
+{ "foods": [ { "id": "apple", "category": "fruit", "name": "Jabuka", "aliases": ["jabuke","jabuku"],
   "score": 10, "icon": "apple",
   "properties": [ {"text": "Izvor vlakana", "good": true}, {"text": "Bogato vitaminima", "good": true}, {"text": "Jača zube", "good": true} ],
   "comment": "Hrskava jabuka čisti zube dok je grickaš!", "source": "ADA; WHO 2017 (Moynihan)" } ] }
 ```
+(`category`: fruit · vegetables · sweets · drinks · dairy · snacks · meals; the Lab picture tiles.)
 `facts.json` → `{ "facts": [ { "text": "...", "source": "..." } ] }`
 
 Icon keys are snake_case logical keys resolved by `AssetCatalog`; unknown keys fall back to a

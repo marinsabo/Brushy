@@ -27,4 +27,7 @@
     </plurals>
     <string name="timer_ready_exit">Želiš li se vratiti na Dom?</string>
     <string name="timer_ready_stay">OSTANI</string>
+    <string name="timer_pro_outer">%1$s · VANI</string>
+    <string name="timer_pro_inner">%1$s · UNUTRA</string>
+    <string name="timer_pro_finish">ŽVAČNE PLOHE + JEZIK</string>
 </resources>

@@ -166,7 +166,7 @@ class ShopAndParentFlowTest {
     private suspend fun unlockedPanel(): ParentPanelViewModel {
         c.settingsRepository.setPin("2468")
         c.parentSettings.unlock("2468")
-        return ParentPanelViewModel(c.parentSettings, c.settingsRepository, c.profileRepository, clock, c.brushingRepository)
+        return ParentPanelViewModel(c.parentSettings, c.settingsRepository, c.profileRepository, clock, c.brushingRepository, c.economyRepository.level)
     }
 
     @Test fun editsProfileWithExistingValidationAndPreservesHistory() = runBlocking {
@@ -287,6 +287,17 @@ class ShopAndParentFlowTest {
         assertEquals(1, summary.evening)
         assertEquals(140, summary.averageSeconds)
         assertEquals(1, summary.interrupted)
+    }
+
+    @Test fun proBrushingIsOffUntilTheParentTurnsItOn() = runBlocking {
+        c.profileRepository.save("Ana", 2015) // 11: recommended, but never switched on by itself
+        val vm = unlockedPanel()
+        vm.state.await { it.child != null }
+        assertFalse(c.settingsRepository.current().proBrushing)
+        assertFalse(vm.state.value.proBrushing)
+        vm.setProBrushing(true)
+        vm.state.await { it.proBrushing }
+        assertTrue(c.settingsRepository.current().proBrushing)
     }
 
     @Test fun changePinOldNewConfirm() = runBlocking {

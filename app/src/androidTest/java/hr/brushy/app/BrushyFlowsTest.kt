@@ -230,7 +230,7 @@ class BrushyFlowsTest {
     }
 
     @Test
-    fun childSearchesTheLabByTypingAndByQuickButtons() {
+    fun childSearchesTheLabByTypingAndByPictureCategories() {
         launch()
         openTab(R.string.cd_nav_lab)
         val field = compose.onNodeWithContentDescription(string(R.string.cd_lab_food_field), useUnmergedTree = true)
@@ -239,14 +239,16 @@ class BrushyFlowsTest {
         awaitFood("Čokolada", 3)
         description(R.string.cd_lab_back_to_search).performClick()
 
-        for ((button, result, score) in listOf(
-            Triple(R.string.lab_quick_apple, "Jabuka", 10),
-            Triple(R.string.lab_quick_juice, "Sok", 3),
-            Triple(R.string.lab_quick_chocolate, "Čokolada", 3),
+        for ((category, result, score) in listOf(
+            Triple(R.string.lab_fruit, "Jabuka", 10),
+            Triple(R.string.lab_drinks, "Sok", 3),
+            Triple(R.string.lab_sweets, "Čokolada", 3),
         )) {
-            textNode(button).performScrollTo().performClick()
+            textNode(category).performScrollTo().performClick()
+            compose.onNodeWithText(result).performScrollTo().performClick()
             awaitFood(result, score)
             description(R.string.cd_lab_back_to_search).performClick()
+            textNode(R.string.lab_back_categories).performScrollTo().performClick()
         }
 
         field.performScrollTo().performTextReplacement("nepoznatanamirnica")

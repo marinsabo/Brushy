@@ -1,6 +1,7 @@
 package hr.brushy.app.feature
 
 import hr.brushy.app.data.content.ContentLoader
+import hr.brushy.app.data.content.FoodCategory
 import hr.brushy.app.data.repo.FoodRepository
 import hr.brushy.app.data.repo.FoodSearchResult
 import hr.brushy.app.domain.events.ActivityEvent
@@ -97,14 +98,35 @@ class LabSearchTest {
         assertEquals(1, events.size)
     }
 
-    @Test fun viewModelNotFoundAndQuickSearch() {
+    @Test fun viewModelNotFound() {
         val vm = LabViewModel(foods, bus, clock)
         vm.onQueryChange("kamen")
         vm.search()
         assertEquals(LabOutcome.NotFound, vm.state.value.outcome)
-        vm.quickSearch("Sok")
-        assertEquals("juice", vm.state.value.result?.id)
-        assertEquals("Sok", vm.state.value.query)
+    }
+
+    @Test fun browsingAPictureCategoryOpensItsFoodsAndBackReturnsToTheGrid() {
+        val vm = LabViewModel(foods, bus, clock)
+        vm.browse(FoodCategory.DRINKS)
+        val drinks = vm.state.value.categoryFoods
+        assertTrue(drinks.isNotEmpty())
+        assertTrue(drinks.all { it.category == FoodCategory.DRINKS })
+        val juice = drinks.first { it.id == "juice" }
+        vm.choose(juice)
+        assertEquals(juice, vm.state.value.result)
+        assertEquals(1, events.size)
+        vm.backToSearch()
+        assertEquals(FoodCategory.DRINKS, vm.state.value.category)
+        vm.closeCategory()
+        assertEquals(null, vm.state.value.category)
+        assertTrue(vm.state.value.categoryFoods.isEmpty())
+    }
+
+    @Test fun everyBundledFoodHasAPictureCategoryAndEveryCategoryHasFoods() {
+        val all = foods.foods
+        FoodCategory.entries.forEach { c -> assertTrue(c.name, all.any { it.category == c }) }
+        assertEquals(FoodCategory.FRUIT, all.first { it.id == "apple" }.category)
+        assertEquals(FoodCategory.MEALS, all.first { it.id == "pizza" }.category)
     }
 
     @Test fun factIsPickedOnEntryAndChangesOnTap() {

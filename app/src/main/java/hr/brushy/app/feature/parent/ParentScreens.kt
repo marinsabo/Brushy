@@ -225,7 +225,7 @@ fun ParentPanelScreen(
 ) {
     val container = LocalAppContainer.current
     val vm: ParentPanelViewModel = viewModel(
-        factory = container.vmFactory { ParentPanelViewModel(parentSettings, settingsRepository, profileRepository, clock, brushingRepository) },
+        factory = container.vmFactory { ParentPanelViewModel(parentSettings, settingsRepository, profileRepository, clock, brushingRepository, economyRepository.level) },
     )
     val state by vm.state.collectAsStateWithLifecycle()
     val denied by vm.denied.collectAsStateWithLifecycle()
@@ -284,6 +284,7 @@ fun ParentPanelScreen(
             onRepair = vm::repair,
             onDuration = vm::setDuration,
             onBrushingSound = vm::setBrushingSound,
+            onProBrushing = vm::setProBrushing,
             onBrushingVoice = vm::setBrushingVoice,
             onMorning = { pickTime(state.morning, vm::setMorning) },
             onEvening = { pickTime(state.evening, vm::setEvening) },
@@ -363,6 +364,7 @@ class ParentPanelActions(
     val onUrgentCare: () -> Unit = {},
     val onNotificationSettings: () -> Unit = {},
     val onBrushingSound: (Boolean) -> Unit = {},
+    val onProBrushing: (Boolean) -> Unit = {},
     val onBrushingVoice: (Boolean) -> Unit = {},
 )
 
@@ -431,6 +433,13 @@ fun ParentPanelContent(
                             LinkRow(R.string.parent_edit_child, actions.onEdit)
                         }
                         ControlRow(R.string.parent_duration) { DurationToggle(state.durationMin, actions.onDuration) }
+                        ParentSwitch(R.string.parent_pro_brushing, state.proBrushing, actions.onProBrushing)
+                        val recommendPro = state.brushyLevel >= 4 ||
+                            state.child?.let { !ProfileRules.isYoung(it.birthYear, state.today) } == true
+                        Text(
+                            stringResource(if (recommendPro && !state.proBrushing) R.string.parent_pro_suggested else R.string.parent_pro_details),
+                            style = BrushyType.Body,
+                        )
                         ParentSwitch(R.string.parent_brushing_sound, state.brushingSound, actions.onBrushingSound)
                         ParentSwitch(R.string.parent_brushing_voice, state.brushingVoice, actions.onBrushingVoice, enabled = state.brushingSound)
                         ParentSwitch(R.string.parent_morning, state.morningEnabled, actions.onMorningEnabled)

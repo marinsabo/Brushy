@@ -44,6 +44,7 @@ class SettingsRepository(
             goldenUnlocked = p[SettingsKeys.GOLDEN_UNLOCKED] ?: false,
             celebratedLevel = p[SettingsKeys.CELEBRATED_LEVEL] ?: 1,
             brushingSound = p[SettingsKeys.BRUSHING_SOUND] ?: true,
+            proBrushing = p[SettingsKeys.PRO_BRUSHING] ?: false,
             brushingVoice = p[SettingsKeys.BRUSHING_VOICE] ?: true,
             handoffPending = p[SettingsKeys.HANDOFF_PENDING] ?: false,
             hasPin = p[SettingsKeys.PIN_HASH] != null,
@@ -116,6 +117,7 @@ class SettingsRepository(
     }
 
     suspend fun setBrushingSound(enabled: Boolean) { store.edit { it[SettingsKeys.BRUSHING_SOUND] = enabled } }
+    suspend fun setProBrushing(enabled: Boolean) { store.edit { it[SettingsKeys.PRO_BRUSHING] = enabled } }
     suspend fun setBrushingVoice(enabled: Boolean) { store.edit { it[SettingsKeys.BRUSHING_VOICE] = enabled } }
 
     suspend fun setDuration(minutes: Int) {

@@ -207,4 +207,7 @@
     </plurals>
     <string name="dentist_summary_split">Jutro: %1$d · Večer: %2$d</string>
     <string name="dentist_summary_scope">Brushy mjeri trajanje pranja, ne čistoću zuba.</string>
+    <string name="parent_pro_brushing">Pro pranje</string>
+    <string name="parent_pro_suggested">Preporučujemo Pro pranje. Možete ga uključiti ovdje.</string>
+    <string name="parent_pro_details">Vodi dijete kroz vanjske i unutarnje plohe, pa kroz žvačne plohe i jezik.</string>
 </resources>

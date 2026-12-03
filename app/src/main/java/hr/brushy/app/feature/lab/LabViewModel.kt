@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import hr.brushy.app.core.time.Clock
 import hr.brushy.app.data.content.Fact
 import hr.brushy.app.data.content.Food
+import hr.brushy.app.data.content.FoodCategory
 import hr.brushy.app.data.repo.FoodRepository
 import hr.brushy.app.data.repo.FoodSearchResult
 import hr.brushy.app.domain.events.ActivityEventBus
@@ -24,6 +25,8 @@ sealed interface LabOutcome {
 
 data class LabUiState(
     val query: String = "",
+    val category: FoodCategory? = null,
+    val categoryFoods: List<Food> = emptyList(),
     val fact: Fact? = null,
     val outcome: LabOutcome = LabOutcome.None,
     /** Non-null → the result screen. */
@@ -47,11 +50,11 @@ class LabViewModel(
 
     fun search() = searchFor(_state.value.query)
 
-    /** BRZA PRETRAGA pills search by name and fill the field. */
-    fun quickSearch(name: String) {
-        _state.update { it.copy(query = name) }
-        searchFor(name)
+    fun browse(category: FoodCategory) = _state.update {
+        it.copy(category = category, categoryFoods = foods.foods.filter { food -> food.category == category })
     }
+
+    fun closeCategory() = _state.update { it.copy(category = null, categoryFoods = emptyList()) }
 
     fun choose(food: Food) = show(food)
 

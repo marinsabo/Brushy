@@ -18,6 +18,8 @@ enum class AudioCue(val voiceName: String, val sound: Int = 0) {
     UPPER_LEFT("upper_left", R.raw.brushy_chime),
     LOWER_RIGHT("lower_right", R.raw.brushy_chime),
     LOWER_LEFT("lower_left", R.raw.brushy_chime),
+    PRO_INNER("pro_inner", R.raw.brushy_chime),
+    PRO_FINISH("pro_finish", R.raw.brushy_chime),
     HALFWAY("halfway"),
     LAST_TEN("last_ten"),
     FINISH("finish", R.raw.brushy_finish),
