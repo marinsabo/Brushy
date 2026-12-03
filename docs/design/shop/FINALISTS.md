@@ -1,3 +1,6 @@
+> **Owner decision 2026-12-03:** C "Put do mora", with no new recurring character and no new worn items;
+> worn items are kept and repriced; new rewards are standalone pictures or titles (all art is AI-generated).
+
 # Shop and reward design: judge's verdict and three finalists
 
 Inputs: RESEARCH.md (I1-I15), BACKLOG item, PRODUCT_SPEC §5, six catalogues. Z = Zubići, B = unlocked by behaviour (free, named reason).

@@ -93,8 +93,13 @@ Hitno i pasta lives behind the parent PIN.
     the cost to make the art, ethics (no loot boxes, no pay-to-win, no FOMO timers), and the brand.
   - **The owner picks.** Then the art brief, the economy rebalance, and the build.
   Cost: L. Run it after the shop art fix lands, so the renderer is solid.
-  Status 2026-12-03: research, 6 catalogues and the judge are done. **Owner: pick one of the 3 finalists in
-  `docs/design/shop/FINALISTS.md`** (judge recommends C "Put do mora"). Then the art brief, the economy rebalance and the build.
+  Status 2026-12-03: research, 6 catalogues and the judge are done (`docs/design/shop/FINALISTS.md`).
+  **Owner picked C "Put do mora" (2026-12-03), with two changes for AI-only art:** no new recurring character
+  (Vila Voćka only on one or two postcards, or dropped); the items Brushy wears stay as they are now, repriced
+  to the real earn rate (~232 / 125 / 70 Zubići a day); every new reward is a standalone picture (postcards,
+  souvenirs, stickers) or a title. Next: the AI art prompt list, the repricing, then the build. (M)
+- **Art constraint (owner, 2026-12-03): all art is AI-generated; no graphic designer.** Prefer standalone
+  pictures over anything layered on Brushy or a character drawn many times.
 
 - [ ] **Owner rule (2026-12-03): no new ideas until this list is done.** Finish what is here first.
 - [ ] **Codex leftovers (next session first).** Codex hit its usage limit at ~19:00 on 2026-12-03; three jobs
