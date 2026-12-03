@@ -15,7 +15,7 @@ Main is green: unit tests, lint, androidTest compile and the content validator p
   score (80 foods' pills changed, list in `ZUBI_SCORE_V2_REPORT.md`), and the validator enforces it.
 - **Haptics spec** `docs/design/HAPTICS.md` with your two approvals (VIBRATE, parent switch).
 - **Shop and reward department:** research, 6 independent catalogues, judge → 3 finalists.
-- **Brand redo:** brief, 36 sourced insights, 12 concepts from 4 independent teams, hard filter → 3 finalists.
+- **Brand redo:** parked by the owner until after the first MVP is published (see the backlog).
 - **Phone test checklist** `docs/PHONE_TEST.md` and the updated backlog.
 
 ## Not done (in the backlog, top of the list)
@@ -30,11 +30,7 @@ Main is green: unit tests, lint, androidTest compile and the content validator p
 1. **Shop: pick A "Štab", B "Zbirka" or C "Put do mora"** — `docs/design/shop/FINALISTS.md`. Judge: C (the only
    reason to keep brushing after day 66 that can't be bought); B if art capacity is tight. Whichever you pick,
    today's prices must drop: the 21 items cost 80 500 Zubići, which no child can earn.
-2. **Brand: pick 1 "Do jutra samo voda", 2 "Račun" or 3 "Putokaz"** — `docs/branding/redo/FINALISTS.md`.
-   Creative director: Račun as the idea, "Do jutra samo voda" as every asset's sign-off, Putokaz as the
-   progress screen. Note C (shop) and Putokaz (brand) fit together.
-   Visual comparison (private page): https://claude.ai/artifact/2WvQNEdz1CmCpU33ZJZWK4
-3. **Thesis chart 16** reports "[25]" with no unit: what is it? Until then nobody quotes it.
-4. **Plug in the phone** and run `docs/PHONE_TEST.md`.
-5. Still open from before: voice recordings (`VOICE_SCRIPT.md`, now incl. the spit line), journey art, a
+2. **Thesis chart 16** reports "[25]" with no unit: what is it? Until then nobody quotes it.
+3. **Plug in the phone** and run `docs/PHONE_TEST.md`.
+4. Still open from before: voice recordings (`VOICE_SCRIPT.md`, now incl. the spit line), journey art, a
    spitting pose for the spit card, where to host the privacy policy and terms, the lawyer's review of the terms.
