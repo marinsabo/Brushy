@@ -69,8 +69,13 @@ Hitno i pasta lives behind the parent PIN.
     Zubi Score worked on a real food, the 66-day path) and writes speaker notes.
   - `deck-critic`: scores each deck as its toughest listener (specificity, story, proof, truth,
     audience fit, craft); a deck ships only at ≥ 4/5 on every score with no truth issues.
-  The bar is the Kravopis brand work: one idea used everywhere, a sharp voice, and content that
-  teaches. Use real screenshots, which need the current build on the phone or Roborazzi. Cost: L–XL
+  The lesson is how Kravopis got there, not what it looks like. It ran as an agency: a written brief,
+  many genuinely different options, hard tests (it must be obvious after one explanation and sound
+  natural to a local ear), the owner picking from finalists, and only then a brand book and content
+  built from the winning idea. Brushy's first pass skipped all of that: one agent wrote the guidelines
+  in one go, and the decks went straight to slides. The new process: brief → discovery of 20+ research
+  insights → at least 4 independent concept teams → the hard filter → 3 finalists for the owner →
+  brand book → deck briefs → decks with the critic gate. Use real screenshots, which need the current build on the phone or Roborazzi. Cost: L–XL
   in Claude usage, so run it after the current build work, or split it into one deck per session.
 
 ## Next

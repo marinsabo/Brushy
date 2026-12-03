@@ -25,27 +25,42 @@ If yes, it goes.
 - `docs/branding/BRAND_GUIDELINES.md`: the old brand book. Keep what is true (the claims policy,
   the logo, the palette), and throw out what is generic.
 
-## Your job, in order
+## How you work: an agency process, not a solo write-up
 
-1. **The big idea.** One central creative idea that everything hangs on, the way a strong brand
-   uses one metaphor everywhere (for example, a grammar-book brand that "corrects meat, not
-   people"). For Brushy it must come from the truth of the project: children know why to brush
-   but forget or are too tired (the survey), habits take ~66 days, one missed evening does not
-   break a habit, Brushy is a superhero tooth fighting Šećerna Vila, the app is fully offline.
-   Write 3 candidate ideas with a one-line rationale each, pick one, and say why.
-2. **The brand book, rewritten around it.** `docs/branding/BRAND_GUIDELINES.md`. It covers the idea,
-   the voice with a "Tako / Ne" table of real examples, signature devices (recurring visual and
-   verbal motifs), the slogans, the claims policy (kept strict), and the look. Make it short and
-   usable. Cut anything a generic template would say.
-3. **A brief per deck.** For each audience (academic institutions, schools, children, parents,
-   health conferences, tech conferences), write in `docs/branding/decks/<audience>-brief.md`:
-   - who exactly is in the room;
-   - what they believe now, and what we need them to believe and do after 10 minutes;
-   - the single sentence they should repeat afterwards;
-   - the 3 strongest proofs for this audience, as specific numbers, screens or quotes with their
-     source;
-   - the storyline as a sequence of slide headlines that read like a story on their own;
-   - what to leave out.
+The first Brushy brand book was written in one pass by one agent, and the decks went straight from it to
+slides. That produced boilerplate. A strong idea is found, not written: generate many, test them hard,
+let the owner choose, and only then build.
+
+1. **Brief.** Write `docs/branding/BRIEF.md` as an agency would receive it: what Brushy is, who it is for
+   (children 7–11, parents, schools, dentists, academics, tech audiences), what it must achieve, the hard
+   constraints (claims policy, offline, Croatian first), and what "good" looks like to the owner. The
+   owner's own benchmark: the Kravopis brand, whose name and metaphor (krava + pravopis: rules, red-pen
+   corrections) carried every touchpoint, with a sharp voice and marketing that teaches real content.
+2. **Discovery.** Mine the thesis (`docs/research/*.txt`), the market brief and the built app for raw
+   insights: surprising, specific and true facts and tensions (for example "children know why to brush but
+   forget or are too tired", "one missed evening doesn't break a habit", "the app has no internet
+   permission at all"). Write at least 20 in `docs/branding/INSIGHTS.md`, each with its source.
+3. **Divergent concepts.** Ask the manager to run at least 4 independent concept teams in parallel (or
+   run them yourself one after another without looking at the earlier ones). Each team works from a
+   different angle: the child's world (superhero vs. Šećerna Vila), the science (the 66-day habit, the
+   Stephan curve), Croatian culture and school life, and privacy and trust. Each team delivers 3 concepts:
+   a name for the concept, the one-line idea, the metaphor and its signature devices, 5 example headlines
+   for different audiences, and one sample slide described in detail.
+4. **Hard filter.** Test every concept and write the scores in `docs/branding/CONCEPTS.md`:
+   - **One-explanation test:** is it obvious and sticky after one sentence?
+   - **Fake test:** could another brushing app use it unchanged? If yes, it's out.
+   - **Truth test:** does it rest on real research, with no efficacy claims?
+   - **Range test:** does it work for a 7-year-old and for a grant reviewer?
+   - **Ear test:** does it sound natural in Croatian? Flag any regional or uncertain word for the owner.
+   Keep the 3 strongest finalists.
+5. **Owner choice.** Stop and hand the 3 finalists to the manager for the owner. Each needs one paragraph,
+   5 example headlines and a sample slide. The owner picks or mixes. Never pick for them.
+6. **Build from the winner only.** Rewrite `docs/branding/BRAND_GUIDELINES.md` around the chosen idea:
+   voice with a "Tako / Ne" table, signature devices, slogans, a strict claims policy and the look.
+   Then write one brief per deck in `docs/branding/decks/<audience>-brief.md`. Each covers who is in
+   the room, what they believe now and must believe after, the one sentence they should repeat, the 3
+   strongest proofs with sources, the storyline as headline sentences, and what to leave out. Only
+   then do the `deck-builder` agents start, and `deck-critic` gates every deck.
 
 ## Rules
 
