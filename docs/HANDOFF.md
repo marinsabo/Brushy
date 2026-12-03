@@ -10,10 +10,10 @@ file once everything below is merged.
 - **Cheapest model per job** (memory `token-budget`): subagents take `model: haiku` for mechanical work,
   `sonnet` for copy, lektor and routine features, and Opus only for hard judgment. Codex takes
   `-m <smaller model>` for mechanical lanes.
-- **The runner** writes a prompt to `<scratch>/lanes/<lane>.md`, appends `common.md`, then runs
-  `codex exec --cd ../Brushy-<branch> -s workspace-write -c 'sandbox_workspace_write.network_access=true' -o <lane>.report.md - < <lane>.md`.
-  The old runner script and `common.md` were in the old session's scratchpad: copy `common.md` into the
-  new scratchpad, or rewrite it from the rules below.
+- **The runner** is `bash .claude/codex/run.sh <lane> <branch> [model]`. It creates the worktree
+  `../Brushy-<branch>` from main, runs codex with the prompt `.claude/codex/<lane>.md` (append `common.md`
+  to it first), and writes `<lane>.log` and `<lane>.report.md` next to it. Run it in the background. Pass a
+  smaller model as the third argument for mechanical lanes.
 - **Shared rules for every lane (`common.md`):**
   - match the surrounding code;
   - no network or analytics;
@@ -52,8 +52,7 @@ file once everything below is merged.
      and the limit cut it off too.
    - **Next:** review the diff, render the contact sheet (every item × form × context), and look at every
      belt and brush yourself. Then run the tests, commit and merge, and check on the phone.
-   - The prompt is "Task: fix broken shop item art" in BACKLOG; the full prompt is in the old scratchpad
-     `lanes/shopfix.md`.
+   - The prompt is "Task: fix broken shop item art" in BACKLOG; the full prompt is in `.claude/codex/shopfix.md`.
 3. **`../Brushy-f-renames` (branch f-renames): five owner-approved items.** A Claude agent made 18 changes
    before the limit, so check what is done:
    1. "Savršen dan" → "Jutro i večer" (the string, PRODUCT_SPEC §6 and tests; keep the task id);
