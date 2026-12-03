@@ -26,6 +26,7 @@ Hitno i pasta lives behind the parent PIN.
 - [x] Codex: Brushy govori (audio timer, chimes, voice-clip slots, `VOICE_SCRIPT.md` for the owner to record).
 - [x] Codex wave 2, child: S2, S5, S8, S10, S11, S12. Then Put od 66 dana (needs S5).
 - [x] Codex: Brushy ide zubaru (after the parent wave).
+- [x] Codex: "Ispljuni, ne ispiri" card after the last zone (top-10 feature #1). Art and voice clips still needed.
 - [x] Zubi Scores for all 168 foods → owner approval → into foods.json, then a copy and lektor check.
 - [ ] Open questions from the copy review: check that long food names and pills fit at 1.35, and that "Ispod noktiju" fits the 2×2 answer grid. (S, during the phone test)
 
@@ -116,6 +117,8 @@ Hitno i pasta lives behind the parent PIN.
     the cost to make the art, ethics (no loot boxes, no pay-to-win, no FOMO timers), and the brand.
   - **The owner picks.** Then the art brief, the economy rebalance, and the build.
   Cost: L. Run it after the shop art fix lands, so the renderer is solid.
+  Status 2026-12-03: research, 6 catalogues and the judge are done. **Owner: pick one of the 3 finalists in
+  `docs/design/shop/FINALISTS.md`** (judge recommends C "Put do mora"). Then the art brief, the economy rebalance and the build.
 
 - [ ] **Owner rule (2026-12-03): no new ideas until this list is done.** Finish what is here first.
 - [ ] **Bug: back from a food goes to Dom.** In Laboratorij, the system back from a food result jumps to Dom,
