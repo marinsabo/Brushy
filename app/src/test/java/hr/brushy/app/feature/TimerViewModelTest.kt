@@ -5,6 +5,7 @@ import app.cash.turbine.test
 import hr.brushy.app.domain.economy.LedgerReason
 import hr.brushy.app.domain.timer.Quadrant
 import hr.brushy.app.domain.timer.TimerEngine
+import hr.brushy.app.feature.timer.AudioCue
 import hr.brushy.app.feature.timer.TimerOutcome
 import hr.brushy.app.feature.timer.TimerViewModel
 import hr.brushy.app.testing.FakeClock
@@ -39,10 +40,11 @@ class TimerViewModelTest {
         saved: SavedStateHandle = SavedStateHandle(),
         minutes: Int = 2,
         claimSideHint: suspend () -> Boolean = { false },
+        playAudio: suspend (List<AudioCue>) -> Unit = {},
     ): TimerViewModel {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         return TimerViewModel(
-            saved, { scope -> TimerEngine(scope, clock, testScheduler.timeSource) }, world.brushing, { minutes }, clock, claimSideHint,
+            saved, { scope -> TimerEngine(scope, clock, testScheduler.timeSource) }, world.brushing, { minutes }, clock, claimSideHint, playAudio,
         ).also { runCurrent() }
     }
 
@@ -85,6 +87,57 @@ class TimerViewModelTest {
         assertEquals(1, world.sessions.size)
         assertTrue(world.sessions.single().completed)
         assertEquals(100, world.total(LedgerReason.BRUSHING))
+    }
+
+    @Test fun audioFollowsActiveTimeAndNamesTheNewQuadrantBeforeHalfway() = runTest {
+        val cues = mutableListOf<List<AudioCue>>()
+        val vm = vm(minutes = 3, playAudio = { cues.add(it) })
+        advance(45)
+        vm.togglePause()
+        advance(90)
+        assertEquals(listOf(listOf(AudioCue.START), listOf(AudioCue.UPPER_LEFT)), cues)
+        vm.togglePause()
+        advance(125)
+        assertEquals(
+            listOf(
+                listOf(AudioCue.START),
+                listOf(AudioCue.UPPER_LEFT),
+                listOf(AudioCue.LOWER_RIGHT, AudioCue.HALFWAY),
+                listOf(AudioCue.LOWER_LEFT),
+                listOf(AudioCue.LAST_TEN),
+            ),
+            cues,
+        )
+        advance(10)
+        assertEquals(5, cues.size)
+    }
+
+    @Test fun backgroundCancelsPlaybackAndRestoreSkipsOldCues() = runTest {
+        val saved = SavedStateHandle()
+        var cancelled = false
+        val first = vm(saved, playAudio = {
+            try {
+                kotlinx.coroutines.awaitCancellation()
+            } finally {
+                cancelled = true
+            }
+        })
+        advance(65)
+        cancelled = false
+        first.onBackground()
+        runCurrent()
+        assertTrue(cancelled)
+
+        val cues = mutableListOf<AudioCue>()
+        val restored = vm(saved, playAudio = { cues.addAll(it) })
+        assertTrue(cues.isEmpty())
+        restored.togglePause()
+        advance(45)
+        assertEquals(listOf(AudioCue.LOWER_LEFT, AudioCue.LAST_TEN), cues)
+        restored.requestQuit()
+        restored.confirmQuit()
+        runCurrent()
+        assertEquals(2, cues.size)
     }
 
     @Test fun secondSessionInSlotEndsWithZero() = runTest {

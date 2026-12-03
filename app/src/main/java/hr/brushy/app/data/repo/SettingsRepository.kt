@@ -38,6 +38,8 @@ class SettingsRepository(
             onboardingDone = p[SettingsKeys.ONBOARDING_DONE] ?: false,
             goldenUnlocked = p[SettingsKeys.GOLDEN_UNLOCKED] ?: false,
             celebratedLevel = p[SettingsKeys.CELEBRATED_LEVEL] ?: 1,
+            brushingSound = p[SettingsKeys.BRUSHING_SOUND] ?: true,
+            brushingVoice = p[SettingsKeys.BRUSHING_VOICE] ?: true,
             hasPin = p[SettingsKeys.PIN_HASH] != null,
         )
     }
@@ -106,6 +108,9 @@ class SettingsRepository(
             it[SettingsKeys.PIN_LOCK_BOOT] = attempts.boot
         }
     }
+
+    suspend fun setBrushingSound(enabled: Boolean) { store.edit { it[SettingsKeys.BRUSHING_SOUND] = enabled } }
+    suspend fun setBrushingVoice(enabled: Boolean) { store.edit { it[SettingsKeys.BRUSHING_VOICE] = enabled } }
 
     suspend fun setDuration(minutes: Int) {
         require(minutes == 2 || minutes == 3)

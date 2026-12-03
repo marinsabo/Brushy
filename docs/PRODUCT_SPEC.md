@@ -59,6 +59,11 @@ X on Laboratorij/Kvizovi/Trgovina returns to Dashboard. System back behaves the 
   asks "Sigurno želiš stati? Još malo i zubi su čisti!" [NASTAVI PRANJE] [PREKINI]; quitting
   records an abandoned session (not shown to child, no rewards, no streak).
 - App to background / screen off → auto-pause. Pause button toggles. Screen kept on.
+- Brushy govori plays a chime at the start and each switch, and a distinct sound at completion.
+  Bundled Croatian recordings can guide each zone, halfway, the last ten seconds and the finish.
+  The first zone is named in the start line. Missing recordings are skipped. From 21:00 to local
+  midnight, the timer uses calmer recordings and lower volume. Audio respects silent, vibrate,
+  Do Not Disturb and muted media. Pausing stops playback.
 - **Reward slots**: morning = 04:00–13:59, evening = 14:00–03:59 (local). The first completed
   session in each slot per day earns 4 × 25 = 100. Further sessions in the same slot are
   recorded (count for calendar) but earn 0 and the end chip shows "+0" with Brushy message
@@ -190,7 +195,9 @@ Balance can never go negative; purchase + ownership insert is one transaction.
 - Parent repair (see §4).
 - **Postavke:** edit the child profile using §2.3 validation while preserving progress and creation
   date. Duration 2/3 min, 24-hour reminder times, blocked-notification notice with Android notification
-  settings, and Promijeni PIN.
+  settings, and Promijeni PIN. Brushing sound and Brushy voice are separate settings, both on by
+  default. Turning sound off mutes all timer audio and preserves the voice preference. Turning voice
+  off keeps the chimes.
 - **Privatnost:** "Spremljeni podaci": plain list of exactly what is stored on the device
   (child name, birth year, brushing sessions count, quiz progress, Zubići, items, settings) and
   the statement that nothing leaves the device. "Politika privatnosti": in-app text.

@@ -125,6 +125,8 @@ data class ParentPanelState(
     val week: ParentWeek? = null,
     val detail: DayDetail? = null,
     val deleteStep: DeleteStep = DeleteStep.NONE,
+    val brushingSound: Boolean = true,
+    val brushingVoice: Boolean = true,
 ) {
     val canGoBack: Boolean get() = month > firstMonth
     val canGoForward: Boolean get() = month < lastMonth
@@ -170,7 +172,17 @@ class ParentPanelViewModel(
         }
         guarded { profile.profile.collect { child -> _state.update { it.copy(child = child) } } }
         viewModelScope.launch {
-            settings.settings.collect { s -> _state.update { it.copy(durationMin = s.durationMin, morning = s.morningReminder, evening = s.eveningReminder) } }
+            settings.settings.collect { s ->
+                _state.update {
+                    it.copy(
+                        durationMin = s.durationMin,
+                        morning = s.morningReminder,
+                        evening = s.eveningReminder,
+                        brushingSound = s.brushingSound,
+                        brushingVoice = s.brushingVoice,
+                    )
+                }
+            }
         }
     }
 
@@ -215,6 +227,8 @@ class ParentPanelViewModel(
         profile.save(normalized, year.toInt())
     }
 
+    fun setBrushingSound(enabled: Boolean) = guarded { proxy.setBrushingSound(enabled) }
+    fun setBrushingVoice(enabled: Boolean) = guarded { proxy.setBrushingVoice(enabled) }
     fun setDuration(minutes: Int) = guarded { proxy.setBrushingDuration(minutes) }
     fun setMorning(time: LocalTime) = guarded { proxy.setMorningReminder(time) }
     fun setEvening(time: LocalTime) = guarded { proxy.setEveningReminder(time) }

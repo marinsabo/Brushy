@@ -1,6 +1,7 @@
 package hr.brushy.app.feature.parent
 
 import android.app.NotificationManager
+import androidx.compose.foundation.selection.toggleable
 import android.app.TimePickerDialog
 import android.content.Intent
 import android.provider.Settings
@@ -38,6 +39,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -264,6 +266,8 @@ fun ParentPanelScreen(
             onDay = vm::select,
             onRepair = vm::repair,
             onDuration = vm::setDuration,
+            onBrushingSound = vm::setBrushingSound,
+            onBrushingVoice = vm::setBrushingVoice,
             onMorning = { pickTime(state.morning, vm::setMorning) },
             onEvening = { pickTime(state.evening, vm::setEvening) },
             onChangePin = onChangePin,
@@ -326,6 +330,8 @@ class ParentPanelActions(
     val onHowToHelp: () -> Unit = {},
     val onUrgentCare: () -> Unit = {},
     val onNotificationSettings: () -> Unit = {},
+    val onBrushingSound: (Boolean) -> Unit = {},
+    val onBrushingVoice: (Boolean) -> Unit = {},
 )
 
 enum class ParentTab(@StringRes val title: Int) {
@@ -392,6 +398,8 @@ fun ParentPanelContent(
                             LinkRow(R.string.parent_edit_child, actions.onEdit)
                         }
                         ControlRow(R.string.parent_duration) { DurationToggle(state.durationMin, actions.onDuration) }
+                        AudioSwitch(R.string.parent_brushing_sound, state.brushingSound, actions.onBrushingSound)
+                        AudioSwitch(R.string.parent_brushing_voice, state.brushingVoice, actions.onBrushingVoice, enabled = state.brushingSound)
                         ControlRow(R.string.parent_morning) { TimePill(state.morning, R.string.parent_morning, actions.onMorning) }
                         ControlRow(R.string.parent_evening) { TimePill(state.evening, R.string.parent_evening, actions.onEvening) }
                         if (notificationsBlocked) {
@@ -624,6 +632,18 @@ internal fun LinkRow(@StringRes label: Int, onClick: () -> Unit, color: Color = 
             .heightIn(min = 48.dp)
             .padding(vertical = 12.dp),
     )
+}
+
+@Composable
+private fun AudioSwitch(@StringRes label: Int, checked: Boolean, onChange: (Boolean) -> Unit, enabled: Boolean = true) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            .toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onChange),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(stringResource(label), style = ParentText, modifier = Modifier.weight(1f).padding(end = 12.dp))
+        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
+    }
 }
 
 /** "2 min | 3 min" segmented toggle. */

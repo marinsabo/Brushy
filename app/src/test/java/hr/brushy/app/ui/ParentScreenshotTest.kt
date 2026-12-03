@@ -1,6 +1,20 @@
 package hr.brushy.app.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -10,6 +24,7 @@ import hr.brushy.app.core.ui.theme.BrushyTheme
 import hr.brushy.app.domain.parent.ParentCalendar
 import hr.brushy.app.feature.parent.ParentPanelActions
 import hr.brushy.app.feature.parent.ParentPanelContent
+import hr.brushy.app.feature.parent.ParentTab
 import hr.brushy.app.feature.parent.ParentPanelState
 import hr.brushy.app.feature.parent.PinEntryState
 import hr.brushy.app.feature.parent.PinScreen
@@ -71,6 +86,32 @@ class ParentScreenshotTest {
 
     @Config(qualifiers = "w390dp-h885dp-xhdpi")
     @Test fun panelHint() = shoot("panel_hint") { ParentPanelContent(april(message = RepairMessage.PickADay).copy(durationMin = 3), ParentPanelActions()) }
+
+    @Config(qualifiers = "w360dp-h806dp-xhdpi")
+    @Test fun audioSwitchesAtLargeFontScale() {
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 1.35f)) {
+                var sound by remember { mutableStateOf(true) }
+                var voice by remember { mutableStateOf(true) }
+                BrushyTheme {
+                    ParentPanelContent(
+                        april().copy(brushingSound = sound, brushingVoice = voice),
+                        ParentPanelActions(onBrushingSound = { sound = it }, onBrushingVoice = { voice = it }),
+                        tab = ParentTab.SETTINGS,
+                    )
+                }
+            }
+        }
+        val sound = compose.onNodeWithText("Zvuk pri pranju")
+        val voice = compose.onNodeWithText("Brushyjev glas")
+        voice.performScrollTo().assertIsDisplayed().assertIsOn().performClick()
+        voice.assertIsOff()
+        sound.performScrollTo().assertIsDisplayed().assertIsOn().performClick()
+        voice.assertIsNotEnabled().assertIsOff()
+        sound.assertIsOff().performClick()
+        voice.assertIsOff().performClick()
+        voice.assertIsOn()
+    }
 
     @Config(qualifiers = "w390dp-h1100dp-xhdpi")
     @Test fun storedData() = shoot("stored_data") { StoredDataContent(StoredDataState("Ana", 2018, 42, 350, 3)) {} }

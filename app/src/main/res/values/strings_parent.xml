@@ -177,4 +177,6 @@
     <string name="parent_urgent_paste_source">Izvori: EAPD, preporuke o fluoridima (2019.) i HZJZ, nadzirano četkanje zuba.</string>
     <string name="parent_urgent_reviewed">Izvori provjereni 3. prosinca 2026.</string>
     <string name="parent_urgent_call">Ako ste zabrinuti, nazovite stomatologa. Kod znakova hitnog stanja nazovite hitnu.</string>
+    <string name="parent_brushing_sound">Zvuk pri pranju</string>
+    <string name="parent_brushing_voice">Brushyjev glas</string>
 </resources>
