@@ -137,6 +137,24 @@ class ContentAndSettingsTest {
         assertTrue(settings.claimTimerSideHint())
     }
 
+    @Test fun brushingAudioPreferencesPersistIndependentlyAndResetOnWipe() = runBlocking {
+        val store = PreferenceDataStoreFactory.create(scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)) { tmp.newFile("audio.preferences_pb") }
+        val settings = SettingsRepository(store)
+        assertTrue(settings.current().brushingSound)
+        assertTrue(settings.current().brushingVoice)
+        settings.setBrushingVoice(false)
+        settings.setBrushingSound(false)
+        val reopened = SettingsRepository(store)
+        assertFalse(reopened.current().brushingSound)
+        assertFalse(reopened.current().brushingVoice)
+        reopened.setBrushingSound(true)
+        assertTrue(reopened.current().brushingSound)
+        assertFalse(reopened.current().brushingVoice)
+        reopened.clear()
+        assertTrue(settings.current().brushingSound)
+        assertTrue(settings.current().brushingVoice)
+    }
+
     @Test fun settingsDefaultsAndReminderTimes() = runBlocking {
         val store = PreferenceDataStoreFactory.create(scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)) { tmp.newFile("t.preferences_pb") }
         val settings = SettingsRepository(store)

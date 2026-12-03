@@ -106,4 +106,6 @@
         <item quantity="few">%d pranja</item>
         <item quantity="other">%d pranja</item>
     </plurals>
+    <string name="parent_brushing_sound">Zvuk pri pranju</string>
+    <string name="parent_brushing_voice">Brushyjev glas</string>
 </resources>

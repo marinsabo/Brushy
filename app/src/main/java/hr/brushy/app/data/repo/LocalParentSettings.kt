@@ -21,6 +21,8 @@ class LocalParentSettings(
     private val reminders: ReminderScheduler,
     private val wipe: suspend () -> Unit,
 ) : ParentSettings {
+    override suspend fun setBrushingSound(enabled: Boolean) = settings.setBrushingSound(enabled)
+    override suspend fun setBrushingVoice(enabled: Boolean) = settings.setBrushingVoice(enabled)
     override suspend fun setBrushingDuration(minutes: Int) = settings.setDuration(minutes)
 
     override suspend fun setMorningReminder(time: LocalTime) {

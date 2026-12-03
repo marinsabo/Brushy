@@ -2,6 +2,7 @@ package hr.brushy.app.feature.parent
 
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.minimumInteractiveComponentSize
 import java.time.format.DateTimeFormatter
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -35,6 +36,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -198,6 +200,8 @@ fun ParentPanelScreen(
             onDay = vm::select,
             onRepair = vm::repair,
             onDuration = vm::setDuration,
+            onBrushingSound = vm::setBrushingSound,
+            onBrushingVoice = vm::setBrushingVoice,
             onMorning = { pickTime(state.morning, vm::setMorning) },
             onEvening = { pickTime(state.evening, vm::setEvening) },
             onChangePin = onChangePin,
@@ -237,6 +241,8 @@ class ParentPanelActions(
     val onStoredData: () -> Unit = {},
     val onPrivacyPolicy: () -> Unit = {},
     val onDelete: () -> Unit = {},
+    val onBrushingSound: (Boolean) -> Unit = {},
+    val onBrushingVoice: (Boolean) -> Unit = {},
 )
 
 /** Stateless panel (Parental-Control_dashboard.webp). */
@@ -270,6 +276,8 @@ fun ParentPanelContent(state: ParentPanelState, actions: ParentPanelActions) {
         Column(Modifier.padding(horizontal = 18.dp)) {
             SectionHeader(AssetKeys.SETTINGS, R.string.parent_controls, Modifier.padding(top = 16.dp, bottom = 8.dp))
             ControlRow(R.string.parent_duration) { DurationToggle(state.durationMin, actions.onDuration) }
+            AudioSwitch(R.string.parent_brushing_sound, state.brushingSound, actions.onBrushingSound)
+            AudioSwitch(R.string.parent_brushing_voice, state.brushingVoice, actions.onBrushingVoice, enabled = state.brushingSound)
             ControlRow(R.string.parent_morning) { TimePill(state.morning, actions.onMorning) }
             ControlRow(R.string.parent_evening) { TimePill(state.evening, actions.onEvening) }
             LinkRow(R.string.parent_change_pin, actions.onChangePin)
@@ -444,6 +452,18 @@ private fun LinkRow(@StringRes label: Int, onClick: () -> Unit, color: Color = P
             .clickable(role = Role.Button, onClick = onClick)
             .padding(vertical = 5.dp),
     )
+}
+
+@Composable
+private fun AudioSwitch(@StringRes label: Int, checked: Boolean, onChange: (Boolean) -> Unit, enabled: Boolean = true) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            .toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onChange),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(stringResource(label), style = ParentText, modifier = Modifier.weight(1f).padding(end = 12.dp))
+        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
+    }
 }
 
 /** "2 min | 3 min" segmented toggle. */

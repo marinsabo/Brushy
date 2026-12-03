@@ -13,6 +13,7 @@ import hr.brushy.app.domain.timer.TimerEvent
 import hr.brushy.app.domain.timer.TimerResult
 import hr.brushy.app.domain.timer.TimerState
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,6 +28,7 @@ import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 /** What the running timer screen draws (DESIGN_SPEC §3.6). */
 data class TimerUiState(
@@ -62,6 +64,7 @@ class TimerViewModel(
     private val durationMin: suspend () -> Int,
     private val clock: Clock,
     private val claimSideHint: suspend () -> Boolean,
+    private val playAudio: suspend (List<AudioCue>) -> Unit = {},
 ) : ViewModel() {
     private val engine = engineFactory(viewModelScope)
 
@@ -75,6 +78,9 @@ class TimerViewModel(
     val quadrantTicks: SharedFlow<TimerEvent.QuadrantFinished> =
         engine.events.filterIsInstance<TimerEvent.QuadrantFinished>().shareIn(viewModelScope, SharingStarted.Eagerly)
 
+    private var audioJob: Job? = null
+    private var startCuePending = false
+    private var previousActive: TimerState.Active? = null
     private var backgrounded = false
     private var finishing = false
     private var wasRunningBeforeDialog = false
@@ -94,6 +100,7 @@ class TimerViewModel(
                 saved[KEY_MINUTES] = m
                 saved[KEY_STARTED_AT] = clock.now().toEpochMilli()
                 saved[KEY_ZONE] = clock.zone().id
+                startCuePending = true
                 engine.start(m, paused = backgrounded)
             }
             engine.state.collect(::onState)
@@ -102,11 +109,13 @@ class TimerViewModel(
 
     fun togglePause() {
         if (_ui.value.confirmQuit) return
+        if (engine.state.value is TimerState.Running) audioJob?.cancel()
         engine.togglePause()
     }
 
     /** App to background / screen off (PRODUCT_SPEC §3). Resuming is left to the child. */
     fun onBackground() {
+        audioJob?.cancel()
         backgrounded = true
         wasRunningBeforeDialog = false
         engine.pause()
@@ -119,6 +128,7 @@ class TimerViewModel(
     /** X or system back: pause and ask "Sigurno želiš prestati?". */
     fun requestQuit() {
         if (engine.state.value !is TimerState.Active || _ui.value.confirmQuit) return
+        audioJob?.cancel()
         wasRunningBeforeDialog = engine.state.value is TimerState.Running
         engine.pause()
         _ui.value = _ui.value.copy(confirmQuit = true)
@@ -139,6 +149,7 @@ class TimerViewModel(
     private suspend fun onState(state: TimerState) {
         when (state) {
             is TimerState.Active -> {
+                updateAudio(state)
                 saved[KEY_ELAPSED_MS] = (state.total - state.remaining).inWholeMilliseconds
                 _ui.value = _ui.value.copy(
                     quadrant = state.quadrant,
@@ -157,9 +168,40 @@ class TimerViewModel(
         }
     }
 
+    private fun updateAudio(state: TimerState.Active) {
+        val previous = previousActive
+        if (state !is TimerState.Running || backgrounded) {
+            if (previous == null) previousActive = state
+            return
+        }
+        previousActive = state
+
+        val cues = buildList {
+            if (startCuePending) {
+                startCuePending = false
+                add(AudioCue.START)
+            } else if (previous != null && previous.quadrant != state.quadrant) {
+                add(when (state.quadrant) {
+                    Quadrant.UPPER_RIGHT -> AudioCue.START
+                    Quadrant.UPPER_LEFT -> AudioCue.UPPER_LEFT
+                    Quadrant.LOWER_RIGHT -> AudioCue.LOWER_RIGHT
+                    Quadrant.LOWER_LEFT -> AudioCue.LOWER_LEFT
+                })
+            }
+            if (previous != null) {
+                if (previous.remaining > state.total / 2 && state.remaining <= state.total / 2) add(AudioCue.HALFWAY)
+                if (previous.remaining > 10.seconds && state.remaining <= 10.seconds) add(AudioCue.LAST_TEN)
+            }
+        }
+        if (cues.isEmpty()) return
+        audioJob?.cancel()
+        audioJob = viewModelScope.launch { playAudio(cues) }
+    }
+
     private suspend fun finish(result: TimerResult, outcome: (BrushingOutcome) -> TimerOutcome) {
         if (finishing) return
         finishing = true
+        audioJob?.cancel()
         clearSaved()
         when (val r = brushingActivity.execute(result)) {
             is ActivityResult.Done -> _outcome.send(outcome(r.outcome))

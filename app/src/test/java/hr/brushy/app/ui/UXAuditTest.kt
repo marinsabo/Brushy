@@ -26,6 +26,8 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import hr.brushy.app.BrushyApp
+import hr.brushy.app.LocalAppContainer
 import hr.brushy.app.R
 import hr.brushy.app.core.ui.components.BottomNavBar
 import hr.brushy.app.core.ui.components.BottomTab
@@ -188,7 +190,7 @@ class UXAuditTest {
     @Test fun timerEndOffersOneActionAndOnlyAdvancesOnce() {
         var continuations = 0
         compose.mainClock.autoAdvance = false
-        compose.setContent { BrushyTheme { TimerEndScreen(100) { continuations++ } } }
+        showTimerEnd(100) { continuations++ }
 
         compose.onNodeWithContentDescription(context.getString(R.string.cd_timer_quit), useUnmergedTree = true)
             .assertDoesNotExist()
@@ -202,7 +204,7 @@ class UXAuditTest {
     private fun checkTimerEnd(coins: Int, delay: Long) {
         var continuations = 0
         compose.mainClock.autoAdvance = false
-        compose.setContent { BrushyTheme { TimerEndScreen(coins) { continuations++ } } }
+        showTimerEnd(coins) { continuations++ }
         compose.mainClock.advanceTimeBy(delay - 100)
         compose.runOnIdle { assertEquals(0, continuations) }
         compose.mainClock.advanceTimeBy(200)
@@ -218,4 +220,13 @@ class UXAuditTest {
 
     private fun questions() = ContentLoader({ context.assets.open("content/$it") })
         .quiz.chapters.first().levels.first().questions
+
+    private fun showTimerEnd(coins: Int, onContinue: () -> Unit) {
+        val container = ApplicationProvider.getApplicationContext<BrushyApp>().container
+        compose.setContent {
+            CompositionLocalProvider(LocalAppContainer provides container) {
+                BrushyTheme { TimerEndScreen(coins, onContinue) }
+            }
+        }
+    }
 }

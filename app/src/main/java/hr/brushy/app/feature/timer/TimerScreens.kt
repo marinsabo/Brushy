@@ -44,6 +44,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -60,6 +61,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
@@ -70,6 +72,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
@@ -94,6 +98,7 @@ import hr.brushy.app.core.ui.theme.BrushyType
 import hr.brushy.app.core.ui.theme.LargeTextAsIs
 import hr.brushy.app.domain.timer.Quadrant
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** Auto-advance delay of the "BRAVO!!!" screen (DESIGN_SPEC §3.7). */
 private const val END_AUTO_ADVANCE_MS = 2_500L
@@ -105,6 +110,7 @@ private const val END_AUTO_ADVANCE_MS = 2_500L
 @Composable
 fun TimerScreen(onFinished: (coinsEarned: Int, firstCompletedToday: Boolean) -> Unit, onAbandoned: () -> Unit) {
     val container = LocalAppContainer.current
+    val context = LocalContext.current
     val vm: TimerViewModel = viewModel(
         factory = viewModelFactory {
             initializer {
@@ -115,6 +121,7 @@ fun TimerScreen(onFinished: (coinsEarned: Int, firstCompletedToday: Boolean) -> 
                     durationMin = { container.settingsRepository.current().durationMin },
                     clock = container.clock,
                     claimSideHint = container.settingsRepository::claimTimerSideHint,
+                    playAudio = AudioCuePlayer(context, container.clock, container.settingsRepository)::play,
                 )
             }
         },
@@ -145,6 +152,10 @@ fun TimerScreen(onFinished: (coinsEarned: Int, firstCompletedToday: Boolean) -> 
 /** "BRAVO!!!" (DESIGN_SPEC §3.7): auto-advances after ≈ 2.5 s, or on any tap. */
 @Composable
 fun TimerEndScreen(coinsEarned: Int, onContinue: () -> Unit) {
+    val container = LocalAppContainer.current
+    val context = LocalContext.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    var finishCuePlayed by rememberSaveable { mutableStateOf(false) }
     var done by remember { mutableStateOf(false) }
     val proceed = {
         if (!done) {
@@ -152,9 +163,18 @@ fun TimerEndScreen(coinsEarned: Int, onContinue: () -> Unit) {
             onContinue()
         }
     }
-    LaunchedEffect(Unit) {
-        delay(if (coinsEarned == 0) 5_000L else END_AUTO_ADVANCE_MS)
-        proceed()
+    val advance by rememberUpdatedState(proceed)
+    LaunchedEffect(lifecycle, container, context, coinsEarned) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            if (!finishCuePlayed) {
+                finishCuePlayed = true
+                launch {
+                    AudioCuePlayer(context, container.clock, container.settingsRepository).play(listOf(AudioCue.FINISH))
+                }
+            }
+            delay(if (coinsEarned == 0) 5_000L else END_AUTO_ADVANCE_MS)
+            advance()
+        }
     }
     BackHandler { proceed() }
     TimerEndContent(coinsEarned, onTap = proceed)

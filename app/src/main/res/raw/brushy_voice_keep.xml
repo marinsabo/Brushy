@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The owner can add voice clips that AudioCuePlayer resolves at runtime. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@raw/brushy_voice_day_*,@raw/brushy_voice_evening_*" />
