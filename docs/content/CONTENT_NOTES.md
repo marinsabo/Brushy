@@ -9,7 +9,7 @@ Files (contracts in `docs/ARCHITECTURE.md` §4):
 | File | Contents |
 |---|---|
 | `quiz.json` | 4 chapters × 4 levels × 5 questions = 80 questions, 4 picture answers each |
-| `foods.json` | 108 foods and drinks with Zubi Score, 2–3 property chips, Brushy comment, aliases |
+| `foods.json` | 168 foods and drinks with Zubi Score, 2–3 property chips, Brushy comment, aliases |
 | `facts.json` | 36 "Jeste li znali?" facts |
 
 Check after every edit (from the repo root):
@@ -58,45 +58,18 @@ python3 -I docs/content/validate_content.py --online   # also HEAD-checks every 
 | | 3 Konac i voda | floss once a day with help, water when thirsty in sport, saliva, tooth-friendly school snack |
 | | 4 Zaštiti osmijeh | sport mouthguard, teeth are not tools, chipped tooth → dentist, the "recipe", sweets with meals |
 
-## Zubi Score rubric (foods.json)
+## Zubi Score v2 (foods.json)
 
-The score rates how much a food or drink endangers teeth (cariogenic and erosive potential),
-not overall nutrition. Colour in the app: ≥ 5 green, ≤ 4 red.
+The app displays the bundled score for each food. The v2 formula in
+[nutrients/zubi_score.py](nutrients/zubi_score.py) computes every score from
+`foods_nutrients.csv` and `new_foods_candidates.csv`. The inputs use the approved UK
+free-sugars definition, which includes sugars in purées, nectars and jam. Musli is scored dry.
 
-**Bands**
-
-| Score | Meaning | Examples |
-|---|---|---|
-| 10 | Protects teeth: no free sugar plus a cariostatic effect (calcium/phosphate, neutralises acid, stimulates saliva, xylitol) | Voda, Sir, Svježi sir, Mrkva, Krastavac, Paprika, Brokula, salata, Žvakaća s ksilitolom, Jabuka (design sample) |
-| 8–9 | Tooth-friendly: no free sugar, low acid | Mlijeko, Jogurt, Kefir, Jaje, Riba, Piletina, Orašasti plodovi, Grah, Kruška, Čaj bez šećera (9); Jagode, Borovnice, Lubenica, Integralni kruh, Šunka, Pašteta, Mineralna voda (8) |
-| 6–7 | Fine with meals: whole fruit (intrinsic sugar) or cooked starch that can stick | Kruh, Tjestenina, Riža, Krumpir, Banana, Naranča, Grožđe, Kivi, Sendvič (7); Kiflica, Burek, Pizza, Kokice, Ananas, Hamburger (6) |
-| 5 | Borderline: sticky refined starch, little or some added sugar | Kroasan, Krekeri, Slani štapići, Pomfrit, Musli |
-| 3–4 | Moderate free sugar and/or acid | Sok, Sok od naranče, Čokolada, Med, Suho voće, Keksi, Kolač, Krafna, Sladoled, Marmelada, Žitarice za doručak (3); Voćni jogurt, Čokoladno mlijeko, Kakao, Smoothie, Kečap, Palačinke, Čips, Limun (4) |
-| 1–2 | High free sugar plus stickiness, long contact time or acid | Čokoladni namaz, Ledeni čaj, Limunada, Sirup, Sportski napitak, Ledena lizalica (2); Bomboni, Lizalica, Karamele, Gumeni bomboni, Žvakaća sa šećerom, Gazirani sok (1) |
-| 0 | Sugar + acid + stickiness/caffeine together | Kisele bombone, Energetsko piće |
-
-**How a score is placed** (start from 10, then move down; use bands above as anchors):
-
-1. *Free sugars* (WHO definition: added sugars plus sugars in honey, syrups, fruit juices and
-   concentrates; sugars inside whole fruit, vegetables and plain milk are **not** free sugars):
-   none 0; small/some added −2 to −3; moderate −4 to −5; high −6 to −7.
-2. *Stickiness / retention*: soft refined starch or chewy sweets −1 to −2.
-3. *Contact time / frequency*: sipped drinks, lollies sucked slowly, hard candy −1.
-4. *Acidity / erosion*: acidic fruit −1 to −3, soft drinks, juices, sour sweets −2.
-5. *Cariostatic bonus* (cheese, plain dairy, xylitol, crunchy vegetables that stimulate saliva):
-   keeps or brings the item back to 9–10. A bonus never lifts a food with high free sugar above 4.
-6. Clamp to 0–10. Non-dental health (salt, fat, caffeine) does not change the score; it may
-   appear as a red chip.
-
-Worked examples: *Sok od naranče* — free sugar (−4), acidic (−2), sipped (−1) → 3.
-*Gazirani sok* — high sugar (−6), acidic (−2), sipped (−1) → 1. *Banana* — intrinsic sugar
-(0), soft and slightly sticky (−2), slight acid (−1) → 7. *Kruh* — no free sugar, refined
-starch sticks (−3) → 7. *Sir* — no sugar, neutralises acid, calcium → 10.
-
-**Chips**: 2–3 per food, sentence case (the UI uppercases), green = protective
-(e.g. *Jača zube, Puno kalcija, Bez šećera, Potiče slinu, Hrskavo, Izvor vlakana*), red =
-risk (e.g. *Puno šećera, Dodani šećer, Slobodni šećer, Lijepi se za zube, Kiselo za caklinu,
-Dugo u ustima, Šteti gutljaj po gutljaj, Škrob se lijepi*).
+Regenerate after editing nutrient inputs with
+`python3 -I docs/content/nutrients/zubi_score.py --write-foods`.
+Run `python3 -I docs/content/validate_content.py` to check every bundled score against v2.
+Use the component breakdown from the scoring script and the pill and comment rules in
+[ZUBI_SCORE.md §7](ZUBI_SCORE.md#7-brushy-comment-and-property-pills) to review the food copy.
 
 **Aliases**: lower-case inflections, diacritic-free spellings (e.g. *čokoladu → cokoladu*),
 common regional words (*paradajz, krompir, hljeb, putar*) and a few common brand words used by
@@ -126,33 +99,19 @@ Short `source` strings in the JSON refer to:
 
 ## Open clinical questions for the dental co-author
 
-1. **Jabuka = 10 with "Jača zube"** and "Hrskava jabuka čisti zube" are fixed by the design
-   sample. Apples contain intrinsic sugar and are mildly acidic, and the "apple cleans teeth"
-   idea is weak evidence. Consider 9 and a softer comment if the design allows.
-2. **Mlijeko 9** (lactose, cariostatic). Plain milk is tooth-friendly, but the comment adds
-   "only water after the evening brush". Confirm.
-3. **Bread, pasta, rice 7; crisps 4; croissant/crackers 5.** Starch cariogenicity is
-   modest and depends on processing; scores reflect stickiness of refined starch. Confirm the
-   bands.
-4. **Whole fruit 7–9, banana 7, citrus 7, pineapple 6, lemon 4.** Chosen to say "fruit is fine
-   with meals" while flagging acidity. Confirm.
-5. **Chocolate 3 vs gummies/caramel 1.** Chocolate clears faster than chewy sweets; both red.
-6. **Sladoled 3, Voćni jogurt 4, Čokoladno mlijeko 4** — dairy with added sugar. Confirm red.
-7. **Mineralna voda 8** — plain sparkling water is only weakly erosive. Flavoured sparkling
-   waters are not listed and would score lower.
-8. **Žvakaća s ksilitolom 10** — the comment and quiz say it does not replace brushing.
+1. **Žvakaća s ksilitolom 10** — the comment and quiz say it does not replace brushing.
    Xylitol effect size is debated; sugar-free gum after meals (saliva) is the safer claim.
-9. **Check-ups "every 6 months"** is used throughout (the thesis and survey use it). Current
+2. **Check-ups "every 6 months"** is used throughout (the thesis and survey use it). Current
    guidance says the interval is set by the dentist per risk; `ch3_l2_q3` says "if the dentist
    says come more often, listen to the dentist".
-10. **Knocked-out tooth** (`ch3_l4_q3`, fact): "hold by the white part, put it in milk, go to
+3. **Knocked-out tooth** (`ch3_l4_q3`, fact): "hold by the white part, put it in milk, go to
     the dentist now" — no re-implantation instructions for children. Confirm wording.
-11. **Bleeding gums** (`ch3_l4_q1`): "keep brushing gently, tell a parent, see the dentist if
+4. **Bleeding gums** (`ch3_l4_q1`): "keep brushing gently, tell a parent, see the dentist if
     it continues". Confirm.
-12. **Acid attack "about half an hour"** (fact) — plaque pH recovery is usually 20–60 min.
-13. **Toothpaste icon**: there is no toothpaste emoji; `u1f9f4` (lotion bottle) stands in.
+5. **Acid attack "about half an hour"** (fact) — plaque pH recovery is usually 20–60 min.
+6. **Toothpaste icon**: there is no toothpaste emoji; `u1f9f4` (lotion bottle) stands in.
     The asset department may want an illustrated `toothpaste` key.
-14. **Dried fruit icon** `u1f347` (grapes) is used for "Suho voće"; a child may read the picture
+7. **Dried fruit icon** `u1f347` (grapes) is used for "Suho voće"; a child may read the picture
     as fresh grapes. An illustrated `dried_fruit` icon would be better.
 
 ## Emoji icon keys used

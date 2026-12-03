@@ -245,13 +245,13 @@ class BrushyFlowsTest {
         val field = compose.onNodeWithContentDescription(string(R.string.cd_lab_food_field), useUnmergedTree = true)
         field.performScrollTo().performTextInput("cokolada")
         textNode(R.string.lab_search).performScrollTo().performClick()
-        awaitFood("Čokolada", 3)
+        awaitFood("Čokolada", 4)
         description(R.string.cd_lab_back_to_search).performClick()
 
         for ((category, result, score) in listOf(
-            Triple(R.string.lab_fruit, "Jabuka", 10),
-            Triple(R.string.lab_drinks, "Sok", 3),
-            Triple(R.string.lab_sweets, "Čokolada", 3),
+            Triple(R.string.lab_fruit, "Jabuka", 8),
+            Triple(R.string.lab_drinks, "Sok", 1),
+            Triple(R.string.lab_sweets, "Čokolada", 4),
         )) {
             textNode(category).performScrollTo().performClick()
             compose.onNodeWithText(result).performScrollTo().performClick()

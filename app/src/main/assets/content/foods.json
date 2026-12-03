@@ -10,23 +10,23 @@
         "jabuci",
         "jabukom"
       ],
-      "score": 10,
+      "score": 8,
       "icon": "apple",
       "properties": [
         {
-          "text": "Izvor vlakana",
+          "text": "Šećer u vlaknima",
           "good": true
         },
         {
-          "text": "Bogato vitaminima",
-          "good": true
+          "text": "Malo kiselo",
+          "good": false
         },
         {
-          "text": "Jača zube",
+          "text": "Potiče slinu",
           "good": true
         }
       ],
-      "comment": "Hrskava jabuka čisti zube dok je grickaš!",
+      "comment": "Jabuka je hrskava i malo kisela, pa poslije popij vode.",
       "source": "ADA; WHO 2017 (Moynihan)"
     },
     {
@@ -42,23 +42,23 @@
         "kruški",
         "kruski"
       ],
-      "score": 9,
+      "score": 8,
       "icon": "u1f350",
       "properties": [
         {
-          "text": "Izvor vlakana",
-          "good": true
-        },
-        {
-          "text": "Bogato vitaminima",
-          "good": true
-        },
-        {
           "text": "Šećer u vlaknima",
+          "good": true
+        },
+        {
+          "text": "Malo kiselo",
+          "good": false
+        },
+        {
+          "text": "Potiče slinu",
           "good": true
         }
       ],
-      "comment": "Sočna kruška super je užina uz obrok.",
+      "comment": "Kruška je blago kisela, pa nakon sočnog zalogaja popij vode.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -74,15 +74,11 @@
       "icon": "u1f34c",
       "properties": [
         {
-          "text": "Izvor vlakana",
+          "text": "Šećer u vlaknima",
           "good": true
         },
         {
-          "text": "Bogato vitaminima",
-          "good": true
-        },
-        {
-          "text": "Malo se lijepi",
+          "text": "Lijepi se za zube",
           "good": false
         }
       ],
@@ -102,23 +98,23 @@
         "narandža",
         "narandza"
       ],
-      "score": 7,
+      "score": 8,
       "icon": "u1f34a",
       "properties": [
         {
-          "text": "Bogato vitaminima",
-          "good": true
-        },
-        {
-          "text": "Izvor vlakana",
+          "text": "Šećer u vlaknima",
           "good": true
         },
         {
           "text": "Malo kiselo",
           "good": false
+        },
+        {
+          "text": "Potiče slinu",
+          "good": true
         }
       ],
-      "comment": "Naranča je puna vitamina, a najbolje ju je jesti uz obrok.",
+      "comment": "Naranča je sočna i malo kisela, pa poslije popij vode.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -130,20 +126,20 @@
         "mandarinu",
         "mandarini"
       ],
-      "score": 7,
+      "score": 8,
       "icon": "u1f34a",
       "properties": [
         {
-          "text": "Bogato vitaminima",
-          "good": true
-        },
-        {
-          "text": "Izvor vlakana",
+          "text": "Šećer u vlaknima",
           "good": true
         },
         {
           "text": "Malo kiselo",
           "good": false
+        },
+        {
+          "text": "Potiče slinu",
+          "good": true
         }
       ],
       "comment": "Mandarine su fine, ali su malo kisele, pa poslije popij vodu.",
@@ -162,15 +158,15 @@
       "icon": "u1f34b",
       "properties": [
         {
-          "text": "Bogato vitaminima",
-          "good": true
+          "text": "Kiselo za caklinu",
+          "good": false
         },
         {
-          "text": "Kiselo za caklinu",
+          "text": "Dugo u ustima",
           "good": false
         }
       ],
-      "comment": "Limun je jako kiseo, pa ga nemoj sisati ni grickati.",
+      "comment": "Limun je jako kiseo za caklinu, pa nakon zalogaja popij vode.",
       "source": "ADA – Dental erosion; WHO 2015"
     },
     {
@@ -188,19 +184,19 @@
       "icon": "u1f347",
       "properties": [
         {
-          "text": "Bogato vitaminima",
-          "good": true
-        },
-        {
           "text": "Šećer u vlaknima",
           "good": true
         },
         {
-          "text": "Prirodno slatko",
+          "text": "Malo kiselo",
           "good": false
+        },
+        {
+          "text": "Potiče slinu",
+          "good": true
         }
       ],
-      "comment": "Grožđe je slatko voće, pa ga jedi uz obrok, a ne cijeli dan.",
+      "comment": "Grožđe je malo kiselo, pa ga pojedi uz obrok i zatim popij vode.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -216,19 +212,15 @@
       "icon": "u1f353",
       "properties": [
         {
-          "text": "Bogato vitaminima",
+          "text": "Potiče slinu",
           "good": true
         },
         {
-          "text": "Izvor vlakana",
-          "good": true
-        },
-        {
-          "text": "Šećer u vlaknima",
-          "good": true
+          "text": "Malo kiselo",
+          "good": false
         }
       ],
-      "comment": "Jagode su pune vitamina i odlične su uz obrok.",
+      "comment": "Sočne jagode su malo kisele, pa nakon njih popij vode.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -240,23 +232,19 @@
         "lubenicu",
         "lubenici"
       ],
-      "score": 8,
+      "score": 9,
       "icon": "u1f349",
       "properties": [
         {
-          "text": "Gasi žeđ",
-          "good": true
-        },
-        {
-          "text": "Bogato vitaminima",
-          "good": true
-        },
-        {
           "text": "Šećer u vlaknima",
+          "good": true
+        },
+        {
+          "text": "Bez dodanog šećera",
           "good": true
         }
       ],
-      "comment": "Lubenica je puna vode i gasi žeđ ljeti.",
+      "comment": "Lubenica te osvježava, a njezin prirodni šećer ostaje u cijelom voću.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -272,19 +260,19 @@
       "icon": "u1f351",
       "properties": [
         {
-          "text": "Bogato vitaminima",
-          "good": true
-        },
-        {
-          "text": "Izvor vlakana",
-          "good": true
-        },
-        {
           "text": "Šećer u vlaknima",
+          "good": true
+        },
+        {
+          "text": "Malo kiselo",
+          "good": false
+        },
+        {
+          "text": "Potiče slinu",
           "good": true
         }
       ],
-      "comment": "Sočna breskva je fina užina za tvoje zube.",
+      "comment": "Breskva je sočna i malo kisela, pa poslije popij vode.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -304,19 +292,19 @@
       "icon": "u1f352",
       "properties": [
         {
-          "text": "Bogato vitaminima",
-          "good": true
-        },
-        {
-          "text": "Izvor vlakana",
-          "good": true
-        },
-        {
           "text": "Šećer u vlaknima",
+          "good": true
+        },
+        {
+          "text": "Malo kiselo",
+          "good": false
+        },
+        {
+          "text": "Potiče slinu",
           "good": true
         }
       ],
-      "comment": "Trešnje su slatke, a vlakna pomažu zubima.",
+      "comment": "Trešnje su malo kisele, pa nakon njih popij vode.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -327,20 +315,20 @@
         "kivija",
         "kiviju"
       ],
-      "score": 7,
+      "score": 8,
       "icon": "u1f95d",
       "properties": [
         {
-          "text": "Bogato vitaminima",
-          "good": true
-        },
-        {
-          "text": "Izvor vlakana",
+          "text": "Šećer u vlaknima",
           "good": true
         },
         {
           "text": "Malo kiselo",
           "good": false
+        },
+        {
+          "text": "Potiče slinu",
+          "good": true
         }
       ],
       "comment": "Kivi ima puno vitamina C, ali je malo kiseo.",
@@ -354,16 +342,20 @@
         "ananasa",
         "ananasu"
       ],
-      "score": 6,
+      "score": 8,
       "icon": "u1f34d",
       "properties": [
         {
-          "text": "Bogato vitaminima",
+          "text": "Šećer u vlaknima",
           "good": true
         },
         {
-          "text": "Kiselo za caklinu",
+          "text": "Malo kiselo",
           "good": false
+        },
+        {
+          "text": "Potiče slinu",
+          "good": true
         }
       ],
       "comment": "Ananas je kiseo, pa ga jedi uz obrok i poslije popij vodu.",
@@ -381,19 +373,19 @@
       "icon": "u1fad0",
       "properties": [
         {
-          "text": "Bogato vitaminima",
-          "good": true
-        },
-        {
-          "text": "Izvor vlakana",
-          "good": true
-        },
-        {
           "text": "Šećer u vlaknima",
+          "good": true
+        },
+        {
+          "text": "Kiselo za caklinu",
+          "good": false
+        },
+        {
+          "text": "Potiče slinu",
           "good": true
         }
       ],
-      "comment": "Borovnice su male vitaminske bombice bez dodanog šećera.",
+      "comment": "Borovnice su sočne i kisele, pa nakon njih popij vode.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -422,15 +414,11 @@
           "good": false
         },
         {
-          "text": "Lijepi se za zube",
+          "text": "Malo kiselo",
           "good": false
-        },
-        {
-          "text": "Izvor vlakana",
-          "good": true
         }
       ],
-      "comment": "Suho voće lijepi se za zube kao bombon, pa ga jedi uz obrok.",
+      "comment": "U suhom voću ima puno šećera, pa ga pojedi uz obrok i popij vode.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -447,15 +435,11 @@
       "icon": "u1f955",
       "properties": [
         {
-          "text": "Hrskavo",
-          "good": true
-        },
-        {
           "text": "Potiče slinu",
           "good": true
         },
         {
-          "text": "Bogato vitaminima",
+          "text": "Hrskavo",
           "good": true
         }
       ],
@@ -475,15 +459,11 @@
       "icon": "u1f952",
       "properties": [
         {
+          "text": "Potiče slinu",
+          "good": true
+        },
+        {
           "text": "Hrskavo",
-          "good": true
-        },
-        {
-          "text": "Bez šećera",
-          "good": true
-        },
-        {
-          "text": "Gasi žeđ",
           "good": true
         }
       ],
@@ -499,19 +479,15 @@
         "brokulu",
         "brokoli"
       ],
-      "score": 10,
+      "score": 9,
       "icon": "u1f966",
       "properties": [
         {
-          "text": "Izvor vlakana",
+          "text": "Bez dodanog šećera",
           "good": true
         },
         {
           "text": "Bogato vitaminima",
-          "good": true
-        },
-        {
-          "text": "Bez šećera",
           "good": true
         }
       ],
@@ -531,19 +507,15 @@
       "icon": "u1fad1",
       "properties": [
         {
+          "text": "Potiče slinu",
+          "good": true
+        },
+        {
           "text": "Hrskavo",
-          "good": true
-        },
-        {
-          "text": "Bogato vitaminima",
-          "good": true
-        },
-        {
-          "text": "Bez šećera",
           "good": true
         }
       ],
-      "comment": "Hrskava paprika ima više vitamina C nego naranča.",
+      "comment": "Hrskava paprika potiče slinu dok je grickaš.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -564,11 +536,7 @@
       "icon": "u1f345",
       "properties": [
         {
-          "text": "Bogato vitaminima",
-          "good": true
-        },
-        {
-          "text": "Bez dodanog šećera",
+          "text": "Potiče slinu",
           "good": true
         },
         {
@@ -576,7 +544,7 @@
           "good": false
         }
       ],
-      "comment": "Rajčica je zdrava i nema dodanog šećera.",
+      "comment": "Sočna rajčica je malo kisela, pa poslije možeš popiti vode.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -593,15 +561,15 @@
       "icon": "u1f96c",
       "properties": [
         {
-          "text": "Izvor vlakana",
+          "text": "Potiče slinu",
+          "good": true
+        },
+        {
+          "text": "Hrskavo",
           "good": true
         },
         {
           "text": "Bez šećera",
-          "good": true
-        },
-        {
-          "text": "Potiče slinu",
           "good": true
         }
       ],
@@ -623,19 +591,15 @@
       "icon": "u1f957",
       "properties": [
         {
-          "text": "Izvor vlakana",
+          "text": "Potiče slinu",
           "good": true
         },
         {
-          "text": "Bogato vitaminima",
-          "good": true
-        },
-        {
-          "text": "Bez šećera",
+          "text": "Hrskavo",
           "good": true
         }
       ],
-      "comment": "Šarena salata od povrća pravi je prijatelj tvojih zuba.",
+      "comment": "Hrskava salata potiče slinu dok je žvačeš.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -647,16 +611,20 @@
         "kukuruzu",
         "klip"
       ],
-      "score": 8,
+      "score": 9,
       "icon": "u1f33d",
       "properties": [
         {
-          "text": "Izvor vlakana",
+          "text": "Bez dodanog šećera",
           "good": true
         },
         {
-          "text": "Malo se lijepi",
-          "good": false
+          "text": "Ne lijepi se",
+          "good": true
+        },
+        {
+          "text": "Dobro uz obrok",
+          "good": true
         }
       ],
       "comment": "Kukuruz je dobar, samo poslije provjeri ima li ga između zuba.",
@@ -672,7 +640,7 @@
         "kuhani krumpir",
         "pire"
       ],
-      "score": 7,
+      "score": 9,
       "icon": "u1f954",
       "properties": [
         {
@@ -680,11 +648,11 @@
           "good": true
         },
         {
-          "text": "Škrob se lijepi",
-          "good": false
+          "text": "Bez šećera",
+          "good": true
         }
       ],
-      "comment": "Kuhani krumpir je dobar dio ručka.",
+      "comment": "Kuhani krumpir ima škroba i fino pristaje uz ručak.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -702,19 +670,15 @@
       "icon": "u1fadb",
       "properties": [
         {
-          "text": "Izvor vlakana",
+          "text": "Šećer u vlaknima",
           "good": true
         },
         {
-          "text": "Izvor bjelančevina",
-          "good": true
-        },
-        {
-          "text": "Bez šećera",
+          "text": "Bez dodanog šećera",
           "good": true
         }
       ],
-      "comment": "Grašak je malen, ali pun snage!",
+      "comment": "U grašku ima malo prirodnog šećera, a fino pristaje uz ručak.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -730,19 +694,19 @@
       "icon": "u1fad8",
       "properties": [
         {
-          "text": "Izvor vlakana",
-          "good": true
-        },
-        {
-          "text": "Izvor bjelančevina",
-          "good": true
-        },
-        {
           "text": "Bez šećera",
+          "good": true
+        },
+        {
+          "text": "Ne lijepi se",
+          "good": true
+        },
+        {
+          "text": "Dobro uz obrok",
           "good": true
         }
       ],
-      "comment": "Grah daje snagu i nema dodanog šećera.",
+      "comment": "Grah ima malo prirodnog šećera i fino pristaje uz ručak.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -753,7 +717,7 @@
         "maslina",
         "maslinu"
       ],
-      "score": 8,
+      "score": 9,
       "icon": "u1fad2",
       "properties": [
         {
@@ -761,15 +725,11 @@
           "good": true
         },
         {
-          "text": "Zdrave masnoće",
-          "good": true
-        },
-        {
-          "text": "Puno soli",
+          "text": "Malo kiselo",
           "good": false
         }
       ],
-      "comment": "Masline nemaju šećera, ali su slane, pa ih jedi malo.",
+      "comment": "Masline su malo kisele, pa nakon njih popij vode.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -788,15 +748,15 @@
       "icon": "u1f9c0",
       "properties": [
         {
+          "text": "Puno kalcija",
+          "good": true
+        },
+        {
           "text": "Jača zube",
           "good": true
         },
         {
           "text": "Smanjuje kiselinu",
-          "good": true
-        },
-        {
-          "text": "Puno kalcija",
           "good": true
         }
       ],
@@ -813,23 +773,23 @@
         "svjezeg sira",
         "posni sir"
       ],
-      "score": 10,
+      "score": 9,
       "icon": "u1f9c0",
       "properties": [
         {
-          "text": "Puno kalcija",
+          "text": "Bez dodanog šećera",
           "good": true
         },
         {
-          "text": "Izvor bjelančevina",
+          "text": "Ne lijepi se",
           "good": true
         },
         {
-          "text": "Bez šećera",
+          "text": "Dobro uz obrok",
           "good": true
         }
       ],
-      "comment": "Svježi sir s vrhnjem odličan je za zube.",
+      "comment": "Svježi sir ima malo prirodnog šećera i fino pristaje uz obrok.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -850,15 +810,15 @@
           "good": true
         },
         {
-          "text": "Jača zube",
+          "text": "Bez dodanog šećera",
           "good": true
         },
         {
-          "text": "Bez dodanog šećera",
+          "text": "Dobro uz obrok",
           "good": true
         }
       ],
-      "comment": "Obično mlijeko je dobro za zube, ali nakon večernjeg pranja pij samo vodu.",
+      "comment": "U mlijeku ima malo prirodnog šećera, pa ga možeš popiti uz doručak.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -868,12 +828,10 @@
       "aliases": [
         "jogurta",
         "jogurtom",
-        "tekući jogurt",
-        "tekuci jogurt",
         "grčki jogurt",
         "grcki jogurt"
       ],
-      "score": 9,
+      "score": 10,
       "icon": "u1f963",
       "properties": [
         {
@@ -881,15 +839,11 @@
           "good": true
         },
         {
-          "text": "Jača zube",
-          "good": true
-        },
-        {
-          "text": "Bez dodanog šećera",
+          "text": "Smanjuje kiselinu",
           "good": true
         }
       ],
-      "comment": "Obični jogurt bez šećera dobar je za zube i trbuščić.",
+      "comment": "Obični jogurt nema dodanog šećera, a kalcij ublažava njegovu kiselost.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -900,7 +854,7 @@
         "kefira",
         "kefirom"
       ],
-      "score": 9,
+      "score": 10,
       "icon": "u1f95b",
       "properties": [
         {
@@ -908,11 +862,7 @@
           "good": true
         },
         {
-          "text": "Jača zube",
-          "good": true
-        },
-        {
-          "text": "Bez dodanog šećera",
+          "text": "Smanjuje kiselinu",
           "good": true
         }
       ],
@@ -940,11 +890,15 @@
           "good": false
         },
         {
+          "text": "Malo kiselo",
+          "good": false
+        },
+        {
           "text": "Puno kalcija",
           "good": true
         }
       ],
-      "comment": "Voćni jogurt ima dodani šećer, pa je bolji obični jogurt sa svježim voćem.",
+      "comment": "Voćni jogurt ima dodani šećer, pa nakon njega popij vode.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -973,7 +927,7 @@
           "good": true
         }
       ],
-      "comment": "Čokoladno mlijeko ima dodani šećer, a obično mlijeko je bolje za zube.",
+      "comment": "Čokoladno mlijeko ima dodani šećer, pa ga popij uz obrok.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -988,23 +942,19 @@
         "topla čokolada",
         "topla cokolada"
       ],
-      "score": 4,
+      "score": 3,
       "icon": "u2615",
       "properties": [
         {
-          "text": "Dodani šećer",
+          "text": "Puno šećera",
           "good": false
         },
         {
           "text": "Pijuckanje šteti",
           "good": false
-        },
-        {
-          "text": "Puno kalcija",
-          "good": true
         }
       ],
-      "comment": "Kakao sa šećerom je poslastica, pa ga pij uz doručak, a ne prije spavanja.",
+      "comment": "U slatkom kakau ima puno šećera, pa ga popij uz doručak.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -1015,16 +965,20 @@
         "pudinga",
         "pudingom"
       ],
-      "score": 3,
+      "score": 4,
       "icon": "u1f36e",
       "properties": [
         {
-          "text": "Puno šećera",
+          "text": "Dodani šećer",
           "good": false
         },
         {
           "text": "Lijepi se za zube",
           "good": false
+        },
+        {
+          "text": "Ima kalcija",
+          "good": true
         }
       ],
       "comment": "Puding je desert sa šećerom, pa ga jedi samo ponekad.",
@@ -1039,7 +993,7 @@
         "sladoledom",
         "kornet"
       ],
-      "score": 3,
+      "score": 4,
       "icon": "ice_cream",
       "properties": [
         {
@@ -1047,11 +1001,11 @@
           "good": false
         },
         {
-          "text": "Ima kalcija",
-          "good": true
+          "text": "Dodani šećer",
+          "good": false
         }
       ],
-      "comment": "Sladoled je ljetna poslastica, a poslije njega popij vodu.",
+      "comment": "Sladoled ima puno šećera, pa nakon poslastice popij vode.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -1063,7 +1017,7 @@
         "putar",
         "puter"
       ],
-      "score": 8,
+      "score": 9,
       "icon": "u1f9c8",
       "properties": [
         {
@@ -1071,8 +1025,12 @@
           "good": true
         },
         {
-          "text": "Puno masnoće",
-          "good": false
+          "text": "Ne lijepi se",
+          "good": true
+        },
+        {
+          "text": "Dobro uz obrok",
+          "good": true
         }
       ],
       "comment": "Maslac nema šećera, ali je masan, pa ga namaži tanko.",
@@ -1093,15 +1051,15 @@
       "icon": "u1f95a",
       "properties": [
         {
-          "text": "Izvor bjelančevina",
+          "text": "Bez dodanog šećera",
           "good": true
         },
         {
-          "text": "Bez šećera",
+          "text": "Ne lijepi se",
           "good": true
         },
         {
-          "text": "Fosfor za zube",
+          "text": "Dobro uz obrok",
           "good": true
         }
       ],
@@ -1121,23 +1079,23 @@
         "pršut",
         "prsut"
       ],
-      "score": 8,
+      "score": 9,
       "icon": "u1f953",
       "properties": [
         {
+          "text": "Ne lijepi se",
+          "good": true
+        },
+        {
+          "text": "Dobro uz obrok",
+          "good": true
+        },
+        {
           "text": "Izvor bjelančevina",
           "good": true
-        },
-        {
-          "text": "Bez šećera",
-          "good": true
-        },
-        {
-          "text": "Puno soli",
-          "good": false
         }
       ],
-      "comment": "Šunka nema šećera, ali je slana, pa je jedi malo.",
+      "comment": "Šunka ima vrlo malo šećera i fino pristaje uz obrok.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1148,7 +1106,6 @@
         "piletine",
         "piletinu",
         "piletinom",
-        "pohana piletina",
         "pileće meso",
         "pilece meso"
       ],
@@ -1156,15 +1113,19 @@
       "icon": "u1f357",
       "properties": [
         {
-          "text": "Izvor bjelančevina",
+          "text": "Bez šećera",
           "good": true
         },
         {
-          "text": "Bez šećera",
+          "text": "Ne lijepi se",
+          "good": true
+        },
+        {
+          "text": "Dobro uz obrok",
           "good": true
         }
       ],
-      "comment": "Piletina daje snagu mišićima i ne šteti zubima.",
+      "comment": "Piletina nema šećera, a uz nju možeš pojesti povrće.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1181,19 +1142,19 @@
       "icon": "u1f41f",
       "properties": [
         {
-          "text": "Izvor bjelančevina",
-          "good": true
-        },
-        {
           "text": "Bez šećera",
           "good": true
         },
         {
-          "text": "Fosfor za zube",
+          "text": "Ne lijepi se",
+          "good": true
+        },
+        {
+          "text": "Dobro uz obrok",
           "good": true
         }
       ],
-      "comment": "Riba je zdrava za cijelo tijelo i zube.",
+      "comment": "Riba nema šećera i fino pristaje uz ručak.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1209,11 +1170,15 @@
       "icon": "u1f96b",
       "properties": [
         {
-          "text": "Izvor bjelančevina",
+          "text": "Bez šećera",
           "good": true
         },
         {
-          "text": "Bez šećera",
+          "text": "Ne lijepi se",
+          "good": true
+        },
+        {
+          "text": "Dobro uz obrok",
           "good": true
         }
       ],
@@ -1233,7 +1198,7 @@
         "jetrena pašteta",
         "jetrena pasteta"
       ],
-      "score": 8,
+      "score": 9,
       "icon": "u1fad9",
       "properties": [
         {
@@ -1241,15 +1206,15 @@
           "good": true
         },
         {
-          "text": "Izvor bjelančevina",
+          "text": "Ne lijepi se",
           "good": true
         },
         {
-          "text": "Puno soli",
-          "good": false
+          "text": "Dobro uz obrok",
+          "good": true
         }
       ],
-      "comment": "Pašteta nema šećera, ali je slana, pa je namaži tanko.",
+      "comment": "Pašteta ima vrlo malo šećera, pa je možeš tanko namazati na kruh.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1262,23 +1227,23 @@
         "viršla",
         "virsla"
       ],
-      "score": 7,
+      "score": 9,
       "icon": "u1f32d",
       "properties": [
         {
-          "text": "Izvor bjelančevina",
+          "text": "Puno kalcija",
           "good": true
         },
         {
-          "text": "Puno soli",
-          "good": false
+          "text": "Ne lijepi se",
+          "good": true
         },
         {
-          "text": "Kečap ima šećer",
-          "good": false
+          "text": "Dobro uz obrok",
+          "good": true
         }
       ],
-      "comment": "Hrenovka je u redu ponekad, ali kečap ima šećer.",
+      "comment": "Hrenovka ima malo šećera, pa je probaj uz povrće i čašu vode.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1292,20 +1257,20 @@
         "ćevapčići",
         "cevapcici"
       ],
-      "score": 8,
+      "score": 9,
       "icon": "u1f356",
       "properties": [
-        {
-          "text": "Izvor bjelančevina",
-          "good": true
-        },
         {
           "text": "Bez šećera",
           "good": true
         },
         {
-          "text": "Puno soli",
-          "good": false
+          "text": "Ne lijepi se",
+          "good": true
+        },
+        {
+          "text": "Dobro uz obrok",
+          "good": true
         }
       ],
       "comment": "Ćevapi nemaju šećera, a uz njih pojedi i povrće.",
@@ -1321,23 +1286,19 @@
         "burgera",
         "pljeskavica"
       ],
-      "score": 6,
+      "score": 8,
       "icon": "u1f354",
       "properties": [
         {
-          "text": "Izvor bjelančevina",
+          "text": "Dobro uz obrok",
           "good": true
         },
         {
-          "text": "Škrob se lijepi",
-          "good": false
-        },
-        {
-          "text": "Kečap ima šećer",
-          "good": false
+          "text": "Puno kalcija",
+          "good": true
         }
       ],
-      "comment": "Hamburger je u redu ponekad, a uz njega biraj vodu umjesto soka.",
+      "comment": "Pecivo u hamburgeru ima malo šećera, pa uz obrok popij vode.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1350,7 +1311,7 @@
         "bijeli kruh",
         "hljeb"
       ],
-      "score": 7,
+      "score": 5,
       "icon": "u1f35e",
       "properties": [
         {
@@ -1360,9 +1321,13 @@
         {
           "text": "Škrob se lijepi",
           "good": false
+        },
+        {
+          "text": "Puno kalcija",
+          "good": true
         }
       ],
-      "comment": "Kruh je dobar uz obrok, a sa sirom još bolji.",
+      "comment": "Mekani kruh može ostati na zubima, pa ga pojedi uz obrok.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1376,19 +1341,23 @@
         "razeni kruh",
         "kruh od cjelovitog zrna"
       ],
-      "score": 8,
+      "score": 6,
       "icon": "u1f35e",
       "properties": [
         {
-          "text": "Izvor vlakana",
+          "text": "Dobro uz obrok",
           "good": true
         },
         {
-          "text": "Dobro uz obrok",
+          "text": "Škrob se lijepi",
+          "good": false
+        },
+        {
+          "text": "Puno kalcija",
           "good": true
         }
       ],
-      "comment": "Integralni kruh ima više vlakana i dulje te siti.",
+      "comment": "I integralni kruh može ostati na zubima, pa ga pojedi uz obrok.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1398,20 +1367,23 @@
       "aliases": [
         "kiflice",
         "kiflicu",
-        "kifla",
         "kiflu",
         "pecivo"
       ],
-      "score": 6,
+      "score": 3,
       "icon": "u1f956",
       "properties": [
         {
-          "text": "Dobro uz obrok",
-          "good": true
-        },
-        {
           "text": "Škrob se lijepi",
           "good": false
+        },
+        {
+          "text": "Dodani šećer",
+          "good": false
+        },
+        {
+          "text": "Puno kalcija",
+          "good": true
         }
       ],
       "comment": "Kiflica je mekana i lijepi se, pa poslije popij vodu.",
@@ -1427,7 +1399,7 @@
         "croissant",
         "kroason"
       ],
-      "score": 4,
+      "score": 2,
       "icon": "u1f950",
       "properties": [
         {
@@ -1439,7 +1411,7 @@
           "good": false
         }
       ],
-      "comment": "Obični kroasan je u redu ponekad, a uz njega pij vodu.",
+      "comment": "Tijesto kroasana ostaje na zubima, pa ga pojedi uz obrok i popij vode.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1452,7 +1424,7 @@
         "kroasan s cokoladom",
         "kroasan s nutellom"
       ],
-      "score": 3,
+      "score": 1,
       "icon": "u1f950",
       "properties": [
         {
@@ -1460,15 +1432,11 @@
           "good": false
         },
         {
-          "text": "Lijepi se za zube",
-          "good": false
-        },
-        {
           "text": "Škrob se lijepi",
           "good": false
         }
       ],
-      "comment": "Čokoladni kroasan je slatkiš, pa ga jedi samo ponekad.",
+      "comment": "Čokoladni kroasan ima puno šećera, pa ga povremeno pojedi uz obrok i popij vode.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -1478,23 +1446,25 @@
       "aliases": [
         "bureka",
         "burekom",
-        "burek sa sirom",
-        "burek s mesom",
-        "sirnica"
+        "burek s mesom"
       ],
-      "score": 6,
+      "score": 7,
       "icon": "u1f967",
       "properties": [
+        {
+          "text": "Bez dodanog šećera",
+          "good": true
+        },
         {
           "text": "Škrob se lijepi",
           "good": false
         },
         {
-          "text": "Bez dodanog šećera",
+          "text": "Ima kalcija",
           "good": true
         }
       ],
-      "comment": "Burek nema šećera, ali tijesto se lijepi, pa poslije popij vodu.",
+      "comment": "Tijesto bureka ostaje na zubima, pa poslije popij vode.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1507,9 +1477,13 @@
         "pica",
         "picu"
       ],
-      "score": 6,
+      "score": 7,
       "icon": "u1f355",
       "properties": [
+        {
+          "text": "Dobro uz obrok",
+          "good": true
+        },
         {
           "text": "Škrob se lijepi",
           "good": false
@@ -1519,7 +1493,7 @@
           "good": true
         }
       ],
-      "comment": "Pizza sa sirom je u redu ponekad, a uz nju pij vodu.",
+      "comment": "Tijesto pizze može ostati na zubima, pa uz krišku popij vode.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1535,7 +1509,7 @@
         "pašta",
         "pasta"
       ],
-      "score": 7,
+      "score": 8,
       "icon": "u1f35d",
       "properties": [
         {
@@ -1545,9 +1519,13 @@
         {
           "text": "Škrob se lijepi",
           "good": false
+        },
+        {
+          "text": "Bez šećera",
+          "good": true
         }
       ],
-      "comment": "Tjestenina je dobar ručak, a sir na vrhu pomaže zubima.",
+      "comment": "Tjestenina može ostati na zubima, pa poslije ručka popij vode.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1572,9 +1550,13 @@
         {
           "text": "Škrob se lijepi",
           "good": false
+        },
+        {
+          "text": "Bez šećera",
+          "good": true
         }
       ],
-      "comment": "Riža je dobar dio ručka.",
+      "comment": "Zrnca riže mogu ostati među zubima, pa nakon ručka popij vode.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1588,19 +1570,23 @@
         "zobene",
         "zob"
       ],
-      "score": 8,
+      "score": 7,
       "icon": "u1f963",
       "properties": [
         {
-          "text": "Izvor vlakana",
+          "text": "Dobro uz obrok",
           "good": true
         },
         {
-          "text": "Bez dodanog šećera",
+          "text": "Škrob se lijepi",
+          "good": false
+        },
+        {
+          "text": "Bez šećera",
           "good": true
         }
       ],
-      "comment": "Zobene pahuljice bez šećera odličan su doručak, a voće ih zasladi.",
+      "comment": "Zobene pahuljice mogu ostati na zubima, pa ih pojedi uz doručak i popij vode.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1618,11 +1604,11 @@
         "cokoladne pahuljice",
         "slatke pahuljice"
       ],
-      "score": 3,
+      "score": 2,
       "icon": "u1f963",
       "properties": [
         {
-          "text": "Dodani šećer",
+          "text": "Puno šećera",
           "good": false
         },
         {
@@ -1630,7 +1616,7 @@
           "good": false
         }
       ],
-      "comment": "Mnoge šarene pahuljice imaju puno šećera, pa biraj one bez dodanog šećera.",
+      "comment": "U slatkim pahuljicama ima puno šećera, pa ih povremeno pojedi uz obrok i popij vode.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -1642,19 +1628,19 @@
         "müsli",
         "granola"
       ],
-      "score": 5,
+      "score": 3,
       "icon": "u1f963",
       "properties": [
         {
-          "text": "Izvor vlakana",
-          "good": true
+          "text": "Škrob se lijepi",
+          "good": false
         },
         {
-          "text": "Često zaslađeno",
-          "good": false
+          "text": "Ima žitarica",
+          "good": true
         }
       ],
-      "comment": "Musli bez dodanog šećera bolji je od slatkih pahuljica.",
+      "comment": "Suhi musli ostaje na zubima, pa ga pojedi uz obrok i poslije popij vode.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1681,7 +1667,7 @@
           "good": false
         }
       ],
-      "comment": "Palačinke s marmeladom ili namazom postaju pravi slatkiš.",
+      "comment": "Nadjev palačinke ima dodani šećer, pa nakon nje popij vode.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -1695,7 +1681,7 @@
         "sendvič sa sirom",
         "sendvic sa sirom"
       ],
-      "score": 7,
+      "score": 8,
       "icon": "u1f96a",
       "properties": [
         {
@@ -1703,11 +1689,11 @@
           "good": true
         },
         {
-          "text": "Izvor bjelančevina",
-          "good": true
+          "text": "Škrob se lijepi",
+          "good": false
         }
       ],
-      "comment": "Sendvič sa sirom i povrćem odlična je školska užina.",
+      "comment": "U sendviču ima malo šećera, a uz njega možeš popiti vode.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1724,7 +1710,7 @@
       "icon": "u1f330",
       "properties": [
         {
-          "text": "Izvor vlakana",
+          "text": "Šećer u vlaknima",
           "good": true
         },
         {
@@ -1732,7 +1718,7 @@
           "good": false
         }
       ],
-      "comment": "Pečeni kesteni fina su jesenska užina.",
+      "comment": "Škrob iz kestena može ostati na zubima, pa ih grickaj uz obrok.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1747,15 +1733,15 @@
         "flips",
         "čips"
       ],
-      "score": 4,
+      "score": 5,
       "icon": "u1f954",
       "properties": [
         {
-          "text": "Škrob se lijepi",
-          "good": false
+          "text": "Bez šećera",
+          "good": true
         },
         {
-          "text": "Puno soli",
+          "text": "Škrob se lijepi",
           "good": false
         }
       ],
@@ -1781,7 +1767,7 @@
           "good": false
         },
         {
-          "text": "Puno soli",
+          "text": "Dodani šećer",
           "good": false
         }
       ],
@@ -1805,11 +1791,11 @@
           "good": false
         },
         {
-          "text": "Puno soli",
+          "text": "Dodani šećer",
           "good": false
         }
       ],
-      "comment": "Krekeri nemaju puno šećera, ali se lijepe za zube.",
+      "comment": "Mrvice krekera ostaju na zubima, pa poslije popij vode.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1821,19 +1807,19 @@
         "popcorn",
         "slane kokice"
       ],
-      "score": 6,
+      "score": 4,
       "icon": "u1f37f",
       "properties": [
         {
-          "text": "Izvor vlakana",
-          "good": true
+          "text": "Škrob se lijepi",
+          "good": false
         },
         {
-          "text": "Ljuskice zapnu",
-          "good": false
+          "text": "Bez šećera",
+          "good": true
         }
       ],
-      "comment": "Slane kokice su u redu, a kokice s karamelom su pravi slatkiš.",
+      "comment": "Kokice mogu ostati među zubima, pa nakon grickanja popij vode.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1846,15 +1832,15 @@
         "prženi krumpir",
         "przeni krumpir"
       ],
-      "score": 4,
+      "score": 7,
       "icon": "u1f35f",
       "properties": [
         {
-          "text": "Škrob se lijepi",
-          "good": false
+          "text": "Dobro uz obrok",
+          "good": true
         },
         {
-          "text": "Puno soli",
+          "text": "Škrob se lijepi",
           "good": false
         }
       ],
@@ -1880,23 +1866,23 @@
         "lješnjak",
         "ljesnjak"
       ],
-      "score": 9,
+      "score": 10,
       "icon": "u1f95c",
       "properties": [
         {
-          "text": "Bez šećera",
+          "text": "Potiče slinu",
           "good": true
         },
         {
-          "text": "Izvor bjelančevina",
+          "text": "Hrskavo",
           "good": true
         },
         {
-          "text": "Zdrave masnoće",
+          "text": "Šećer u vlaknima",
           "good": true
         }
       ],
-      "comment": "Orasi i bademi nemaju šećera i super su užina.",
+      "comment": "Hrskavi orasi i bademi potiču slinu dok ih žvačeš.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1907,19 +1893,19 @@
         "kikirikija",
         "kikiriki maslac"
       ],
-      "score": 9,
+      "score": 10,
       "icon": "u1f95c",
       "properties": [
         {
-          "text": "Bez šećera",
+          "text": "Potiče slinu",
           "good": true
         },
         {
-          "text": "Izvor bjelančevina",
+          "text": "Hrskavo",
           "good": true
         }
       ],
-      "comment": "Kikiriki bez šećera dobra je užina za zube.",
+      "comment": "Hrskavi kikiriki potiče slinu dok ga žvačeš.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1938,15 +1924,19 @@
       "icon": "u1f33b",
       "properties": [
         {
-          "text": "Bez šećera",
+          "text": "Potiče slinu",
           "good": true
         },
         {
-          "text": "Izvor vlakana",
+          "text": "Škrob se lijepi",
+          "good": false
+        },
+        {
+          "text": "Hrskavo",
           "good": true
         }
       ],
-      "comment": "Sjemenke nemaju šećera i dobra su užina.",
+      "comment": "Škrob iz sjemenki može ostati na zubima, pa ih pospi po obroku.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1966,7 +1956,7 @@
         "čokoladica",
         "cokoladica"
       ],
-      "score": 3,
+      "score": 4,
       "icon": "chocolate",
       "properties": [
         {
@@ -1974,11 +1964,11 @@
           "good": false
         },
         {
-          "text": "Lijepi se za zube",
+          "text": "Dodani šećer",
           "good": false
         }
       ],
-      "comment": "Čokolada je poslastica, pa je pojedi uz obrok i poslije operi zube.",
+      "comment": "Čokolada ima puno šećera, pa je pojedi uz obrok i poslije popij vode.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2006,7 +1996,7 @@
           "good": false
         }
       ],
-      "comment": "Čokoladni namaz se jako lijepi za zube, pa ga jedi samo ponekad.",
+      "comment": "Čokoladni namaz ima puno šećera, pa ga povremeno pojedi uz obrok i popij vode.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2020,7 +2010,7 @@
         "dzem",
         "pekmez"
       ],
-      "score": 3,
+      "score": 1,
       "icon": "u1fad9",
       "properties": [
         {
@@ -2032,7 +2022,7 @@
           "good": false
         }
       ],
-      "comment": "Marmelada je slatka i ljepljiva, pa je namaži tanko.",
+      "comment": "Marmelada ima puno šećera, pa je povremeno pojedi uz obrok i popij vode.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2044,7 +2034,7 @@
         "medom",
         "medu"
       ],
-      "score": 3,
+      "score": 1,
       "icon": "u1f36f",
       "properties": [
         {
@@ -2054,13 +2044,9 @@
         {
           "text": "Lijepi se za zube",
           "good": false
-        },
-        {
-          "text": "Ipak je šećer",
-          "good": false
         }
       ],
-      "comment": "Med je prirodan, ali za zube je to ipak šećer.",
+      "comment": "Med ima puno šećera, pa ga povremeno pojedi uz obrok i popij vode.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2073,7 +2059,7 @@
         "bombone",
         "tvrdi bomboni"
       ],
-      "score": 1,
+      "score": 0,
       "icon": "u1f36c",
       "properties": [
         {
@@ -2081,11 +2067,15 @@
           "good": false
         },
         {
+          "text": "Kiselo za caklinu",
+          "good": false
+        },
+        {
           "text": "Dugo u ustima",
           "good": false
         }
       ],
-      "comment": "Bombon se dugo topi u ustima i hrani bakterije.",
+      "comment": "Bomboni imaju puno šećera, pa ih povremeno pojedi uz obrok i popij vode.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2099,7 +2089,7 @@
         "gumi bomboni",
         "zelki"
       ],
-      "score": 1,
+      "score": 0,
       "icon": "u1f36c",
       "properties": [
         {
@@ -2111,7 +2101,7 @@
           "good": false
         }
       ],
-      "comment": "Gumeni bomboni se jako lijepe za zube.",
+      "comment": "Gumeni bomboni imaju puno šećera, pa ih povremeno pojedi uz obrok i popij vode.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2131,15 +2121,15 @@
           "good": false
         },
         {
-          "text": "Kiselo za caklinu",
+          "text": "Lijepi se za zube",
           "good": false
         },
         {
-          "text": "Lijepi se za zube",
+          "text": "Kiselo za caklinu",
           "good": false
         }
       ],
-      "comment": "Kiseli bomboni imaju i šećer i kiselinu, pa dvaput napadaju caklinu.",
+      "comment": "Kiseli bomboni imaju puno šećera, pa ih povremeno pojedi uz obrok i popij vode.",
       "source": "ADA – Dental erosion; WHO 2015"
     },
     {
@@ -2153,7 +2143,7 @@
         "mliječne karamele",
         "mlijecne karamele"
       ],
-      "score": 1,
+      "score": 4,
       "icon": "u1f36c",
       "properties": [
         {
@@ -2161,11 +2151,11 @@
           "good": false
         },
         {
-          "text": "Lijepi se za zube",
+          "text": "Dodani šećer",
           "good": false
         }
       ],
-      "comment": "Karamele se lijepe za zube i dugo ostaju na njima.",
+      "comment": "Karamele imaju puno šećera, pa nakon poslastice popij vode.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2178,7 +2168,7 @@
         "liziku",
         "lizika"
       ],
-      "score": 1,
+      "score": 0,
       "icon": "u1f36d",
       "properties": [
         {
@@ -2186,11 +2176,15 @@
           "good": false
         },
         {
+          "text": "Kiselo za caklinu",
+          "good": false
+        },
+        {
           "text": "Dugo u ustima",
           "good": false
         }
       ],
-      "comment": "Lizalica dugo hrani bakterije jer je dugo ližeš.",
+      "comment": "Lizalica ima puno šećera, pa je povremeno uzmi uz obrok i popij vode.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2214,6 +2208,10 @@
       "properties": [
         {
           "text": "Puno šećera",
+          "good": false
+        },
+        {
+          "text": "Lijepi se za zube",
           "good": false
         },
         {
@@ -2249,10 +2247,6 @@
           "good": true
         },
         {
-          "text": "Potiče slinu",
-          "good": true
-        },
-        {
           "text": "Bez šećera",
           "good": true
         }
@@ -2272,7 +2266,7 @@
         "kolacici",
         "biskvit"
       ],
-      "score": 3,
+      "score": 1,
       "icon": "u1f36a",
       "properties": [
         {
@@ -2280,15 +2274,11 @@
           "good": false
         },
         {
-          "text": "Lijepi se za zube",
-          "good": false
-        },
-        {
           "text": "Škrob se lijepi",
           "good": false
         }
       ],
-      "comment": "Keksi se lijepe za zube, pa ih jedi uz obrok.",
+      "comment": "Keksi imaju puno šećera, pa ih povremeno pojedi uz obrok i popij vode.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2306,7 +2296,7 @@
         "torta",
         "tortu"
       ],
-      "score": 3,
+      "score": 2,
       "icon": "u1f370",
       "properties": [
         {
@@ -2318,7 +2308,7 @@
           "good": false
         }
       ],
-      "comment": "Kolač je za proslave, a poslije njega operi zube.",
+      "comment": "Kolač ima puno šećera, pa ga povremeno pojedi uz obrok i popij vode.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2331,7 +2321,7 @@
         "krofna",
         "krofne"
       ],
-      "score": 3,
+      "score": 1,
       "icon": "u1f369",
       "properties": [
         {
@@ -2341,13 +2331,9 @@
         {
           "text": "Lijepi se za zube",
           "good": false
-        },
-        {
-          "text": "Škrob se lijepi",
-          "good": false
         }
       ],
-      "comment": "Krafna je slatka i ljepljiva, pa je jedi samo ponekad.",
+      "comment": "Krafna ima puno šećera, pa je povremeno pojedi uz obrok i popij vode.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2361,7 +2347,7 @@
         "kolačić u papiru",
         "kolacic u papiru"
       ],
-      "score": 3,
+      "score": 1,
       "icon": "u1f9c1",
       "properties": [
         {
@@ -2373,7 +2359,7 @@
           "good": false
         }
       ],
-      "comment": "Mafin je kolač, pa ga jedi samo ponekad.",
+      "comment": "Mafin ima puno šećera, pa ga povremeno pojedi uz obrok i popij vode.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2386,7 +2372,7 @@
         "vafl",
         "oblatne"
       ],
-      "score": 3,
+      "score": 1,
       "icon": "u1f9c7",
       "properties": [
         {
@@ -2398,7 +2384,7 @@
           "good": false
         }
       ],
-      "comment": "Napolitanke se lijepe za zube jednako kao keksi.",
+      "comment": "Napolitanke imaju puno šećera, pa ih povremeno pojedi uz obrok i popij vode.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2412,23 +2398,23 @@
         "ledeni štapić",
         "ledeni stapic"
       ],
-      "score": 2,
+      "score": 1,
       "icon": "u1f367",
       "properties": [
         {
-          "text": "Puno šećera",
+          "text": "Kiselo za caklinu",
+          "good": false
+        },
+        {
+          "text": "Dodani šećer",
           "good": false
         },
         {
           "text": "Dugo u ustima",
           "good": false
-        },
-        {
-          "text": "Kiselo za caklinu",
-          "good": false
         }
       ],
-      "comment": "Ledena lizalica je šećer i boja na štapiću, pa neka bude rijetka poslastica.",
+      "comment": "Ledena lizalica je kisela, pa je povremeno pojedi uz obrok i popij vode.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2447,7 +2433,7 @@
       "icon": "u1f345",
       "properties": [
         {
-          "text": "Dodani šećer",
+          "text": "Puno šećera",
           "good": false
         },
         {
@@ -2455,7 +2441,7 @@
           "good": false
         }
       ],
-      "comment": "Kečap ima skriveni šećer, pa ga stavi samo malo.",
+      "comment": "U kečapu ima dosta šećera, pa ga uz obrok možeš staviti malo.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2472,15 +2458,15 @@
       "icon": "u1f4a7",
       "properties": [
         {
-          "text": "Bez šećera",
-          "good": true
-        },
-        {
           "text": "Ispire zube",
           "good": true
         },
         {
           "text": "Gasi žeđ",
+          "good": true
+        },
+        {
+          "text": "Bez šećera",
           "good": true
         }
       ],
@@ -2497,11 +2483,11 @@
         "kisela voda",
         "gazirana voda"
       ],
-      "score": 8,
+      "score": 10,
       "icon": "u1fae7",
       "properties": [
         {
-          "text": "Bez šećera",
+          "text": "Ispire zube",
           "good": true
         },
         {
@@ -2509,11 +2495,11 @@
           "good": true
         },
         {
-          "text": "Malo kiselo",
-          "good": false
+          "text": "Bez šećera",
+          "good": true
         }
       ],
-      "comment": "Mineralna voda nema šećera, ali obična voda je još bolja.",
+      "comment": "Mineralna voda bez šećera osvježava te i gasi žeđ.",
       "source": "ADA – Dental erosion; WHO 2015"
     },
     {
@@ -2539,7 +2525,7 @@
           "good": true
         },
         {
-          "text": "Gasi žeđ",
+          "text": "Dobro uz obrok",
           "good": true
         }
       ],
@@ -2568,9 +2554,13 @@
         {
           "text": "Pijuckanje šteti",
           "good": false
+        },
+        {
+          "text": "Dobro uz obrok",
+          "good": true
         }
       ],
-      "comment": "Čaj je bolji bez šećera ili meda.",
+      "comment": "Čaj ima dodani šećer, pa ga popij uz obrok.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2588,9 +2578,13 @@
         "sok od jabuke",
         "nektar"
       ],
-      "score": 3,
+      "score": 1,
       "icon": "juice_glass",
       "properties": [
+        {
+          "text": "Puno šećera",
+          "good": false
+        },
         {
           "text": "Šećer bez vlakana",
           "good": false
@@ -2598,13 +2592,9 @@
         {
           "text": "Kiselo za caklinu",
           "good": false
-        },
-        {
-          "text": "Pijuckanje šteti",
-          "good": false
         }
       ],
-      "comment": "Sok ima šećer bez vlakana, pa je bolje pojesti cijelo voće i piti vodu.",
+      "comment": "U soku ima puno šećera, pa ga povremeno popij uz obrok i zatim popij vode.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2620,9 +2610,13 @@
         "cijeđeni sok",
         "cijedeni sok"
       ],
-      "score": 3,
+      "score": 2,
       "icon": "orange_juice",
       "properties": [
+        {
+          "text": "Puno šećera",
+          "good": false
+        },
         {
           "text": "Šećer bez vlakana",
           "good": false
@@ -2630,13 +2624,9 @@
         {
           "text": "Kiselo za caklinu",
           "good": false
-        },
-        {
-          "text": "Bogato vitaminima",
-          "good": true
         }
       ],
-      "comment": "Čak i cijeđeni sok ima šećer bez vlakana i kiselinu, pa ga pij uz obrok.",
+      "comment": "Cijeđeni sok ima puno šećera, pa ga povremeno popij uz obrok i zatim popij vode.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2649,19 +2639,23 @@
         "voćni smoothie",
         "vocni smoothie"
       ],
-      "score": 4,
+      "score": 1,
       "icon": "u1f964",
       "properties": [
         {
-          "text": "Šećer kao u soku",
+          "text": "Puno šećera",
           "good": false
         },
         {
-          "text": "Bogato vitaminima",
-          "good": true
+          "text": "Šećer bez vlakana",
+          "good": false
+        },
+        {
+          "text": "Kiselo za caklinu",
+          "good": false
         }
       ],
-      "comment": "Smoothie ima šećer kao i sok, pa ga pij uz obrok.",
+      "comment": "U smoothieju ima šećera kao u soku, pa ga povremeno popij uz obrok i popij vode.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2674,7 +2668,7 @@
         "sirup od bazge",
         "malinovac"
       ],
-      "score": 2,
+      "score": 0,
       "icon": "u1f9c3",
       "properties": [
         {
@@ -2682,11 +2676,15 @@
           "good": false
         },
         {
+          "text": "Kiselo za caklinu",
+          "good": false
+        },
+        {
           "text": "Pijuckanje šteti",
           "good": false
         }
       ],
-      "comment": "Sirup s vodom i dalje je slatki sok.",
+      "comment": "Razrijeđeni sirup ima puno šećera, pa ga povremeno popij uz obrok i popij vode.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2699,8 +2697,32 @@
         "vitaminski sok",
         "napitak u prahu"
       ],
-      "score": 2,
+      "score": 4,
       "icon": "u1f964",
+      "properties": [
+        {
+          "text": "Kiselo za caklinu",
+          "good": false
+        },
+        {
+          "text": "Pijuckanje šteti",
+          "good": false
+        }
+      ],
+      "comment": "Vitaminski napitak je kiseo za caklinu, pa nakon njega popij vode.",
+      "source": "ADA – Dental erosion; WHO 2015"
+    },
+    {
+      "id": "lemonade",
+      "category": "drinks",
+      "name": "Limunada",
+      "aliases": [
+        "limunade",
+        "limunadu",
+        "limonada"
+      ],
+      "score": 0,
+      "icon": "u1f34b",
       "properties": [
         {
           "text": "Puno šećera",
@@ -2715,35 +2737,7 @@
           "good": false
         }
       ],
-      "comment": "Vitaminski napitak ima šećer i kiselinu, a vitamine radije uzmi iz voća.",
-      "source": "ADA – Dental erosion; WHO 2015"
-    },
-    {
-      "id": "lemonade",
-      "category": "drinks",
-      "name": "Limunada",
-      "aliases": [
-        "limunade",
-        "limunadu",
-        "limonada"
-      ],
-      "score": 2,
-      "icon": "u1f34b",
-      "properties": [
-        {
-          "text": "Dodani šećer",
-          "good": false
-        },
-        {
-          "text": "Kiselo za caklinu",
-          "good": false
-        },
-        {
-          "text": "Pijuckanje šteti",
-          "good": false
-        }
-      ],
-      "comment": "Limunada je kisela i slatka, pa je pij samo ponekad.",
+      "comment": "Limunada ima puno šećera, pa je povremeno popij uz obrok i zatim popij vode.",
       "source": "ADA – Dental erosion; WHO 2015"
     },
     {
@@ -2758,11 +2752,10 @@
         "cola",
         "coca cola",
         "fanta",
-        "sprite",
         "gazirano piće",
         "gazirano pice"
       ],
-      "score": 1,
+      "score": 0,
       "icon": "u1f964",
       "properties": [
         {
@@ -2778,7 +2771,7 @@
           "good": false
         }
       ],
-      "comment": "Gazirani sok ima puno šećera i kiseline koja otapa caklinu.",
+      "comment": "Gazirani sok ima puno šećera, pa ga povremeno popij uz obrok i zatim popij vode.",
       "source": "ADA – Dental erosion; WHO 2015"
     },
     {
@@ -2792,7 +2785,7 @@
         "ice tea",
         "icetea"
       ],
-      "score": 2,
+      "score": 0,
       "icon": "u1f9cb",
       "properties": [
         {
@@ -2808,7 +2801,7 @@
           "good": false
         }
       ],
-      "comment": "Ledeni čaj je sladak i kiseo kao gazirani sok.",
+      "comment": "Ledeni čaj ima puno šećera, pa ga povremeno popij uz obrok i zatim popij vode.",
       "source": "ADA – Dental erosion; WHO 2015"
     },
     {
@@ -2833,11 +2826,11 @@
           "good": false
         },
         {
-          "text": "Ima kofein",
+          "text": "Pijuckanje šteti",
           "good": false
         }
       ],
-      "comment": "Energetska pića nisu za djecu jer imaju šećer, kiselinu i kofein.",
+      "comment": "Energetsko piće ima puno šećera, a za žeđ možeš odabrati vodu.",
       "source": "ADA – Dental erosion; WHO 2015"
     },
     {
@@ -2855,11 +2848,11 @@
       "icon": "u1f964",
       "properties": [
         {
-          "text": "Puno šećera",
+          "text": "Kiselo za caklinu",
           "good": false
         },
         {
-          "text": "Kiselo za caklinu",
+          "text": "Dodani šećer",
           "good": false
         },
         {
@@ -2867,7 +2860,7 @@
           "good": false
         }
       ],
-      "comment": "Sportski napitak ima puno šećera, a za trening je najbolja obična voda.",
+      "comment": "Sportski napitak je jako kiseo, pa za trening radije uzmi vodu.",
       "source": "ADA – Dental erosion; WHO 2015"
     },
     {
@@ -2887,19 +2880,19 @@
       "icon": "u1f347",
       "properties": [
         {
-          "text": "Izvor vlakana",
-          "good": true
-        },
-        {
-          "text": "Bogato vitaminima",
-          "good": true
-        },
-        {
           "text": "Šećer u vlaknima",
+          "good": true
+        },
+        {
+          "text": "Malo kiselo",
+          "good": false
+        },
+        {
+          "text": "Potiče slinu",
           "good": true
         }
       ],
-      "comment": "Sočna šljiva najbolja je uz obrok.",
+      "comment": "Šljiva je sočna i malo kisela, pa poslije popij vode.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -2917,19 +2910,19 @@
       "icon": "u1f351",
       "properties": [
         {
-          "text": "Bogato vitaminima",
-          "good": true
-        },
-        {
-          "text": "Izvor vlakana",
-          "good": true
-        },
-        {
           "text": "Šećer u vlaknima",
+          "good": true
+        },
+        {
+          "text": "Malo kiselo",
+          "good": false
+        },
+        {
+          "text": "Potiče slinu",
           "good": true
         }
       ],
-      "comment": "Marelica je slatka od prirode, a vlakna pomažu zubima.",
+      "comment": "Marelica je sočna i malo kisela, pa poslije popij vode.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -2944,23 +2937,19 @@
         "žuta dinja",
         "zuta dinja"
       ],
-      "score": 8,
+      "score": 9,
       "icon": "u1f349",
       "properties": [
         {
-          "text": "Gasi žeđ",
-          "good": true
-        },
-        {
-          "text": "Bogato vitaminima",
-          "good": true
-        },
-        {
           "text": "Šećer u vlaknima",
+          "good": true
+        },
+        {
+          "text": "Bez dodanog šećera",
           "good": true
         }
       ],
-      "comment": "Dinja je puna vode i dobra je ljetna užina.",
+      "comment": "Dinja ima prirodni šećer u vlaknima i fino pristaje uz obrok.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -2978,19 +2967,19 @@
         "corba",
         "supa"
       ],
-      "score": 8,
+      "score": 9,
       "icon": "u1f963",
       "properties": [
         {
-          "text": "Dobro uz obrok",
-          "good": true
-        },
-        {
-          "text": "Bez dodanog šećera",
+          "text": "Bez šećera",
           "good": true
         },
         {
           "text": "Ne lijepi se",
+          "good": true
+        },
+        {
+          "text": "Dobro uz obrok",
           "good": true
         }
       ],
@@ -3009,23 +2998,23 @@
         "kulen",
         "kulenova seka"
       ],
-      "score": 6,
+      "score": 9,
       "icon": "u1f32d",
       "properties": [
         {
-          "text": "Izvor bjelančevina",
+          "text": "Bez dodanog šećera",
           "good": true
         },
         {
-          "text": "Bez šećera",
+          "text": "Ne lijepi se",
           "good": true
         },
         {
-          "text": "Puno soli",
-          "good": false
+          "text": "Dobro uz obrok",
+          "good": true
         }
       ],
-      "comment": "Kobasica nema šećera, ali je slana, pa je jedi samo ponekad.",
+      "comment": "Kobasica ima vrlo malo šećera, pa je možeš pojesti uz povrće.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -3043,15 +3032,1291 @@
         "müsli pločica",
         "musli plocica"
       ],
-      "score": 3,
+      "score": 1,
       "icon": "u1f36a",
       "properties": [
         {
-          "text": "Često zaslađeno",
+          "text": "Puno šećera",
+          "good": false
+        },
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        }
+      ],
+      "comment": "Žitna pločica ima puno šećera, pa je povremeno pojedi uz obrok i popij vode.",
+      "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
+    },
+    {
+      "id": "burek_cheese",
+      "category": "meals",
+      "name": "Burek sa sirom",
+      "aliases": [
+        "burek sa sirom",
+        "sirnica"
+      ],
+      "score": 7,
+      "icon": "u1f967",
+      "properties": [
+        {
+          "text": "Puno kalcija",
+          "good": true
+        },
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        }
+      ],
+      "comment": "Tijesto bureka sa sirom može ostati na zubima, pa poslije popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "potato_pie",
+      "category": "meals",
+      "name": "Pita s krumpirom",
+      "aliases": [
+        "pita s krumpirom",
+        "krumpiruša",
+        "krumpirusa"
+      ],
+      "score": 7,
+      "icon": "u1f967",
+      "properties": [
+        {
+          "text": "Bez šećera",
+          "good": true
+        },
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        }
+      ],
+      "comment": "Tijesto pite s krumpirom može ostati na zubima, pa poslije popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "spinach_cheese_pie",
+      "category": "meals",
+      "name": "Pita sa špinatom i sirom",
+      "aliases": [
+        "pita sa špinatom i sirom",
+        "pita sa spinatom i sirom",
+        "zeljanica"
+      ],
+      "score": 8,
+      "icon": "u1f967",
+      "properties": [
+        {
+          "text": "Ima kalcija",
+          "good": true
+        },
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        }
+      ],
+      "comment": "Tijesto pite sa špinatom može ostati na zubima, pa uz obrok popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "plain_kifla",
+      "category": "snacks",
+      "name": "Kifla od bijelog brašna",
+      "aliases": [
+        "kifla od bijelog brašna",
+        "kifla od bijelog brasna",
+        "bijela kifla",
+        "pekarska kifla",
+        "kifla"
+      ],
+      "score": 4,
+      "icon": "u1f956",
+      "properties": [
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        },
+        {
+          "text": "Dodani šećer",
+          "good": false
+        }
+      ],
+      "comment": "Mekana kifla može ostati na zubima, pa je pojedi uz obrok i popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "salty_roll",
+      "category": "snacks",
+      "name": "Slanac",
+      "aliases": [
+        "slanac",
+        "slano pecivo",
+        "slani klipić",
+        "slani klipic"
+      ],
+      "score": 5,
+      "icon": "u1f956",
+      "properties": [
+        {
+          "text": "Bez dodanog šećera",
+          "good": true
+        },
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        },
+        {
+          "text": "Ima kalcija",
+          "good": true
+        }
+      ],
+      "comment": "Slanac može ostati na zubima, pa poslije popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "seed_roll",
+      "category": "snacks",
+      "name": "Pecivo sa sjemenkama",
+      "aliases": [
+        "pecivo sa sjemenkama",
+        "sjemenkasto pecivo"
+      ],
+      "score": 5,
+      "icon": "u1f956",
+      "properties": [
+        {
+          "text": "Puno kalcija",
+          "good": true
+        },
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        }
+      ],
+      "comment": "Tijesto peciva može ostati na zubima, pa ga pojedi uz obrok.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "corn_roll",
+      "category": "snacks",
+      "name": "Kukuruzno pecivo",
+      "aliases": [
+        "kukuruzno pecivo",
+        "kukuruzni klipić",
+        "kukuruzni klipic"
+      ],
+      "score": 3,
+      "icon": "u1f956",
+      "properties": [
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        },
+        {
+          "text": "Dodani šećer",
+          "good": false
+        },
+        {
+          "text": "Puno kalcija",
+          "good": true
+        }
+      ],
+      "comment": "Kukuruzno pecivo može ostati na zubima, pa poslije popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "cheese_puff_pastry",
+      "category": "snacks",
+      "name": "Lisnato sa sirom",
+      "aliases": [
+        "lisnato sa sirom",
+        "sirno lisnato"
+      ],
+      "score": 9,
+      "icon": "u1f950",
+      "properties": [
+        {
+          "text": "Puno kalcija",
+          "good": true
+        },
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        }
+      ],
+      "comment": "Mrvice lisnatog tijesta mogu ostati na zubima, pa poslije popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "pate_sandwich",
+      "category": "meals",
+      "name": "Sendvič s pilećom paštetom",
+      "aliases": [
+        "sendvič s pilećom paštetom",
+        "sendvic s pilecom pastetom",
+        "pašteta sendvič",
+        "pašteta na kruhu",
+        "argeta pileća",
+        "pasteta sendvic",
+        "pasteta na kruhu",
+        "argeta pileca"
+      ],
+      "score": 6,
+      "icon": "u1f96a",
+      "properties": [
+        {
+          "text": "Puno kalcija",
+          "good": true
+        },
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        }
+      ],
+      "comment": "Kruh iz sendviča može ostati na zubima, pa nakon užine popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "tuna_roll",
+      "category": "meals",
+      "name": "Pecivo s namazom od tune",
+      "aliases": [
+        "pecivo s namazom od tune",
+        "tuna pašteta u pecivu",
+        "tuna pasteta u pecivu"
+      ],
+      "score": 8,
+      "icon": "u1f96a",
+      "properties": [
+        {
+          "text": "Ima kalcija",
+          "good": true
+        },
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        }
+      ],
+      "comment": "Pecivo s tunom može ostaviti mrvice na zubima, pa poslije popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "ham_cheese_sandwich",
+      "category": "meals",
+      "name": "Sendvič sa šunkom i sirom",
+      "aliases": [
+        "sendvič sa šunkom i sirom",
+        "sendvic sa sunkom i sirom",
+        "šunka-sir sendvič",
+        "sunka-sir sendvic"
+      ],
+      "score": 7,
+      "icon": "u1f96a",
+      "properties": [
+        {
+          "text": "Puno kalcija",
+          "good": true
+        },
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        }
+      ],
+      "comment": "Kruh iz sendviča može ostati na zubima, pa uz njega popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "spread_bread",
+      "category": "meals",
+      "name": "Kruh sa sirnim namazom",
+      "aliases": [
+        "kruh sa sirnim namazom",
+        "sirni namaz na kruhu",
+        "abc sir na kruhu"
+      ],
+      "score": 7,
+      "icon": "u1f35e",
+      "properties": [
+        {
+          "text": "Dobro uz obrok",
+          "good": true
+        },
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        },
+        {
+          "text": "Puno kalcija",
+          "good": true
+        }
+      ],
+      "comment": "Mekani kruh s namazom može ostati na zubima, pa poslije popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "hummus_bread",
+      "category": "meals",
+      "name": "Kruh s namazom od slanutka",
+      "aliases": [
+        "kruh s namazom od slanutka",
+        "humus na kruhu"
+      ],
+      "score": 7,
+      "icon": "u1f35e",
+      "properties": [
+        {
+          "text": "Dobro uz obrok",
+          "good": true
+        },
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        },
+        {
+          "text": "Puno kalcija",
+          "good": true
+        }
+      ],
+      "comment": "Kruh s namazom od slanutka može ostati na zubima, pa poslije popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "jam_bread",
+      "category": "meals",
+      "name": "Kruh s maslacem i marmeladom",
+      "aliases": [
+        "kruh s maslacem i marmeladom",
+        "mazani kruh",
+        "kruh s pekmezom i maslacem"
+      ],
+      "score": 4,
+      "icon": "u1f35e",
+      "properties": [
+        {
+          "text": "Dodani šećer",
+          "good": false
+        },
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        }
+      ],
+      "comment": "Marmelada na kruhu ima dodani šećer, pa poslije popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "chocolate_spread_bread",
+      "category": "meals",
+      "name": "Kruh s čokoladnim namazom",
+      "aliases": [
+        "kruh s čokoladnim namazom",
+        "kruh s cokoladnim namazom",
+        "kruh s nutellom",
+        "kruh s lino ladom"
+      ],
+      "score": 2,
+      "icon": "u1f35e",
+      "properties": [
+        {
+          "text": "Dodani šećer",
+          "good": false
+        },
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        },
+        {
+          "text": "Dobro uz obrok",
+          "good": true
+        }
+      ],
+      "comment": "Namaz ima dodani šećer, pa ovakav kruh pojedi povremeno uz obrok i popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "fried_bread",
+      "category": "meals",
+      "name": "Pohani kruh",
+      "aliases": [
+        "pohani kruh",
+        "prženice",
+        "pofezne",
+        "przenice"
+      ],
+      "score": 4,
+      "icon": "u1f35e",
+      "properties": [
+        {
+          "text": "Dodani šećer",
+          "good": false
+        },
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        },
+        {
+          "text": "Dobro uz obrok",
+          "good": true
+        }
+      ],
+      "comment": "Slatki pohani kruh ima dodani šećer, pa poslije popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "semolina_cocoa",
+      "category": "meals",
+      "name": "Mliječni griz s kakaom",
+      "aliases": [
+        "mliječni griz s kakaom",
+        "mlijecni griz s kakaom",
+        "gris s kakaom",
+        "griz na mlijeku"
+      ],
+      "score": 4,
+      "icon": "u1f36e",
+      "properties": [
+        {
+          "text": "Dodani šećer",
+          "good": false
+        },
+        {
+          "text": "Malo se lijepi",
+          "good": false
+        },
+        {
+          "text": "Puno kalcija",
+          "good": true
+        }
+      ],
+      "comment": "Griz s kakaom ima dodani šećer, pa poslije popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "polenta_milk",
+      "category": "meals",
+      "name": "Palenta s mlijekom",
+      "aliases": [
+        "palenta s mlijekom",
+        "žganci s mlijekom",
+        "pura s mlijekom",
+        "zganci s mlijekom"
+      ],
+      "score": 9,
+      "icon": "u1f963",
+      "properties": [
+        {
+          "text": "Bez dodanog šećera",
+          "good": true
+        },
+        {
+          "text": "Dobro uz obrok",
+          "good": true
+        },
+        {
+          "text": "Ima kalcija",
+          "good": true
+        }
+      ],
+      "comment": "Mekana palenta može ostati na zubima, pa poslije doručka popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "rice_milk_pudding",
+      "category": "meals",
+      "name": "Riža na mlijeku",
+      "aliases": [
+        "riža na mlijeku",
+        "riza na mlijeku",
+        "mliječna riža",
+        "rižin puding",
+        "mlijecna riza",
+        "rizin puding"
+      ],
+      "score": 4,
+      "icon": "u1f35a",
+      "properties": [
+        {
+          "text": "Dodani šećer",
+          "good": false
+        },
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        }
+      ],
+      "comment": "U slatkoj riži na mlijeku ima dodanog šećera, pa poslije popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "cheese_strukli",
+      "category": "meals",
+      "name": "Štrukli sa sirom",
+      "aliases": [
+        "štrukli sa sirom",
+        "strukli sa sirom",
+        "zagorski štrukli",
+        "štrukle",
+        "zagorski strukli",
+        "strukle"
+      ],
+      "score": 9,
+      "icon": "u1f35d",
+      "properties": [
+        {
+          "text": "Bez dodanog šećera",
+          "good": true
+        },
+        {
+          "text": "Dobro uz obrok",
+          "good": true
+        },
+        {
+          "text": "Ima kalcija",
+          "good": true
+        }
+      ],
+      "comment": "Tijesto štrukli može ostati na zubima, pa nakon obroka popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "sarma",
+      "category": "meals",
+      "name": "Sarma",
+      "aliases": [
+        "sarma",
+        "sarma od kiselog kupusa"
+      ],
+      "score": 9,
+      "icon": "u1f35d",
+      "properties": [
+        {
+          "text": "Dobro uz obrok",
+          "good": true
+        },
+        {
+          "text": "Malo kiselo",
+          "good": false
+        },
+        {
+          "text": "Izvor bjelančevina",
+          "good": true
+        }
+      ],
+      "comment": "Kupus u sarmi je malo kiseo, pa nakon ručka popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "stuffed_peppers",
+      "category": "meals",
+      "name": "Punjena paprika",
+      "aliases": [
+        "punjena paprika",
+        "filana paprika",
+        "punjene paprike"
+      ],
+      "score": 9,
+      "icon": "u1fad1",
+      "properties": [
+        {
+          "text": "Dobro uz obrok",
+          "good": true
+        },
+        {
+          "text": "Ima kalcija",
+          "good": true
+        }
+      ],
+      "comment": "Riža iz punjene paprike može ostati među zubima, pa poslije popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "bean_stew_bacon",
+      "category": "meals",
+      "name": "Varivo od graha sa slaninom",
+      "aliases": [
+        "varivo od graha sa slaninom",
+        "grah sa špekom",
+        "fažol sa slaninom",
+        "grah sa spekom",
+        "fazol sa slaninom"
+      ],
+      "score": 9,
+      "icon": "u1f963",
+      "properties": [
+        {
+          "text": "Ne lijepi se",
+          "good": true
+        },
+        {
+          "text": "Dobro uz obrok",
+          "good": true
+        }
+      ],
+      "comment": "U grahu ima malo prirodnog šećera, a fino grije za ručak.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "lentil_stew",
+      "category": "meals",
+      "name": "Varivo od leće",
+      "aliases": [
+        "varivo od leće",
+        "varivo od lece",
+        "leća na žlicu",
+        "leca na zlicu"
+      ],
+      "score": 9,
+      "icon": "u1f963",
+      "properties": [
+        {
+          "text": "Bez dodanog šećera",
+          "good": true
+        },
+        {
+          "text": "Ne lijepi se",
+          "good": true
+        },
+        {
+          "text": "Dobro uz obrok",
+          "good": true
+        }
+      ],
+      "comment": "U varivu od leće ima malo šećera, pa ga možeš pojesti za ručak.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "green_bean_stew",
+      "category": "meals",
+      "name": "Varivo od mahuna s piletinom",
+      "aliases": [
+        "varivo od mahuna s piletinom",
+        "mahune s piletinom",
+        "fažoleti",
+        "fazoleti"
+      ],
+      "score": 9,
+      "icon": "u1f963",
+      "properties": [
+        {
+          "text": "Bez dodanog šećera",
+          "good": true
+        },
+        {
+          "text": "Ne lijepi se",
+          "good": true
+        },
+        {
+          "text": "Dobro uz obrok",
+          "good": true
+        }
+      ],
+      "comment": "U mahunama ima malo prirodnog šećera, a fine su na žlicu.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "chicken_risotto",
+      "category": "meals",
+      "name": "Pileći rižoto",
+      "aliases": [
+        "pileći rižoto",
+        "pileci rizoto",
+        "rižoto s piletinom",
+        "rizoto s piletinom"
+      ],
+      "score": 8,
+      "icon": "u1f35a",
+      "properties": [
+        {
+          "text": "Dobro uz obrok",
+          "good": true
+        },
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        }
+      ],
+      "comment": "Zrnca rižota mogu ostati među zubima, pa nakon ručka popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "rizi_bizi",
+      "category": "meals",
+      "name": "Rizi-bizi",
+      "aliases": [
+        "rizi-bizi",
+        "riži biži",
+        "riža s graškom",
+        "rizi bizi",
+        "riza s graskom"
+      ],
+      "score": 8,
+      "icon": "u1f35a",
+      "properties": [
+        {
+          "text": "Dobro uz obrok",
+          "good": true
+        },
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        }
+      ],
+      "comment": "Zrnca riže mogu ostati među zubima, pa nakon ručka popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "boiled_gnocchi",
+      "category": "meals",
+      "name": "Njoki od krumpira",
+      "aliases": [
+        "njoki od krumpira",
+        "krumpirovi njoki"
+      ],
+      "score": 9,
+      "icon": "u1f35d",
+      "properties": [
+        {
+          "text": "Dobro uz obrok",
+          "good": true
+        },
+        {
+          "text": "Malo se lijepi",
+          "good": false
+        },
+        {
+          "text": "Bez šećera",
+          "good": true
+        }
+      ],
+      "comment": "Mekani njoki mogu ostati na zubima, pa nakon ručka popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "chicken_schnitzel",
+      "category": "meals",
+      "name": "Pohani pileći odrezak",
+      "aliases": [
+        "pohani pileći odrezak",
+        "pohani pileci odrezak",
+        "pileći bečki",
+        "pohana piletina",
+        "pileci becki"
+      ],
+      "score": 9,
+      "icon": "u1f357",
+      "properties": [
+        {
+          "text": "Bez šećera",
+          "good": true
+        },
+        {
+          "text": "Dobro uz obrok",
+          "good": true
+        },
+        {
+          "text": "Izvor bjelančevina",
+          "good": true
+        }
+      ],
+      "comment": "Mrvice s odreska mogu ostati na zubima, pa poslije popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "chicken_nuggets",
+      "category": "meals",
+      "name": "Pileći medaljoni",
+      "aliases": [
+        "pileći medaljoni",
+        "pileci medaljoni",
+        "pileći nuggetsi",
+        "medaljoni od piletine",
+        "pileci nuggetsi"
+      ],
+      "score": 9,
+      "icon": "u1f357",
+      "properties": [
+        {
+          "text": "Dobro uz obrok",
+          "good": true
+        },
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        }
+      ],
+      "comment": "Mrvice s medaljona mogu ostati na zubima, pa poslije popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "fish_fingers",
+      "category": "meals",
+      "name": "Riblji štapići",
+      "aliases": [
+        "riblji štapići",
+        "riblji stapici",
+        "panirani riblji štapići",
+        "panirani riblji stapici"
+      ],
+      "score": 8,
+      "icon": "u1f41f",
+      "properties": [
+        {
+          "text": "Dobro uz obrok",
+          "good": true
+        },
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        }
+      ],
+      "comment": "Mrvice s ribljih štapića mogu ostati na zubima, pa poslije popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "mashed_potatoes",
+      "category": "meals",
+      "name": "Pire od krumpira",
+      "aliases": [
+        "pire od krumpira",
+        "pire krumpir",
+        "krumpir pire"
+      ],
+      "score": 9,
+      "icon": "u1f954",
+      "properties": [
+        {
+          "text": "Bez dodanog šećera",
+          "good": true
+        },
+        {
+          "text": "Malo se lijepi",
+          "good": false
+        },
+        {
+          "text": "Dobro uz obrok",
+          "good": true
+        }
+      ],
+      "comment": "Mekani pire može ostati na zubima, pa nakon ručka popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "spaghetti_bolognese",
+      "category": "meals",
+      "name": "Špageti s umakom bolonjez",
+      "aliases": [
+        "špageti s umakom bolonjez",
+        "spageti s umakom bolonjez",
+        "špageti bolonjez",
+        "paštašuta",
+        "spageti bolonjez",
+        "pastasuta"
+      ],
+      "score": 9,
+      "icon": "u1f35d",
+      "properties": [
+        {
+          "text": "Dobro uz obrok",
+          "good": true
+        },
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        }
+      ],
+      "comment": "Tjestenina može ostati na zubima, pa nakon obroka popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "meatballs_tomato",
+      "category": "meals",
+      "name": "Okruglice u umaku od rajčice",
+      "aliases": [
+        "okruglice u umaku od rajčice",
+        "okruglice u umaku od rajcice",
+        "ćufte",
+        "mesne okruglice u šalši",
+        "cufte",
+        "mesne okruglice u salsi"
+      ],
+      "score": 9,
+      "icon": "u1f35d",
+      "properties": [
+        {
+          "text": "Dobro uz obrok",
+          "good": true
+        },
+        {
+          "text": "Izvor bjelančevina",
+          "good": true
+        }
+      ],
+      "comment": "Umak od rajčice daje okruglicama blagu kiselost, pa uz ručak popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "beef_stew",
+      "category": "meals",
+      "name": "Juneći gulaš",
+      "aliases": [
+        "juneći gulaš",
+        "juneci gulas",
+        "gulaš od junetine",
+        "juneći saft",
+        "gulas od junetine",
+        "juneci saft"
+      ],
+      "score": 9,
+      "icon": "u1f963",
+      "properties": [
+        {
+          "text": "Bez šećera",
+          "good": true
+        },
+        {
+          "text": "Ne lijepi se",
+          "good": true
+        },
+        {
+          "text": "Dobro uz obrok",
+          "good": true
+        }
+      ],
+      "comment": "Gulaš je blago kiseo, pa nakon ručka možeš popiti vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "potato_moussaka",
+      "category": "meals",
+      "name": "Musaka od krumpira i mesa",
+      "aliases": [
+        "musaka od krumpira i mesa",
+        "krumpirova musaka",
+        "musaka s mesom"
+      ],
+      "score": 9,
+      "icon": "u1f35d",
+      "properties": [
+        {
+          "text": "Bez šećera",
+          "good": true
+        },
+        {
+          "text": "Dobro uz obrok",
+          "good": true
+        },
+        {
+          "text": "Izvor bjelančevina",
+          "good": true
+        }
+      ],
+      "comment": "Mekani krumpir iz musake može ostati na zubima, pa poslije popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "meatloaf",
+      "category": "meals",
+      "name": "Mesna štruca",
+      "aliases": [
+        "mesna štruca",
+        "mesna struca",
+        "faširana štruca",
+        "pečena mesna štruca",
+        "fasirana struca",
+        "pecena mesna struca"
+      ],
+      "score": 9,
+      "icon": "u1f35d",
+      "properties": [
+        {
+          "text": "Dobro uz obrok",
+          "good": true
+        },
+        {
+          "text": "Ima kalcija",
+          "good": true
+        },
+        {
+          "text": "Izvor bjelančevina",
+          "good": true
+        }
+      ],
+      "comment": "Mesna štruca ima malo šećera, a uz nju možeš pojesti povrće.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "chicken_mlinci",
+      "category": "meals",
+      "name": "Piletina s mlincima",
+      "aliases": [
+        "piletina s mlincima",
+        "pečena piletina i mlinci",
+        "pecena piletina i mlinci"
+      ],
+      "score": 9,
+      "icon": "u1f357",
+      "properties": [
+        {
+          "text": "Bez šećera",
+          "good": true
+        },
+        {
+          "text": "Dobro uz obrok",
+          "good": true
+        },
+        {
+          "text": "Izvor bjelančevina",
+          "good": true
+        }
+      ],
+      "comment": "Mlinci mogu ostati na zubima, pa nakon ručka popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "cherry_tomatoes",
+      "category": "vegetables",
+      "name": "Mini rajčice",
+      "aliases": [
+        "mini rajčice",
+        "cherry rajčice",
+        "cherry rajcice",
+        "cherry rajčica",
+        "cherry rajcica",
+        "mini rajcice"
+      ],
+      "score": 9,
+      "icon": "u1f345",
+      "properties": [
+        {
+          "text": "Potiče slinu",
+          "good": true
+        },
+        {
+          "text": "Malo kiselo",
+          "good": false
+        }
+      ],
+      "comment": "Male rajčice su sočne i malo kisele, pa poslije popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "sour_pickles",
+      "category": "vegetables",
+      "name": "Kiseli krastavci",
+      "aliases": [
+        "kiseli krastavci",
+        "krastavci u octu"
+      ],
+      "score": 8,
+      "icon": "u1f952",
+      "properties": [
+        {
+          "text": "Bez dodanog šećera",
+          "good": true
+        },
+        {
+          "text": "Malo kiselo",
+          "good": false
+        }
+      ],
+      "comment": "Krastavci iz octa su kiseli, pa nakon njih popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "sauerkraut_side",
+      "category": "vegetables",
+      "name": "Kiseli kupus",
+      "aliases": [
+        "kiseli kupus",
+        "kiselo zelje",
+        "ribani kiseli kupus"
+      ],
+      "score": 8,
+      "icon": "u1f955",
+      "properties": [
+        {
+          "text": "Bez dodanog šećera",
+          "good": true
+        },
+        {
+          "text": "Malo kiselo",
+          "good": false
+        }
+      ],
+      "comment": "Kiseli kupus je blago kiseo za zube, pa uz obrok popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "fruit_salad",
+      "category": "fruit",
+      "name": "Voćna salata",
+      "aliases": [
+        "voćna salata",
+        "vocna salata",
+        "salata od svježeg voća",
+        "salata od svjezeg voca"
+      ],
+      "score": 8,
+      "icon": "apple",
+      "properties": [
+        {
+          "text": "Šećer u vlaknima",
+          "good": true
+        },
+        {
+          "text": "Malo kiselo",
+          "good": false
+        },
+        {
+          "text": "Potiče slinu",
+          "good": true
+        }
+      ],
+      "comment": "Voćna salata je sočna i malo kisela, pa poslije popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "fruit_compote",
+      "category": "fruit",
+      "name": "Voćni kompot",
+      "aliases": [
+        "voćni kompot",
+        "vocni kompot",
+        "kompot od voća",
+        "kompot od voca"
+      ],
+      "score": 4,
+      "icon": "apple",
+      "properties": [
+        {
+          "text": "Dodani šećer",
+          "good": false
+        },
+        {
+          "text": "Malo kiselo",
+          "good": false
+        }
+      ],
+      "comment": "U kompotu ima šećera i u sirupu, pa nakon njega popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "apple_puree",
+      "category": "fruit",
+      "name": "Kašica od jabuke",
+      "aliases": [
+        "kašica od jabuke",
+        "kasica od jabuke",
+        "pire od jabuke",
+        "nezaslađena kašica od jabuke",
+        "nezasladjena kasica od jabuke",
+        "nezasladena kasica od jabuke"
+      ],
+      "score": 4,
+      "icon": "apple",
+      "properties": [
+        {
+          "text": "Šećer bez vlakana",
+          "good": false
+        },
+        {
+          "text": "Malo kiselo",
+          "good": false
+        }
+      ],
+      "comment": "U kašici se oslobađa šećer iz jabuke, pa je pojedi uz obrok i popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "apple_strudel",
+      "category": "sweets",
+      "name": "Savijača od jabuka",
+      "aliases": [
+        "savijača od jabuka",
+        "savijaca od jabuka",
+        "štrudla od jabuka",
+        "jabučna savijača",
+        "strudla od jabuka",
+        "jabucna savijaca"
+      ],
+      "score": 1,
+      "icon": "u1f36c",
+      "properties": [
+        {
+          "text": "Puno šećera",
           "good": false
         },
         {
           "text": "Lijepi se za zube",
+          "good": false
+        }
+      ],
+      "comment": "Savijača ima puno šećera, pa je povremeno pojedi uz obrok i popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "spice_cookie",
+      "category": "sweets",
+      "name": "Medenjak",
+      "aliases": [
+        "medenjak",
+        "medenjaci",
+        "začinski keks",
+        "zacinski keks"
+      ],
+      "score": 1,
+      "icon": "u1f36a",
+      "properties": [
+        {
+          "text": "Puno šećera",
+          "good": false
+        },
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        }
+      ],
+      "comment": "Medenjak ima puno šećera, pa ga povremeno pojedi uz obrok i popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "vanilla_biscuit",
+      "category": "sweets",
+      "name": "Keks s vanilijom",
+      "aliases": [
+        "keks s vanilijom",
+        "vanilin keks",
+        "vanilija keks"
+      ],
+      "score": 1,
+      "icon": "u1f36a",
+      "properties": [
+        {
+          "text": "Puno šećera",
+          "good": false
+        },
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        }
+      ],
+      "comment": "Keks s vanilijom ima puno šećera, pa ga povremeno pojedi uz obrok i popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "cheese_corn_puffs",
+      "category": "snacks",
+      "name": "Kukuruzni flips sa sirom",
+      "aliases": [
+        "kukuruzni flips sa sirom",
+        "sirni flips",
+        "pufnasti flips sa sirom"
+      ],
+      "score": 4,
+      "icon": "u1f968",
+      "properties": [
+        {
+          "text": "Škrob se lijepi",
           "good": false
         },
         {
@@ -3059,8 +4324,352 @@
           "good": true
         }
       ],
-      "comment": "Žitna pločica često je skriveni slatkiš, pa s roditeljima provjeri koliko ima šećera.",
-      "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
+      "comment": "Flips može ostati na zubima, pa nakon grickanja popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "rice_cakes",
+      "category": "snacks",
+      "name": "Rižini krekeri",
+      "aliases": [
+        "rižini krekeri",
+        "rizini krekeri",
+        "rižini galeti",
+        "rižini vafli",
+        "rizini galeti",
+        "rizini vafli"
+      ],
+      "score": 4,
+      "icon": "u1f358",
+      "properties": [
+        {
+          "text": "Škrob se lijepi",
+          "good": false
+        },
+        {
+          "text": "Bez šećera",
+          "good": true
+        }
+      ],
+      "comment": "Rižini krekeri mogu ostati na zubima, pa poslije popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "choc_pretzels",
+      "category": "sweets",
+      "name": "Čokoladom preliveni pereci",
+      "aliases": [
+        "čokoladom preliveni pereci",
+        "cokoladom preliveni pereci",
+        "čoko pereci",
+        "pereci s čokoladom",
+        "coko pereci",
+        "pereci s cokoladom"
+      ],
+      "score": 1,
+      "icon": "u1f968",
+      "properties": [
+        {
+          "text": "Puno šećera",
+          "good": false
+        },
+        {
+          "text": "Lijepi se za zube",
+          "good": false
+        }
+      ],
+      "comment": "Čokoladni preljev ima puno šećera, pa perece pojedi povremeno uz obrok i popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "nectar_peach",
+      "category": "drinks",
+      "name": "Nektar od breskve",
+      "aliases": [
+        "nektar od breskve",
+        "sok od breskve",
+        "gusti nektar breskva"
+      ],
+      "score": 0,
+      "icon": "juice_glass",
+      "properties": [
+        {
+          "text": "Puno šećera",
+          "good": false
+        },
+        {
+          "text": "Šećer bez vlakana",
+          "good": false
+        },
+        {
+          "text": "Kiselo za caklinu",
+          "good": false
+        }
+      ],
+      "comment": "Nektar od breskve ima puno šećera, pa ga povremeno popij uz obrok i popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "nectar_apricot",
+      "category": "drinks",
+      "name": "Nektar od marelice",
+      "aliases": [
+        "nektar od marelice",
+        "sok od marelice",
+        "gusti nektar marelica"
+      ],
+      "score": 0,
+      "icon": "juice_glass",
+      "properties": [
+        {
+          "text": "Puno šećera",
+          "good": false
+        },
+        {
+          "text": "Šećer bez vlakana",
+          "good": false
+        },
+        {
+          "text": "Kiselo za caklinu",
+          "good": false
+        }
+      ],
+      "comment": "Nektar od marelice ima puno šećera, pa ga povremeno popij uz obrok i popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "grape_juice",
+      "category": "drinks",
+      "name": "Sok od grožđa",
+      "aliases": [
+        "sok od grožđa",
+        "sok od grozdja",
+        "100% sok od grožđa",
+        "grožđani sok",
+        "100% sok od grozdja",
+        "grozdjani sok",
+        "sok od grozda",
+        "100% sok od grozda",
+        "grozdani sok"
+      ],
+      "score": 0,
+      "icon": "juice_glass",
+      "properties": [
+        {
+          "text": "Puno šećera",
+          "good": false
+        },
+        {
+          "text": "Šećer bez vlakana",
+          "good": false
+        },
+        {
+          "text": "Kiselo za caklinu",
+          "good": false
+        }
+      ],
+      "comment": "Sok od grožđa ima puno šećera, pa ga povremeno popij uz obrok i popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "tangerine_juice",
+      "category": "drinks",
+      "name": "Sok od mandarine",
+      "aliases": [
+        "sok od mandarine",
+        "cijeđena mandarina",
+        "100% sok od mandarine",
+        "cijedjena mandarina",
+        "cijedena mandarina"
+      ],
+      "score": 0,
+      "icon": "orange_juice",
+      "properties": [
+        {
+          "text": "Puno šećera",
+          "good": false
+        },
+        {
+          "text": "Šećer bez vlakana",
+          "good": false
+        },
+        {
+          "text": "Kiselo za caklinu",
+          "good": false
+        }
+      ],
+      "comment": "Sok od mandarine ima puno šećera, pa ga povremeno popij uz obrok i popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "lemon_lime_soda",
+      "category": "drinks",
+      "name": "Gazirani napitak od limuna i limete",
+      "aliases": [
+        "gazirani napitak od limuna i limete",
+        "sprite",
+        "7up",
+        "limun-limeta soda"
+      ],
+      "score": 0,
+      "icon": "u1f964",
+      "properties": [
+        {
+          "text": "Puno šećera",
+          "good": false
+        },
+        {
+          "text": "Kiselo za caklinu",
+          "good": false
+        },
+        {
+          "text": "Pijuckanje šteti",
+          "good": false
+        }
+      ],
+      "comment": "U gaziranom napitku ima puno šećera, pa ga povremeno popij uz obrok i popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "orange_soda",
+      "category": "drinks",
+      "name": "Gazirani napitak od naranče",
+      "aliases": [
+        "gazirani napitak od naranče",
+        "gazirani napitak od narance",
+        "fanta naranča",
+        "orangina",
+        "fanta naranca"
+      ],
+      "score": 3,
+      "icon": "u1f964",
+      "properties": [
+        {
+          "text": "Kiselo za caklinu",
+          "good": false
+        },
+        {
+          "text": "Dodani šećer",
+          "good": false
+        },
+        {
+          "text": "Pijuckanje šteti",
+          "good": false
+        }
+      ],
+      "comment": "Gazirani napitak od naranče je kiseo za caklinu, pa poslije popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "diet_cola",
+      "category": "drinks",
+      "name": "Kola bez šećera",
+      "aliases": [
+        "kola bez šećera",
+        "kola bez secera",
+        "cola zero",
+        "coca-cola zero",
+        "pepsi max"
+      ],
+      "score": 5,
+      "icon": "u1f964",
+      "properties": [
+        {
+          "text": "Bez šećera",
+          "good": true
+        },
+        {
+          "text": "Kiselo za caklinu",
+          "good": false
+        },
+        {
+          "text": "Pijuckanje šteti",
+          "good": false
+        }
+      ],
+      "comment": "Kola bez šećera je jako kisela za caklinu, pa poslije popij vode.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "fruit_tea_honey",
+      "category": "drinks",
+      "name": "Voćni čaj s medom",
+      "aliases": [
+        "voćni čaj s medom",
+        "vocni caj s medom",
+        "čaj od šipka s medom",
+        "caj od sipka s medom"
+      ],
+      "score": 4,
+      "icon": "u1f375",
+      "properties": [
+        {
+          "text": "Ipak je šećer",
+          "good": false
+        },
+        {
+          "text": "Pijuckanje šteti",
+          "good": false
+        }
+      ],
+      "comment": "Med u čaju donosi šećer, pa čaj popij uz obrok.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "flavored_kefir",
+      "category": "dairy",
+      "name": "Kefir s jagodom",
+      "aliases": [
+        "kefir s jagodom",
+        "voćni kefir",
+        "kefir od jagode",
+        "vocni kefir"
+      ],
+      "score": 4,
+      "icon": "u1f95b",
+      "properties": [
+        {
+          "text": "Dodani šećer",
+          "good": false
+        },
+        {
+          "text": "Pijuckanje šteti",
+          "good": false
+        }
+      ],
+      "comment": "Kefir s jagodom ima dodani šećer, pa ga popij uz obrok.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
+    },
+    {
+      "id": "drink_yogurt",
+      "category": "dairy",
+      "name": "Tekući obični jogurt",
+      "aliases": [
+        "tekući obični jogurt",
+        "tekuci obicni jogurt",
+        "tekući jogurt",
+        "jogurt za piće",
+        "tekuci jogurt",
+        "jogurt za pice"
+      ],
+      "score": 9,
+      "icon": "u1f963",
+      "properties": [
+        {
+          "text": "Puno kalcija",
+          "good": true
+        },
+        {
+          "text": "Bez dodanog šećera",
+          "good": true
+        },
+        {
+          "text": "Dobro uz obrok",
+          "good": true
+        }
+      ],
+      "comment": "Tekući jogurt ima malo prirodnog mliječnog šećera i fino pristaje uz obrok.",
+      "source": "docs/content/nutrients/new_foods_candidates.csv"
     }
   ]
 }

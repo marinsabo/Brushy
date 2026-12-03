@@ -57,6 +57,15 @@ class LabSearchTest {
         assertEquals("cheese", found("sira"))
     }
 
+    @Test fun newFoodsMatchByNameAndDiacriticFreeAlias() {
+        assertEquals("burek_cheese", found("Burek sa sirom"))
+        assertEquals("burek_cheese", found("sirnica"))
+        assertEquals("plain_kifla", found("Kifla od bijelog brašna"))
+        assertEquals("plain_kifla", found("kifla od bijelog brasna"))
+        assertEquals("pate_sandwich", found("Sendvič s pilećom paštetom"))
+        assertEquals("pate_sandwich", found("pasteta na kruhu"))
+    }
+
     @Test fun exactNameWinsOverLongerNames() {
         // "Sok" is also part of "Sok od naranče" and "Gazirani sok".
         assertEquals("juice", found("sok"))
