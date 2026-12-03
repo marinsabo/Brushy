@@ -6,7 +6,6 @@ import hr.brushy.app.domain.model.BrushingRecord
 import hr.brushy.app.domain.model.QuizAttemptRecord
 import java.time.Instant
 import java.time.LocalDate
-import java.time.temporal.IsoFields
 import kotlin.math.roundToInt
 
 /**
@@ -58,15 +57,21 @@ interface TaskHistory {
 object WeeklyTaskGenerator {
     const val TASKS_PER_WEEK = 3
 
+    private val BRUSHING = listOf(WeeklyTaskType.CETKAC, WeeklyTaskType.RANORANILAC, WeeklyTaskType.NOCNA_STRAZA, WeeklyTaskType.SAVRSEN_DAN)
+    private val LEARNING = listOf(WeeklyTaskType.MAJSTOR_KVIZOVA, WeeklyTaskType.SVEZNALICA, WeeklyTaskType.ISTRAZIVAC)
+    /** The 6 pairs of brushing tasks. */
+    private val PAIRS = BRUSHING.flatMapIndexed { i, first -> BRUSHING.drop(i + 1).map { listOf(first, it) } }
+
     /**
-     * 3 distinct tasks for the ISO week containing [date]. Rotates through the pool by 3 each week,
-     * so consecutive weeks never share a task; same week → same tasks on every device/run.
+     * 2 brushing tasks + 1 learning task for the ISO week containing [date] (PRODUCT_SPEC §6). Pairs
+     * cycle every 6 weeks and the learning task shifts by one each cycle, so all 18 combinations
+     * come round; same week → same tasks on every device/run.
      */
     fun tasksFor(date: LocalDate): List<WeeklyTaskType> {
-        val pool = WeeklyTaskType.entries
-        val weekIndex = date.get(IsoFields.WEEK_BASED_YEAR) * 53 + date.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR)
-        val start = Math.floorMod(weekIndex * TASKS_PER_WEEK, pool.size)
-        return List(TASKS_PER_WEEK) { pool[(start + it) % pool.size] }
+        val week = Math.floorDiv(DayRules.weekStart(date).toEpochDay(), 7L)
+        val pair = PAIRS[Math.floorMod(week, PAIRS.size.toLong()).toInt()]
+        val learning = LEARNING[Math.floorMod(week + Math.floorDiv(week, PAIRS.size.toLong()), LEARNING.size.toLong()).toInt()]
+        return pair + learning
     }
 
     /** Raw progress of [type] (uncapped). Brushing counts distinct slot instances, so re-brushing can't farm. */

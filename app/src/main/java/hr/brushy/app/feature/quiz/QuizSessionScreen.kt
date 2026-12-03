@@ -56,6 +56,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import hr.brushy.app.LocalAppContainer
 import hr.brushy.app.R
+import hr.brushy.app.data.repo.QuizRepository
+import hr.brushy.app.data.content.QuizLevel
+import java.time.LocalDate
 import hr.brushy.app.core.assets.AssetKeys
 import hr.brushy.app.core.ui.components.Brushy3DSurface
 import hr.brushy.app.core.ui.components.BrushyButton
@@ -85,9 +88,24 @@ internal val QuizBackground = Brush.verticalGradient(listOf(Color(0xFFE1EDFA), C
 @Composable
 fun QuizSessionScreen(levelId: String, onQuit: () -> Unit, onFinished: (correct: Int, total: Int, coinsEarned: Int) -> Unit) {
     val container = LocalAppContainer.current
+    // "Pitanje dana" sessions use a dated id; their questions are picked from solved levels.
+    val daily = levelId.takeIf { it.startsWith(QuizRepository.DAILY_PREFIX) }
+        ?.removePrefix(QuizRepository.DAILY_PREFIX)?.let(LocalDate::parse)
+    var load by remember(levelId) { mutableStateOf<Pair<Boolean, QuizLevel?>>(false to null) }
+    LaunchedEffect(levelId) {
+        val level = if (daily == null) container.quizRepository.level(levelId) else container.quizRepository.dailyLevel(daily)
+        load = true to level
+    }
+    if (!load.first) return
     val vm: QuizSessionViewModel = viewModel(
         key = "quiz-$levelId",
-        factory = container.vmFactory { QuizSessionViewModel(levelId, quizRepository.level(levelId), quizRepository, quizActivity) },
+        factory = container.vmFactory {
+            QuizSessionViewModel(levelId, load.second, quizRepository, quizActivity, finishDaily = daily?.let { day ->
+                { correct ->
+                    quizRepository.finishDaily(day, correct, economyRepository).also { progression.refresh() }
+                }
+            })
+        },
     )
     val state by vm.state.collectAsState()
     val balance by container.economyRepository.balance.collectAsState(initial = 0)

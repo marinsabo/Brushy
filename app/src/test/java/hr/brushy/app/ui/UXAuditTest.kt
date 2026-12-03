@@ -45,6 +45,7 @@ import hr.brushy.app.feature.quiz.AnswerPhase
 import hr.brushy.app.feature.quiz.QuizSessionContent
 import hr.brushy.app.feature.quiz.QuizSessionUiState
 import hr.brushy.app.feature.timer.TimerEndScreen
+import hr.brushy.app.feature.timer.BrushingEnding
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -210,7 +211,16 @@ class UXAuditTest {
         showTimerEnd(coins) { continuations++ }
         compose.mainClock.advanceTimeBy(10_000)
         compose.runOnIdle { assertEquals(0, continuations) }
-        compose.onNodeWithText(context.getString(R.string.timer_end_continue)).performClick()
+        compose.onNodeWithText(context.getString(R.string.streak_continue)).performClick()
+        compose.runOnIdle { assertEquals(1, continuations) }
+    }
+
+    @Test fun eveningBravoSaysGoodNightWithOneButton() {
+        var continuations = 0
+        compose.mainClock.autoAdvance = false
+        showTimerEnd(100, BrushingEnding.BEDTIME) { continuations++ }
+        compose.onNodeWithText(context.getString(R.string.streak_continue)).assertDoesNotExist()
+        compose.onNodeWithText(context.getString(R.string.timer_goodnight)).performClick()
         compose.runOnIdle { assertEquals(1, continuations) }
     }
 
@@ -224,11 +234,11 @@ class UXAuditTest {
     private fun questions() = ContentLoader({ context.assets.open("content/$it") })
         .quiz.chapters.first().levels.first().questions
 
-    private fun showTimerEnd(coins: Int, onContinue: () -> Unit) {
+    private fun showTimerEnd(coins: Int, ending: BrushingEnding = BrushingEnding.MORNING, onContinue: () -> Unit) {
         val container = ApplicationProvider.getApplicationContext<BrushyApp>().container
         compose.setContent {
             CompositionLocalProvider(LocalAppContainer provides container) {
-                BrushyTheme { TimerEndScreen(coins, onContinue = onContinue) }
+                BrushyTheme { TimerEndScreen(coins, ending = ending, onContinue = onContinue) }
             }
         }
     }

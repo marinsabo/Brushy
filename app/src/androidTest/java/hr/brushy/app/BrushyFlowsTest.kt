@@ -128,8 +128,9 @@ class BrushyFlowsTest {
         awaitNode(hasText(string(R.string.timer_bravo)), unmerged = true)
         awaitNode(hasText("+100"), unmerged = true)
         assertEquals(100, runBlocking { container.economyRepository.balance() })
-        click(R.string.timer_end_continue)
-        awaitText(R.string.streak_extended_title)
+        // The fixture starts at 08:00 in Zagreb.
+        textNode(R.string.streak_continue).performScrollTo().performClick()
+        awaitText(R.string.dashboard_today)
     }
 
     @Test
@@ -139,7 +140,7 @@ class BrushyFlowsTest {
         runBlocking { container.economyRepository.post(startingBalance, LedgerReason.BRUSHING, "test-shop-seed") }
         launch()
 
-        compose.onNodeWithContentDescription(string(R.string.cd_nav_shop)).performClick()
+        compose.onNodeWithContentDescription(string(R.string.cd_zubici)).performClick()
         awaitText(R.string.shop_section_effects)
         awaitNode(hasText(startingBalance.toString()), unmerged = true)
         compose.onNodeWithText(item.name).performClick()
@@ -147,15 +148,14 @@ class BrushyFlowsTest {
         awaitNode(buy)
         compose.onNode(buy).performClick()
 
-        awaitText(R.string.shop_equip)
-        compose.onNodeWithContentDescription(string(R.string.cd_shop_sheet_handle)).performClick()
-        awaitNode(hasText(item.name) and hasContentDescription(string(R.string.shop_owned)))
+        // The shop only sells; the sheet sends the child to the wardrobe in Moj Brushy.
+        awaitText(R.string.shop_open_brushy)
         awaitNode(hasText((startingBalance - item.price).toString()), unmerged = true)
-        compose.onNodeWithText(item.name).performClick()
-        compose.onNodeWithText(string(R.string.shop_equip)).performClick()
-        awaitText(R.string.shop_unequip)
-        compose.onNodeWithContentDescription(string(R.string.cd_shop_sheet_handle)).performClick()
-        awaitNode(hasText(item.name) and hasContentDescription(string(R.string.shop_equipped)))
+        click(R.string.shop_open_brushy)
+        val wear = hasContentDescription(string(R.string.cd_brushy_wear, item.name))
+        awaitNode(wear)
+        compose.onNode(wear).performScrollTo().performClick()
+        awaitNode(hasContentDescription(string(R.string.cd_brushy_take_off, item.name)))
     }
 
     @Test
@@ -366,7 +366,7 @@ class BrushyFlowsTest {
     @Test
     fun childSeesHowManyCoinsAreMissingInTheStore() {
         launch()
-        openTab(R.string.cd_nav_shop)
+        description(R.string.cd_zubici).performClick()
         awaitText(R.string.shop_section_effects)
         val item = container.shopRepository.catalog.single { it.id == "fx_iskrice" }
         compose.onNodeWithText(item.name).performClick()

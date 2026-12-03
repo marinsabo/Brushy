@@ -120,7 +120,7 @@ enum class BottomTab(val iconKey: String, val label: Int) {
     Quiz(AssetKeys.NAV_QUIZ, R.string.nav_quiz),
     Timer(AssetKeys.NAV_TIMER, R.string.nav_timer),
     Lab(AssetKeys.NAV_LAB, R.string.nav_lab),
-    Shop(AssetKeys.NAV_SHOP, R.string.nav_shop),
+    Brushy(AssetKeys.NAV_BRUSHY, R.string.nav_brushy),
 }
 
 /**
@@ -141,7 +141,7 @@ fun BottomNavBar(
         BottomTab.Lab to stringResource(R.string.cd_nav_lab),
         BottomTab.Quiz to stringResource(R.string.cd_nav_quiz),
         BottomTab.Timer to stringResource(R.string.cd_nav_timer),
-        BottomTab.Shop to stringResource(R.string.cd_nav_shop),
+        BottomTab.Brushy to stringResource(R.string.brushy_title),
         BottomTab.Home to stringResource(R.string.nav_home),
     )
     Box(modifier.fillMaxWidth()) {

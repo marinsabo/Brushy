@@ -51,6 +51,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import hr.brushy.app.LocalAppContainer
 import hr.brushy.app.R
+import hr.brushy.app.core.ui.components.BrushyButton
+import hr.brushy.app.core.ui.components.BrushyCard
+import hr.brushy.app.core.ui.components.ButtonSize
+import androidx.compose.foundation.layout.PaddingValues
+import hr.brushy.app.core.time.today
+import hr.brushy.app.data.repo.QuizRepository
+import hr.brushy.app.domain.economy.RewardRules
 import hr.brushy.app.core.assets.AssetKeys
 import hr.brushy.app.core.ui.components.BubbleShape
 import hr.brushy.app.core.ui.components.BubbleTail
@@ -100,6 +107,17 @@ fun QuizMapScreen(header: @Composable () -> Unit, onStartLevel: (levelId: String
         previewLevelId = previewId,
         pickerOpen = picker,
         header = header,
+        daily = {
+            val day = container.clock.today()
+            val playedFlow = remember(day) { container.quizRepository.dailyPlayed(day) }
+            val played by playedFlow.collectAsState(initial = null)
+            DailyQuestionCard(
+                unlocked = t.levels.any { it.completed },
+                played = played,
+                onStart = { onStartLevel(QuizRepository.dailyId(day)) },
+                modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 12.dp),
+            )
+        },
         onNodeClick = { previewId = if (previewId == it) null else it },
         onDismissPreview = { previewId = null },
         onStart = { previewId = null; onStartLevel(it) },
@@ -118,6 +136,31 @@ private val NodeX = listOf(0.436f, 0.135f, 0.477f, 0.872f)
 private val PopoverWidth = 234.dp
 
 /** Stateless map UI (also used by screenshot tests). */
+/** "Pitanje dana" (PRODUCT_SPEC §7): 3 questions from solved levels, once a day. [played] is null while loading. */
+@Composable
+fun DailyQuestionCard(unlocked: Boolean, played: Boolean?, onStart: () -> Unit, modifier: Modifier = Modifier) {
+    BrushyCard(modifier.fillMaxWidth(), elevation = 4.dp, contentPadding = PaddingValues(12.dp)) {
+        Text(stringResource(R.string.quiz_daily_title), style = BrushyType.Title)
+        Text(
+            stringResource(
+                when {
+                    !unlocked -> R.string.quiz_daily_locked
+                    played == true -> R.string.quiz_daily_done
+                    else -> R.string.quiz_daily_text
+                },
+                RewardRules.DAILY_QUESTION,
+            ),
+            style = BrushyType.Body,
+        )
+        if (unlocked && played == false) {
+            BrushyButton(
+                stringResource(R.string.quiz_daily_start), onStart,
+                Modifier.padding(top = 8.dp).fillMaxWidth().heightIn(min = 48.dp), size = ButtonSize.Medium,
+            )
+        }
+    }
+}
+
 @Composable
 fun QuizMapContent(
     tree: QuizTree,
@@ -131,6 +174,7 @@ fun QuizMapContent(
     onOpenPicker: () -> Unit,
     onPickChapter: (String) -> Unit,
     onDismissPicker: () -> Unit,
+    daily: @Composable () -> Unit = {},
 ) {
     Box(Modifier.fillMaxSize().background(BrushyColors.White)) {
         Column(Modifier.fillMaxSize()) {
@@ -142,6 +186,7 @@ fun QuizMapContent(
             ) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                     Spacer(Modifier.height(18.dp))
+                    daily()
                     if (chapter != null) {
                         ChapterCard(tree.chapters.indexOf(chapter) + 1, chapter, onOpenPicker, Modifier.padding(horizontal = 16.dp))
                         LevelPath(tree, chapter, previewLevelId, onNodeClick, onDismissPreview, onStart)

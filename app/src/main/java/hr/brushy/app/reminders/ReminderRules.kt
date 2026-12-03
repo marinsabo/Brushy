@@ -31,6 +31,9 @@ object ReminderRules {
     /** Slot instance the reminder firing at [now] is about (the evening slot runs past midnight). */
     fun slotDate(now: Instant, zone: ZoneId): LocalDate = DayRules.slotDate(now, zone)
 
+    /** Maintenance mode ("Čuvar osmijeha", PRODUCT_SPEC §12) keeps only the evening reminder. */
+    fun muted(kind: ReminderKind, maintenanceMode: Boolean): Boolean = maintenanceMode && kind == ReminderKind.MORNING
+
     /** Skip rule: a completed session already exists in [kind]'s slot of the current slot date. */
     fun alreadyBrushed(kind: ReminderKind, now: Instant, zone: ZoneId, sessions: List<BrushingRecord>): Boolean {
         val date = slotDate(now, zone)

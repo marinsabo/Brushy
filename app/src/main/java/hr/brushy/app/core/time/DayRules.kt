@@ -23,6 +23,8 @@ enum class Slot { MORNING, EVENING }
 object DayRules {
     val MORNING_START: LocalTime = LocalTime.of(4, 0)
     val EVENING_START: LocalTime = LocalTime.of(14, 0)
+    /** From here until [MORNING_START] an evening brushing ends the day ("Laku noć"). */
+    val BEDTIME_START: LocalTime = LocalTime.of(18, 0)
 
     fun localDate(instant: Instant, zone: ZoneId): LocalDate = instant.atZone(zone).toLocalDate()
 
@@ -30,6 +32,8 @@ object DayRules {
         if (time >= MORNING_START && time < EVENING_START) Slot.MORNING else Slot.EVENING
 
     fun slot(instant: Instant, zone: ZoneId): Slot = slot(instant.atZone(zone).toLocalTime())
+
+    fun isBedtime(time: LocalTime): Boolean = time >= BEDTIME_START || time < MORNING_START
 
     fun slotDate(instant: Instant, zone: ZoneId): LocalDate {
         val local = instant.atZone(zone)

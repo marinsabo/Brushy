@@ -26,7 +26,9 @@ class ReminderReceiver : BroadcastReceiver() {
                 val bookedFor = Instant.ofEpochMilli(intent.getLongExtra(EXTRA_TRIGGER_AT, now.toEpochMilli()))
                 val date = ReminderRules.slotDate(bookedFor, zone)
                 val sessions = container.brushingRepository.sessionsBetween(date, date.plusDays(1))
-                if (!ReminderRules.alreadyBrushed(kind, bookedFor, zone, sessions)) NotificationHelper.show(context, kind)
+                if (!ReminderRules.muted(kind, settings.maintenanceMode) && !ReminderRules.alreadyBrushed(kind, bookedFor, zone, sessions)) {
+                    NotificationHelper.show(context, kind)
+                }
 
                 // Never before the trigger we were booked for, so an early delivery can't re-book today.
                 val time = if (kind == ReminderKind.MORNING) settings.morningReminder else settings.eveningReminder

@@ -22,6 +22,8 @@ class LocalParentSettings(
     private val wipe: suspend () -> Unit,
 ) : ParentSettings {
     override suspend fun setBrushingSound(enabled: Boolean) = settings.setBrushingSound(enabled)
+    override suspend fun setBedtimeEnding(enabled: Boolean) = settings.setBedtimeEnding(enabled)
+    override suspend fun setMaintenanceMode(enabled: Boolean) = settings.setMaintenanceMode(enabled)
     override suspend fun setBrushingVoice(enabled: Boolean) = settings.setBrushingVoice(enabled)
     override suspend fun setBrushingDuration(minutes: Int) = settings.setDuration(minutes)
 

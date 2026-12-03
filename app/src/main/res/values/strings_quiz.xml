@@ -25,4 +25,10 @@
     <string name="cd_quiz_pause">Pauza</string>
     <string name="cd_quiz_end_score">Točno %1$d od %2$d</string>
     <string name="quiz_confirm_exit">Želiš li izaći iz kviza?</string>
+    <!-- Pitanje dana (PRODUCT_SPEC §7). -->
+    <string name="quiz_daily_title">Pitanje dana</string>
+    <string name="quiz_daily_text">3 pitanja iz riješenih razina. +%1$d 🦷 za svaki točan odgovor.</string>
+    <string name="quiz_daily_done">Pitanja za danas su gotova. Vrati se sutra!</string>
+    <string name="quiz_daily_locked">Riješi prvu razinu i otključaj pitanja dana. (+%1$d 🦷 za svaki točan)</string>
+    <string name="quiz_daily_start">KRENI</string>
 </resources>

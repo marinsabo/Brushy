@@ -1,5 +1,6 @@
 package hr.brushy.app.feature.parent
 
+import hr.brushy.app.domain.journey.Journey
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import hr.brushy.app.core.time.Clock
@@ -126,7 +127,11 @@ data class ParentPanelState(
     val detail: DayDetail? = null,
     val deleteStep: DeleteStep = DeleteStep.NONE,
     val brushingSound: Boolean = true,
+    val bedtimeEnding: Boolean = true,
     val brushingVoice: Boolean = true,
+    /** The child has the 66-day diploma, so "Čuvar osmijeha" can be switched on (§9a). */
+    val diplomaEarned: Boolean = false,
+    val maintenanceMode: Boolean = false,
 ) {
     val canGoBack: Boolean get() = month > firstMonth
     val canGoForward: Boolean get() = month < lastMonth
@@ -172,6 +177,9 @@ class ParentPanelViewModel(
         }
         guarded { profile.profile.collect { child -> _state.update { it.copy(child = child) } } }
         viewModelScope.launch {
+            brushing.brushedDays.collect { days -> _state.update { it.copy(diplomaEarned = Journey.progress(days).diplomaEarned) } }
+        }
+        viewModelScope.launch {
             settings.settings.collect { s ->
                 _state.update {
                     it.copy(
@@ -179,7 +187,9 @@ class ParentPanelViewModel(
                         morning = s.morningReminder,
                         evening = s.eveningReminder,
                         brushingSound = s.brushingSound,
+                        bedtimeEnding = s.bedtimeEnding,
                         brushingVoice = s.brushingVoice,
+                        maintenanceMode = s.maintenanceMode,
                     )
                 }
             }
@@ -228,6 +238,8 @@ class ParentPanelViewModel(
     }
 
     fun setBrushingSound(enabled: Boolean) = guarded { proxy.setBrushingSound(enabled) }
+    fun setBedtimeEnding(enabled: Boolean) = guarded { proxy.setBedtimeEnding(enabled) }
+    fun setMaintenanceMode(enabled: Boolean) = guarded { proxy.setMaintenanceMode(enabled) }
     fun setBrushingVoice(enabled: Boolean) = guarded { proxy.setBrushingVoice(enabled) }
     fun setDuration(minutes: Int) = guarded { proxy.setBrushingDuration(minutes) }
     fun setMorning(time: LocalTime) = guarded { proxy.setMorningReminder(time) }

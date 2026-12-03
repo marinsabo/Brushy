@@ -39,8 +39,13 @@ class SettingsRepository(
             goldenUnlocked = p[SettingsKeys.GOLDEN_UNLOCKED] ?: false,
             celebratedLevel = p[SettingsKeys.CELEBRATED_LEVEL] ?: 1,
             brushingSound = p[SettingsKeys.BRUSHING_SOUND] ?: true,
+            bedtimeEnding = p[SettingsKeys.BEDTIME_ENDING] ?: true,
+            savingsGoal = p[SettingsKeys.SAVINGS_GOAL],
             brushingVoice = p[SettingsKeys.BRUSHING_VOICE] ?: true,
             handoffPending = p[SettingsKeys.HANDOFF_PENDING] ?: false,
+            diplomaSeen = p[SettingsKeys.DIPLOMA_SEEN] ?: false,
+            avatarHintShown = p[SettingsKeys.AVATAR_HINT_SHOWN] ?: false,
+            maintenanceMode = p[SettingsKeys.MAINTENANCE_MODE] ?: false,
             hasPin = p[SettingsKeys.PIN_HASH] != null,
         )
     }
@@ -112,6 +117,15 @@ class SettingsRepository(
 
     suspend fun setBrushingSound(enabled: Boolean) { store.edit { it[SettingsKeys.BRUSHING_SOUND] = enabled } }
     suspend fun setBrushingVoice(enabled: Boolean) { store.edit { it[SettingsKeys.BRUSHING_VOICE] = enabled } }
+    suspend fun setBedtimeEnding(enabled: Boolean) { store.edit { it[SettingsKeys.BEDTIME_ENDING] = enabled } }
+    suspend fun setMaintenanceMode(enabled: Boolean) { store.edit { it[SettingsKeys.MAINTENANCE_MODE] = enabled } }
+
+    suspend fun setSavingsGoal(itemId: String?) {
+        store.edit { if (itemId == null) it.remove(SettingsKeys.SAVINGS_GOAL) else it[SettingsKeys.SAVINGS_GOAL] = itemId }
+    }
+
+    suspend fun setDiplomaSeen() = store.edit { it[SettingsKeys.DIPLOMA_SEEN] = true }
+    suspend fun setAvatarHintShown() = store.edit { it[SettingsKeys.AVATAR_HINT_SHOWN] = true }
 
     suspend fun setDuration(minutes: Int) {
         require(minutes == 2 || minutes == 3)

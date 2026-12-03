@@ -7,6 +7,16 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.graphicsLayer
+import hr.brushy.app.feature.mojbrushy.SavingsLine
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,6 +55,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import hr.brushy.app.core.time.Slot
@@ -106,6 +117,7 @@ fun DashboardScreen(
     onOpenParent: () -> Unit,
     onBrush: () -> Unit,
     anchors: TutorialAnchors? = null,
+    onOpenBrushy: (() -> Unit)? = null,
 ) {
     val vm = dashboardViewModel()
     // Re-collect "today"-dependent state on every resume (midnight / new week while backgrounded).
@@ -114,8 +126,18 @@ fun DashboardScreen(
         onPauseOrDispose { vm.onPause() }
     }
     val state by vm.state.collectAsState()
+    val container = LocalAppContainer.current
+    val scope = rememberCoroutineScope()
+    val settings by container.settingsRepository.settings.collectAsState(initial = null)
+    // One gentle bounce after the tutorial shows that the avatar opens Moj Brushy.
+    val avatarHint = onOpenBrushy != null && settings?.let { it.tutorialDone && !it.avatarHintShown } == true
     DashboardContent(
         state, onOpenShop, vm::claim, anchors,
+        onOpenBrushy = onOpenBrushy?.let { open -> { scope.launch { container.settingsRepository.setAvatarHintShown() }; open() } },
+        avatarHint = avatarHint,
+        maintenance = settings?.maintenanceMode == true,
+        onAvatarHintShown = { scope.launch { container.settingsRepository.setAvatarHintShown() } },
+        savings = { SavingsLine(onOpenBrushy, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) },
         onOpenStreak = onOpenStreak, onOpenParent = onOpenParent, onBrush = onBrush, onRepair = vm::repairBreak,
     )
 }
@@ -131,10 +153,27 @@ fun DashboardContent(
     onOpenParent: (() -> Unit)? = null,
     onBrush: () -> Unit = {},
     onRepair: () -> Unit = {},
+    onOpenBrushy: (() -> Unit)? = null,
+    avatarHint: Boolean = false,
+    onAvatarHintShown: () -> Unit = {},
+    maintenance: Boolean = false,
+    savings: @Composable () -> Unit = {},
 ) {
     val catalog = rememberAssetCatalog()
+    val bounce = remember { Animatable(0f) }
+    LaunchedEffect(avatarHint) {
+        if (!avatarHint) return@LaunchedEffect
+        delay(600)
+        repeat(2) {
+            bounce.animateTo(-14f, tween(180))
+            bounce.animateTo(0f, spring(dampingRatio = 0.35f, stiffness = 500f))
+        }
+        onAvatarHintShown()
+    }
+    val openBrushyLabel = stringResource(R.string.cd_open_brushy)
     Column(
-        Modifier.fillMaxSize().background(BrushyColors.Cyan).statusBarsPadding().background(BrushyColors.DashboardBg).verticalScroll(rememberScrollState()),
+        Modifier.fillMaxSize().background(BrushyColors.Cyan).statusBarsPadding().background(BrushyColors.DashboardBg)
+            .padding(bottom = bottomBarContentPadding).verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         DashboardHeader(
@@ -144,19 +183,29 @@ fun DashboardContent(
             onStreakClick = onOpenStreak,
             streakChipModifier = Modifier.height(52.dp).widthIn(min = 108.dp),
             balanceChipModifier = Modifier.height(52.dp).widthIn(min = 108.dp).tutorialAnchor(anchors, TutorialAnchor.ZUBICI_CHIP),
-            avatarModifier = Modifier.tutorialAnchor(anchors, TutorialAnchor.AVATAR),
+            avatarModifier = Modifier.tutorialAnchor(anchors, TutorialAnchor.AVATAR)
+                .graphicsLayer { translationY = bounce.value.dp.toPx() }
+                .then(
+                    if (onOpenBrushy == null) Modifier
+                    else Modifier.clickable(onClickLabel = openBrushyLabel, role = Role.Button, onClick = onOpenBrushy),
+                ),
             bandHeight = 82.dp,
             avatarSize = 118.dp,
         ) {
             val cd = stringResource(R.string.cd_avatar)
             Image(painterResource(catalog.mascotAvatar(state.avatar)), cd, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         }
+        savings()
         Spacer(Modifier.height(16.dp))
+        if (maintenance) {
+            MaintenanceCard(state.slots?.week?.count { Slot.EVENING in it } ?: 0, Modifier.padding(horizontal = 16.dp))
+            Spacer(Modifier.height(16.dp))
+        }
         if (state.streakBreak != null) {
             StreakBreakCard(state, onRepair, Modifier.padding(horizontal = 16.dp))
             Spacer(Modifier.height(16.dp))
         }
-        TodayCard(state, onBrush, Modifier.padding(horizontal = 16.dp).tutorialAnchor(anchors, TutorialAnchor.TODAY_CARD))
+        TodayCard(state.slots, onBrush, Modifier.padding(horizontal = 16.dp).tutorialAnchor(anchors, TutorialAnchor.TODAY_CARD))
         Spacer(Modifier.height(16.dp))
         WeekCard(state, Modifier.padding(horizontal = 16.dp).tutorialAnchor(anchors, TutorialAnchor.WEEK_CARD))
         Spacer(Modifier.height(16.dp))
@@ -170,19 +219,28 @@ fun DashboardContent(
                 style = BrushyType.Body,
             )
         }
-        Spacer(Modifier.height(bottomBarContentPadding + 24.dp))
+        Spacer(Modifier.height(24.dp))
         Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
     }
 }
 
+/** "Čuvar osmijeha" after the diploma (PRODUCT_SPEC §9a): evenings this week instead of a daily goal. */
 @Composable
-private fun TodayCard(state: DashboardUiState, onBrush: () -> Unit, modifier: Modifier = Modifier) {
+private fun MaintenanceCard(evenings: Int, modifier: Modifier = Modifier) {
+    BrushyCard(modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, contentPadding = PaddingValues(12.dp), border = BrushyColors.Green) {
+        Text(stringResource(R.string.maintenance_title), style = BrushyType.Title)
+        Text(stringResource(R.string.maintenance_text), style = BrushyType.Body)
+        Text(pluralStringResource(R.plurals.maintenance_evenings, evenings, evenings), style = BrushyType.Label)
+    }
+}
+
+@Composable
+internal fun TodayCard(slots: hr.brushy.app.data.repo.BrushingSlots?, onBrush: (() -> Unit)?, modifier: Modifier = Modifier) {
     BrushyCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(12.dp)) {
         Text(stringResource(R.string.dashboard_today), style = BrushyType.Title)
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Slot.entries.forEach { slot ->
-                val slots = state.slots
                 val earned = slots?.today?.get(slot)
                 val open = slots?.current == slot && earned == null
                 val face = if (open || earned != null) BrushyColors.CyanLight else BrushyColors.DayEmpty
@@ -198,8 +256,8 @@ private fun TodayCard(state: DashboardUiState, onBrush: () -> Unit, modifier: Mo
                             val description = pluralStringResource(R.plurals.dashboard_slot_done, earned, earned)
                             RewardAmount(earned, Modifier.clearAndSetSemantics { contentDescription = description })
                         }
-                        open -> BrushyButton(stringResource(R.string.dashboard_brush_now), onBrush, Modifier.fillMaxWidth().heightIn(min = 48.dp), size = ButtonSize.Small)
-                        slots != null -> Text(
+                        open && onBrush != null -> BrushyButton(stringResource(R.string.dashboard_brush_now), onBrush, Modifier.fillMaxWidth().heightIn(min = 48.dp), size = ButtonSize.Small)
+                        slots != null && !open -> Text(
                             stringResource(
                                 when {
                                     slot == Slot.EVENING -> R.string.dashboard_tonight

@@ -181,4 +181,7 @@
     <string name="parent_brushing_voice">Brushyjev glas</string>
     <string name="parent_gate_child_note">Ovo je za roditelje. Vrati se na 🏠</string>
     <string name="parent_gate_home">DOM</string>
+    <string name="parent_bedtime_ending">Nakon večernjeg pranja zatvori aplikaciju</string>
+    <string name="parent_maintenance_mode">Čuvar osmijeha (nakon diplome)</string>
+    <string name="parent_maintenance_note">Ostaje samo večernji podsjetnik, a dijete na Domu vidi broj večeri ovaj tjedan. Pratite večernja pranja u Pregledu.</string>
 </resources>

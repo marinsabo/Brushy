@@ -1,5 +1,7 @@
 package hr.brushy.app.data
 
+import hr.brushy.app.domain.journey.Journey
+import hr.brushy.app.data.repo.QuizRepository
 import android.content.Context
 import android.database.sqlite.SQLiteConstraintException
 import androidx.datastore.core.DataStore
@@ -413,5 +415,36 @@ class RoomRepositoriesTest {
         assertTrue(c.settingsRepository.verify("1357"))
         c.parentSettings.endSession()
         assertTrue(runCatching { c.parentSettings.setBrushingDuration(2) }.isFailure)
+    }
+
+    @Test fun brushedDaysCountEveryDayWithACompletedBrushingAndNeverDrop() = runBlocking {
+        brush("2026-12-01T08:00")
+        brush("2026-12-01T20:00")
+        brush("2026-12-03T08:00") // 2 Dec missed: the streak breaks, the journey doesn't
+        clock.setLocal(LocalDateTime.parse("2026-12-04T08:00"))
+        val start = clock.now()
+        c.brushingActivity.execute(TimerResult(start, start.plusSeconds(30), 30, 1, false))
+        assertEquals(2, c.brushingRepository.brushedDays.first())
+        assertEquals(2, Journey.progress(c.brushingRepository.brushedDays.first()).brushedDays)
+    }
+
+    @Test fun dailyQuestionsNeedASolvedLevelAndPayOncePerDay() = runBlocking {
+        val today = clock.now().atZone(clock.zone()).toLocalDate()
+        assertNull(c.quizRepository.dailyLevel(today))
+        c.profileRepository.save("Ana", 2015) // 11: no hints
+        val level = c.quizRepository.levelOrder().first()
+        assertTrue(c.quizActivity.execute(QuizInput(level, 5, 5)) is ActivityResult.Done)
+        val daily = c.quizRepository.dailyLevel(today)!!
+        assertEquals(QuizRepository.DAILY_QUESTIONS, daily.questions.size)
+        assertEquals(daily.questions, c.quizRepository.dailyLevel(today)!!.questions) // fixed for the day
+        assertTrue(daily.questions.all { it.hint.isEmpty() })
+        assertFalse(c.quizRepository.dailyPlayed(today).first())
+        val before = c.economyRepository.balance()
+        assertEquals(10, c.quizRepository.finishDaily(today, 2, c.economyRepository))
+        assertEquals(0, c.quizRepository.finishDaily(today, 3, c.economyRepository))
+        assertEquals(before + 10, c.economyRepository.balance())
+        assertTrue(c.quizRepository.dailyPlayed(today).first())
+        assertNull(c.quizRepository.dailyLevel(today))
+        assertEquals(0, c.quizRepository.finishDaily(today.minusDays(1), 3, c.economyRepository))
     }
 }

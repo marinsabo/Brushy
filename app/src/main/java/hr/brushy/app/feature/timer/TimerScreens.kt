@@ -87,6 +87,14 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import hr.brushy.app.LocalAppContainer
 import hr.brushy.app.BrushyLocale
 import hr.brushy.app.R
+import hr.brushy.app.feature.dashboard.TodayCard
+import hr.brushy.app.feature.streak.BravoContent
+import hr.brushy.app.domain.journey.Journey
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import hr.brushy.app.core.assets.AssetKeys
 import hr.brushy.app.core.assets.rememberAssetCatalog
 import hr.brushy.app.core.ui.components.Bubbles
@@ -112,7 +120,7 @@ import hr.brushy.app.domain.mascot.MascotForm
  */
 @Composable
 fun TimerScreen(
-    onFinished: (coinsEarned: Int, firstCompletedToday: Boolean, newStreak: Boolean) -> Unit,
+    onFinished: (coinsEarned: Int, firstCompletedToday: Boolean, newStreak: Boolean, ending: BrushingEnding) -> Unit,
     onAbandoned: () -> Unit,
 ) {
     val container = LocalAppContainer.current
@@ -151,7 +159,7 @@ fun TimerScreen(
     LaunchedEffect(vm) {
         vm.outcome.collect {
             when (it) {
-                is TimerOutcome.Finished -> finished(it.coinsEarned, it.firstCompletedToday, it.newStreak)
+                is TimerOutcome.Finished -> finished(it.coinsEarned, it.firstCompletedToday, it.newStreak, it.ending)
                 TimerOutcome.Abandoned -> abandoned()
             }
         }
@@ -168,9 +176,15 @@ fun TimerScreen(
     if (ui.confirmQuit) QuitDialog(onContinue = vm::dismissQuit, onQuit = vm::confirmQuit)
 }
 
-/** "BRAVO!!!" remains visible until the child continues. */
+/** BRAVO remains visible until the child continues. */
 @Composable
-fun TimerEndScreen(coinsEarned: Int, newStreak: Boolean = false, onContinue: () -> Unit) {
+fun TimerEndScreen(
+    coinsEarned: Int,
+    newStreak: Boolean = false,
+    ending: BrushingEnding = BrushingEnding.MORNING,
+    firstCompletedToday: Boolean = false,
+    onContinue: () -> Unit,
+) {
     val container = LocalAppContainer.current
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -191,7 +205,85 @@ fun TimerEndScreen(coinsEarned: Int, newStreak: Boolean = false, onContinue: () 
         }
     }
     BackHandler { proceed() }
-    TimerEndContent(coinsEarned, onTap = proceed, newStreak = newStreak)
+    val slotsFlow = remember(container) { container.brushingRepository.observeSlots() }
+    val slots by slotsFlow.collectAsStateWithLifecycle(initialValue = null)
+    val streak by container.brushingRepository.streak.collectAsStateWithLifecycle(initialValue = null)
+    val child by container.profileRepository.profile.collectAsStateWithLifecycle(initialValue = null)
+    val brushedDays by container.brushingRepository.brushedDays.collectAsStateWithLifecycle(initialValue = 0)
+    // Today's first brushing can reach a new stop of the 66-day trip (§9a).
+    val arrived = Journey.progress(brushedDays).arrivedToday?.takeIf { firstCompletedToday }
+    BravoContent(
+        streak = streak?.current ?: 0,
+        coinsEarned = coinsEarned,
+        message = when (ending) {
+            BrushingEnding.MORNING -> stringResource(R.string.timer_morning_message)
+            BrushingEnding.AFTERNOON -> stringResource(R.string.timer_afternoon_message)
+            BrushingEnding.BEDTIME -> stringResource(R.string.timer_evening_message, child?.name.orEmpty())
+        },
+        button = stringResource(if (ending == BrushingEnding.BEDTIME) R.string.timer_goodnight else R.string.streak_continue),
+        onContinue = proceed,
+        today = { TodayCard(slots, onBrush = null) },
+        newStreak = newStreak,
+        note = arrived?.let { stringResource(R.string.journey_arrived, it.name) },
+    )
+}
+
+/**
+ * The calm ending after evening brushing (PRODUCT_SPEC §3): dark, Brushy asleep, no navigation.
+ * Any tap or back closes the app.
+ */
+@Composable
+fun BedtimeScreen() {
+    val container = LocalAppContainer.current
+    val context = LocalContext.current
+    val child by container.profileRepository.profile.collectAsStateWithLifecycle(initialValue = null)
+    val close = { context.findActivity()?.finish(); Unit }
+    BackHandler(onBack = close)
+    BedtimeContent(child?.name.orEmpty(), close)
+}
+
+@Composable
+fun BedtimeContent(name: String, onClose: () -> Unit) {
+    val closeLabel = stringResource(R.string.timer_close_app)
+    Box(
+        Modifier.fillMaxSize().background(BedtimeSky)
+            .clickable(onClickLabel = closeLabel, role = Role.Button, onClick = onClose),
+    ) {
+        Canvas(Modifier.fillMaxSize()) {
+            listOf(0.12f to 0.10f, 0.78f to 0.08f, 0.88f to 0.30f, 0.20f to 0.34f, 0.55f to 0.16f, 0.08f to 0.62f, 0.92f to 0.70f)
+                .forEachIndexed { i, (x, y) -> drawCircle(BedtimeStar, radius = (2 + i % 3).dp.toPx(), center = Offset(size.width * x, size.height * y)) }
+            val moon = Offset(size.width * 0.74f, size.height * 0.18f)
+            val r = 34.dp.toPx()
+            drawCircle(BedtimeMoon, r, moon)
+            drawCircle(BedtimeSky, r * 0.86f, moon + Offset(-r * 0.45f, -r * 0.2f))
+        }
+        Column(
+            Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+        ) {
+            Spacer(Modifier.height(96.dp))
+            Box(contentAlignment = Alignment.TopEnd) {
+                Image(painterResource(R.drawable.mascot_standing), null, Modifier.size(190.dp).alpha(0.78f), contentScale = ContentScale.Fit)
+                Text("💤", Modifier.clearAndSetSemantics {}, style = BrushyType.Display)
+            }
+            Text(stringResource(R.string.timer_sleeping), color = Color.White, style = BrushyType.Headline, textAlign = TextAlign.Center)
+            Text(stringResource(R.string.timer_goodnight_name, name), color = Color.White, style = BrushyType.Title, textAlign = TextAlign.Center)
+            Text(stringResource(R.string.timer_morning_return), color = BedtimeStar, style = BrushyType.Title, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(8.dp))
+            Text(stringResource(R.string.timer_tap_to_close), color = BedtimeStar.copy(alpha = 0.7f), style = BrushyType.Body, textAlign = TextAlign.Center)
+        }
+    }
+}
+
+private val BedtimeSky = Color(0xFF13243F)
+private val BedtimeStar = Color(0xFFDCE7FF)
+private val BedtimeMoon = Color(0xFFFFE9A6)
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
 
 @Composable
@@ -258,29 +350,6 @@ fun TimerRunningContent(ui: TimerUiState, onQuit: () -> Unit, onTogglePause: () 
         onTogglePause = onTogglePause,
         animate = animate,
     )
-}
-
-/** Stateless "BRAVO!!!" end state: all quadrants sparkle, "+100" (or "+0" with Brushy's note). */
-@Composable
-fun TimerEndContent(coinsEarned: Int, onTap: () -> Unit, animate: Boolean = true, newStreak: Boolean = false) {
-    Box(
-        Modifier.fillMaxSize().pointerInput(onTap) { detectTapGestures { onTap() } },
-    ) {
-        TimerLayout(
-            title = stringResource(R.string.timer_bravo),
-            chipAmount = coinsEarned,
-            teeth = { modifier -> Teeth(dirt = { 0f }, sparkling = { true }, highlight = null, animate = animate, modifier = modifier) },
-            remainingSec = 0,
-            progress = 1f,
-            paused = false,
-            animate = animate,
-            note = listOfNotNull(
-                if (newStreak) pluralStringResource(R.plurals.timer_new_streak, 1, 1) else null,
-                if (coinsEarned == 0) stringResource(R.string.timer_already_earned) else null,
-            ).joinToString("\n").ifEmpty { null },
-            onContinue = onTap,
-        )
-    }
 }
 
 /** Measured from Timer-ongoing.webp at 390 dp width. */

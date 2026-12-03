@@ -11,7 +11,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import hr.brushy.app.core.ui.theme.BrushyTheme
 import hr.brushy.app.domain.timer.Quadrant
-import hr.brushy.app.feature.timer.TimerEndContent
+import hr.brushy.app.feature.timer.BedtimeContent
 import hr.brushy.app.feature.timer.TimerRunningContent
 import hr.brushy.app.feature.timer.TimerUiState
 import org.junit.Rule
@@ -69,15 +69,9 @@ class TimerScreenshotTest {
         compose.onRoot().captureRoboImage()
     }
 
-    @Test fun timerEnd100() {
+    @Test fun bedtime() {
         compose.mainClock.autoAdvance = false
-        compose.setContent { BrushyTheme { TimerEndContent(100, onTap = {}, animate = false) } }
-        compose.onRoot().captureRoboImage()
-    }
-
-    @Test fun timerEndAlreadyEarned() {
-        compose.mainClock.autoAdvance = false
-        compose.setContent { BrushyTheme { TimerEndContent(0, onTap = {}, animate = false) } }
+        compose.setContent { BrushyTheme { BedtimeContent("Mia", onClose = {}) } }
         compose.onRoot().captureRoboImage()
     }
 }

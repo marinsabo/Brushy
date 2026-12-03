@@ -8,7 +8,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
 import hr.brushy.app.core.ui.components.WeekDayCircles
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -31,6 +30,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -74,27 +75,11 @@ import hr.brushy.app.core.ui.theme.BrushyColors
 import hr.brushy.app.core.ui.theme.BrushyType
 import hr.brushy.app.core.ui.theme.LargeTextAsIs
 import hr.brushy.app.domain.economy.RewardRules
-import hr.brushy.app.domain.mascot.LevelRules
 import hr.brushy.app.domain.mascot.MascotContext
 import hr.brushy.app.domain.mascot.MascotMood
 import hr.brushy.app.domain.mascot.MascotMoodResolver
 import hr.brushy.app.domain.streak.DayMark
 import hr.brushy.app.domain.streak.RepairOption
-
-/**
- * "BLISTAVO!" (DESIGN_SPEC §3.8) after the first completed session of the day. [onGoldenUnlocked]
- * instead of [onContinue] when today made the streak reach the golden-Brushy length (PRODUCT_SPEC §9).
- */
-@Composable
-fun StreakExtendedScreen(coinsEarned: Int, onContinue: () -> Unit, onGoldenUnlocked: () -> Unit = onContinue) {
-    val container = LocalAppContainer.current
-    val vm: StreakExtendedViewModel = viewModel(factory = container.vmFactory { StreakExtendedViewModel(brushingRepository.streak) })
-    val info by vm.streak.collectAsStateWithLifecycle()
-    val streak = info?.current ?: 0
-    val next = { if (streak == LevelRules.GOLDEN_STREAK) onGoldenUnlocked() else onContinue() }
-    BackHandler { next() }
-    StreakExtendedContent(streak, info?.week.orEmpty(), coinsEarned, onContinue = next, today = container.clock.today().dayOfWeek)
-}
 
 /** Acknowledge the streak break or repair a single missed day, then [onDone]. */
 @Composable
@@ -118,20 +103,50 @@ fun StreakBrokenScreen(onDone: () -> Unit) {
     )
 }
 
-/** Stateless "BLISTAVO!" (screenshot tests drive it directly). */
+/**
+ * The one BRAVO after every completed brushing (PRODUCT_SPEC §3): [today]'s slots with the one just
+ * filled, the streak, the Zubići and a [message] naming what comes next, then one [button].
+ */
 @Composable
-fun StreakExtendedContent(streak: Int, week: List<DayMark>, coinsEarned: Int, onContinue: () -> Unit, animate: Boolean = true, today: DayOfWeek? = null) {
-    CelebrationLayout(
-        title = stringResource(R.string.streak_extended_title),
-        onTap = onContinue,
-        mascot = { MoodMascot(MascotMoodResolver.resolve(MascotContext.REWARD), it) },
-        confetti = true,
-        animate = animate,
+fun BravoContent(
+    streak: Int,
+    coinsEarned: Int,
+    message: String,
+    button: String,
+    onContinue: () -> Unit,
+    today: @Composable () -> Unit,
+    newStreak: Boolean = false,
+    note: String? = null,
+    animate: Boolean = true,
+) {
+    val haptics = LocalHapticFeedback.current
+    LaunchedEffect(Unit) { if (animate) haptics.tick() }
+    Column(
+        Modifier.fillMaxSize().background(BrushyColors.Cyan).statusBarsPadding().navigationBarsPadding()
+            .verticalScroll(rememberScrollState()).padding(horizontal = 15.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        Spacer(Modifier.height(20.dp))
+        LargeTextAsIs {
+            Text(
+                stringResource(R.string.timer_bravo), Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                style = BrushyType.Display.copy(fontSize = 44.sp, lineHeight = 52.sp), color = BrushyColors.OnCyan, maxLines = 1,
+            )
+        }
+        Box(Modifier.fillMaxWidth().height(170.dp), contentAlignment = Alignment.Center) {
+            Confetti(Modifier.fillMaxWidth(0.87f).fillMaxHeight(), count = 22, animate = animate)
+            val pop = rememberPopIn(animate)
+            MoodMascot(
+                MascotMoodResolver.resolve(MascotContext.REWARD),
+                Modifier.fillMaxHeight().graphicsLayer { scaleX = 0.5f + 0.5f * pop; scaleY = 0.5f + 0.5f * pop; alpha = pop.coerceIn(0f, 1f) },
+            )
+        }
+        today()
+        Spacer(Modifier.height(14.dp))
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             val streakLabel = pluralStringResource(R.plurals.streak_extended_days, streak)
             val earnedLabel = stringResource(R.string.streak_extended_coins)
-            val streakDescription = pluralStringResource(R.plurals.cd_streak_length, streak, streak)
+            val streakDescription = pluralStringResource(if (newStreak) R.plurals.timer_new_streak else R.plurals.cd_streak_length, streak, streak)
             val earnedDescription = stringResource(R.string.cd_streak_earned, coinsEarned)
             LabeledValueCard(streakLabel, Modifier.weight(1f).fillMaxHeight().clearAndSetSemantics { contentDescription = streakDescription }) {
                 BrushyIcon(AssetKeys.STREAK, Modifier.size(48.dp))
@@ -142,11 +157,20 @@ fun StreakExtendedContent(streak: Int, week: List<DayMark>, coinsEarned: Int, on
                 Text("+${rememberCountUp(coinsEarned, animate)}", style = BrushyType.Numeric.copy(fontSize = 39.sp, lineHeight = 44.sp), color = BrushyColors.RewardText)
             }
         }
-        Spacer(Modifier.height(26.dp))
-        StreakWeekPill(week, today = today)
-        Spacer(Modifier.height(62.dp))
-        CelebrationButton(stringResource(R.string.streak_continue), onContinue)
-        Spacer(Modifier.height(42.dp))
+        val notes = listOfNotNull(
+            if (newStreak) pluralStringResource(R.plurals.timer_new_streak, streak, streak) else null,
+            if (coinsEarned == 0) stringResource(R.string.timer_already_earned) else null,
+            note,
+        )
+        notes.forEach {
+            Spacer(Modifier.height(8.dp))
+            Text(it, style = BrushyType.Body, color = BrushyColors.OnCyan, textAlign = TextAlign.Center)
+        }
+        Spacer(Modifier.height(16.dp))
+        Text(message, style = BrushyType.Title, color = BrushyColors.OnCyan, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(18.dp))
+        CelebrationButton(button, onContinue)
+        Spacer(Modifier.height(24.dp))
     }
 }
 

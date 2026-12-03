@@ -33,9 +33,15 @@ class WeeklyTasksTest {
         val week = WeeklyTaskGenerator.tasksFor(monday)
         assertEquals(3, week.toSet().size)
         (0L..6L).forEach { assertEquals(week, WeeklyTaskGenerator.tasksFor(monday.plusDays(it))) }
-        // Resets Monday 00:00: next week shares no task with this one.
-        val next = WeeklyTaskGenerator.tasksFor(monday.plusDays(7))
-        assertTrue(week.intersect(next.toSet()).isEmpty())
+        // Resets Monday 00:00 with a different set.
+        assertTrue(week != WeeklyTaskGenerator.tasksFor(monday.plusDays(7)))
+    }
+
+    @Test fun everyWeekHasTwoBrushingTasksAndOneLearningTask() {
+        val brushing = setOf(WeeklyTaskType.CETKAC, WeeklyTaskType.RANORANILAC, WeeklyTaskType.NOCNA_STRAZA, WeeklyTaskType.SAVRSEN_DAN)
+        val combos = (0L until 120L).map { WeeklyTaskGenerator.tasksFor(monday.plusWeeks(it)) }
+        combos.forEach { tasks -> assertEquals(2, tasks.count { it in brushing }) }
+        assertEquals(18, combos.map { it.toSet() }.toSet().size)
     }
 
     @Test fun yearBoundaryWeekIsOneWeek() {

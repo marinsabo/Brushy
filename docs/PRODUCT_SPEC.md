@@ -23,14 +23,16 @@ Hard constraints (from the research):
 first launch ─► Welcome(role) ─► [child: AskParent] ─► PinSetup ─► PinConfirm ─► AddChild
              ─► (request POST_NOTIFICATIONS) ─► Handoff ─► [First-day cape] ─► Dom + Tutorial (once)
 later launches ─► Dom
-Child bar ─► Dom | Kviz | Peri! | Lab | Trgovina
+Child bar ─► Dom | Kviz | Peri! | Lab | Brushy (Moj Brushy)
 Dom ─► Za roditelje ─► ParentPinGate ─► ParentPanel
-Peri! / reminder ─► Ready ─► Timer ─► TimerEnd ─► [StreakExtended] ─► [LevelUp] ─► Dom
+Dom avatar ─► Moj Brushy ─► Trgovina
+Peri! / reminder ─► Ready ─► Timer ─► BRAVO ─► [Diploma] ─► [LevelUp] ─► Dom | Bedtime (closes the app)
 Quiz map ─► level preview ─► QuizSession ─► QuizEnd ─► [LevelUp] ─► Quiz map
 ```
 
 - Child tabs show the selected destination and share streak and Zubići chips. The streak chip opens
   streak progress. The Zubići chip opens the shop, or shows the savings goal when in the shop.
+- The Dom avatar opens Moj Brushy. After the tutorial it bounces once to show that it can be tapped.
 - System back from a child tab returns to Dom. Back on Dom exits. Activity exits ask for
   confirmation. Celebrations wait for a tap or their single continue button.
 
@@ -82,8 +84,13 @@ Quiz map ─► level preview ─► QuizSession ─► QuizEnd ─► [LevelUp]
   recorded (count for calendar) but earn 0 and the end chip shows "+0" with Brushy message
   "Super! Zubiće za ovo pranje već imaš." (Keeps ≈ 200/day max from brushing, research
   Table 3.)
-- After TimerEnd: if this was the first completed session of the day → StreakExtended screen
-  ("BLISTAVO!", new streak value, coins earned). Then LevelUp if the level changed.
+- Every completed session ends on one BRAVO screen: today's Danas slots, the streak, the Zubići
+  earned and what comes next, with one button. Before 14:00: "Super jutro! Vidimo se večeras 🌙"
+  → NASTAVI → Dom. 14:00–17:59: "Vidimo se sutra ujutro" → NASTAVI → Dom. From 18:00 to 03:59:
+  "Laku noć, <ime>! Zubi blistaju ✨" → LAKU NOĆ → a dark sleep screen without navigation; any tap
+  or back closes the app. The parent switch "Nakon večernjeg pranja zatvori aplikaciju" (on by
+  default) turns the sleep screen off; BRAVO then returns to Dom. Diploma, golden Brushy and
+  LevelUp come between BRAVO and the ending.
 
 ## 4. Streak (Niz)
 
@@ -116,7 +123,8 @@ Quiz map ─► level preview ─► QuizSession ─► QuizEnd ─► [LevelUp]
 
 Append-only ledger; balance = SUM. Sources (reason codes):
 `BRUSHING` (+25/quadrant on completion, max 2 rewarded sessions/day), `QUIZ` (+5 per newly
-correct answer, see §7), `QUIZ_PERFECT` (+10 once per level), `WEEKLY_TASK` (+40 on claim),
+correct answer, see §7), `DAILY_QUIZ` (Pitanje dana: +5 per correct answer, 3 questions once a
+day, ≈ +15/day, owner 2026-12-03), `QUIZ_PERFECT` (+10 once per level), `WEEKLY_TASK` (+40 on claim),
 `STREAK_BONUS`, `PURCHASE` (−price), `STREAK_REPAIR` (−200), `FIRST_DAY_GIFT` (0).
 Balance can never go negative; purchase + ownership insert is one transaction.
 On the profile’s creation day, the child may choose one free 500-Zubići cape (blue or green).
@@ -125,8 +133,8 @@ profile and does not change the balance or lifetime earnings.
 
 ## 6. Weekly tasks (Tjedne misije)
 
-- 3 tasks per ISO week, chosen deterministically from the pool by week number (no repeats
-  within a week), reset Monday 00:00. Reward +40 each (≈ 120/week).
+- 3 tasks per ISO week: 2 brushing tasks (4–7) and 1 learning task (1–3), chosen
+  deterministically by week number, reset Monday 00:00. Reward +40 each (≈ 120/week).
 - Pool (name — description — target):
   1. Majstor kvizova — Završi 2 kviza. — 2 quiz levels completed
   2. Sveznalica — Riješi jedan kviz bez greške. — 1 perfect quiz
@@ -154,6 +162,10 @@ profile and does not change the balance or lifetime earnings.
 - End screen header text by score: 5 "Genijalno!", 3–4 "Odlično!", 0–2 "Probaj opet!";
   title "BRAVO!!!" for ≥ 3, "DOBAR POKUŠAJ!" for < 3.
 - Pause shows “Pauza”. X asks before exiting. Confirming exit discards the current attempt.
+- **Pitanje dana** card at the top of the quiz map: 3 questions drawn from completed levels, fixed
+  for the day, +5 per correct answer, playable once a day (quitting early can be retried). Locked
+  until the first level is solved. From age 9 the questions have no hint. It doesn't count for
+  weekly tasks or level results.
 - Preview button "POČNI +N" where N = the max Zubići still obtainable on that level
   (35 on first try); for fully-earned levels it says "PONOVI".
 
@@ -185,6 +197,24 @@ profile and does not change the balance or lifetime earnings.
   order back→front: effect-back, base, cape recolour, belt, brush recolour, crown, effect-front.
   One item per category equipped at a time.
 
+## 9a. Moj Brushy and Put od 66 dana
+
+- **Moj Brushy** (5th tab, also the Dom avatar): Brushy as he is now with everything worn, the
+  level and Zubići to the next form with its silhouette, the streak path to the golden Brushy
+  (7/14/30 bonuses, 66), Put od 66 dana, the savings goal, the wardrobe and a button to the store.
+- **Brushed day** = a calendar day with at least one completed session. Repaired days don't count.
+  The total never goes down; missed days don't reset it (owner 2026-12-03).
+- **Second act**: at 28 brushed days Brushy starts a trip across Croatia, one stop about every
+  11 brushed days (Vukovar 28, Zagreb 39, Plitvička jezera 50, Pula 61, Split 72, Dubrovnik 83).
+  Each stop is a postcard; BRAVO names a stop reached by today's first brushing. Stops award no
+  Zubići. Art is `journey_<id>` when bundled; until then the first three are drawn and the rest
+  show a placeholder.
+- **Diploma** at 66 brushed days: shown once after that BRAVO, then from Moj Brushy at any time.
+  The golden Brushy stays tied to the 66-day streak (§9).
+- **Čuvar osmijeha** (maintenance mode): after the diploma the parent can turn it on behind the
+  PIN. It is never on by itself. Only the evening reminder is sent, and Dom shows the evenings
+  brushed this week. Streak, rewards and the parent report are unchanged.
+
 ## 10. Store (Trgovina)
 
 | Category | Common 500 | Rare 1 500 | Epic 4 000 | Legendary 10 000 |
@@ -196,7 +226,10 @@ profile and does not change the balance or lifetime earnings.
 | Četkice | Električna | Ledena | Vatrena | Rainbow |
 
 - Tap card → preview sheet with Brushy wearing it → "KUPI (price 🦷)". Not enough → disabled
-  grey "KUPI" + "Treba ti još N 🦷". Owned → "OPREMI" / "SKINI". Owned card shows ✓ instead of price.
+  grey "KUPI" + "Treba ti još N 🦷". Owned card shows ✓ instead of price. The store only sells:
+  wearing and taking off happen in Moj Brushy's wardrobe, and an owned item's sheet links there.
+- "ŽELIM OVO" in the sheet sets the one savings goal ("Štedim za…"). Moj Brushy and a thin line
+  under the Dom header show its progress. A bought goal ends by itself.
 
 ## 11. Parental panel
 
@@ -211,7 +244,8 @@ profile and does not change the balance or lifetime earnings.
   date. Duration 2/3 min, 24-hour reminder times, blocked-notification notice with Android notification
   settings, and Promijeni PIN. Brushing sound and Brushy voice are separate settings, both on by
   default. Turning sound off mutes all timer audio and preserves the voice preference. Turning voice
-  off keeps the chimes.
+  off keeps the chimes. "Nakon večernjeg pranja zatvori aplikaciju" (on by default, §3). After the
+  diploma: "Čuvar osmijeha" (§9a), off by default.
 - **Privatnost:** "Spremljeni podaci": plain list of exactly what is stored on the device
   (child name, birth year, brushing sessions count, quiz progress, Zubići, items, settings) and
   the statement that nothing leaves the device. "Politika privatnosti": in-app text.
@@ -227,6 +261,7 @@ profile and does not change the balance or lifetime earnings.
 
 - Morning and evening local notifications at the parent's times; channel "Podsjetnici".
 - Skip if a completed session already exists in that slot today.
+- In Čuvar osmijeha (§9a) only the evening reminder is shown.
 - Re-schedule on boot, time change, time-zone change and after settings change.
 - Copy: morning "Dobro jutro! ☀️ Vrijeme je za jutarnje pranje zuba s Brushyjem." / evening
   "Prije spavanja još jedna misija! 🌙 Operi zube s Brushyjem." Tap → brushing ready screen.

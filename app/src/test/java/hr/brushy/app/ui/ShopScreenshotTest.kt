@@ -45,7 +45,7 @@ class ShopScreenshotTest {
                 CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
                     Box(Modifier.fillMaxSize()) {
                         ShopContent(state, header = { DashboardHeader(3, state.balance) }, onSelect = {}, onDismiss = {}, onAct = {}, animateEffects = false)
-                        BottomNavBar(BottomTab.Shop, onSelect = {}, modifier = Modifier.align(Alignment.BottomCenter))
+                        BottomNavBar(BottomTab.Brushy, onSelect = {}, modifier = Modifier.align(Alignment.BottomCenter))
                     }
                 }
             }

@@ -34,6 +34,8 @@ import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -62,6 +64,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import hr.brushy.app.LocalAppContainer
 import hr.brushy.app.R
+import kotlinx.coroutines.flow.map
 import hr.brushy.app.core.assets.AssetKeys
 import hr.brushy.app.core.assets.rememberAssetCatalog
 import hr.brushy.app.core.ui.components.BrushyButton
@@ -84,13 +87,23 @@ import kotlin.math.roundToInt
 
 /** Trgovina (DESIGN_SPEC §3.18–3.19, PRODUCT_SPEC §10). */
 @Composable
-fun ShopScreen(header: @Composable () -> Unit) {
+fun ShopScreen(header: @Composable () -> Unit, onOpenWardrobe: () -> Unit = {}) {
     val container = LocalAppContainer.current
-    val vm: ShopViewModel = viewModel(factory = container.vmFactory { ShopViewModel(shopRepository, mascotRepository, economyRepository.balance) })
+    val vm: ShopViewModel = viewModel(
+        factory = container.vmFactory {
+            ShopViewModel(
+                shopRepository, mascotRepository, economyRepository.balance,
+                goal = settingsRepository.settings.map { it.savingsGoal }, saveGoal = settingsRepository::setSavingsGoal,
+            )
+        },
+    )
     val state by vm.state.collectAsStateWithLifecycle()
     val haptics = LocalHapticFeedback.current
     LaunchedEffect(state.purchased) { if (state.purchased != null) haptics.tick() }
-    ShopContent(state, header = header, onSelect = vm::select, onDismiss = vm::dismiss, onAct = vm::act)
+    ShopContent(
+        state, header = header, onSelect = vm::select, onDismiss = vm::dismiss, onAct = vm::act,
+        onToggleGoal = vm::toggleGoal, onOpenWardrobe = onOpenWardrobe,
+    )
 }
 
 private val sections = listOf(
@@ -110,6 +123,8 @@ fun ShopContent(
     onDismiss: () -> Unit,
     onAct: () -> Unit,
     animateEffects: Boolean = true,
+    onToggleGoal: () -> Unit = {},
+    onOpenWardrobe: () -> Unit = {},
 ) {
     Box(Modifier.fillMaxSize().background(BrushyColors.White)) {
         Column(Modifier.fillMaxSize()) {
@@ -118,7 +133,7 @@ fun ShopContent(
                 sections.forEach { (title, category) -> ShopSection(title, ShopCatalog.byCategory(category), state, onSelect) }
             }
         }
-        state.selected?.let { item -> PreviewSheet(item, state, onDismiss, onAct, animateEffects) }
+        state.selected?.let { item -> PreviewSheet(item, state, onDismiss, onAct, animateEffects, onToggleGoal, onOpenWardrobe) }
     }
 }
 
@@ -184,7 +199,15 @@ private fun ShopCard(item: CosmeticItem, state: ShopUiState, selected: Boolean, 
  * system back or dragging the handle down closes it without changing anything.
  */
 @Composable
-private fun PreviewSheet(item: CosmeticItem, state: ShopUiState, onDismiss: () -> Unit, onAct: () -> Unit, animateEffects: Boolean) {
+private fun PreviewSheet(
+    item: CosmeticItem,
+    state: ShopUiState,
+    onDismiss: () -> Unit,
+    onAct: () -> Unit,
+    animateEffects: Boolean,
+    onToggleGoal: () -> Unit,
+    onOpenWardrobe: () -> Unit,
+) {
     var drag by remember(item) { mutableFloatStateOf(0f) }
     val dismissPx = with(LocalDensity.current) { 90.dp.toPx() }
     BackHandler(onBack = onDismiss)
@@ -222,7 +245,20 @@ private fun PreviewSheet(item: CosmeticItem, state: ShopUiState, onDismiss: () -
                 animateEffects = animateEffects,
             )
             Text(item.name, style = BrushyType.Title.copy(fontSize = 24.sp), textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp, bottom = 14.dp))
-            SheetAction(state.action(item), onAct, state.purchasing != null, state.purchased == item.id)
+            SheetAction(state.action(item), onAct, state.purchasing != null, state.purchased == item.id, onOpenWardrobe)
+            if (!state.isOwned(item)) {
+                Spacer(Modifier.height(10.dp))
+                if (state.goal == item.id) {
+                    TextButton(onClick = onToggleGoal, modifier = Modifier.heightIn(min = 48.dp)) {
+                        Text(stringResource(R.string.shop_remove_goal), style = BrushyType.Body, color = BrushyColors.TextSecondary)
+                    }
+                } else {
+                    BrushyButton(
+                        stringResource(R.string.shop_set_goal), onToggleGoal, Modifier.fillMaxWidth(0.85f),
+                        variant = ButtonVariant.White, size = ButtonSize.Medium,
+                    )
+                }
+            }
             Spacer(Modifier.height(22.dp))
             Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
         }
@@ -230,7 +266,7 @@ private fun PreviewSheet(item: CosmeticItem, state: ShopUiState, onDismiss: () -
 }
 
 @Composable
-private fun SheetAction(action: ItemAction, onAct: () -> Unit, busy: Boolean, purchased: Boolean) {
+private fun SheetAction(action: ItemAction, onAct: () -> Unit, busy: Boolean, purchased: Boolean, onOpenWardrobe: () -> Unit) {
     val modifier = Modifier.fillMaxWidth(0.85f)
     if (purchased) {
         BrushyPill({}, modifier, ButtonVariant.Green, ButtonSize.Large, enabled = false) {
@@ -266,8 +302,11 @@ private fun SheetAction(action: ItemAction, onAct: () -> Unit, busy: Boolean, pu
                 BrushyIcon(AssetKeys.ZUBICI, Modifier.size(22.dp), stringResource(R.string.cd_zubici))
             }
         }
-        ItemAction.Equip -> BrushyButton(stringResource(R.string.shop_equip), onAct, modifier, enabled = !busy)
-        ItemAction.Unequip -> BrushyButton(stringResource(R.string.shop_unequip), onAct, modifier, variant = ButtonVariant.Blue, enabled = !busy)
+        ItemAction.Owned -> {
+            Text(stringResource(R.string.shop_wear_in_brushy), style = BrushyType.Body, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(10.dp))
+            BrushyButton(stringResource(R.string.shop_open_brushy), onOpenWardrobe, modifier, variant = ButtonVariant.Blue)
+        }
     }
 }
 

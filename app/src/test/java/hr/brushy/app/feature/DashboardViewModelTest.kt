@@ -1,5 +1,10 @@
 package hr.brushy.app.feature
 
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import android.content.Context
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
@@ -23,6 +28,7 @@ import hr.brushy.app.testing.FakeClock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
@@ -61,18 +67,33 @@ class DashboardViewModelTest {
         db = BrushyDatabase.inMemory(context)
         val store = PreferenceDataStoreFactory.create(scope = storeScope) { tmp.newFile("settings.preferences_pb") }
         c = AppContainer(context, clock, db, store)
+        // Finish Room initialization before an eager query can race teardown.
+        runBlocking { c.economyRepository.balance() }
     }
 
     @After fun tearDown() {
+        // Stop the view models' eager collection before the database closes (avoids a close/query deadlock).
+        viewModels.clear()
+        runBlocking { dashboardJob?.join() }
         db.close()
         storeScope.cancel()
         Dispatchers.resetMain()
     }
 
-    private fun vm() = DashboardViewModel(
-        c.brushingRepository.streak, c.economyRepository.balance, c.mascotRepository.look, c.weeklyTaskRepository.state,
-        c.weeklyTaskActivity, c.clock,
-    )
+    private val viewModels = ViewModelStore()
+    private var dashboardJob: Job? = null
+
+    private fun vm(): DashboardViewModel = ViewModelProvider(
+        viewModels,
+        viewModelFactory {
+            initializer {
+                DashboardViewModel(
+                    c.brushingRepository.streak, c.economyRepository.balance, c.mascotRepository.look, c.weeklyTaskRepository.state,
+                    c.weeklyTaskActivity, c.clock,
+                )
+            }
+        },
+    )[DashboardViewModel::class.java].also { dashboardJob = it.viewModelScope.coroutineContext[Job] }
 
     @Test fun mapsRepositoryStateToUi() {
         val week = listOf(DayMark.DONE, DayMark.DONE, DayMark.MISSED, DayMark.DONE, DayMark.DONE, DayMark.DONE, DayMark.CHEST)

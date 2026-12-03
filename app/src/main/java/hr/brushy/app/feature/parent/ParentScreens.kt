@@ -277,6 +277,8 @@ fun ParentPanelScreen(
             onRepair = vm::repair,
             onDuration = vm::setDuration,
             onBrushingSound = vm::setBrushingSound,
+            onBedtimeEnding = vm::setBedtimeEnding,
+            onMaintenanceMode = vm::setMaintenanceMode,
             onBrushingVoice = vm::setBrushingVoice,
             onMorning = { pickTime(state.morning, vm::setMorning) },
             onEvening = { pickTime(state.evening, vm::setEvening) },
@@ -341,6 +343,8 @@ class ParentPanelActions(
     val onUrgentCare: () -> Unit = {},
     val onNotificationSettings: () -> Unit = {},
     val onBrushingSound: (Boolean) -> Unit = {},
+    val onBedtimeEnding: (Boolean) -> Unit = {},
+    val onMaintenanceMode: (Boolean) -> Unit = {},
     val onBrushingVoice: (Boolean) -> Unit = {},
 )
 
@@ -410,6 +414,11 @@ fun ParentPanelContent(
                         ControlRow(R.string.parent_duration) { DurationToggle(state.durationMin, actions.onDuration) }
                         AudioSwitch(R.string.parent_brushing_sound, state.brushingSound, actions.onBrushingSound)
                         AudioSwitch(R.string.parent_brushing_voice, state.brushingVoice, actions.onBrushingVoice, enabled = state.brushingSound)
+                        AudioSwitch(R.string.parent_bedtime_ending, state.bedtimeEnding, actions.onBedtimeEnding)
+                        if (state.diplomaEarned) {
+                            AudioSwitch(R.string.parent_maintenance_mode, state.maintenanceMode, actions.onMaintenanceMode)
+                            Text(stringResource(R.string.parent_maintenance_note), style = BrushyType.Caption, color = BrushyColors.TextSecondary)
+                        }
                         ControlRow(R.string.parent_morning) { TimePill(state.morning, R.string.parent_morning, actions.onMorning) }
                         ControlRow(R.string.parent_evening) { TimePill(state.evening, R.string.parent_evening, actions.onEvening) }
                         if (notificationsBlocked) {

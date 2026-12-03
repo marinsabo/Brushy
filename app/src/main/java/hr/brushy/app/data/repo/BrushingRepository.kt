@@ -68,6 +68,9 @@ class BrushingRepository(
 
     val completedSessionCount: Flow<Int> = dao.observeCompletedCount()
 
+    /** Days with at least one completed brushing, in total (Put od 66 dana; repairs don't count). */
+    val brushedDays: Flow<Int> = dao.observeCompletedDates().map { it.size }
+
     fun observeSlots(): Flow<BrushingSlots> {
         val now = clock.now()
         val zone = clock.zone()
