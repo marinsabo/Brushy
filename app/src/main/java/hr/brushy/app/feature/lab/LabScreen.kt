@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -48,9 +49,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -313,12 +318,33 @@ private fun ChoicesCard(foods: List<Food>, onChoose: (Food) -> Unit) {
         Spacer(Modifier.height(14.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             foods.forEach { food ->
-                BrushyPill({ onChoose(food) }, variant = ButtonVariant.Cyan, size = ButtonSize.Small) {
+                BrushyPill({ onChoose(food) }, Modifier.minimumInteractiveComponentSize(), variant = ButtonVariant.Cyan, size = ButtonSize.Small) {
                     BrushyIcon(food.icon, Modifier.size(22.dp))
-                    Text(food.name.uppercase(BrushyLocale), style = BrushyType.Label.copy(fontSize = 14.sp, lineHeight = 17.sp), color = BrushyColors.OnCyan, maxLines = 1)
+                    FoodName(food.name, BrushyType.Label, maxSize = 14, minSize = 11, color = BrushyColors.OnCyan)
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun FoodName(
+    name: String,
+    style: TextStyle,
+    maxSize: Int,
+    minSize: Int,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+) {
+    val label = name.uppercase(BrushyLocale)
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+        val width = Constraints(maxWidth = constraints.maxWidth)
+        val fittedStyle = (maxSize downTo minSize).asSequence()
+            .map { style.copy(fontSize = it.sp, lineHeight = (it + 3).sp) }
+            .firstOrNull { !measurer.measure(label, style = it, maxLines = 2, constraints = width).hasVisualOverflow }
+            ?: style.copy(fontSize = minSize.sp, lineHeight = (minSize + 3).sp)
+        Text(label, style = fittedStyle, color = color, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -344,7 +370,7 @@ fun LabResultContent(food: Food, header: @Composable () -> Unit, onBackToSearch:
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 BrushyIcon(AssetKeys.CUTLERY, Modifier.size(28.dp))
-                Text(food.name.uppercase(BrushyLocale), style = BrushyType.Title.copy(fontSize = 21.sp), textAlign = TextAlign.Center, modifier = Modifier.weight(1f), maxLines = 1)
+                FoodName(food.name, BrushyType.Title, maxSize = 21, minSize = 14, modifier = Modifier.weight(1f))
                 Spacer(Modifier.width(28.dp))
             }
             Spacer(Modifier.height(45.dp))

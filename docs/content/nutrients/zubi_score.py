@@ -2,7 +2,7 @@
 
 Usage (from the repo root):
     python3 docs/content/nutrients/zubi_score.py            # score both CSVs, write proposed_scores.csv
-    python3 docs/content/nutrients/zubi_score.py --write-foods # update scores in the app catalog
+    python3 docs/content/nutrients/zubi_score.py --write-foods # update scores and pills in the app catalog
     python3 docs/content/nutrients/zubi_score.py --selftest # check against the ZUBI_SCORE.md §5 table
 
 Inputs:  foods_nutrients.csv (current foods), new_foods_candidates.csv (candidates) and
@@ -119,6 +119,7 @@ def zubi_score(f, method=V2):
     if method["substrate_cap"]:                                # v2: one ceiling for all substrate
         starch = min(starch, max(0.0, SUGAR_MAX - sugar))
     retention = RETENTION_MAX * f["sticky_retentive"] * min(1.0, (total + starch_g) / RETENTION_CARB)
+    discount = 0.0
     if meal:
         discount = (1 - MEAL_FACTOR) * (starch + retention)
         if method["meal_discount_max"] is not None:            # v2: at most 1 point
@@ -151,8 +152,85 @@ def zubi_score(f, method=V2):
         score = min(score, 4)
     comps = dict(SUGAR=sugar, STARCH=starch, RETENTION=retention, COMBO=combo, ACID=acid,
                  CONTACT=contact, PROTECT=protect, raw=raw, S=s_eff, red_line=red_line,
-                 protective=protective, capped_9=capped_9)
+                 protective=protective, capped_9=capped_9, meal_discount=discount,
+                 CHEW=CHEW_CREDIT * chew, POLYOL=POLYOL_CREDIT * polyol)
     return score, comps
+
+
+# Reference foods whose juice or cheese type is not captured by the scoring inputs.
+JUICE_FOODS = {"juice", "orange_juice", "smoothie", "grape_juice", "tangerine_juice",
+               "nectar_peach", "nectar_apricot"}
+HARD_CHEESES = {"cheese"}  # The catalog models Sir with Edam.
+
+
+def property_pills(f, score, c):
+    """Select the strongest eligible green and red pills (ZUBI_SCORE.md §7)."""
+    free = f["free_sugars_g"]
+    total = max(f["total_sugars_g"], free)
+    starch = f["starch_g"]
+    ca = f["calcium_mg"]
+    retention = c["RETENTION"]
+    acid = c["ACID"]
+    drink = f["form"] == "drink"
+    calcium_credit = min(CA_MAX, ca * CA_PER_MG)
+    chew_credit = c["CHEW"]
+    polyol_credit = c["POLYOL"]
+
+    # Stable table order breaks ties between pills with the same component weight.
+    red = [
+        (c["SUGAR"] >= 4, c["SUGAR"], "Puno šećera"),
+        (c["red_line"] and c["SUGAR"] < 4, c["SUGAR"], "Dodani šećer"),
+        (free > 0 and f["id"] in JUICE_FOODS, c["SUGAR"], "Šećer bez vlakana"),
+        (retention >= 1 and total > starch, retention, "Lijepi se za zube"),
+        (c["STARCH"] + retention >= 1 and starch >= total, c["STARCH"] + retention, "Škrob se lijepi"),
+        (0 < retention < 1 and (total > starch or c["STARCH"] + retention < 1), retention, "Malo se lijepi"),
+        (acid >= 2, acid, "Kiselo za caklinu"),
+        (0.5 <= acid < 2, acid, "Malo kiselo"),
+        (c["CONTACT"] == CONTACT, c["CONTACT"], "Pijuckanje šteti" if drink else "Dugo u ustima"),
+    ]
+    green = [
+        (total < 1, 0, "Bez šećera"),
+        (free == 0 and total >= 5 and c["SUGAR"] < 2, c["SUGAR"], "Šećer u vlaknima"),
+        (ca >= PROTECTIVE_CALCIUM, calcium_credit, "Puno kalcija"),
+        (calcium_credit >= 1, calcium_credit, "Jača zube"),
+        ((ca >= PROTECTIVE_CALCIUM and acid == 0 and f["ph"] < ACID_START)
+         or f["id"] in HARD_CHEESES, calcium_credit, "Smanjuje kiselinu"),
+        (chew_credit > 0, chew_credit, "Potiče slinu"),
+        (polyol_credit > 0, polyol_credit, "Ne stvara kiselinu"),
+        (f["eating_context"] == "meal" and starch >= 15, c["meal_discount"], "Dobro uz obrok"),
+    ]
+    candidates = [(weight, good, label) for good, group in ((False, red), (True, green))
+                  for eligible, weight, label in group if eligible]
+    candidates.sort(key=lambda pill: pill[0], reverse=True)
+    primary_good = score >= GREEN_FROM
+    # Fill gaps in the table for foods with few penalties or protective components.
+    fallback = [
+        (1 <= total < 5, "Malo šećera"),
+        (free == 0 and total >= 1, "Bez dodanog šećera"),
+        (not drink and not f["sticky_retentive"], "Ne lijepi se"),
+        (drink and total == 0 and acid == 0, "Gasi žeđ"),
+    ]
+    leading = next((pill for pill in candidates if pill[1] == primary_good), None)
+    if leading is None and primary_good:
+        leading = next(((0, True, label) for eligible, label in fallback if eligible), None)
+    if leading is None:
+        raise InputError(f"{f['id']}: no eligible leading pill")
+    selected = [leading]
+    for pill in candidates:
+        if pill == leading or (not primary_good and pill[1] and any(good for _, good, _ in selected)):
+            continue
+        selected.append(pill)
+        if len(selected) == 3:
+            break
+    if len(selected) < 2 and (primary_good or not any(good for _, good, _ in selected)):
+        for eligible, label in fallback:
+            pill = (0, True, label)
+            if eligible and pill != leading:
+                selected.append(pill)
+                break
+    if len(selected) < 2:
+        raise InputError(f"{f['id']}: fewer than two eligible pills")
+    return [{"text": label, "good": good} for _, good, label in selected]
 
 
 def colour_sensitive(f, score):
@@ -177,30 +255,31 @@ def dominant(c):
     return top if pen[top] > 0 else "none"
 
 
-def expected_scores():
-    """Compute v2 scores for all bundled and candidate IDs from the nutrient inputs."""
-    scores = {}
+def expected_foods():
+    """Compute v2 scores and pills for all bundled and candidate IDs from the nutrient inputs."""
+    expected = {}
     for _, path in CSV_FILES:
         with path.open(newline="", encoding="utf-8") as fh:
             for row in csv.DictReader(fh):
                 food = parse_food(row)
                 fid = food["id"]
-                if fid in scores:
+                if fid in expected:
                     raise InputError(f"{path.name}: duplicate nutrient ID {fid}")
-                scores[fid] = zubi_score(food)[0]
-    return scores
+                score, components = zubi_score(food)
+                expected[fid] = (score, property_pills(food, score, components))
+    return expected
 
 
-def write_food_scores():
+def write_foods():
     original = FOODS_JSON.read_text(encoding="utf-8")
     catalog = json.loads(original)
-    scores = expected_scores()
+    expected = expected_foods()
     ids = {food["id"] for food in catalog["foods"]}
-    if len(ids) != len(catalog["foods"]) or ids != scores.keys():
-        raise InputError(f"Catalog IDs must match nutrient IDs. Missing: {sorted(scores.keys() - ids)}. "
-                         f"Unexpected: {sorted(ids - scores.keys())}.")
+    if len(ids) != len(catalog["foods"]) or ids != expected.keys():
+        raise InputError(f"Catalog IDs must match nutrient IDs. Missing: {sorted(expected.keys() - ids)}. "
+                         f"Unexpected: {sorted(ids - expected.keys())}.")
     for food in catalog["foods"]:
-        food["score"] = scores[food["id"]]
+        food["score"], food["properties"] = expected[food["id"]]
     updated = json.dumps(catalog, ensure_ascii=False, indent=2) + "\n"
     if updated != original:
         FOODS_JSON.write_text(updated, encoding="utf-8")
@@ -293,13 +372,13 @@ def selftest():
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--selftest", action="store_true", help="check against ZUBI_SCORE.md §5")
-    ap.add_argument("--write-foods", action="store_true", help="update bundled scores from both CSVs")
+    ap.add_argument("--write-foods", action="store_true", help="update bundled scores and pills from both CSVs")
     a = ap.parse_args()
     if a.selftest:
         sys.exit(0 if selftest() else 1)
     if a.write_foods:
         try:
-            write_food_scores()
+            write_foods()
         except InputError as error:
             ap.exit(1, f"zubi_score: {error}\n")
         return
