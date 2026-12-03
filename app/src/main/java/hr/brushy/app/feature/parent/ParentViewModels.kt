@@ -4,10 +4,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import hr.brushy.app.core.time.Clock
 import hr.brushy.app.core.time.today
+import hr.brushy.app.data.repo.BrushingRepository
+import hr.brushy.app.data.repo.ChildProfile
 import hr.brushy.app.data.repo.EconomyRepository
 import hr.brushy.app.data.repo.ProfileRepository
 import hr.brushy.app.data.repo.SettingsRepository
 import hr.brushy.app.data.repo.ShopRepository
+import hr.brushy.app.domain.model.BrushingRecord
+import hr.brushy.app.domain.model.ProfileRules
 import hr.brushy.app.domain.parent.CalendarDay
 import hr.brushy.app.domain.parent.DayRing
 import hr.brushy.app.domain.parent.GateResult
@@ -16,6 +20,9 @@ import hr.brushy.app.domain.parent.ParentCalendar
 import hr.brushy.app.domain.parent.ParentSettingsProxy
 import hr.brushy.app.domain.parent.PinRules
 import hr.brushy.app.domain.streak.RepairResult
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.YearMonth
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -28,9 +35,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.YearMonth
 
 /** A 4-digit entry with the gate's feedback (wrong PIN → attempts left, lockout → countdown). */
 data class PinEntryState(val digits: String = "", val attemptsLeft: Int? = null, val lockSeconds: Long = 0) {
@@ -116,6 +120,10 @@ data class ParentPanelState(
     val durationMin: Int = 2,
     val morning: LocalTime = LocalTime.of(8, 0),
     val evening: LocalTime = LocalTime.of(20, 0),
+    val child: ChildProfile? = null,
+    val today: LocalDate = month.atEndOfMonth(),
+    val week: ParentWeek? = null,
+    val detail: DayDetail? = null,
     val deleteStep: DeleteStep = DeleteStep.NONE,
 ) {
     val canGoBack: Boolean get() = month > firstMonth
@@ -128,17 +136,19 @@ data class ParentPanelState(
 }
 
 /**
- * Parental panel (PRODUCT_SPEC §11). Every change goes through the PIN Proxy; if the session is
- * not authorized (e.g. restored after process death) [denied] turns true and the screen leaves.
+ * Parent panel (PRODUCT_SPEC §11). If the PIN session is closed, [denied] leaves the panel.
  */
 class ParentPanelViewModel(
     private val proxy: ParentSettingsProxy,
     settings: SettingsRepository,
     private val profile: ProfileRepository,
     private val clock: Clock,
+    private val brushing: BrushingRepository,
 ) : ViewModel() {
-    private val current = YearMonth.from(clock.today())
-    private val _state = MutableStateFlow(ParentPanelState(current, current, current))
+    private val today = clock.today()
+    private val current = YearMonth.from(today)
+    private val _state = MutableStateFlow(ParentPanelState(current, current, current, today = today))
+    private var detailLoad: Job? = null
     val state: StateFlow<ParentPanelState> = _state.asStateFlow()
     private val _denied = MutableStateFlow(false)
     val denied: StateFlow<Boolean> = _denied.asStateFlow()
@@ -149,11 +159,16 @@ class ParentPanelViewModel(
     val deletePin = PinEntry(viewModelScope, proxy) { guarded { proxy.deleteAllData(); _deleted.value = true } }
 
     init {
-        viewModelScope.launch {
+        guarded {
             val first = ParentCalendar.firstMonth(profile.createdOn(), clock.today())
             _state.update { it.copy(firstMonth = minOf(first, current)) }
             load(current)
         }
+        guarded {
+            val records = brushing.sessionsBetween(weekStart(today).minusWeeks(1), today)
+            _state.update { it.copy(week = ParentWeek.from(today, records)) }
+        }
+        guarded { profile.profile.collect { child -> _state.update { it.copy(child = child) } } }
         viewModelScope.launch {
             settings.settings.collect { s -> _state.update { it.copy(durationMin = s.durationMin, morning = s.morningReminder, evening = s.eveningReminder) } }
         }
@@ -163,8 +178,20 @@ class ParentPanelViewModel(
     fun nextMonth() = _state.value.let { if (it.canGoForward) launchLoad(it.month.plusMonths(1)) }
 
     fun select(day: CalendarDay) {
-        if (!ParentPanelState.selectable(day)) return
-        _state.update { it.copy(selected = if (it.selected == day.date) null else day.date, message = null) }
+        if (day.date > today || !proxy.isAuthorized) return
+        _state.update {
+            it.copy(selected = day.date.takeIf { ParentPanelState.selectable(day) }, message = null)
+        }
+        detailLoad?.cancel()
+        detailLoad = guarded {
+            val sessions = brushing.sessionsBetween(day.date, day.date).sortedBy { it.startedAt }
+            _state.update { it.copy(detail = DayDetail(day.date, sessions)) }
+        }
+    }
+
+    fun closeDetail() {
+        detailLoad?.cancel()
+        _state.update { it.copy(detail = null) }
     }
 
     /** "Popravi niz": parent repair of the selected red day (free, max one per ISO week). */
@@ -179,6 +206,13 @@ class ParentPanelViewModel(
             _state.update { it.copy(selected = null, message = message) }
             load(_state.value.month)
         }
+    }
+
+    fun editChild(name: String, year: String) = guarded {
+        val normalized = ProfileRules.normalizeName(name) ?: return@guarded
+        if (!ProfileRules.isValidBirthYear(year, clock.today().year) || profile.get() == null) return@guarded
+        if (!proxy.isAuthorized) throw ParentAccessDeniedException()
+        profile.save(normalized, year.toInt())
     }
 
     fun setDuration(minutes: Int) = guarded { proxy.setBrushingDuration(minutes) }
@@ -203,15 +237,15 @@ class ParentPanelViewModel(
         }
     }
 
-    private fun guarded(block: suspend () -> Unit) {
+    private fun guarded(block: suspend () -> Unit): Job =
         viewModelScope.launch {
             try {
+                if (!proxy.isAuthorized) throw ParentAccessDeniedException()
                 block()
             } catch (_: ParentAccessDeniedException) {
                 _denied.value = true
             }
         }
-    }
 }
 
 enum class ChangePinStep { OLD, NEW, CONFIRM, DONE }

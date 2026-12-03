@@ -182,6 +182,7 @@ class BrushyNavigationTest {
         launch()
         compose.runOnIdle { nav.navigate(Route.ParentPanel) }
         awaitRoute<Route.ParentPanel>()
+        compose.onNodeWithText(compose.activity.getString(R.string.parent_privacy_tab)).performClick()
         compose.onNodeWithText(compose.activity.getString(R.string.parent_delete)).performScrollTo().performClick()
         compose.onNodeWithText(compose.activity.getString(R.string.parent_delete_continue)).performClick()
         "1234".forEach { compose.onNodeWithText(it.toString()).performClick() }

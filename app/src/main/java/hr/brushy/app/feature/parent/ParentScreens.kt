@@ -1,11 +1,10 @@
 package hr.brushy.app.feature.parent
 
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.minimumInteractiveComponentSize
-import java.time.format.DateTimeFormatter
-import androidx.compose.ui.semantics.clearAndSetSemantics
+import android.app.NotificationManager
 import android.app.TimePickerDialog
+import android.content.Intent
+import android.provider.Settings
+import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
@@ -32,14 +31,25 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -47,24 +57,30 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.ui.window.SecureFlagPolicy
+import androidx.core.app.NotificationManagerCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import hr.brushy.app.LocalAppContainer
 import hr.brushy.app.BrushyLocale
+import hr.brushy.app.LocalAppContainer
 import hr.brushy.app.R
-import hr.brushy.app.feature.onboarding.PrivacySections
 import hr.brushy.app.core.assets.AssetKeys
+import hr.brushy.app.core.time.today
 import hr.brushy.app.core.ui.components.BrushyButton
 import hr.brushy.app.core.ui.components.BrushyCard
 import hr.brushy.app.core.ui.components.BrushyIcon
@@ -74,15 +90,17 @@ import hr.brushy.app.core.ui.components.PinPad
 import hr.brushy.app.core.ui.theme.BrushyColors
 import hr.brushy.app.core.ui.theme.BrushyShapes
 import hr.brushy.app.core.ui.theme.BrushyType
+import hr.brushy.app.domain.model.ProfileRules
 import hr.brushy.app.domain.parent.CalendarDay
 import hr.brushy.app.domain.parent.DayRing
 import hr.brushy.app.domain.parent.PinRules
+import hr.brushy.app.feature.onboarding.PrivacySections
+import hr.brushy.app.reminders.NotificationHelper
 import java.time.DayOfWeek
 import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 
-// Parent area (PRODUCT_SPEC §11, DESIGN_SPEC §3.20–3.21). Everything goes through
-// `container.parentSettings` (the PIN Proxy). The nav host ends the proxy session and
-// (un)subscribes `parentAnalytics` when the panel is left/entered.
+// Parent area (PRODUCT_SPEC §11). The nav host protects the window and owns the PIN session.
 
 private val ParentText = BrushyType.Body.copy(fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF7A7A7A))
 private val DayFill = Color(0xFFD9D9D9)
@@ -96,7 +114,24 @@ fun ParentPinGateScreen(onUnlocked: () -> Unit, onBack: () -> Unit) {
     val granted by vm.granted.collectAsStateWithLifecycle()
     val entry by vm.pin.state.collectAsStateWithLifecycle()
     LaunchedEffect(granted) { if (granted) onUnlocked() }
-    PinScreen(R.string.parent_gate_title, R.string.parent_gate_subtitle, entry, vm.pin::digit, vm.pin::backspace, onBack)
+    var showHelp by remember { mutableStateOf(false) }
+    PinScreen(
+        R.string.parent_gate_title, R.string.parent_gate_subtitle, entry, vm.pin::digit, vm.pin::backspace, onBack,
+        onForgot = { showHelp = true },
+    )
+    if (showHelp) {
+        AlertDialog(
+            onDismissRequest = { showHelp = false },
+            title = { ProtectParentDialog(); Text(stringResource(R.string.parent_forgot_pin)) },
+            text = { Text(stringResource(R.string.parent_forgot_body)) },
+            confirmButton = {
+                TextButton(onClick = { showHelp = false }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.parent_close))
+                }
+            },
+            properties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn),
+        )
+    }
 }
 
 /** PIN layout of Parental-Control_access.webp: back link, title, subtitle, 4 circles, keypad. */
@@ -109,6 +144,7 @@ fun PinScreen(
     onBackspace: () -> Unit,
     onBack: () -> Unit,
     errorOverride: String? = null,
+    onForgot: (() -> Unit)? = null,
 ) {
     val error = errorOverride ?: when {
         entry.locked -> stringResource(R.string.parent_pin_locked, entry.lockSeconds.toInt())
@@ -130,6 +166,11 @@ fun PinScreen(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 64.dp),
             )
+            if (onForgot != null) {
+                TextButton(onClick = onForgot, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.parent_forgot_pin))
+                }
+            }
             Spacer(Modifier.weight(100f).heightIn(max = 100.dp))
             PinDots(entry.digits.length, error = error != null && entry.digits.isEmpty())
             Text(
@@ -146,7 +187,7 @@ fun PinScreen(
 
 /** "‹ Nazad". */
 @Composable
-private fun BackLink(onBack: () -> Unit, modifier: Modifier = Modifier) {
+internal fun BackLink(onBack: () -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier
             .padding(start = 6.dp, top = 4.dp)
@@ -171,7 +212,7 @@ fun ParentPanelScreen(
 ) {
     val container = LocalAppContainer.current
     val vm: ParentPanelViewModel = viewModel(
-        factory = container.vmFactory { ParentPanelViewModel(parentSettings, settingsRepository, profileRepository, clock) },
+        factory = container.vmFactory { ParentPanelViewModel(parentSettings, settingsRepository, profileRepository, clock, brushingRepository) },
     )
     val state by vm.state.collectAsStateWithLifecycle()
     val denied by vm.denied.collectAsStateWithLifecycle()
@@ -179,15 +220,40 @@ fun ParentPanelScreen(
     LaunchedEffect(denied) { if (denied) onBack() }
     LaunchedEffect(deleted) { if (deleted) onDataDeleted() }
 
+    var tab by remember { mutableStateOf(ParentTab.OVERVIEW) }
     if (state.deleteStep == DeleteStep.PIN) {
         val entry by vm.deletePin.state.collectAsStateWithLifecycle()
         BackHandler(onBack = vm::cancelDelete)
         PinScreen(R.string.parent_delete_pin_title, R.string.parent_delete_pin_subtitle, entry, vm.deletePin::digit, vm.deletePin::backspace, vm::cancelDelete)
         return
     }
+    var guidance by remember { mutableStateOf<ParentGuide?>(null) }
+    var editing by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    var notificationsBlocked by remember { mutableStateOf(false) }
+    LifecycleResumeEffect(context) {
+        val channel = context.getSystemService(NotificationManager::class.java)
+            .getNotificationChannel(NotificationHelper.CHANNEL_ID)
+        notificationsBlocked = !NotificationManagerCompat.from(context).areNotificationsEnabled() ||
+            channel?.importance == NotificationManager.IMPORTANCE_NONE
+        onPauseOrDispose { }
+    }
+    guidance?.let { page ->
+        BackHandler { guidance = null }
+        ParentGuideScreen(page, state.child?.birthYear, state.today) { guidance = null }
+        return
+    }
+    var timePicker by remember { mutableStateOf<TimePickerDialog?>(null) }
+    DisposableEffect(timePicker) {
+        val dialog = timePicker
+        onDispose { dialog?.dismiss() }
+    }
     fun pickTime(initial: LocalTime, onPicked: (LocalTime) -> Unit) {
-        TimePickerDialog(context, { _, h, m -> onPicked(LocalTime.of(h, m)) }, initial.hour, initial.minute, true).show()
+        timePicker = TimePickerDialog(context, { _, h, m -> onPicked(LocalTime.of(h, m)) }, initial.hour, initial.minute, true).apply {
+            window?.let(::protectParentWindow)
+            setOnDismissListener { if (timePicker === this) timePicker = null }
+            show()
+        }
     }
     ParentPanelContent(
         state,
@@ -204,12 +270,31 @@ fun ParentPanelScreen(
             onStoredData = onStoredData,
             onPrivacyPolicy = onPrivacyPolicy,
             onDelete = vm::startDelete,
+            onEdit = { editing = true },
+            onHowToHelp = { guidance = ParentGuide.HELP },
+            onUrgentCare = { guidance = ParentGuide.URGENT },
+            onNotificationSettings = {
+                context.startActivity(
+                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
+                )
+            },
         ),
+        tab = tab,
+        onTab = { tab = it },
+        notificationsBlocked = notificationsBlocked,
     )
+    state.detail?.let { DayDetailSheet(it, vm::closeDetail) }
+    val child = state.child
+    if (editing && child != null) {
+        EditChildDialog(child.name, child.birthYear, { editing = false }) { name, year ->
+            vm.editChild(name, year)
+            editing = false
+        }
+    }
     if (state.deleteStep == DeleteStep.CONFIRM) {
         AlertDialog(
             onDismissRequest = vm::cancelDelete,
-            title = { Text(stringResource(R.string.parent_delete_confirm_title), style = BrushyType.Title) },
+            title = { ProtectParentDialog(); Text(stringResource(R.string.parent_delete_confirm_title), style = BrushyType.Title) },
             text = { Text(stringResource(R.string.parent_delete_confirm_body), style = BrushyType.Body) },
             confirmButton = {
                 TextButton(onClick = vm::confirmDelete) { Text(stringResource(R.string.parent_delete_continue), style = BrushyType.Label, color = BrushyColors.Red) }
@@ -237,53 +322,148 @@ class ParentPanelActions(
     val onStoredData: () -> Unit = {},
     val onPrivacyPolicy: () -> Unit = {},
     val onDelete: () -> Unit = {},
+    val onEdit: () -> Unit = {},
+    val onHowToHelp: () -> Unit = {},
+    val onUrgentCare: () -> Unit = {},
+    val onNotificationSettings: () -> Unit = {},
 )
 
-/** Stateless panel (Parental-Control_dashboard.webp). */
+enum class ParentTab(@StringRes val title: Int) {
+    OVERVIEW(R.string.parent_overview),
+    SETTINGS(R.string.parent_controls),
+    PRIVACY(R.string.parent_privacy_tab),
+}
+
 @Composable
-fun ParentPanelContent(state: ParentPanelState, actions: ParentPanelActions) {
+fun ParentPanelContent(
+    state: ParentPanelState,
+    actions: ParentPanelActions,
+    tab: ParentTab = ParentTab.OVERVIEW,
+    onTab: (ParentTab) -> Unit = {},
+    notificationsBlocked: Boolean = false,
+) {
     Column(
-        Modifier
-            .fillMaxSize()
-            .background(BrushyColors.White)
-            .verticalScroll(rememberScrollState())
+        Modifier.fillMaxSize().background(BrushyColors.White)
             .windowInsetsPadding(WindowInsets.statusBars),
     ) {
         BackLink(actions.onBack)
-        Column(Modifier.padding(horizontal = 18.dp)) {
-            SectionHeader(AssetKeys.ANALYTICS, R.string.parent_analytics, Modifier.padding(top = 14.dp))
-            MonthRow(state, actions)
-        }
-        CalendarCard(state, actions.onDay)
-        Column(Modifier.padding(horizontal = 18.dp)) {
-            Text(stringResource(R.string.parent_repair_text), style = ParentText.copy(fontSize = 13.sp, lineHeight = 19.sp), modifier = Modifier.padding(top = 16.dp, end = 24.dp))
-            BrushyButton(
-                stringResource(R.string.parent_repair_button),
-                actions.onRepair,
-                Modifier.padding(top = 18.dp).width(136.dp),
-                size = ButtonSize.Small,
-            )
-            state.message?.let { RepairMessageText(it) }
-            Spacer(Modifier.height(18.dp))
+        Text(stringResource(R.string.parent_panel_title), style = BrushyType.Title, modifier = Modifier.padding(horizontal = 12.dp))
+        Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 8.dp).selectableGroup()) {
+            ParentTab.entries.forEach { item ->
+                Text(
+                    stringResource(item.title),
+                    Modifier.weight(1f).clip(BrushyShapes.Pill)
+                        .background(if (item == tab) DayFill else Color.Transparent)
+                        .selectable(item == tab, role = Role.Tab) { onTab(item) }
+                        .heightIn(min = 48.dp).padding(vertical = 12.dp),
+                    style = BrushyType.Label,
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
         SectionDivider()
-        Column(Modifier.padding(horizontal = 18.dp)) {
-            SectionHeader(AssetKeys.SETTINGS, R.string.parent_controls, Modifier.padding(top = 16.dp, bottom = 8.dp))
-            ControlRow(R.string.parent_duration) { DurationToggle(state.durationMin, actions.onDuration) }
-            ControlRow(R.string.parent_morning) { TimePill(state.morning, actions.onMorning) }
-            ControlRow(R.string.parent_evening) { TimePill(state.evening, actions.onEvening) }
-            LinkRow(R.string.parent_change_pin, actions.onChangePin)
-            Spacer(Modifier.height(10.dp))
+        key(tab) {
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                when (tab) {
+                    ParentTab.OVERVIEW -> {
+                        state.week?.let { ParentWeekCard(it) }
+                        Column(Modifier.padding(horizontal = 12.dp)) {
+                            LinkRow(R.string.parent_help, actions.onHowToHelp)
+                            LinkRow(R.string.parent_urgent, actions.onUrgentCare)
+                            SectionHeader(AssetKeys.ANALYTICS, R.string.parent_analytics, Modifier.padding(top = 14.dp))
+                            MonthRow(state, actions)
+                        }
+                        CalendarCard(state, actions.onDay)
+                        Column(Modifier.padding(12.dp)) {
+                            Text(stringResource(R.string.parent_repair_text), style = ParentText)
+                            BrushyButton(
+                                stringResource(R.string.parent_repair_button),
+                                actions.onRepair,
+                                Modifier.padding(top = 12.dp).heightIn(min = 48.dp),
+                                size = ButtonSize.Small,
+                            )
+                            state.message?.let { RepairMessageText(it) }
+                        }
+                    }
+                    ParentTab.SETTINGS -> Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                        state.child?.let { child ->
+                            Text(stringResource(R.string.stored_child, child.name), style = BrushyType.Body)
+                            Text(stringResource(R.string.stored_birth_year, child.birthYear.toString()), style = BrushyType.Body)
+                            LinkRow(R.string.parent_edit_child, actions.onEdit)
+                        }
+                        ControlRow(R.string.parent_duration) { DurationToggle(state.durationMin, actions.onDuration) }
+                        ControlRow(R.string.parent_morning) { TimePill(state.morning, R.string.parent_morning, actions.onMorning) }
+                        ControlRow(R.string.parent_evening) { TimePill(state.evening, R.string.parent_evening, actions.onEvening) }
+                        if (notificationsBlocked) {
+                            Text(stringResource(R.string.parent_notifications_blocked), style = BrushyType.Body)
+                            LinkRow(R.string.parent_notification_settings, actions.onNotificationSettings)
+                        }
+                        LinkRow(R.string.parent_change_pin, actions.onChangePin)
+                    }
+                    ParentTab.PRIVACY -> Column(Modifier.padding(horizontal = 12.dp)) {
+                        LinkRow(R.string.parent_stored_data, actions.onStoredData)
+                        LinkRow(R.string.parent_privacy, actions.onPrivacyPolicy)
+                        LinkRow(R.string.parent_delete, actions.onDelete, color = BrushyColors.Red)
+                    }
+                }
+                Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+            }
         }
-        SectionDivider()
-        Column(Modifier.padding(horizontal = 18.dp)) {
-            SectionHeader(AssetKeys.SHIELD, R.string.parent_security, Modifier.padding(top = 18.dp, bottom = 12.dp))
-            LinkRow(R.string.parent_stored_data, actions.onStoredData)
-            LinkRow(R.string.parent_privacy, actions.onPrivacyPolicy)
-            LinkRow(R.string.parent_delete, actions.onDelete, color = BrushyColors.Red)
-            Spacer(Modifier.height(24.dp))
-            Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
-        }
+    }
+}
+
+@Composable
+private fun EditChildDialog(
+    initialName: String,
+    initialYear: Int,
+    onDismiss: () -> Unit,
+    onSave: (String, String) -> Unit,
+) {
+    var name by remember { mutableStateOf(initialName) }
+    var year by remember { mutableStateOf(initialYear.toString()) }
+    val validName = ProfileRules.normalizeName(name) != null
+    val currentYear = LocalAppContainer.current.clock.today().year
+    val validYear = ProfileRules.isValidBirthYear(year, currentYear)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { ProtectParentDialog(); Text(stringResource(R.string.parent_edit_child)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    name, { name = it }, label = { Text(stringResource(R.string.parent_child_name)) },
+                    singleLine = true, isError = !validName,
+                    supportingText = if (validName) null else { { Text(stringResource(R.string.parent_invalid_name)) } },
+                )
+                OutlinedTextField(
+                    year, { year = it }, label = { Text(stringResource(R.string.parent_child_year)) },
+                    singleLine = true, isError = !validYear,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    supportingText = if (validYear) null else { { Text(stringResource(R.string.parent_invalid_year, currentYear)) } },
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onSave(name, year) }, enabled = validName && validYear, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.parent_save))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.parent_cancel)) }
+        },
+        properties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn),
+    )
+}
+
+@Composable
+internal fun ProtectParentDialog() {
+    val window = (LocalView.current.parent as? DialogWindowProvider)?.window ?: return
+    SideEffect { protectParentWindow(window) }
+}
+
+private fun protectParentWindow(window: android.view.Window) {
+    window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+        runCatching { window.setHideOverlayWindows(true) }
     }
 }
 
@@ -354,7 +534,7 @@ internal fun CalendarCard(state: ParentPanelState, onDay: (CalendarDay) -> Unit)
                 repeat(columnCount) { column ->
                     val day = days[row * columnCount + column + 1 - leadingDays]
                     Box(Modifier.weight(1f).height(49.dp), contentAlignment = Alignment.Center) {
-                        if (day != null) DayCircle(day, day.date == state.selected, onDay)
+                        if (day != null) DayCircle(day, day.date == state.selected, day.date <= state.today, onDay)
                     }
                 }
             }
@@ -363,14 +543,13 @@ internal fun CalendarCard(state: ParentPanelState, onDay: (CalendarDay) -> Unit)
 }
 
 @Composable
-private fun DayCircle(day: CalendarDay, selected: Boolean, onDay: (CalendarDay) -> Unit) {
+private fun DayCircle(day: CalendarDay, selected: Boolean, canOpen: Boolean, onDay: (CalendarDay) -> Unit) {
     val ring = when (day.ring) {
         DayRing.GREEN -> BrushyColors.Green
         DayRing.YELLOW -> BrushyColors.CalendarYellow
         DayRing.RED -> BrushyColors.Red
         DayRing.NONE -> null
     }
-    val selectable = ParentPanelState.selectable(day)
     val repairedText = stringResource(R.string.cd_day_repaired)
     val selectedText = stringResource(R.string.cd_day_selected)
     val date = day.date.format(DateTimeFormatter.ofPattern("d. MMMM", BrushyLocale))
@@ -383,7 +562,7 @@ private fun DayCircle(day: CalendarDay, selected: Boolean, onDay: (CalendarDay) 
     Box(
         Modifier.fillMaxSize().minimumInteractiveComponentSize()
             .semantics { contentDescription = listOfNotNull(date, status, selectedText.takeIf { selected }).joinToString(", ") }
-            .clickable(enabled = selectable, role = Role.Button) { onDay(day) },
+            .clickable(enabled = canOpen, role = Role.Button) { onDay(day) },
         contentAlignment = Alignment.Center,
     ) {
         Box(Modifier.size(42.dp)) {
@@ -434,7 +613,7 @@ private fun ControlRow(@StringRes label: Int, control: @Composable () -> Unit) {
 }
 
 @Composable
-private fun LinkRow(@StringRes label: Int, onClick: () -> Unit, color: Color = ParentText.color) {
+internal fun LinkRow(@StringRes label: Int, onClick: () -> Unit, color: Color = ParentText.color) {
     Text(
         stringResource(label),
         style = ParentText,
@@ -442,7 +621,8 @@ private fun LinkRow(@StringRes label: Int, onClick: () -> Unit, color: Color = P
         modifier = Modifier
             .fillMaxWidth()
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(vertical = 5.dp),
+            .heightIn(min = 48.dp)
+            .padding(vertical = 12.dp),
     )
 }
 
@@ -468,15 +648,18 @@ private fun DurationToggle(minutes: Int, onChange: (Int) -> Unit) {
 
 /** "08:00" outlined pill; opens a 24 h time picker. */
 @Composable
-private fun TimePill(time: LocalTime, onClick: () -> Unit) {
+private fun TimePill(time: LocalTime, @StringRes label: Int, onClick: () -> Unit) {
+    val formatted = time.format(DateTimeFormatter.ofPattern("HH:mm", BrushyLocale))
+    val description = stringResource(R.string.parent_reminder_time, stringResource(label), formatted)
     Box(
         Modifier
+            .semantics { contentDescription = description }
             .width(109.dp).minimumInteractiveComponentSize().heightIn(min = 48.dp)
             .clip(BrushyShapes.Pill)
             .border(1.dp, Color(0xFFA5A5A5), BrushyShapes.Pill)
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
-    ) { Text("%02d:%02d".format(BrushyLocale, time.hour, time.minute), style = BrushyType.Caption.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold)) }
+    ) { Text(formatted, Modifier.clearAndSetSemantics {}, style = BrushyType.Caption.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold)) }
 }
 
 /** "Promijeni PIN": old → new → confirm, same layout as the gate. */
