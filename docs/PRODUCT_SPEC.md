@@ -92,7 +92,7 @@ Quiz map ─► level preview ─► QuizSession ─► QuizEnd ─► [LevelUp]
   earned and what comes next, with one button. Before 14:00: "Super jutro! Vidimo se večeras 🌙"
   → NASTAVI → Dom. 14:00–17:59: "Vidimo se sutra ujutro" → NASTAVI → Dom. From 18:00 to 03:59:
   "Laku noć, <ime>! Zubi blistaju ✨" → LAKU NOĆ → a dark sleep screen without navigation; any tap
-  or back closes the app. If the parent turns off "Nakon večernjeg pranja zatvori aplikaciju",
+  or back closes the app. If the parent turns off "Zatvaranje aplikacije nakon večernjeg pranja",
   the evening BRAVO leads back to Dom. The switch is on by default. Diploma, golden Brushy and
   LevelUp come between BRAVO and the ending.
 
