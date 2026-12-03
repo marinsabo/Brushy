@@ -3,6 +3,8 @@ package hr.brushy.app.core.ui.mascot
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -44,6 +46,7 @@ import hr.brushy.app.domain.mascot.Loadout
 import hr.brushy.app.domain.mascot.MascotForm
 import hr.brushy.app.domain.mascot.MascotMood
 import kotlin.math.PI
+import kotlin.math.hypot
 import kotlin.math.sin
 
 /**
@@ -66,7 +69,7 @@ class BaseMascot : MascotLayer {
 /** Null Object: an empty slot (or an item without art) passes painting through unchanged. */
 class EmptyLayer(private val inner: MascotLayer) : MascotLayer by inner
 
-/** Decorator: recolours the cape or the brush through its mask, preserving the painted shading. */
+/** Decorator: recolours the cape through its cloth mask, preserving the painted shading. */
 class RecolourLayer(
     private val inner: MascotLayer,
     private val target: MascotAnchors.Recolour,
@@ -83,8 +86,29 @@ class RecolourLayer(
     }
 }
 
+/** Decorator: swaps the complete visible brush while keeping the pose's grip and silhouette. */
+internal class BrushLayer(
+    private val inner: MascotLayer,
+    private val target: MascotAnchors.Recolour,
+    private val tint: MascotAnchors.Tint,
+) : MascotLayer by inner {
+    override fun bake(rig: MascotRig): Bitmap {
+        val body = inner.bake(rig)
+        val mask = rig.bitmap(target.mask) ?: return body
+        val pattern = tint.pattern?.let { rig.bitmap("pattern_$it") } ?: return body
+        val replacement = rig.base.copy(Bitmap.Config.ARGB_8888, true)
+        Recolour.apply(replacement, mask, target.refLuma, target.bbox, 0, pattern)
+        Recolour.clipTo(Canvas(replacement), mask, rig.width, rig.height)
+        val canvas = Canvas(body)
+        Recolour.remove(canvas, mask, rig.width, rig.height)
+        canvas.drawBitmap(replacement, null, android.graphics.Rect(0, 0, rig.width, rig.height), null)
+        replacement.recycle()
+        return body
+    }
+}
+
 /**
- * Decorator: the belt sprite on the waist anchor, clipped to Brushy's silhouette (`SRC_ATOP`), then
+ * Decorator: the belt sprite on the waist anchor, clipped to the torso mask, then
  * the brush and gripping hands (`mask_front_*`) redrawn on top so he still holds the brush.
  */
 class BeltLayer(private val inner: MascotLayer, private val sprite: String) : MascotLayer by inner {
@@ -92,11 +116,13 @@ class BeltLayer(private val inner: MascotLayer, private val sprite: String) : Ma
         val body = inner.bake(rig)
         val form = rig.form ?: return body
         val belt = rig.bitmap(sprite) ?: return body
+        val torso = form.waist.clipMask?.let(rig::bitmap) ?: return body
         val out = rig.newCanvasBitmap()
         val canvas = Canvas(out)
         val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
         canvas.drawBitmap(body, 0f, 0f, null)
-        val layer = canvas.saveLayer(null, null)
+        val overBody = Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_ATOP) }
+        val layer = canvas.saveLayer(null, overBody)
         val w = form.waist
         val s = w.width * rig.width / belt.width
         canvas.save()
@@ -105,12 +131,12 @@ class BeltLayer(private val inner: MascotLayer, private val sprite: String) : Ma
         canvas.scale(s, s)
         canvas.drawBitmap(belt, -belt.width / 2f, -belt.height / 2f, paint)
         canvas.restore()
-        Recolour.clipTo(canvas, rig.base, rig.width, rig.height)
+        Recolour.clipTo(canvas, torso, rig.width, rig.height)
         canvas.restoreToCount(layer)
         form.front?.mask?.let(rig::bitmap)?.let { mask ->
             val front = body.copy(Bitmap.Config.ARGB_8888, true)
             Recolour.clipTo(Canvas(front), mask, rig.width, rig.height)
-            canvas.drawBitmap(front, 0f, 0f, null)
+            canvas.drawBitmap(front, 0f, 0f, overBody)
         }
         return out
     }
@@ -120,9 +146,13 @@ class BeltLayer(private val inner: MascotLayer, private val sprite: String) : Ma
 class CrownLayer(private val inner: MascotLayer, private val sprite: String) : MascotLayer by inner {
     override fun bake(rig: MascotRig): Bitmap {
         val body = inner.bake(rig)
-        val head = rig.form?.headTop ?: return body
+        val form = rig.form ?: return body
+        val head = form.headTop
         val crown = rig.bitmap(sprite) ?: return body
         val canvas = Canvas(body)
+        form.paintedCrownMask?.let(rig::bitmap)?.let { mask ->
+            Recolour.remove(canvas, mask, rig.width, rig.height)
+        }
         val w = head.width * rig.width
         val h = w * crown.height / crown.width
         val left = head.x * rig.width - w / 2
@@ -140,8 +170,8 @@ class EffectLayer(private val inner: MascotLayer, private val art: EffectArt) : 
 
 /**
  * Wraps [base] in one decorator per slot, back → front (PRODUCT_SPEC §9): cape recolour, belt,
- * brush recolour, crown, effect (its back part is drawn first, its front part last). Brush recolour
- * is applied before the belt so the hands-and-brush redraw shows the recoloured brush.
+ * brush replacement, crown, effect. The brush is swapped before the belt so the foreground
+ * redraw shows the equipped brush and fingers together.
  */
 fun decorate(base: MascotLayer, loadout: Loadout, form: MascotAnchors.FormAnchors?, anchors: MascotAnchors): MascotLayer {
     fun recolour(inner: MascotLayer, target: MascotAnchors.Recolour?, itemId: String?): MascotLayer {
@@ -152,10 +182,13 @@ fun decorate(base: MascotLayer, loadout: Loadout, form: MascotAnchors.FormAnchor
     return loadout.layers().fold(base) { inner, (position, _) ->
         when (position) {
             LayerPosition.CAPE -> recolour(inner, form?.cape, id(CosmeticCategory.CAPE))
-            LayerPosition.BELT -> recolour(inner, form?.brush, id(CosmeticCategory.BRUSH)).let { withBrush ->
+            LayerPosition.BELT -> {
+                val brush = form?.brush
+                val tint = id(CosmeticCategory.BRUSH)?.let { anchors.tints[it] }
+                val withBrush = if (brush != null && tint != null) BrushLayer(inner, brush, tint) else inner
                 id(CosmeticCategory.BELT)?.let { BeltLayer(withBrush, "layer_$it") } ?: withBrush
             }
-            LayerPosition.BRUSH -> EmptyLayer(inner) // recoloured together with the belt step above
+            LayerPosition.BRUSH -> EmptyLayer(inner) // swapped before the belt foreground redraw
             LayerPosition.CROWN -> id(CosmeticCategory.CROWN)?.let { CrownLayer(inner, "layer_$it") } ?: EmptyLayer(inner)
             LayerPosition.EFFECT_FRONT -> id(CosmeticCategory.EFFECT)?.let { EffectLayer(inner, EffectArt("layer_${it}_back", "layer_${it}_front")) } ?: EmptyLayer(inner)
             LayerPosition.EFFECT_BACK, LayerPosition.BASE -> EmptyLayer(inner)
@@ -289,10 +322,13 @@ private fun region(crop: MascotCrop, hasEffect: Boolean, anchors: MascotAnchors,
     } else {
         Rect(0f, 0f, w.toFloat(), h.toFloat())
     }
-    if (crop != MascotCrop.Avatar) return bounds
-    val half = bounds.size.maxDimension * 0.56f
+    val framed = if (hasEffect) bounds.inflate(bounds.size.maxDimension * FX_PULSE / 2) else bounds
+    if (crop != MascotCrop.Avatar) return framed
+    val half = if (hasEffect) hypot(framed.width, framed.height) / 2 else framed.size.maxDimension * 0.56f
     return Rect(bounds.center.x - half, bounds.center.y - half, bounds.center.x + half, bounds.center.y + half)
 }
+
+private const val FX_PULSE = 0.015f
 
 private class Baked(
     val body: ImageBitmap,
@@ -322,7 +358,7 @@ private class MascotPainter(private val baked: Baked, private val phase: State<F
                     baked.effects.forEach { (_, front) ->
                         front?.let {
                             // Subtle shimmer: the front sparkles breathe a little around the centre.
-                            val k = 1f + 0.015f * sin(t + PI.toFloat() / 2)
+                            val k = 1f + FX_PULSE * sin(t + PI.toFloat() / 2)
                             scale(k, k, pivot = fx.center) { draw(it, fx, 0.8f + 0.2f * sin(t + PI.toFloat())) }
                         }
                     }

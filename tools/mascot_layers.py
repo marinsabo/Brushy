@@ -4,9 +4,11 @@
 Writes
   app/src/main/assets/mascot/anchors.json      canvas, per-form anchors, mask bboxes, tint refs
   res/drawable-nodpi/mask_cape_<form>.webp      white RGB + alpha = cape cloth (soft)
-  res/drawable-nodpi/mask_brush_<form>.webp     white RGB + alpha = toothbrush handle (soft)
+  res/drawable-nodpi/mask_brush_<form>.webp     white RGB + alpha = complete visible toothbrush
   res/drawable-nodpi/mask_front_<form>.webp     white RGB + alpha = brush + gripping hands, i.e.
                                                 base pixels to redraw above the belt
+  res/drawable-nodpi/mask_torso_<form>.webp    torso coverage for the belt
+  res/drawable-nodpi/mask_crown_<form>.webp     painted crown cutout for crowned forms
   res/drawable-nodpi/layer_crown_<id>.webp      crowns, pivot = bottom centre
   res/drawable-nodpi/layer_belt_<id>.webp       belts, pivot = centre (buckle)
   res/drawable-nodpi/layer_fx_<id>_back|front   effects at the canvas aspect ratio
@@ -23,7 +25,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 sys.path.insert(0, str(Path(__file__).parent))
 from cosmetics import TINTS, tint, colour_for, drawable_pattern, hex2f, luminance, mask_bbox, _star, _gradient
-from make_store_items import ramp, over, flame, star_rgba
+from make_store_items import BELT_SPAN, belt_sprite, ramp, over, flame, star_rgba
 
 ROOT = Path(__file__).resolve().parent.parent
 PROC = ROOT / "assets-source/processed"
@@ -35,38 +37,26 @@ CROWNED = {"level_7", "level_8", "golden"}   # forms with a crown painted in
 # Measured on the 1024-wide canvas (see grids in the manifest notes).
 # crown: centre x, y of the crown base (where it meets the head), width
 # belt:  centre x/y of the buckle, width, angle in degrees (clockwise positive, y down)
-# brush: handle end (x, y), bristle end (x, y), half width of the search band
 ANCHORS = {
-    "level_1": {"crown": (532, 300, 235), "belt": (575, 665, 300, -8), "brush": ((450, 708), (812, 405), 42)},
-    "level_2": {"crown": (535, 308, 245), "belt": (575, 662, 280, -8), "brush": ((250, 795), (945, 375), 62)},
-    "level_3": {"crown": (520, 245, 265), "belt": (595, 662, 340, -8), "brush": ((200, 795), (955, 355), 66)},
-    "level_4": {"crown": (532, 258, 265), "belt": (600, 662, 340, -8), "brush": ((205, 795), (955, 355), 66)},
-    "level_5": {"crown": (525, 233, 265), "belt": (591, 664, 294, -7), "brush": ((195, 795), (955, 375), 66)},
-    "level_6": {"crown": (527, 253, 265), "belt": (580, 665, 294, -8), "brush": ((205, 795), (955, 385), 66)},
-    "level_7": {"crown": (531, 248, 318), "belt": (579, 664, 292, -8), "brush": ((195, 805), (955, 355), 66)},
-    "level_8": {"crown": (532, 248, 320), "belt": (584, 664, 296, -8), "brush": ((195, 795), (955, 385), 66)},
-    "golden": {"crown": (493, 228, 312), "belt": (533, 641, 292, -8), "brush": ((160, 795), (955, 360), 66)},
+    "level_1": {"crown": (532, 300, 235), "belt": (570, 698, 365, -4)},
+    "level_2": {"crown": (535, 308, 245), "belt": (563, 675, 272, -6)},
+    "level_3": {"crown": (520, 245, 265), "belt": (573, 659, 298, -7)},
+    "level_4": {"crown": (532, 258, 265), "belt": (573, 659, 301, -7)},
+    "level_5": {"crown": (525, 233, 265), "belt": (579, 662, 323, -8)},
+    "level_6": {"crown": (527, 253, 265), "belt": (589, 669, 301, -9)},
+    "level_7": {"crown": (531, 248, 318), "belt": (589, 656, 307, -8)},
+    "level_8": {"crown": (532, 248, 320), "belt": (592, 656, 310, -8)},
+    "golden": {"crown": (493, 228, 312), "belt": (557, 648, 282, -8)},
 }
 
-# Golden's handle is gold on a gold body, so colour cannot separate it: traced by hand on the
-# 1024 canvas (display coords of a 1.5x zoom of the crop at (140, 300); converted below).
-_G = lambda pts: [(x / 1.5 + 140, y / 1.5 + 300) for x, y in pts]
-GOLDEN_BRUSH = [
-    _G([(420, 420), (600, 320), (700, 295), (760, 300), (820, 285), (900, 250), (975, 215),
-        (985, 290), (880, 330), (760, 380), (640, 430), (520, 490), (430, 545)]),
-    _G([(25, 690), (60, 650), (150, 615), (250, 575), (300, 560), (315, 640), (250, 690), (150, 725),
-        (60, 745), (30, 730)]),
-    _G([(1100, 175), (1150, 140), (1195, 145), (1195, 180), (1140, 215), (1100, 225)]),
-]
 GOLDEN_HANDS = [
-    _G([(290, 470), (380, 470), (430, 520), (420, 600), (360, 640), (300, 620), (280, 560)]),
+    [(306, 608), (327, 604), (349, 611), (360, 624), (379, 637),
+     (398, 651), (405, 665), (400, 674), (388, 674), (385, 686),
+     (373, 690), (362, 683), (361, 699), (348, 705), (331, 699), (311, 687)],
 ]
 
-CROWNS = ["crown_cvijece", "crown_klasicna", "crown_ledena", "crown_dijamantna"]
 BELTS = ["belt_broncani", "belt_srebrni", "belt_zlatni", "belt_dijamantni"]
 FXS = ["fx_iskrice", "fx_ledeni_prah", "fx_vatreni_prsten", "fx_rainbow_aura"]
-CAPES = ["cape_plavi", "cape_zeleni", "cape_zvjezdani", "cape_vatreni", "cape_galakticki"]
-BRUSHES = ["brush_elektricna", "brush_ledena", "brush_vatrena", "brush_rainbow"]
 FX_SCALE = 0.75   # effect sprites are stored at 75 % resolution; the app stretches them
 FX_MARGIN = 0.12  # effect sprites cover the canvas grown by 12 % of its size on every side
 
@@ -86,25 +76,12 @@ def smooth(e0, e1, x):
     return t * t * (3 - 2 * t)
 
 
-def band_mask(shape, p0, p1, hw):
-    m = np.zeros(shape, np.uint8)
-    cv2.line(m, tuple(int(v) for v in p0), tuple(int(v) for v in p1), 1, int(2 * hw), cv2.LINE_8)
-    return m.astype(bool)
-
-
 def belt_box(shape, belt, grow=1.0):
     cx, cy, w, ang = belt
     m = np.zeros(shape, np.uint8)
     rect = ((cx, cy), (w * 1.12 * grow, w * 0.2 * grow), ang)
     cv2.fillPoly(m, [cv2.boxPoints(rect).astype(np.int32)], 1)
     return m.astype(bool)
-
-
-def fill_holes(m):
-    m = m.astype(np.uint8)
-    ff = m.copy()
-    cv2.floodFill(ff, np.zeros((m.shape[0] + 2, m.shape[1] + 2), np.uint8), (0, 0), 1)
-    return (m | (1 - ff)).astype(bool)
 
 
 def cape_mask(rgba, a):
@@ -131,40 +108,97 @@ def poly_mask(shape, polys):
     return m.astype(bool)
 
 
-def brush_mask(rgba, a, form):
-    rgb, al = rgba[..., :3], rgba[..., 3]
-    if form == "golden":
-        m = poly_mask(al.shape, GOLDEN_BRUSH)
-        return np.clip(cv2.GaussianBlur(m.astype(np.float32), (0, 0), 1.5), 0, 1) * al
-    hue, sat, val = hsv_of(rgb)
-    (p0, p1, hw) = a["brush"]
-    if form == "level_8":
-        col = (hue > 28) & (hue < 62) & (sat > 0.3) & (val > 0.35)
-    else:
-        col = (hue > 170) & (hue < 250) & (sat > 0.22)
-    col &= al > 0.5
-    # 1) rough band from the measured anchors, 2) refit the axis to the largest handle piece
-    m = (col & band_mask(al.shape, p0, p1, hw * 1.3)).astype(np.uint8)
-    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
-    n, lab, st, _ = cv2.connectedComponentsWithStats(m, 8)
-    big = 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA]))
-    ys, xs = np.where(lab == big)
-    vx, vy, x0, y0 = cv2.fitLine(np.stack([xs, ys], 1).astype(np.float32), cv2.DIST_HUBER, 0, 0.01, 0.01).ravel()
-    d = np.abs((np.arange(al.shape[1])[None, :] - x0) * vy - (np.arange(al.shape[0])[:, None] - y0) * vx)
-    half = np.percentile(np.abs((xs - x0) * vy - (ys - y0) * vx), 97) * 1.25
-    band = d < half
-    m = (col & band).astype(np.uint8)
-    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
-    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
-    n, lab, st, cen = cv2.connectedComponentsWithStats(m, 8)
-    bigA = st[1:, cv2.CC_STAT_AREA].max() if n > 1 else 0
-    keep = np.zeros_like(m, bool)
-    for i in range(1, n):
-        if st[i, cv2.CC_STAT_AREA] > max(300, bigA * 0.02):
-            keep |= lab == i
-    keep = fill_holes(keep) & band & (al > 0.3)
-    soft = cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 0.8)
-    return np.clip(soft, 0, 1) * al
+# Visible brush contours, on a 320 × 281 reference canvas. Each trace follows
+# the grip so the fingers stay part of the body when the brush is exchanged.
+BRUSH_CONTOURS = {
+    "level_1": [
+        [(136,232),(140,224),(150,217),(167,216),(172,221),(166,227),(148,238),(138,238)],
+        [(174,198),(190,188),(211,176),(219,182),(213,190),(201,197),(190,201),(183,206)],
+        [(226,161),(233,150),(227,145),(225,138),(232,126),(239,119),(246,124),(254,128),
+         (256,133),(250,150),(241,159),(232,170)],
+    ],
+    "level_2": [
+        [(73,255),(74,247),(97,227),(116,218),(123,228),(132,233),(110,248),(90,263),(76,264)],
+        [(127,207),(145,197),(174,184),(197,175),(213,169),(247,156),(255,158),(259,167),
+         (255,173),(229,183),(215,194),(184,203),(146,215),(139,221)],
+        [(247,155),(244,135),(249,125),(268,116),(287,114),(295,120),(293,140),(302,143),(302,151),
+         (279,164),(274,166),(272,156),(263,154),(257,158)],
+    ],
+    "level_3": [
+        [(57,249),(61,240),(81,224),(103,213),(110,224),(126,231),(108,243),(78,257),(64,258)],
+        [(124,197),(146,184),(173,171),(192,161),(219,154),(250,136),(263,138),(266,149),
+         (259,157),(235,167),(219,184),(184,194),(143,211),(135,218)],
+        [(251,142),(251,130),(246,122),(250,111),(266,101),(291,95),(306,98),(305,123),(312,127),
+         (312,136),(284,153),(277,156),(274,145),(269,140),(261,142)],
+    ],
+    "level_4": [
+        [(57,249),(62,239),(83,222),(103,212),(111,222),(126,231),(108,243),(78,257),(62,258)],
+        [(125,197),(147,184),(174,171),(196,160),(220,154),(250,138),(262,139),(266,153),
+         (257,160),(231,171),(218,185),(185,195),(143,210),(136,218)],
+        [(248,144),(248,134),(245,121),(252,110),(272,101),(293,99),(302,104),(300,124),
+         (309,126),(310,136),(282,152),(276,156),(272,146),(266,141),(258,144)],
+    ],
+    "level_5": [
+        [(55,249),(61,239),(83,221),(101,212),(111,223),(126,232),(106,243),(76,257),(61,258)],
+        [(125,197),(146,184),(174,170),(196,159),(223,153),(250,136),(262,139),(266,151),
+         (258,160),(231,170),(218,184),(185,195),(145,210),(136,219)],
+        [(249,145),(250,133),(246,121),(253,109),(273,100),(292,96),(301,101),(300,123),
+         (308,126),(310,135),(283,151),(276,154),(273,145),(266,140),(258,145)],
+    ],
+    "level_6": [
+        [(60,249),(62,241),(85,223),(103,213),(111,224),(126,232),(107,245),(79,258),(62,260)],
+        [(125,201),(147,187),(173,175),(197,164),(224,157),(251,141),(264,143),(268,157),
+         (257,164),(231,176),(219,189),(188,198),(146,213),(136,222)],
+        [(250,147),(252,136),(247,124),(253,114),(273,106),(294,103),(300,108),(300,128),
+         (307,132),(308,140),(283,155),(278,159),(274,149),(268,145),(260,147)],
+    ],
+    "level_7": [
+        [(59,249),(63,239),(85,220),(103,212),(111,223),(126,232),(107,244),(77,258),(63,259)],
+        [(126,198),(145,186),(175,172),(198,161),(221,154),(250,137),(262,139),(268,153),
+         (257,162),(230,173),(218,188),(186,196),(147,211),(137,219)],
+        [(249,146),(251,134),(247,122),(254,112),(273,103),(294,99),(301,104),(300,125),
+         (307,130),(309,137),(283,152),(277,156),(273,147),(266,141),(259,146)],
+    ],
+    "level_8": [
+        [(59,249),(62,239),(86,222),(103,212),(111,224),(125,232),(108,244),(78,259),(62,259)],
+        [(126,200),(146,185),(175,171),(197,160),(224,154),(251,137),(264,140),(267,154),
+         (258,163),(230,174),(218,187),(187,196),(146,211),(137,220)],
+        [(250,145),(253,133),(247,120),(253,111),(271,102),(291,98),(300,103),(299,123),
+         (308,127),(310,136),(283,152),(278,157),(273,146),(267,142),(258,146)],
+    ],
+    "golden": [
+        [(47,244),(49,232),(57,225),(73,214),(94,207),(99,215),(108,221),(92,234),
+         (71,245),(57,251),(50,251)],
+        [(116,190),(143,175),(170,161),(182,154),(196,152),(209,155),(230,146),(240,137),
+         (244,139),(252,142),(258,151),(249,157),(229,166),(216,173),(208,183),(185,189),
+         (169,188),(149,197),(128,209),(120,200)],
+        [(243,141),(241,128),(234,119),(232,110),(238,104),(252,99),(272,96),(284,96),
+         (289,100),(286,120),(292,123),(295,129),(291,136),(274,145),(267,150),(264,143),
+         (259,138),(253,137),(249,142)],
+    ],
+}
+
+
+def brush_cutout(rgba, form):
+    h, w = rgba.shape[:2]
+    contours = [[(round(x * w / 320), round(y * h / 281)) for x, y in path]
+                for path in BRUSH_CONTOURS[form]]
+    return poly_mask((h, w), contours).astype(np.float32)
+
+
+# The crown band is painted across the top of the forehead in these poses.
+# Remove that band and everything above it when a shop crown is equipped.
+CROWN_EDGES = {
+    "level_7": [(0,72),(121,72),(136,72),(157,78),(178,78),(197,73),(211,72),(320,72)],
+    "level_8": [(0,72),(119,72),(138,71),(156,76),(177,79),(195,73),(211,72),(320,72)],
+    "golden": [(0,68),(105,68),(119,68),(139,72),(159,77),(180,73),(195,68),(320,68)],
+}
+
+
+def painted_crown_mask(rgba, form):
+    h, w = rgba.shape[:2]
+    points = [(0, 0), (320, 0)] + list(reversed(CROWN_EDGES[form]))
+    return poly_mask((h, w), [[(round(x * w / 320), round(y * h / 281)) for x, y in points]])
 
 
 # Hand outlines in canvas pixels. Trace these independently of the enamel
@@ -202,7 +236,75 @@ def front_mask(rgba, brush, form):
     alpha = rgba[..., 3]
     hands = GOLDEN_HANDS if form == "golden" else [FRONT_HANDS[form]]
     hand = poly_mask(alpha.shape, hands).astype(np.float32)
+    # The replacement brush trace is slightly generous. At the belt, keep
+    # painted trim and enamel outside the foreground redraw.
+    r, g, b = np.moveaxis(rgba[..., :3], -1, 0)
+    if form in {"level_1", "level_5", "level_6", "level_7"}:
+        blue = smooth(0.005, 0.045, b - r)
+        # Fill specular streaks enclosed by the blue handle.
+        brush = brush * cv2.morphologyEx(blue, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+    elif form == "level_8":
+        brush = brush * (1 - smooth(0.30, 0.39, r - g))
     return np.maximum(cv2.GaussianBlur(hand, (0, 0), 1.3) * alpha, brush)
+
+
+# Torso contours on the same 320 × 281 reference canvas as the brush traces.
+# Follow the arm and cape seams where they meet the torso. Extend beyond the
+# free outline so the base alpha supplies the antialiased edge there.
+TORSO_CONTOURS = {
+    "level_1": [(133,176),(207,169),(219,181),(219,195),(221,207),(236,274),
+                (180,274),(184,244),(181,233),(176,225),(171,233),(165,248),(159,274),
+                (127,274),(128,245),(126,231),(125,218),(124,206),
+                (131,211),(141,214),(153,216),(166,216),(165,200),(147,195),(138,187)],
+    "level_2": [(125,162),(208,162),(217,177),(215,194),(215,200),(228,272),
+                (180,272),(177,242),(175,231),(170,222),(165,229),(160,243),(155,272),
+                (113,272),(116,245),(119,233),(122,222),(125,206),(122.5,193),(119,185)],
+    "level_3": [(122,155),(213,152),(224,170),(222,183),(222,196),(233,272),
+                (183,272),(180,240),(176,225),(171,216),(165,223),(159,240),(152,272),
+                (109,272),(112,245),(116,228),(117,212),(117,197),(112.5,178)],
+    "level_4": [(122,155),(212,154),(224,170),(222,184),(222,198),(233,273),
+                (183,273),(179,240),(176,225),(171,216),(165,224),(160,239),(153,273),
+                (109,273),(112,245),(115,228),(116,213),(117.5,197),(113,179)],
+    "level_5": [(122,153),(214,148),(224,167),(223,181),(224,187),(227,195),(234,273),
+                (182,273),(179,240),(176,225),(171,215),(165,222),(159,240),(152,273),
+                (109,273),(112,245),(115,228),(116,213),(117,197),(112.5,178)],
+    "level_6": [(123,158),(217,154),(224,170),(221,181),(220,190),(224,196),(227,203),(235,273),
+                (184,273),(180,240),(176,225),(170,217),(165,226),(159,240),(152,273),
+                (110,273),(113,245),(116,231),(117,215),(119.5,198),(114.5,181)],
+    "level_7": [(123,157),(216,153),(224,168),(222,181),(223,190),(226,196),(234,273),
+                (183,273),(179,240),(176,225),(170,216),(165,224),(159,240),(152,273),
+                (110,273),(113,245),(116,229),(117,214),(118,197),(113.5,180)],
+    "level_8": [(123,157),(216,153),(225,168),(223,181),(224,190),(226,197),(235,273),
+                (184,273),(180,240),(176,225),(170,216),(165,225),(159,240),(152,273),
+                (110,273),(113,245),(116,230),(117,214),(118,197),(113.5,180)],
+    "golden": [(106,153),(204,145),(212,164),(210,178),(210,183),(213,190),(223,269),
+               (174,269),(168,237),(163,220),(157,208),(151,217),(145,235),(140,269),
+               (94,269),(97,238),(99,219),(105,204),(107,190),(101,174)],
+}
+
+
+def torso_mask(rgba, form, front):
+    h, w = rgba.shape[:2]
+    # Supersample the painted seams before intersecting with the canvas alpha.
+    contour = np.array([(round(x * w * 2 / 320), round(y * h * 2 / 281))
+                        for x, y in TORSO_CONTOURS[form]], np.int32)
+    coverage = np.zeros((h * 2, w * 2), np.uint8)
+    cv2.fillPoly(coverage, [contour], 255)
+    coverage = cv2.resize(coverage, (w, h), interpolation=cv2.INTER_AREA) / 255
+    alpha = rgba[..., 3]
+    # The cape recolour mask omits the waist, where the buckle can cover the cape.
+    hue, sat, _ = hsv_of(rgba[..., :3])
+    cape = (np.minimum(hue, 360 - hue) < 17) & (sat > 0.38)
+    if form == "level_8":
+        cape |= (hue >= 38) & (hue <= 54) & (sat > 0.38)
+
+    body = (coverage == 1) & (alpha > 0.5) & (front < 0.5)
+    enclosed = np.maximum.accumulate(body, axis=1) & np.maximum.accumulate(body[:, ::-1], axis=1)[:, ::-1]
+    cape_rows = np.any(enclosed & (coverage < 0.5) & cape & (alpha > 0.5), axis=1, keepdims=True)
+    # Include the painted seam on the rows immediately beside the cape tip.
+    cape_rows = cv2.dilate(cape_rows.astype(np.uint8), np.ones((7, 1), np.uint8)).astype(bool)
+    coverage = np.maximum(coverage, enclosed & cape_rows)
+    return coverage * (1 - front) * alpha
 
 
 def save_mask(m, path):
@@ -284,59 +386,6 @@ def flower_crown(sil):
 
 
 # ---------------------------------------------------------------- belts
-
-BELT_COLS = {
-    "belt_broncani": ("#7A3B17", "#B5652F", "#E39A63"),
-    "belt_srebrni": ("#6F7C8A", "#BCC6D0", "#F2F5F8"),
-    "belt_zlatni": ("#9A6400", "#E9A915", "#FFE38A"),
-    "belt_dijamantni": ("#3F78B8", "#9FDDF7", "#FFFFFF"),
-}
-
-
-def belt_sprite(item):
-    W = 1024
-    H = int(W * 0.4)
-    dark, mid, light = (hex2f(c) for c in BELT_COLS[item])
-    img = np.zeros((H, W, 4), np.float32)
-    band_h = W * 0.15
-    sag = W * 0.04
-    xs = np.linspace(0, W, 200)
-    ycen = H * 0.5 + sag * (1 - ((xs - W / 2) / (W / 2)) ** 2) - sag * 0.5
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    yc = np.interp(xx, xs, ycen)
-    t = (yy - (yc - band_h / 2)) / band_h       # 0 top → 1 bottom of the band
-    inside = (t >= 0) & (t <= 1)
-    col = np.where((t < 0.18)[..., None], light, np.where((t > 0.78)[..., None], dark, mid))
-    col = col * (1 - 0.12 * np.abs(xx - W / 2)[..., None] / (W / 2))   # darker towards the sides
-    a = inside.astype(np.float32)
-    a = cv2.GaussianBlur(a, (0, 0), 1.0)
-    a *= smooth(0.0, 0.018, np.minimum(xx, W - xx) / W)   # ends fade: belt wraps round the body
-    edge = cv2.morphologyEx((a > 0.5).astype(np.uint8), cv2.MORPH_GRADIENT, np.ones((5, 5), np.uint8))
-    img[..., :3] = col
-    img[edge > 0, :3] = dark * 0.8
-    img[..., 3] = a
-    # stitches
-    for x in np.arange(W * 0.05, W * 0.95, W * 0.035):
-        y = float(np.interp(x, xs, ycen))
-        if abs(x - W / 2) < W * 0.15:
-            continue
-        cv2.line(img, (int(x), int(y - band_h * 0.28)), (int(x + W * 0.012), int(y - band_h * 0.28)),
-                 tuple(float(v) for v in dark) + (1.0,), 3, cv2.LINE_AA)
-        cv2.line(img, (int(x), int(y + band_h * 0.28)), (int(x + W * 0.012), int(y + band_h * 0.28)),
-                 tuple(float(v) for v in dark) + (1.0,), 3, cv2.LINE_AA)
-    # buckle: the matching store badge
-    badge = Image.open(DRAW / f"item_{item}.webp").convert("RGBA")
-    bs = int(W * 0.34)
-    badge = np.asarray(badge.resize((bs, bs), Image.LANCZOS)).astype(np.float32) / 255
-    over(img, badge, int(W / 2 - bs / 2), int(H / 2 + sag * 0.5 - bs / 2))
-    if item == "belt_dijamantni":
-        lay = np.zeros((H, W, 3), np.float32)
-        for x in (0.15, 0.3, 0.7, 0.85):
-            _star(lay, x * W, float(np.interp(x * W, xs, ycen)) - band_h * 0.1, W * 0.02, (1, 1, 1))
-        over(img, star_rgba(lay))
-    ys, xs_ = np.where(img[..., 3] > 0.01)
-    return img[ys.min():ys.max() + 1]
-
 
 # ---------------------------------------------------------------- effects
 
@@ -434,7 +483,7 @@ def fx_sprites(cw, ch):
 # ---------------------------------------------------------------- compositing (= app recipe)
 
 def composite(base, masks, ref, anchors, items, sprites, fx, bboxes):
-    """Back→front: fx back, base, cape tint, belt (src-atop base), front redraw (brush tint),
+    """Back→front: fx back, base, cape tint, belt clipped to torso, front redraw,
     crown, fx front. Returns float RGBA on the canvas."""
     H0, W0 = base.shape[:2]
     px, py = int(round(W0 * FX_MARGIN)), int(round(H0 * FX_MARGIN))
@@ -468,10 +517,10 @@ def composite(base, masks, ref, anchors, items, sprites, fx, bboxes):
         M = cv2.getRotationMatrix2D((spr.shape[1] / 2, spr.shape[0] / 2), -ang, s)
         M[:, 2] += (cx - spr.shape[1] / 2, cy - spr.shape[0] / 2)
         lay = cv2.warpAffine(spr, M, (W, H), flags=cv2.INTER_LINEAR, borderValue=0)
-        # SRC_ATOP inside the character buffer preserves the base alpha.
-        # The front mask restores brushed RGB in the overlapping hand/handle.
-        weight = lay[..., 3:] * (1 - masks["front"][..., None])
+        weight = lay[..., 3:] * (masks["torso"] * (1 - masks["front"]))[..., None]
         b[..., :3] = b[..., :3] * (1 - weight) + lay[..., :3] * weight
+    if items.get("crown") and masks["crown"] is not None:
+        b[..., 3] *= 1 - masks["crown"]
     over(out, b)
     if items.get("crown"):
         cx, by, cw = anchors["crown"]
@@ -497,7 +546,7 @@ def main():
         sprites[k] = v
         save_rgba(v, DRAW / f"layer_{k}.webp")
     for k in BELTS:
-        sprites[k] = belt_sprite(k)
+        sprites[k] = belt_sprite(k, BELT_SPAN)
         save_rgba(sprites[k], DRAW / f"layer_{k}.webp")
     fx = fx_sprites(cw, ch)
     for k, (bk, fr) in fx.items():
@@ -519,13 +568,16 @@ def main():
         a = dict(ANCHORS[n])
         base = load_form(n, (cw, ch))
         cm = cape_mask(base, a)
-        bm = brush_mask(base, a, n)
-        fm = front_mask(base, bm, n)
+        bm = brush_cutout(base, n)
+        fm = front_mask(base, bm * base[..., 3], n)
         save_mask(cm, DRAW / f"mask_cape_{n}.webp")
         save_mask(bm, DRAW / f"mask_brush_{n}.webp")
         save_mask(fm, DRAW / f"mask_front_{n}.webp")
+        save_mask(torso_mask(base, n, fm), DRAW / f"mask_torso_{n}.webp")
+        if n in CROWNED:
+            save_mask(painted_crown_mask(base, n), DRAW / f"mask_crown_{n}.webp")
         lum = luminance(base[..., :3])
-        ref = {"cape": float(lum[cm > 0.5].mean()), "brush": float(lum[bm > 0.5].mean())}
+        ref = {"cape": float(lum[cm > 0.5].mean()), "brush": float(lum[(bm > 0.5) & (base[..., 3] > 0.5)].mean())}
         cx, by, cwid = a["crown"]
         bx, byy, bw, ang = a["belt"]
         def nb(m):
@@ -533,16 +585,16 @@ def main():
             return [round(x0 / cw, 4), round(y0 / ch, 4), round(x1 / cw, 4), round(y1 / ch, 4)]
         doc["forms"][n] = {
             "drawable": f"mascot_{n}",
-            "has_painted_crown": n in CROWNED,
+            "painted_crown_mask": f"mask_crown_{n}" if n in CROWNED else None,
             "head_top": {"x": round(cx / cw, 4), "y": round(by / ch, 4), "width": round(cwid / cw, 4)},
-            "waist": {"x": round(bx / cw, 4), "y": round(byy / ch, 4), "width": round(bw / cw, 4), "angle": ang},
+            "waist": {"x": round(bx / cw, 4), "y": round(byy / ch, 4), "width": round(bw * BELT_SPAN / cw, 4), "angle": ang,
+                      "clip_mask": f"mask_torso_{n}"},
             "cape": {"mask": f"mask_cape_{n}", "bbox": nb(cm), "ref_luma": round(ref["cape"], 4)},
             "brush": {"mask": f"mask_brush_{n}", "bbox": nb(bm), "ref_luma": round(ref["brush"], 4)},
             "front": {"mask": f"mask_front_{n}"},
         }
         print("layers", n, ref, flush=True)
-    (ASSETS / "anchors.json").write_text(json.dumps(doc, indent=1))
-    proof()
+    (ASSETS / "anchors.json").write_text(json.dumps(doc, indent=1) + "\n")
 
 
 COMBOS = [
@@ -578,6 +630,8 @@ def proof():
         form = doc["forms"][n]
         base = read_rgba(form["drawable"])
         masks = {slot: read_rgba(form[slot]["mask"])[..., 3] for slot in ("cape", "brush", "front")}
+        masks["crown"] = read_rgba(form["painted_crown_mask"])[..., 3] if form["painted_crown_mask"] else None
+        masks["torso"] = read_rgba(form["waist"]["clip_mask"])[..., 3]
         refs = {slot: form[slot]["ref_luma"] for slot in ("cape", "brush")}
         bboxes = {slot: tuple(round(value * side) for value, side in zip(form[slot]["bbox"], (cw, ch, cw, ch)))
                   for slot in ("cape", "brush")}

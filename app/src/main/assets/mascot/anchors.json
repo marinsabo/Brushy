@@ -70,35 +70,36 @@
   },
   "belt_broncani": {
    "width": 1024,
-   "height": 286
+   "height": 308
   },
   "belt_srebrni": {
    "width": 1024,
-   "height": 286
+   "height": 308
   },
   "belt_zlatni": {
    "width": 1024,
-   "height": 286
+   "height": 308
   },
   "belt_dijamantni": {
    "width": 1024,
-   "height": 305
+   "height": 308
   }
  },
  "forms": {
   "level_1": {
    "drawable": "mascot_level_1",
-   "has_painted_crown": false,
+   "painted_crown_mask": null,
    "head_top": {
     "x": 0.5195,
     "y": 0.3337,
     "width": 0.2295
    },
    "waist": {
-    "x": 0.5615,
-    "y": 0.7397,
-    "width": 0.293,
-    "angle": -8
+    "x": 0.5566,
+    "y": 0.7764,
+    "width": 0.6416,
+    "angle": -4,
+    "clip_mask": "mask_torso_level_1"
    },
    "cape": {
     "mask": "mask_cape_level_1",
@@ -108,17 +109,17 @@
      0.6992,
      0.9043
     ],
-    "ref_luma": 0.3041
+    "ref_luma": 0.308
    },
    "brush": {
     "mask": "mask_brush_level_1",
     "bbox": [
-     0.4287,
-     0.535,
-     0.7715,
-     0.8387
+     0.4248,
+     0.4238,
+     0.8008,
+     0.8476
     ],
-    "ref_luma": 0.4729
+    "ref_luma": 0.5941
    },
    "front": {
     "mask": "mask_front_level_1"
@@ -126,17 +127,18 @@
   },
   "level_2": {
    "drawable": "mascot_level_2",
-   "has_painted_crown": false,
+   "painted_crown_mask": null,
    "head_top": {
     "x": 0.5225,
     "y": 0.3426,
     "width": 0.2393
    },
    "waist": {
-    "x": 0.5615,
-    "y": 0.7364,
-    "width": 0.2734,
-    "angle": -8
+    "x": 0.5498,
+    "y": 0.7508,
+    "width": 0.4781,
+    "angle": -6,
+    "clip_mask": "mask_torso_level_2"
    },
    "cape": {
     "mask": "mask_cape_level_2",
@@ -151,12 +153,12 @@
    "brush": {
     "mask": "mask_brush_level_2",
     "bbox": [
-     0.2246,
-     0.4983,
-     0.9434,
+     0.2285,
+     0.406,
+     0.9443,
      0.941
     ],
-    "ref_luma": 0.4871
+    "ref_luma": 0.637
    },
    "front": {
     "mask": "mask_front_level_2"
@@ -164,17 +166,18 @@
   },
   "level_3": {
    "drawable": "mascot_level_3",
-   "has_painted_crown": false,
+   "painted_crown_mask": null,
    "head_top": {
     "x": 0.5078,
     "y": 0.2725,
     "width": 0.2588
    },
    "waist": {
-    "x": 0.5811,
-    "y": 0.7364,
-    "width": 0.332,
-    "angle": -8
+    "x": 0.5596,
+    "y": 0.733,
+    "width": 0.5238,
+    "angle": -7,
+    "clip_mask": "mask_torso_level_3"
    },
    "cape": {
     "mask": "mask_cape_level_3",
@@ -184,17 +187,17 @@
      0.7236,
      0.8865
     ],
-    "ref_luma": 0.331
+    "ref_luma": 0.3307
    },
    "brush": {
     "mask": "mask_brush_level_3",
     "bbox": [
-     0.1797,
-     0.4383,
-     0.9707,
-     0.921
+     0.1777,
+     0.3382,
+     0.9756,
+     0.9188
     ],
-    "ref_luma": 0.4878
+    "ref_luma": 0.6222
    },
    "front": {
     "mask": "mask_front_level_3"
@@ -202,17 +205,18 @@
   },
   "level_4": {
    "drawable": "mascot_level_4",
-   "has_painted_crown": false,
+   "painted_crown_mask": null,
    "head_top": {
     "x": 0.5195,
     "y": 0.287,
     "width": 0.2588
    },
    "waist": {
-    "x": 0.5859,
-    "y": 0.7364,
-    "width": 0.332,
-    "angle": -8
+    "x": 0.5596,
+    "y": 0.733,
+    "width": 0.5291,
+    "angle": -7,
+    "clip_mask": "mask_torso_level_4"
    },
    "cape": {
     "mask": "mask_cape_level_4",
@@ -227,12 +231,12 @@
    "brush": {
     "mask": "mask_brush_level_4",
     "bbox": [
-     0.1846,
-     0.4483,
-     0.9639,
-     0.9021
+     0.1777,
+     0.3526,
+     0.9697,
+     0.9188
     ],
-    "ref_luma": 0.509
+    "ref_luma": 0.6528
    },
    "front": {
     "mask": "mask_front_level_4"
@@ -240,17 +244,18 @@
   },
   "level_5": {
    "drawable": "mascot_level_5",
-   "has_painted_crown": false,
+   "painted_crown_mask": null,
    "head_top": {
     "x": 0.5127,
     "y": 0.2592,
     "width": 0.2588
    },
    "waist": {
-    "x": 0.5771,
-    "y": 0.7386,
-    "width": 0.2871,
-    "angle": -7
+    "x": 0.5654,
+    "y": 0.7364,
+    "width": 0.5678,
+    "angle": -8,
+    "clip_mask": "mask_torso_level_5"
    },
    "cape": {
     "mask": "mask_cape_level_5",
@@ -265,12 +270,12 @@
    "brush": {
     "mask": "mask_brush_level_5",
     "bbox": [
-     0.1787,
-     0.436,
-     0.9717,
-     0.921
+     0.1719,
+     0.3415,
+     0.9697,
+     0.9188
     ],
-    "ref_luma": 0.5356
+    "ref_luma": 0.662
    },
    "front": {
     "mask": "mask_front_level_5"
@@ -278,17 +283,18 @@
   },
   "level_6": {
    "drawable": "mascot_level_6",
-   "has_painted_crown": false,
+   "painted_crown_mask": null,
    "head_top": {
     "x": 0.5146,
     "y": 0.2814,
     "width": 0.2588
    },
    "waist": {
-    "x": 0.5664,
-    "y": 0.7397,
-    "width": 0.2871,
-    "angle": -8
+    "x": 0.5752,
+    "y": 0.7442,
+    "width": 0.5291,
+    "angle": -9,
+    "clip_mask": "mask_torso_level_6"
    },
    "cape": {
     "mask": "mask_cape_level_6",
@@ -303,12 +309,12 @@
    "brush": {
     "mask": "mask_brush_level_6",
     "bbox": [
-     0.2217,
-     0.4594,
-     0.9541,
-     0.8854
+     0.1875,
+     0.3671,
+     0.9639,
+     0.9266
     ],
-    "ref_luma": 0.6413
+    "ref_luma": 0.7399
    },
    "front": {
     "mask": "mask_front_level_6"
@@ -316,17 +322,18 @@
   },
   "level_7": {
    "drawable": "mascot_level_7",
-   "has_painted_crown": true,
+   "painted_crown_mask": "mask_crown_level_7",
    "head_top": {
     "x": 0.5186,
     "y": 0.2759,
     "width": 0.3105
    },
    "waist": {
-    "x": 0.5654,
-    "y": 0.7386,
-    "width": 0.2852,
-    "angle": -8
+    "x": 0.5752,
+    "y": 0.7297,
+    "width": 0.5396,
+    "angle": -8,
+    "clip_mask": "mask_torso_level_7"
    },
    "cape": {
     "mask": "mask_cape_level_7",
@@ -341,12 +348,12 @@
    "brush": {
     "mask": "mask_brush_level_7",
     "bbox": [
-     0.1865,
-     0.4483,
-     0.9629,
-     0.9221
+     0.1846,
+     0.3526,
+     0.9668,
+     0.9232
     ],
-    "ref_luma": 0.632
+    "ref_luma": 0.7366
    },
    "front": {
     "mask": "mask_front_level_7"
@@ -354,17 +361,18 @@
   },
   "level_8": {
    "drawable": "mascot_level_8",
-   "has_painted_crown": true,
+   "painted_crown_mask": "mask_crown_level_8",
    "head_top": {
     "x": 0.5195,
     "y": 0.2759,
     "width": 0.3125
    },
    "waist": {
-    "x": 0.5703,
-    "y": 0.7386,
-    "width": 0.2891,
-    "angle": -8
+    "x": 0.5781,
+    "y": 0.7297,
+    "width": 0.5449,
+    "angle": -8,
+    "clip_mask": "mask_torso_level_8"
    },
    "cape": {
     "mask": "mask_cape_level_8",
@@ -379,12 +387,12 @@
    "brush": {
     "mask": "mask_brush_level_8",
     "bbox": [
-     0.166,
-     0.4427,
-     0.9658,
-     0.9021
+     0.1846,
+     0.3493,
+     0.9697,
+     0.9232
     ],
-    "ref_luma": 0.7663
+    "ref_luma": 0.8205
    },
    "front": {
     "mask": "mask_front_level_8"
@@ -392,17 +400,18 @@
   },
   "golden": {
    "drawable": "mascot_golden",
-   "has_painted_crown": true,
+   "painted_crown_mask": "mask_crown_golden",
    "head_top": {
     "x": 0.4814,
     "y": 0.2536,
     "width": 0.3047
    },
    "waist": {
-    "x": 0.5205,
-    "y": 0.713,
-    "width": 0.2852,
-    "angle": -8
+    "x": 0.5439,
+    "y": 0.7208,
+    "width": 0.4957,
+    "angle": -8,
+    "clip_mask": "mask_torso_golden"
    },
    "cape": {
     "mask": "mask_cape_golden",
@@ -412,17 +421,17 @@
      0.5186,
      0.8732
     ],
-    "ref_luma": 0.2549
+    "ref_luma": 0.2553
    },
    "brush": {
     "mask": "mask_brush_golden",
     "bbox": [
-     0.1523,
-     0.4349,
-     0.917,
-     0.8888
+     0.1465,
+     0.3415,
+     0.9229,
+     0.8943
     ],
-    "ref_luma": 0.7475
+    "ref_luma": 0.7765
    },
    "front": {
     "mask": "mask_front_golden"

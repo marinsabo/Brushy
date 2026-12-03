@@ -15,10 +15,12 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hr.brushy.app.R
 import hr.brushy.app.core.assets.AssetCatalog
+import hr.brushy.app.core.ui.mascot.BaseMascot
 import hr.brushy.app.core.ui.mascot.LocalMascotLook
 import hr.brushy.app.core.ui.mascot.MascotCompositor
 import hr.brushy.app.core.ui.mascot.MascotCrop
 import hr.brushy.app.core.ui.mascot.MascotRenderer
+import hr.brushy.app.core.ui.mascot.decorate
 import hr.brushy.app.data.db.BrushyDatabase
 import hr.brushy.app.data.repo.EconomyRepository
 import hr.brushy.app.data.repo.MascotLook
@@ -85,6 +87,79 @@ class MascotEquipmentTest {
             compose.onNodeWithContentDescription(avatar).assertExists()
         } finally {
             db.close()
+        }
+    }
+
+    @Test fun equippingABrushReplacesTheDefaultBristlesAndBothSidesOfTheHandle() {
+        val compositor = MascotCompositor.get(context)
+        // Sample the bristles, both ends of the handle, the grip, and the face on bare and golden art.
+        val points = mapOf(
+            MascotForm.Level(1) to listOf(237 to 136, 155 to 227, 200 to 191, 176 to 210, 187 to 152),
+            MascotForm.Golden to listOf(262 to 115, 77 to 227, 171 to 169, 110 to 211, 170 to 107),
+        )
+        points.forEach { (form, samples) ->
+            val anchors = checkNotNull(compositor.anchors.form(form))
+            val rig = checkNotNull(compositor.rig(anchors.drawable, anchors))
+            val pixels = samples.map { (x, y) -> x * rig.width / 320 to y * rig.height / 281 }
+            val mask = checkNotNull(rig.bitmap(checkNotNull(anchors.brush).mask))
+            ShopCatalog.items.filter { it.id.startsWith("brush_") }.forEach { item ->
+                val layer = decorate(BaseMascot(), Loadout().preview(item), anchors, compositor.anchors)
+                val equipped = layer.bake(rig)
+                pixels.forEachIndexed { index, (x, y) ->
+                    val before = rig.base.getPixel(x, y)
+                    val after = equipped.getPixel(x, y)
+                    val label = "${item.id} on ${anchors.drawable} at $x,$y"
+                    assertEquals(label, before ushr 24, after ushr 24)
+                    if (index < 3) {
+                        assertEquals(label, 255, mask.getPixel(x, y) ushr 24)
+                        assertNotEquals(label, before, after)
+                    } else {
+                        assertEquals(label, before, after)
+                    }
+                }
+                equipped.recycle()
+            }
+        }
+    }
+
+    @Test fun beltsCoverTheCapeGapAndStayWithinTheTorsoEdges() {
+        val compositor = MascotCompositor.get(context)
+        // Sample the ends of each belt and the cape behind the bottom of each buckle.
+        val changed = mapOf(
+            1 to listOf(128 to 221, 216 to 216, 172 to 235),
+            6 to listOf(220 to 202, 185 to 209, 176 to 226),
+            8 to listOf(171 to 219),
+        )
+        val occluded = mapOf(
+            1 to listOf(120 to 219, 171 to 209, 157 to 224),
+            6 to listOf(234 to 190, 130 to 211),
+            8 to listOf(234 to 190),
+        )
+        changed.forEach { (level, waist) ->
+            val anchors = checkNotNull(compositor.anchors.form(MascotForm.Level(level)))
+            val rig = checkNotNull(compositor.rig(anchors.drawable, anchors))
+            ShopCatalog.items.filter { it.id.startsWith("belt_") }.forEach { item ->
+                val layer = decorate(BaseMascot(), Loadout().preview(item), anchors, compositor.anchors)
+                val equipped = layer.bake(rig)
+                (waist + occluded.getValue(level)).forEach { point ->
+                    val (x, y) = point.first * rig.width / 320 to point.second * rig.height / 281
+                    val before = rig.base.getPixel(x, y)
+                    val after = equipped.getPixel(x, y)
+                    val label = "${item.id} on ${anchors.drawable} at $x,$y"
+                    assertEquals(label, before ushr 24, after ushr 24)
+                    if (point in waist) {
+                        assertNotEquals(label, before, after)
+                    } else {
+                        // Native premultiplied-alpha blending rounds the restored pixels.
+                        listOf(0, 8, 16).forEach { shift ->
+                            val original = (before ushr shift) and 255
+                            val restored = (after ushr shift) and 255
+                            assertTrue(label, kotlin.math.abs(original - restored) <= 1)
+                        }
+                    }
+                }
+                equipped.recycle()
+            }
         }
     }
 

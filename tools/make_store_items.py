@@ -216,6 +216,84 @@ def cape(item):
     return out
 
 
+def belt_badge(item):
+    if item == "belt_broncani":
+        return ic("hex_bronze")
+    if item == "belt_srebrni":
+        return ic("hex_silver")
+    if item == "belt_zlatni":
+        return ramp(ic("hex_silver"), [(0, "#8A5A00"), (0.45, "#E0A100"), (0.8, "#FFD84A"), (1, "#FFF6C8")])
+    if item == "belt_dijamantni":
+        return ramp(ic("hex_silver"), [(0, "#3A6FB0"), (0.4, "#7FD3F5"), (0.75, "#D8F6FF"), (1, "#FFFFFF")])
+    raise ValueError(item)
+
+
+BELT_COLS = {
+    "belt_broncani": ("#7A3B17", "#B5652F", "#E39A63"),
+    "belt_srebrni": ("#6F7C8A", "#BCC6D0", "#F2F5F8"),
+    "belt_zlatni": ("#9A6400", "#E9A915", "#FFE38A"),
+    "belt_dijamantni": ("#3F78B8", "#9FDDF7", "#FFFFFF"),
+}
+
+
+BELT_SPAN = 1.8  # Wearable strap span relative to the original waist scale.
+
+
+def belt_sprite(item, span=1.0):
+    unit = 1024 / span
+    W = 1024
+    H = int(unit * (0.72 if span > 1 else 0.48))
+    dark, mid, light = (hex2f(c) for c in BELT_COLS[item])
+    img = np.zeros((H, W, 4), np.float32)
+    band_h = unit * (0.29 if span > 1 else 0.21)
+    sag = unit * (0.055 if span > 1 else 0.04)
+    xs = np.linspace(0, W, 200)
+    along = np.clip((xs - W / 2) / (unit / 2), -1.5, 1.5)
+    ycen = H * 0.5 + sag * (0.5 - along ** 2)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    yc = np.interp(xx, xs, ycen)
+    t = (yy - (yc - band_h / 2)) / band_h       # 0 top → 1 bottom of the band
+    inside = (t >= 0) & (t <= 1)
+    highlight = np.clip((0.18 - t) * band_h + 0.5, 0, 1)[..., None]
+    shadow = np.clip((t - 0.78) * band_h + 0.5, 0, 1)[..., None]
+    col = mid + highlight * (light - mid) + shadow * (dark - mid)
+    if span == 1:
+        col = np.where((t < 0.18)[..., None], light, np.where((t > 0.78)[..., None], dark, mid))
+    col = col * (1 - 0.12 * np.abs(xx - W / 2)[..., None] / (W / 2))   # darker towards the sides
+    a = inside.astype(np.float32)
+    a = cv2.GaussianBlur(a, (0, 0), 1.0)
+    end = np.clip(np.minimum(xx, W - xx) / (W * 0.018), 0, 1)
+    a *= end * end * (3 - 2 * end)  # Fade the ends as the belt wraps around the body.
+    edge = cv2.morphologyEx((a > 0.5).astype(np.uint8), cv2.MORPH_GRADIENT, np.ones((5, 5), np.uint8))
+    img[..., :3] = col
+    img[edge > 0, :3] = dark * 0.8
+    img[..., 3] = a
+    # stitches
+    for x in np.arange(W * 0.05, W * 0.95, unit * 0.035):
+        y = float(np.interp(x, xs, ycen))
+        if abs(x - W / 2) < unit * 0.15:
+            continue
+        cv2.line(img, (int(x), int(y - band_h * 0.28)), (int(x + unit * 0.012), int(y - band_h * 0.28)),
+                 tuple(float(v) for v in dark) + (1.0,), 3, cv2.LINE_AA)
+        cv2.line(img, (int(x), int(y + band_h * 0.28)), (int(x + unit * 0.012), int(y + band_h * 0.28)),
+                 tuple(float(v) for v in dark) + (1.0,), 3, cv2.LINE_AA)
+    # buckle: the matching store badge
+    badge = Image.fromarray((belt_badge(item) * 255).astype(np.uint8), "RGBA")
+    bs = int(unit * (0.46 if span > 1 else 0.39))
+    badge = np.asarray(badge.resize((bs, bs), Image.LANCZOS)).astype(np.float32) / 255
+    over(img, badge, int(W / 2 - bs / 2), int(H / 2 + sag * 0.5 - bs / 2))
+    if item == "belt_dijamantni":
+        lay = np.zeros((H, W, 3), np.float32)
+        for offset in (-0.35, -0.2, 0.2, 0.35):
+            x = W / 2 + offset * unit
+            _star(lay, x, float(np.interp(x, xs, ycen)) - band_h * 0.1, unit * 0.02, (1, 1, 1))
+        over(img, star_rgba(lay))
+    ys = np.where(np.any(img[..., 3] > 0.01, axis=1))[0]
+    pivot = int(H / 2 + sag / 2)
+    radius = max(pivot - ys[0], ys[-1] + 1 - pivot)
+    return img[pivot - radius:pivot + radius]
+
+
 def build(item):
     if item == "fx_iskrice":
         return ic("sparkles")
@@ -225,14 +303,6 @@ def build(item):
         return fire_ring()
     if item == "fx_rainbow_aura":
         return rainbow_aura()
-    if item == "belt_broncani":
-        return ic("hex_bronze")
-    if item == "belt_srebrni":
-        return ic("hex_silver")
-    if item == "belt_zlatni":
-        return ramp(ic("hex_silver"), [(0, "#8A5A00"), (0.45, "#E0A100"), (0.8, "#FFD84A"), (1, "#FFF6C8")])
-    if item == "belt_dijamantni":
-        return ramp(ic("hex_silver"), [(0, "#3A6FB0"), (0.4, "#7FD3F5"), (0.75, "#D8F6FF"), (1, "#FFFFFF")])
     if item == "crown_cvijece":
         return ic("sakura")
     if item == "crown_klasicna":
@@ -256,6 +326,13 @@ def build(item):
 
 def main():
     for item, rarity in RARITY.items():
+        if item.startswith("belt_"):
+            sprite = Image.fromarray((belt_sprite(item) * 255 + 0.5).astype(np.uint8), "RGBA")
+            sprite.thumbnail((236, 236), Image.LANCZOS)
+            tile = Image.new("RGBA", (256, 256))
+            tile.paste(sprite, ((256 - sprite.width) // 2, (256 - sprite.height) // 2))
+            tile.save(DRAW / f"item_{item}.webp", "WEBP", lossless=True, method=6)
+            continue
         img = rarity_fx(build(item).copy(), rarity)
         pil = Image.fromarray((np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA")
         square(pil).save(DRAW / f"item_{item}.webp", "WEBP", lossless=True, method=6, exact=False)

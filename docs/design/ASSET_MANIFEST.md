@@ -45,15 +45,15 @@ Android drawables live in `app/src/main/res/drawable-nodpi/`. Resource names bel
 
 | Drawable | Pixels | Source | Notes |
 |---|---:|---|---|
-| `mask_brush_golden` | 1024 × 899 | processed/forms/golden.png | Handle recolour selection traced by hand |
-| `mask_brush_level_1` | 1024 × 899 | processed/forms/level_1.png | Handle recolour selection |
-| `mask_brush_level_2` | 1024 × 899 | processed/forms/level_2.png | Handle recolour selection |
-| `mask_brush_level_3` | 1024 × 899 | processed/forms/level_3.png | Handle recolour selection |
-| `mask_brush_level_4` | 1024 × 899 | processed/forms/level_4.png | Handle recolour selection |
-| `mask_brush_level_5` | 1024 × 899 | processed/forms/level_5.png | Handle recolour selection |
-| `mask_brush_level_6` | 1024 × 899 | processed/forms/level_6.png | Handle recolour selection |
-| `mask_brush_level_7` | 1024 × 899 | processed/forms/level_7.png | Handle recolour selection |
-| `mask_brush_level_8` | 1024 × 899 | processed/forms/level_8.png | Handle recolour selection |
+| `mask_brush_golden` | 1024 × 899 | processed/forms/golden.png | Complete visible brush cutout, traced around the hands |
+| `mask_brush_level_1` | 1024 × 899 | processed/forms/level_1.png | Complete visible brush cutout |
+| `mask_brush_level_2` | 1024 × 899 | processed/forms/level_2.png | Complete visible brush cutout |
+| `mask_brush_level_3` | 1024 × 899 | processed/forms/level_3.png | Complete visible brush cutout |
+| `mask_brush_level_4` | 1024 × 899 | processed/forms/level_4.png | Complete visible brush cutout |
+| `mask_brush_level_5` | 1024 × 899 | processed/forms/level_5.png | Complete visible brush cutout |
+| `mask_brush_level_6` | 1024 × 899 | processed/forms/level_6.png | Complete visible brush cutout |
+| `mask_brush_level_7` | 1024 × 899 | processed/forms/level_7.png | Complete visible brush cutout |
+| `mask_brush_level_8` | 1024 × 899 | processed/forms/level_8.png | Complete visible brush cutout |
 | `mask_cape_golden` | 1024 × 899 | processed/forms/golden.png | Soft red cape selection, including visible fabric behind the legs |
 | `mask_cape_level_1` | 1024 × 899 | processed/forms/level_1.png | Soft red cape selection, including visible fabric behind the legs |
 | `mask_cape_level_2` | 1024 × 899 | processed/forms/level_2.png | Soft red cape selection, including visible fabric behind the legs |
@@ -63,6 +63,7 @@ Android drawables live in `app/src/main/res/drawable-nodpi/`. Resource names bel
 | `mask_cape_level_6` | 1024 × 899 | processed/forms/level_6.png | Soft red cape selection, including visible fabric behind the legs |
 | `mask_cape_level_7` | 1024 × 899 | processed/forms/level_7.png | Soft red cape selection, including visible fabric behind the legs |
 | `mask_cape_level_8` | 1024 × 899 | processed/forms/level_8.png | Soft red cape selection, including visible fabric behind the legs |
+| `mask_torso_<form>` | 1024 × 899 | processed/forms/<form>.png + tools/mascot_layers.py | Torso coverage for belt clipping on levels 1–8 and Golden |
 | `mask_front_golden` | 1024 × 899 | processed/forms/golden.png | Handle and gripping hand occlusion over the belt |
 | `mask_front_level_1` | 1024 × 899 | processed/forms/level_1.png | Handle and gripping hand occlusion over the belt |
 | `mask_front_level_2` | 1024 × 899 | processed/forms/level_2.png | Handle and gripping hand occlusion over the belt |
@@ -88,10 +89,10 @@ Android drawables live in `app/src/main/res/drawable-nodpi/`. Resource names bel
 
 | Drawable | Pixels | Source | Notes |
 |---|---:|---|---|
-| `layer_belt_broncani` | 1024 × 286 | tools/mascot_layers.py + item_belt_broncani | Procedural strap and buckle, pivot at sprite centre |
-| `layer_belt_dijamantni` | 1024 × 305 | tools/mascot_layers.py + item_belt_dijamantni | Procedural strap and buckle, pivot at sprite centre |
-| `layer_belt_srebrni` | 1024 × 286 | tools/mascot_layers.py + item_belt_srebrni | Procedural strap and buckle, pivot at sprite centre |
-| `layer_belt_zlatni` | 1024 × 286 | tools/mascot_layers.py + item_belt_zlatni | Procedural strap and buckle, pivot at sprite centre |
+| `layer_belt_broncani` | 1024 × 308 | tools/mascot_layers.py + item_belt_broncani | Procedural strap and buckle, pivot at sprite centre |
+| `layer_belt_dijamantni` | 1024 × 308 | tools/mascot_layers.py + item_belt_dijamantni | Procedural strap and buckle, pivot at sprite centre |
+| `layer_belt_srebrni` | 1024 × 308 | tools/mascot_layers.py + item_belt_srebrni | Procedural strap and buckle, pivot at sprite centre |
+| `layer_belt_zlatni` | 1024 × 308 | tools/mascot_layers.py + item_belt_zlatni | Procedural strap and buckle, pivot at sprite centre |
 | `layer_crown_cvijece` | 484 × 331 | tools/mascot_layers.py + processed/crown_l8.png | Drawn flowers fitted to the Level 8 crown silhouette |
 | `layer_crown_dijamantna` | 484 × 331 | processed/crown_l8.png (Level 8 art) | Recoloured Level 8 crown |
 | `layer_crown_klasicna` | 484 × 331 | processed/crown_l8.png (Level 8 art) | Classic crown cut-out |
@@ -424,8 +425,9 @@ The file is bundled at `app/src/main/assets/mascot/anchors.json`. All nine form 
 | `forms[form].head_top` | Crown baseline at `x, y`; `width` gives its destination width |
 | `forms[form].waist` | Belt centre at `x, y`; `width` gives destination width and `angle` gives rotation in screen degrees, clockwise positive |
 | `forms[form].cape` and `.brush` | `mask` resource name, `bbox: [left, top, right, bottom]` with exclusive far edges, and `ref_luma` |
+| `forms[form].waist.clip_mask` | Torso mask resource. Its traced seams exclude the head, arms, hands, brush and cape. |
 | `forms[form].front.mask` | Resource for the hand and brush pixels that pass in front of the belt |
-| `forms[form].has_painted_crown` | True for levels 7 and 8 and Golden. The equipped crown covers the painted crown in place. |
+| `forms[form].painted_crown_mask` | Levels 7 and 8 and Golden name a mask that removes the painted crown when a shop crown is equipped. |
 
 Normalize x and widths by canvas width, and y and heights by canvas height. Convert anchor coordinates to floats in canvas pixels. Round each pattern bbox edge to the nearest pixel after denormalizing. Mask strengths come from the alpha channel, scaled to 0–1. `ref_luma` is the mean base luma over the pixels whose generated mask exceeded 0.5. The stored luma values and bounds are authoritative at runtime.
 
@@ -434,9 +436,9 @@ Normalize x and widths by canvas width, and y and heights by canvas height. Conv
 The proof reads the shipped WebPs and `anchors.json` via `tools/mascot_layers.py --proof-only`. The equations below use straight sRGB channels in the range 0–1. The proof uses OpenCV bilinear sampling of the decoded channels for patterns, sprite scaling and affine transforms, with transparent pixels outside the belt and crown sprites. Composite with ordinary source-over unless specified.
 
 1. Clear the output. The proof adds `round(width × 0.12)` and `round(height × 0.12)` on each side so the effects fit. Translate base, masks and anchors by that padding. If equipped, stretch `layer_<fxId>_back` to the expanded bounds and draw it first. Its source size already reflects `fx_scale`.
-2. Begin a character buffer with the untouched base RGBA. Apply cape tint to its RGB using the cape mask. Compute the brush-tinted RGB from that result using the brush mask. Keep the base alpha through both recolours.
-3. Scale `layer_<beltId>` uniformly to the waist width. Rotate around its centre and place that centre on the waist anchor. The brush-tinted RGB is available for the foreground redraw. With placed sprite RGB `B`, placed belt alpha `a`, front mask alpha `F` and recoloured character RGB `R`, use `lerp(R, B, a × (1 − F))` and keep the original base alpha. This is equivalent to source-atop belt placement in the character buffer followed by restoring the recoloured foreground according to `F`. The handle and gripping hand occlude the belt. With no belt, this step is a no-op. Draw the finished character buffer source-over the back effect.
-4. Scale `layer_<crownId>` uniformly to the head width. Align the sprite's horizontal midpoint and the baseline at `crown_pivot_y × scaledHeight` to the head anchor. Draw source-over.
+2. Begin a character buffer with the untouched base RGBA. Apply cape tint to the visible cloth. When a brush is equipped, remove the base brush pixels using its cutout and render the replacement from the cutout’s shading and the equipped pattern. Use the original silhouette alpha at the edge.
+3. Scale `layer_<beltId>` uniformly to the waist width, which extends the strap past both torso edges while keeping the buckle at the centre. Rotate it around that centre and place it on the waist anchor. Clip the placed sprite to `waist.clip_mask` and draw it over the character buffer. Redraw the gripping hands and equipped brush through the front mask. With no belt, this step is a no-op. Draw the finished character buffer source-over the back effect.
+4. Clear the painted crown with the form’s crown mask, when present. Scale `layer_<crownId>` uniformly to the head width. Align the sprite's horizontal midpoint and the baseline at `crown_pivot_y × scaledHeight` to the head anchor. Draw source-over.
 5. Stretch `layer_<fxId>_front` over the same bounds as the back pass and draw source-over. Skip unequipped slots.
 
 For both tint slots use `Y = 0.2126R + 0.7152G + 0.0722B` on the current sRGB input. Let `k = Y / max(ref_luma, 0.001)`. For tint RGB `C`, use `C × k` when `k ≤ 1` and `C + (1 − C) × clamp(k − 1, 0, 1)` otherwise. This multiplies shadows and lifts highlights toward white. Clamp the shaded result to 0–1 and interpolate from the current input RGB to the shaded result by the mask alpha. A solid tint uses the same `C` everywhere. A pattern uses the decoded `pattern_*.webp` RGB bilinearly stretched to the mask bbox in both axes, with no repeat, rotation, or aspect-ratio correction. The proof initializes pattern RGB to zero outside the bbox. Soft mask values still take part there.
@@ -450,5 +452,4 @@ For both tint slots use `Y = 0.2126R + 0.7152G + 0.0722B` on the current sRGB in
 ## Known quality gaps
 
 - Doctor poses come from approximately 170 px Figma crops. The 4× upscale and traced pale head edge preserve the silhouette, with less detail than the full-size mascot art. The worried variant shares the test-tube pose and has retouched brows and mouth.
-- The cosmetic masks recolour the visible fabric and brush handle. Painted edge trim, bristles and small accents can retain their original colours, especially on the later forms and Golden. Equipped crowns and belts cover baked accessories, so small edges or outlines can show where silhouettes differ.
 - Content pairs project illustrations with Noto Emoji. The visual styles vary across questions and foods.
