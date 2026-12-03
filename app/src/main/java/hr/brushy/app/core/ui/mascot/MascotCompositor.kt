@@ -34,7 +34,8 @@ class MascotRig internal constructor(
 
     fun supports(item: CosmeticItem): Boolean = when (item.category) {
         CosmeticCategory.EFFECT -> bitmap("layer_${item.id}_back") != null || bitmap("layer_${item.id}_front") != null
-        CosmeticCategory.BELT, CosmeticCategory.CROWN -> form != null && bitmap("layer_${item.id}") != null
+        CosmeticCategory.BELT -> form?.waist?.clipMask?.let(::bitmap) != null && bitmap("layer_${item.id}") != null
+        CosmeticCategory.CROWN -> form != null && bitmap("layer_${item.id}") != null
         CosmeticCategory.CAPE -> supportsRecolour(form?.cape, item.id)
         CosmeticCategory.BRUSH -> supportsRecolour(form?.brush, item.id)
     }
@@ -153,13 +154,18 @@ internal object Recolour {
         body.setPixels(px, 0, bw, x0, y0, bw, bh)
     }
 
-    /** Keeps [dst] only where [alphaSource] is opaque (`DST_IN`). */
-    fun clipTo(canvas: Canvas, alphaSource: Bitmap, width: Int, height: Int) {
-        val paint = Paint(Paint.FILTER_BITMAP_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN) }
-        if (alphaSource.width == width && alphaSource.height == height) {
-            canvas.drawBitmap(alphaSource, 0f, 0f, paint)
-        } else {
-            canvas.drawBitmap(alphaSource, null, android.graphics.Rect(0, 0, width, height), paint)
-        }
+    /** Clears the pixels owned by a replaceable part of the pose. */
+    fun remove(canvas: Canvas, mask: Bitmap, width: Int, height: Int) {
+        applyMask(canvas, mask, width, height, PorterDuff.Mode.DST_OUT)
+    }
+
+    /** Keeps the pixels owned by a replaceable part of the pose. */
+    fun clipTo(canvas: Canvas, mask: Bitmap, width: Int, height: Int) {
+        applyMask(canvas, mask, width, height, PorterDuff.Mode.DST_IN)
+    }
+
+    private fun applyMask(canvas: Canvas, mask: Bitmap, width: Int, height: Int, mode: PorterDuff.Mode) {
+        val paint = Paint(Paint.FILTER_BITMAP_FLAG).apply { xfermode = PorterDuffXfermode(mode) }
+        canvas.drawBitmap(mask, null, android.graphics.Rect(0, 0, width, height), paint)
     }
 }

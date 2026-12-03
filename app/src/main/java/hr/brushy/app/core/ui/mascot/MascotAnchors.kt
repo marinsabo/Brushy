@@ -28,7 +28,7 @@ data class MascotAnchors(
     @Serializable
     data class FormAnchors(
         val drawable: String,
-        @SerialName("has_painted_crown") val hasPaintedCrown: Boolean = false,
+        @SerialName("painted_crown_mask") val paintedCrownMask: String? = null,
         @SerialName("head_top") val headTop: HeadTop,
         val waist: Waist,
         val cape: Recolour? = null,
@@ -40,7 +40,13 @@ data class MascotAnchors(
     @Serializable data class HeadTop(val x: Float, val y: Float, val width: Float)
 
     /** Belt buckle centre, belt width and angle in degrees (clockwise positive). */
-    @Serializable data class Waist(val x: Float, val y: Float, val width: Float, val angle: Float = 0f)
+    @Serializable data class Waist(
+        val x: Float,
+        val y: Float,
+        val width: Float,
+        val angle: Float = 0f,
+        @SerialName("clip_mask") val clipMask: String? = null,
+    )
 
     /** Mask drawable, its bbox [x0, y0, x1, y1] and the mean luma of the base under the mask. */
     @Serializable data class Recolour(val mask: String, val bbox: List<Float>, @SerialName("ref_luma") val refLuma: Float)
