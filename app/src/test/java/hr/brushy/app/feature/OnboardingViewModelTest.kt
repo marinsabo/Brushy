@@ -8,6 +8,7 @@ import hr.brushy.app.AppContainer
 import hr.brushy.app.data.db.BrushyDatabase
 import hr.brushy.app.feature.onboarding.ChildFormState
 import hr.brushy.app.feature.onboarding.OnboardingViewModel
+import hr.brushy.app.reminders.ReminderSchedule
 import hr.brushy.app.reminders.ReminderScheduler
 import hr.brushy.app.testing.FakeClock
 import kotlinx.coroutines.CoroutineScope
@@ -42,7 +43,7 @@ class OnboardingViewModelTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val clock = FakeClock.at(LocalDateTime.parse("2026-12-03T08:00"))
     private val storeScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val scheduled = mutableListOf<Pair<LocalTime, LocalTime>>()
+    private val scheduled = mutableListOf<Pair<LocalTime?, LocalTime?>>()
     private lateinit var db: BrushyDatabase
     private lateinit var c: AppContainer
     private lateinit var vm: OnboardingViewModel
@@ -52,7 +53,7 @@ class OnboardingViewModelTest {
         db = BrushyDatabase.inMemory(context)
         val store = PreferenceDataStoreFactory.create(scope = storeScope) { tmp.newFile("settings.preferences_pb") }
         val reminders = object : ReminderScheduler {
-            override fun schedule(morning: LocalTime, evening: LocalTime) { scheduled += morning to evening }
+            override fun schedule(schedule: ReminderSchedule) { scheduled += schedule.morning to schedule.evening }
             override fun cancelAll() = Unit
         }
         c = AppContainer(context, clock, db, store, reminders)

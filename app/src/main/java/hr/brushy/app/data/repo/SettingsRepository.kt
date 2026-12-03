@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.security.MessageDigest
 import java.security.SecureRandom
+import java.time.LocalDate
 import java.time.LocalTime
 
 /**
@@ -34,6 +35,10 @@ class SettingsRepository(
             durationMin = p[SettingsKeys.DURATION_MIN] ?: 2,
             morningReminder = p[SettingsKeys.MORNING_REMINDER]?.let(::timeOf) ?: LocalTime.of(8, 0),
             eveningReminder = p[SettingsKeys.EVENING_REMINDER]?.let(::timeOf) ?: LocalTime.of(20, 0),
+            morningReminderEnabled = p[SettingsKeys.MORNING_REMINDER_ENABLED] ?: true,
+            eveningReminderEnabled = p[SettingsKeys.EVENING_REMINDER_ENABLED] ?: true,
+            dentistDate = p[SettingsKeys.DENTIST_DATE]?.let(LocalDate::ofEpochDay),
+            dentistReminderEnabled = p[SettingsKeys.DENTIST_REMINDER_ENABLED] ?: true,
             tutorialDone = p[SettingsKeys.TUTORIAL_DONE] ?: false,
             onboardingDone = p[SettingsKeys.ONBOARDING_DONE] ?: false,
             goldenUnlocked = p[SettingsKeys.GOLDEN_UNLOCKED] ?: false,
@@ -114,6 +119,25 @@ class SettingsRepository(
 
     suspend fun setMorningReminder(time: LocalTime) = store.edit { it[SettingsKeys.MORNING_REMINDER] = time.toSecondOfDay() / 60 }
     suspend fun setEveningReminder(time: LocalTime) = store.edit { it[SettingsKeys.EVENING_REMINDER] = time.toSecondOfDay() / 60 }
+
+    suspend fun setMorningReminderEnabled(enabled: Boolean) {
+        store.edit { it[SettingsKeys.MORNING_REMINDER_ENABLED] = enabled }
+    }
+
+    suspend fun setEveningReminderEnabled(enabled: Boolean) {
+        store.edit { it[SettingsKeys.EVENING_REMINDER_ENABLED] = enabled }
+    }
+
+    suspend fun setDentistDate(date: LocalDate?) {
+        store.edit {
+            if (date == null) it.remove(SettingsKeys.DENTIST_DATE)
+            else it[SettingsKeys.DENTIST_DATE] = date.toEpochDay()
+        }
+    }
+
+    suspend fun setDentistReminderEnabled(enabled: Boolean) {
+        store.edit { it[SettingsKeys.DENTIST_REMINDER_ENABLED] = enabled }
+    }
     suspend fun setOnboardingDone() = store.edit { it[SettingsKeys.ONBOARDING_DONE] = true }
     suspend fun setTutorialDone() = store.edit { it[SettingsKeys.TUTORIAL_DONE] = true }
 

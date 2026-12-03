@@ -118,4 +118,4 @@ internal fun DayDetailSheet(detail: DayDetail, onClose: () -> Unit) {
     }
 }
 
-private fun durationText(seconds: Int): String = "%d:%02d".format(BrushyLocale, seconds / 60, seconds % 60)
+internal fun durationText(seconds: Int): String = "%d:%02d".format(BrushyLocale, seconds / 60, seconds % 60)

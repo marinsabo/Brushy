@@ -2,6 +2,8 @@ package hr.brushy.app.domain.economy
 
 /** Every Zubići number from PRODUCT_SPEC §3–§7 (research Tables 2–4). */
 object RewardRules {
+    const val DENTIST_VISIT = 150
+    const val DENTIST_REWARD_INTERVAL_DAYS = 90L
     const val QUADRANTS = 4
     const val PER_QUADRANT = 25
     const val PER_SESSION = QUADRANTS * PER_QUADRANT
@@ -25,7 +27,7 @@ object RewardRules {
 }
 
 /** Ledger reason codes (PRODUCT_SPEC §5). Stored by [name]. */
-enum class LedgerReason { BRUSHING, QUIZ, QUIZ_PERFECT, WEEKLY_TASK, STREAK_BONUS, PURCHASE, STREAK_REPAIR }
+enum class LedgerReason { BRUSHING, QUIZ, QUIZ_PERFECT, WEEKLY_TASK, STREAK_BONUS, PURCHASE, STREAK_REPAIR, DENTIST_VISIT }
 
 /** Idempotency keys: a ledger row with an existing refKey is never written twice. */
 object RefKeys {
@@ -36,6 +38,7 @@ object RefKeys {
     fun quiz(levelId: String, newBest: Int) = "quiz:$levelId:$newBest"
     fun quizPerfect(levelId: String) = "quiz-perfect:$levelId"
     fun purchase(itemId: String) = "purchase:$itemId"
+    fun dentistVisit(date: java.time.LocalDate) = "dentist-visit:$date"
 }
 
 /** Append-only Zubići ledger (implemented by `EconomyRepository`). */

@@ -1,19 +1,34 @@
 package hr.brushy.app.reminders
 
+import hr.brushy.app.data.prefs.AppSettings
+import java.time.LocalDate
 import java.time.LocalTime
 
-/**
- * Morning/evening brushing reminders (PRODUCT_SPEC §12). The Reminders department provides the
- * AlarmManager implementation (+ receivers) and swaps it in `AppContainer`.
- */
+data class ReminderSchedule(
+    val morning: LocalTime?,
+    val evening: LocalTime?,
+    val dentistDate: LocalDate? = null,
+) {
+    fun time(kind: ReminderKind): LocalTime? = when (kind) {
+        ReminderKind.MORNING -> morning
+        ReminderKind.EVENING -> evening
+        ReminderKind.DENTIST -> null
+    }
+}
+
+fun AppSettings.reminderSchedule() = ReminderSchedule(
+    morningReminder.takeIf { morningReminderEnabled },
+    eveningReminder.takeIf { eveningReminderEnabled },
+    dentistDate.takeIf { dentistReminderEnabled },
+)
+
 interface ReminderScheduler {
-    /** (Re)schedules both daily reminders; replaces any previous schedule. */
-    fun schedule(morning: LocalTime, evening: LocalTime)
+    /** Replaces the schedule, cancelling alarms for disabled reminders. */
+    fun schedule(schedule: ReminderSchedule)
     fun cancelAll()
 }
 
-/** Placeholder until reminders are implemented. */
 object NoOpReminderScheduler : ReminderScheduler {
-    override fun schedule(morning: LocalTime, evening: LocalTime) = Unit
+    override fun schedule(schedule: ReminderSchedule) = Unit
     override fun cancelAll() = Unit
 }

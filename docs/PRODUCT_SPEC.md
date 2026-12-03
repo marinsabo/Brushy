@@ -101,7 +101,9 @@ X on Laboratorij/Kvizovi/Trgovina returns to Dashboard. System back behaves the 
 Append-only ledger; balance = SUM. Sources (reason codes):
 `BRUSHING` (+25/quadrant on completion, max 2 rewarded sessions/day), `QUIZ` (+5 per newly
 correct answer, see §7), `QUIZ_PERFECT` (+10 once per level), `WEEKLY_TASK` (+40 on claim),
-`STREAK_BONUS`, `PURCHASE` (−price), `STREAK_REPAIR` (−200).
+`STREAK_BONUS`, `PURCHASE` (−price), `STREAK_REPAIR` (−200), `DENTIST_VISIT` (+150).
+A parent confirms attendance on or after the scheduled visit date. Each visit date can earn
+the reward once, with at least 90 days between awards. Confirmation records attendance only.
 Balance can never go negative; purchase + ownership insert is one transaction.
 
 ## 6. Weekly tasks (Tjedne misije)
@@ -190,10 +192,15 @@ Balance can never go negative; purchase + ownership insert is one transaction.
 - Parent repair (see §4).
 - **Postavke:** edit the child profile using §2.3 validation while preserving progress and creation
   date. Duration 2/3 min, 24-hour reminder times, blocked-notification notice with Android notification
-  settings, and Promijeni PIN.
+  settings, and Promijeni PIN. Morning and evening reminders have independent switches, both on
+  by default. Parents can set or remove the next dentist check-up date and confirm attendance.
+- **Za stomatologa** in Pregled shows completed sessions, the morning/evening split, their average
+  duration and interruptions over the last 28 calendar days including today. It stays in the
+  PIN-protected, screenshot-blocked panel. The child dashboard offers a five-page picture story
+  from seven days before the scheduled visit through the visit date.
 - **Privatnost:** "Spremljeni podaci": plain list of exactly what is stored on the device
-  (child name, birth year, brushing sessions count, quiz progress, Zubići, items, settings) and
-  the statement that nothing leaves the device. "Politika privatnosti": in-app text.
+  (child name, birth year, brushing sessions count, quiz progress, Zubići, items, settings,
+  scheduled dentist date and attendance confirmations) and the statement that nothing leaves the device. "Politika privatnosti": in-app text.
 - "Obriši sve podatke": two confirmations (second requires typing/entering
   the PIN) → wipe Room + DataStore + cancel alarms → restart at Welcome.
 - Access via PIN gate every time the panel is opened (session ends when leaving the panel).
@@ -205,7 +212,9 @@ Balance can never go negative; purchase + ownership insert is one transaction.
 ## 12. Reminders
 
 - Morning and evening local notifications at the parent's times; channel "Podsjetnici".
-- Skip if a completed session already exists in that slot today.
+- An independently switchable dentist reminder uses the same channel at 18:00 local time
+  three days before the visit, when the date was set before that time. Tap opens the app.
+- Skip a brushing reminder if a completed session already exists in that slot today.
 - Re-schedule on boot, time change, time-zone change and after settings change.
 - Copy: morning "Dobro jutro! ☀️ Vrijeme je za jutarnje pranje zuba s Brushyjem." / evening
   "Prije spavanja još jedna misija! 🌙 Operi zube s Brushyjem." Tap → Timer.

@@ -37,6 +37,7 @@ import hr.brushy.app.core.ui.components.BottomTab
 import hr.brushy.app.core.ui.theme.BrushyMotion
 import hr.brushy.app.domain.mascot.LevelRules
 import hr.brushy.app.feature.dashboard.DashboardScreen
+import hr.brushy.app.feature.dentist.DentistStoryScreen
 import hr.brushy.app.feature.lab.LabScreen
 import hr.brushy.app.feature.levelup.LevelUpScreen
 import hr.brushy.app.feature.onboarding.AddChildScreen
@@ -172,12 +173,17 @@ fun BrushyNavHost(
                 navController,
                 timerButtonModifier = Modifier.tutorialAnchor(anchors, TutorialAnchor.TIMER_BUTTON),
             ) {
-                DashboardScreen(onOpenShop = { navController.navigateTab(Route.Shop) }, anchors = anchors)
+                DashboardScreen(
+                    onOpenShop = { navController.navigateTab(Route.Shop) },
+                    anchors = anchors,
+                    onOpenDentistStory = { navController.navigate(Route.DentistStory) },
+                )
             }
             if (settings?.tutorialDone == false) {
                 TutorialOverlay(anchors, onFinish = { scope.launch { container.settingsRepository.setTutorialDone() } })
             }
         }
+        composable<Route.DentistStory> { DentistStoryScreen(onClose = navController::popBackStack) }
         composable<Route.StreakBroken> {
             StreakBrokenScreen(onDone = navController::popBackStack)
         }

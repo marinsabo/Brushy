@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import java.time.LocalDate
 import java.time.LocalTime
 
 val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
@@ -26,6 +27,10 @@ object SettingsKeys {
     /** Minutes after midnight. */
     val MORNING_REMINDER = intPreferencesKey("morning_reminder")
     val EVENING_REMINDER = intPreferencesKey("evening_reminder")
+    val MORNING_REMINDER_ENABLED = booleanPreferencesKey("morning_reminder_enabled")
+    val EVENING_REMINDER_ENABLED = booleanPreferencesKey("evening_reminder_enabled")
+    val DENTIST_DATE = longPreferencesKey("dentist_date")
+    val DENTIST_REMINDER_ENABLED = booleanPreferencesKey("dentist_reminder_enabled")
     val TIMER_SIDE_HINT_SHOWN = booleanPreferencesKey("timer_side_hint_shown")
     val TUTORIAL_DONE = booleanPreferencesKey("tutorial_done")
     val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
@@ -42,4 +47,8 @@ data class AppSettings(
     val goldenUnlocked: Boolean = false,
     val celebratedLevel: Int = 1,
     val hasPin: Boolean = false,
+    val morningReminderEnabled: Boolean = true,
+    val eveningReminderEnabled: Boolean = true,
+    val dentistDate: LocalDate? = null,
+    val dentistReminderEnabled: Boolean = true,
 )

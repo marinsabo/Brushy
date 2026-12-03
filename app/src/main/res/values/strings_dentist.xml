@@ -1,0 +1,13 @@
+<resources>
+    <string name="dentist_story_title">Brushy ide zubaru</string>
+    <string name="dentist_story_arrival">Brushy stiže na pregled. Ondje ga dočeka stomatologinja.</string>
+    <string name="dentist_story_chair">Brushy sjedne na stolicu. Stolica se polako podigne.</string>
+    <string name="dentist_story_mirror">Svjetlo obasja Brushyjev osmijeh. Stomatologinja pogleda zube malim ogledalcem.</string>
+    <string name="dentist_story_questions">Brushy pita čemu služi ogledalce. I ti možeš pitati što te zanima.</string>
+    <string name="dentist_story_goodbye">Pregled je gotov. Brushy mahne i kaže: „Vidimo se!”</string>
+    <string name="dentist_story_progress">Stranica %1$d od %2$d</string>
+    <string name="dentist_story_next">Dalje</string>
+    <string name="dentist_story_previous">Prethodna stranica</string>
+    <string name="dentist_story_done">Gotovo</string>
+    <string name="dentist_story_close">Zatvori priču</string>
+</resources>

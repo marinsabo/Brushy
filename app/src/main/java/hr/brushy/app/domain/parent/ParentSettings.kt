@@ -107,6 +107,11 @@ interface ParentSettings {
     suspend fun setBrushingDuration(minutes: Int)
     suspend fun setMorningReminder(time: LocalTime)
     suspend fun setEveningReminder(time: LocalTime)
+    suspend fun setMorningReminderEnabled(enabled: Boolean)
+    suspend fun setEveningReminderEnabled(enabled: Boolean)
+    suspend fun setDentistDate(date: LocalDate?)
+    suspend fun setDentistReminderEnabled(enabled: Boolean)
+    suspend fun confirmDentistVisit(date: LocalDate): DentistConfirmation
     /** False if [oldPin] is wrong or [newPin] malformed. */
     suspend fun changePin(oldPin: String, newPin: String): Boolean
     /** "Popravi niz" on a selected red day. */
@@ -115,6 +120,8 @@ interface ParentSettings {
     /** GDPR wipe: Room + DataStore + alarms. */
     suspend fun deleteAllData()
 }
+
+enum class DentistConfirmation { REWARDED, CONFIRMED, UNAVAILABLE }
 
 class ParentAccessDeniedException : IllegalStateException("Parent panel is locked")
 
@@ -140,6 +147,7 @@ class ParentSettingsProxy(
     @Volatile private var authorized = false
     @Volatile private var attempts: PinAttempts? = null
     private val gate = Mutex()
+    private val scheduledVisitsAndReminders = Mutex()
 
     val isAuthorized: Boolean get() = authorized
 
@@ -207,13 +215,22 @@ class ParentSettingsProxy(
     }
 
     override suspend fun setBrushingDuration(minutes: Int) { check(); real.setBrushingDuration(minutes) }
-    override suspend fun setMorningReminder(time: LocalTime) { check(); real.setMorningReminder(time) }
-    override suspend fun setEveningReminder(time: LocalTime) { check(); real.setEveningReminder(time) }
+    private suspend fun <T> withReminderAccess(change: suspend () -> T): T = scheduledVisitsAndReminders.withLock {
+        check()
+        change()
+    }
+
+    override suspend fun setMorningReminder(time: LocalTime) = withReminderAccess { real.setMorningReminder(time) }
+    override suspend fun setEveningReminder(time: LocalTime) = withReminderAccess { real.setEveningReminder(time) }
+    override suspend fun setMorningReminderEnabled(enabled: Boolean) = withReminderAccess { real.setMorningReminderEnabled(enabled) }
+    override suspend fun setEveningReminderEnabled(enabled: Boolean) = withReminderAccess { real.setEveningReminderEnabled(enabled) }
+    override suspend fun setDentistDate(date: LocalDate?) = withReminderAccess { real.setDentistDate(date) }
+    override suspend fun setDentistReminderEnabled(enabled: Boolean) = withReminderAccess { real.setDentistReminderEnabled(enabled) }
+    override suspend fun confirmDentistVisit(date: LocalDate) = withReminderAccess { real.confirmDentistVisit(date) }
     override suspend fun changePin(oldPin: String, newPin: String): Boolean { check(); return real.changePin(oldPin, newPin) }
     override suspend fun approveMissedDay(date: LocalDate): RepairResult { check(); return real.approveMissedDay(date) }
     override suspend fun calendar(month: YearMonth): List<CalendarDay> { check(); return real.calendar(month) }
-    override suspend fun deleteAllData() {
-        check()
+    override suspend fun deleteAllData() = withReminderAccess {
         real.deleteAllData()
         endSession()
     }

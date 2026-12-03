@@ -3,4 +3,5 @@
     <string name="reminders_channel">Podsjetnici</string>
     <string name="reminders_morning">Dobro jutro! ☀️ Vrijeme je za jutarnje pranje zuba s Brushyjem.</string>
     <string name="reminders_evening">Prije spavanja još jedna misija! 🌙 Operi zube s Brushyjem.</string>
+    <string name="reminders_dentist">Uskoro je pregled kod stomatologa.</string>
 </resources>

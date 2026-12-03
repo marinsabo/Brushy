@@ -54,6 +54,7 @@ import hr.brushy.app.LocalAppContainer
 import hr.brushy.app.R
 import hr.brushy.app.core.assets.AssetKeys
 import hr.brushy.app.core.assets.rememberAssetCatalog
+import hr.brushy.app.core.time.today
 import hr.brushy.app.core.ui.components.BrushyButton
 import hr.brushy.app.core.ui.components.BrushyCard
 import hr.brushy.app.core.ui.components.BrushyIcon
@@ -72,6 +73,7 @@ import hr.brushy.app.domain.economy.RewardRules
 import hr.brushy.app.domain.tasks.TaskStatus
 import hr.brushy.app.domain.tasks.WeeklyTaskState
 import hr.brushy.app.domain.tasks.WeeklyTaskType
+import hr.brushy.app.feature.dentist.DentistStoryCard
 import hr.brushy.app.feature.tutorial.TutorialAnchor
 import hr.brushy.app.feature.tutorial.TutorialAnchors
 import hr.brushy.app.feature.tutorial.tutorialAnchor
@@ -81,7 +83,7 @@ import hr.brushy.app.feature.tutorial.tutorialAnchor
  * [anchors] receives the spotlight bounds for the tutorial overlay.
  */
 @Composable
-fun DashboardScreen(onOpenShop: () -> Unit, anchors: TutorialAnchors? = null) {
+fun DashboardScreen(onOpenShop: () -> Unit, anchors: TutorialAnchors? = null, onOpenDentistStory: () -> Unit = {}) {
     val container = LocalAppContainer.current
     val vm: DashboardViewModel = viewModel(
         factory = container.vmFactory {
@@ -101,7 +103,10 @@ fun DashboardScreen(onOpenShop: () -> Unit, anchors: TutorialAnchors? = null) {
         onPauseOrDispose { vm.onPause() }
     }
     val state by vm.state.collectAsState()
-    DashboardContent(state, onOpenShop = onOpenShop, onClaim = vm::claim, anchors = anchors)
+    val today = container.clock.today()
+    DashboardContent(state, onOpenShop = onOpenShop, onClaim = vm::claim, anchors = anchors) {
+        DentistStoryCard(today, onOpenDentistStory)
+    }
 }
 
 @Composable
@@ -111,6 +116,7 @@ fun DashboardContent(
     onClaim: (WeeklyTaskType) -> Unit,
     anchors: TutorialAnchors? = null,
     initiallyExpanded: WeeklyTaskType? = null,
+    dentistCard: @Composable () -> Unit = {},
 ) {
     val catalog = rememberAssetCatalog()
     Column(
@@ -131,6 +137,7 @@ fun DashboardContent(
             Image(painterResource(catalog.mascotAvatar(state.avatar)), cd, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         }
         Spacer(Modifier.height(32.dp))
+        dentistCard()
         WeekCard(state, Modifier.padding(horizontal = 16.dp).tutorialAnchor(anchors, TutorialAnchor.WEEK_CARD))
         Spacer(Modifier.height(35.dp))
         TasksCard(state, onClaim, initiallyExpanded, Modifier.padding(horizontal = 16.dp).tutorialAnchor(anchors, TutorialAnchor.TASKS_CARD))

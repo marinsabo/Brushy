@@ -1,6 +1,6 @@
 # Brushy Privacy Policy
 
-Version 1.0 · Date: December 2026 · Hrvatska verzija: [PRIVACY_POLICY_HR.md](PRIVACY_POLICY_HR.md)
+Version 1.1 · Date: December 2026 · Hrvatska verzija: [PRIVACY_POLICY_HR.md](PRIVACY_POLICY_HR.md)
 
 ## In short (for children)
 
@@ -9,7 +9,7 @@ Brushy remembers your name, how many times you brushed and your Zubići. All of 
 ## In short (for parents)
 
 - Brushy works 100% on the device. No internet permission, accounts, analytics, ads or third-party services.
-- We store only the child's first name and birth year and progress inside the app. Nothing is sent to the developer or anyone else.
+- We store the child's name and birth year, in-app progress, and dentist visit information you enter. Nothing is sent to the developer or anyone else.
 - You can view and permanently delete all data in the Parent panel. Uninstalling the app removes it.
 
 ## 1. Who is responsible
@@ -32,7 +32,8 @@ Children aged 7 to 11, with a parent or guardian who sets up the app and protect
 | Brushing sessions (start, end, duration, morning/evening) | Streak, calendar, rewards, weekly tasks |
 | Zubići (ledger of earned and spent), purchased and equipped items | In-app rewards and store |
 | Quiz progress, foods viewed in the Lab | Progress and weekly tasks |
-| Settings: brushing duration, reminder times, protected PIN digest | App operation and parental protection |
+| Settings: brushing duration, reminder times and switches, protected PIN digest | App operation and parental protection |
+| Next dentist check-up date and attendance confirmations | Reminder, story and reward for attending |
 
 The PIN is never stored as such, only as a protected digest (PBKDF2 with a random salt and a key held in the device's secure hardware).
 
@@ -44,7 +45,7 @@ Only in your device's storage. The app has no internet permission, so it cannot 
 
 ## 5. Notifications
 
-If you allow it, the app shows a local brushing reminder at the chosen times (default 08:00 and 20:00). The device itself creates them. You can turn the permission off in device settings. Reminders are re-scheduled after the device restarts.
+If you allow it, the app shows a local brushing reminder at the chosen times (default 08:00 and 20:00). You can turn the morning, evening and dentist reminders off individually. The device itself creates them. You can turn the permission off in device settings. Reminders are re-scheduled after the device restarts.
 
 ## 6. Retention
 

@@ -36,6 +36,11 @@ class ParentAndEventsTest {
         override suspend fun setBrushingDuration(minutes: Int) { duration = minutes }
         override suspend fun setMorningReminder(time: LocalTime) = Unit
         override suspend fun setEveningReminder(time: LocalTime) = Unit
+        override suspend fun setMorningReminderEnabled(enabled: Boolean) = Unit
+        override suspend fun setEveningReminderEnabled(enabled: Boolean) = Unit
+        override suspend fun setDentistDate(date: LocalDate?) = Unit
+        override suspend fun setDentistReminderEnabled(enabled: Boolean) = Unit
+        override suspend fun confirmDentistVisit(date: LocalDate) = hr.brushy.app.domain.parent.DentistConfirmation.CONFIRMED
         override suspend fun changePin(oldPin: String, newPin: String) = true
         override suspend fun approveMissedDay(date: LocalDate): RepairResult = RepairResult.NotAllowed(RepairResult.Reason.NO_BREAK)
         override suspend fun calendar(month: YearMonth): List<CalendarDay> = emptyList()
