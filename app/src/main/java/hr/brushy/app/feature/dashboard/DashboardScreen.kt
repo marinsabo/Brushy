@@ -1,9 +1,6 @@
 package hr.brushy.app.feature.dashboard
 
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.heightIn
 import androidx.annotation.StringRes
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -17,9 +14,11 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
@@ -40,27 +39,24 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import hr.brushy.app.core.time.Slot
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
-import java.time.DayOfWeek
 import hr.brushy.app.LocalAppContainer
 import hr.brushy.app.R
 import hr.brushy.app.core.assets.AssetKeys
 import hr.brushy.app.core.assets.rememberAssetCatalog
 import hr.brushy.app.core.time.today
+import hr.brushy.app.core.time.Slot
 import hr.brushy.app.core.ui.components.BrushyButton
 import hr.brushy.app.core.ui.components.BrushyCard
 import hr.brushy.app.core.ui.components.BrushyIcon
@@ -73,6 +69,8 @@ import hr.brushy.app.core.ui.components.ProgressRing
 import hr.brushy.app.core.ui.components.RewardAmount
 import hr.brushy.app.core.ui.components.SpeechBubble
 import hr.brushy.app.core.ui.components.bottomBarContentPadding
+import hr.brushy.app.core.ui.mascot.MascotCrop
+import hr.brushy.app.core.ui.mascot.MascotRenderer
 import hr.brushy.app.core.ui.theme.BrushyColors
 import hr.brushy.app.core.ui.theme.BrushyType
 import hr.brushy.app.domain.economy.RewardRules
@@ -83,6 +81,7 @@ import hr.brushy.app.feature.dentist.DentistStoryCard
 import hr.brushy.app.feature.tutorial.TutorialAnchor
 import hr.brushy.app.feature.tutorial.TutorialAnchors
 import hr.brushy.app.feature.tutorial.tutorialAnchor
+import java.time.DayOfWeek
 
 @Composable
 fun dashboardViewModel(): DashboardViewModel {
@@ -138,7 +137,6 @@ fun DashboardContent(
     onRepair: () -> Unit = {},
     dentistCard: @Composable () -> Unit = {},
 ) {
-    val catalog = rememberAssetCatalog()
     Column(
         Modifier.fillMaxSize().background(BrushyColors.Cyan).statusBarsPadding().background(BrushyColors.DashboardBg).verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -155,7 +153,7 @@ fun DashboardContent(
             avatarSize = 118.dp,
         ) {
             val cd = stringResource(R.string.cd_avatar)
-            Image(painterResource(catalog.mascotAvatar(state.avatar)), cd, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            MascotRenderer(state.avatar, Modifier.fillMaxSize(), crop = MascotCrop.Avatar, contentDescription = cd)
         }
         Spacer(Modifier.height(16.dp))
         if (state.streakBreak != null) {

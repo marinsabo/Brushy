@@ -193,7 +193,9 @@ profile and does not change the balance or lifetime earnings.
   celebrating), ENCOURAGING (quizzes / winking), DOCTOR (Laboratorij).
 - Cosmetics are layered on the evolution art (Decorator; empty slot = Null object):
   order back→front: effect-back, base, cape recolour, belt, brush recolour, crown, effect-front.
-  One item per category equipped at a time.
+  One item per category equipped at a time. Equipped items are visible on every child avatar,
+  including the Dom circle, which fits the full outfit. When a standalone pose has no wearable
+  layers, show the child’s equipped evolution form. Missing item art uses a visible item badge.
 
 ## 10. Store (Trgovina)
 

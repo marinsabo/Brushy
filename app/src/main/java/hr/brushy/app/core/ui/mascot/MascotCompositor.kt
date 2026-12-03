@@ -10,6 +10,8 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.util.LruCache
 import hr.brushy.app.core.assets.AssetCatalog
+import hr.brushy.app.domain.mascot.CosmeticCategory
+import hr.brushy.app.domain.mascot.CosmeticItem
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -29,6 +31,23 @@ class MascotRig internal constructor(
 
     /** Decoded drawable by resource name, or null if the art does not exist (yet). */
     fun bitmap(name: String): Bitmap? = bitmaps.get(name)
+
+    fun supports(item: CosmeticItem): Boolean = when (item.category) {
+        CosmeticCategory.EFFECT -> bitmap("layer_${item.id}_back") != null || bitmap("layer_${item.id}_front") != null
+        CosmeticCategory.BELT, CosmeticCategory.CROWN -> form != null && bitmap("layer_${item.id}") != null
+        CosmeticCategory.CAPE -> supportsRecolour(form?.cape, item.id)
+        CosmeticCategory.BRUSH -> supportsRecolour(form?.brush, item.id)
+    }
+
+    private fun supportsRecolour(target: MascotAnchors.Recolour?, itemId: String): Boolean {
+        val tint = anchors.tints[itemId] ?: return false
+        if (target == null || bitmap(target.mask) == null) return false
+        return when (tint.kind) {
+            "solid" -> tint.color != null
+            "pattern" -> tint.pattern?.let { bitmap("pattern_$it") } != null
+            else -> false
+        }
+    }
 
     fun newCanvasBitmap(): Bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
 }

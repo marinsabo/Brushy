@@ -48,7 +48,6 @@ import hr.brushy.app.core.ui.mascot.MascotRenderer
 import hr.brushy.app.core.ui.theme.BrushyColors
 import hr.brushy.app.core.ui.theme.BrushyType
 import hr.brushy.app.core.ui.theme.LargeTextAsIs
-import hr.brushy.app.domain.mascot.MascotForm
 import hr.brushy.app.domain.mascot.MascotMood
 import hr.brushy.app.domain.quiz.QuizScoring
 import hr.brushy.app.domain.quiz.QuizVerdict
@@ -72,7 +71,7 @@ fun QuizEndContent(correct: Int, total: Int, coinsEarned: Int, streak: Int, bala
             DashboardHeader(streak = streak, balance = balance)
             Box(Modifier.fillMaxWidth().height(270.dp), contentAlignment = Alignment.Center) {
                 if (bravo) Confetti(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 30.dp), count = 32, animate = animate)
-                MascotRenderer(MascotForm.Level(1), Modifier.size(width = 336.dp, height = 248.dp), mood = if (bravo) MascotMood.EXCITED else MascotMood.ENCOURAGING)
+                MascotRenderer(modifier = Modifier.size(width = 336.dp, height = 248.dp), mood = if (bravo) MascotMood.EXCITED else MascotMood.ENCOURAGING)
             }
             Spacer(Modifier.height(48.dp))
             LargeTextAsIs {

@@ -1,12 +1,5 @@
 package hr.brushy.app.feature.lab
 
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.windowInsetsBottomHeight
-import androidx.compose.runtime.snapshotFlow
-import kotlinx.coroutines.flow.first
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -18,13 +11,16 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -33,6 +29,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -40,14 +37,13 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -58,18 +54,18 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import hr.brushy.app.LocalAppContainer
 import hr.brushy.app.BrushyLocale
+import hr.brushy.app.LocalAppContainer
 import hr.brushy.app.R
 import hr.brushy.app.core.assets.AssetKeys
-import hr.brushy.app.core.assets.rememberAssetCatalog
-import hr.brushy.app.core.ui.components.BrushyPill
 import hr.brushy.app.core.ui.components.BrushyIcon
+import hr.brushy.app.core.ui.components.BrushyPill
 import hr.brushy.app.core.ui.components.BubbleTail
 import hr.brushy.app.core.ui.components.ButtonSize
 import hr.brushy.app.core.ui.components.ButtonVariant
 import hr.brushy.app.core.ui.components.SpeechBubble
 import hr.brushy.app.core.ui.components.bottomBarContentPadding
+import hr.brushy.app.core.ui.mascot.MascotRenderer
 import hr.brushy.app.core.ui.theme.BrushyColors
 import hr.brushy.app.core.ui.theme.BrushyShapes
 import hr.brushy.app.core.ui.theme.BrushyType
@@ -78,6 +74,8 @@ import hr.brushy.app.data.content.Food
 import hr.brushy.app.data.content.FoodCategory
 import hr.brushy.app.core.time.today
 import hr.brushy.app.domain.model.ProfileRules
+import hr.brushy.app.domain.mascot.MascotMood
+import kotlinx.coroutines.flow.first
 
 /** Doctor Brushy pose: holding a test tube (search), thumbs-up (good score) or worried (bad score / unknown food). */
 enum class DoctorPose { PLAIN, THUMBS_UP, WORRIED }
@@ -135,13 +133,12 @@ fun LabScreen(header: @Composable () -> Unit) {
 
 @Composable
 private fun Doctor(pose: DoctorPose, modifier: Modifier = Modifier) {
-    val catalog = rememberAssetCatalog()
     val art = when (pose) {
-        DoctorPose.PLAIN -> catalog.mascot(hr.brushy.app.domain.mascot.MascotMood.DOCTOR)
-        DoctorPose.THUMBS_UP -> catalog.mascotDoctor(thumbsUp = true)
-        DoctorPose.WORRIED -> catalog.mascotDoctorWorried()
+        DoctorPose.PLAIN -> "mascot_doctor"
+        DoctorPose.THUMBS_UP -> "mascot_doctor_thumbs"
+        DoctorPose.WORRIED -> "mascot_doctor_worried"
     }
-    Image(painterResource(art), contentDescription = null, modifier = modifier, contentScale = ContentScale.Fit)
+    MascotRenderer(modifier = modifier, mood = MascotMood.DOCTOR, poseArt = art)
 }
 
 /**

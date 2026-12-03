@@ -1,16 +1,9 @@
 package hr.brushy.app.feature.streak
 
-import hr.brushy.app.core.time.today
-import java.time.DayOfWeek
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.LiveRegionMode
-import hr.brushy.app.core.ui.components.WeekDayCircles
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -33,26 +27,23 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalHapticFeedback
-import hr.brushy.app.core.ui.theme.tick
-import hr.brushy.app.core.ui.theme.rememberCountUp
-import hr.brushy.app.core.ui.theme.rememberPopIn
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.Image
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -63,16 +54,21 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import hr.brushy.app.LocalAppContainer
 import hr.brushy.app.R
 import hr.brushy.app.core.assets.AssetKeys
-import hr.brushy.app.core.assets.rememberAssetCatalog
+import hr.brushy.app.core.time.today
 import hr.brushy.app.core.ui.components.BrushyCard
 import hr.brushy.app.core.ui.components.BrushyIcon
 import hr.brushy.app.core.ui.components.BrushyPill
 import hr.brushy.app.core.ui.components.ButtonSize
 import hr.brushy.app.core.ui.components.ButtonVariant
 import hr.brushy.app.core.ui.components.Confetti
+import hr.brushy.app.core.ui.components.WeekDayCircles
+import hr.brushy.app.core.ui.mascot.MascotRenderer
 import hr.brushy.app.core.ui.theme.BrushyColors
 import hr.brushy.app.core.ui.theme.BrushyType
 import hr.brushy.app.core.ui.theme.LargeTextAsIs
+import hr.brushy.app.core.ui.theme.rememberCountUp
+import hr.brushy.app.core.ui.theme.rememberPopIn
+import hr.brushy.app.core.ui.theme.tick
 import hr.brushy.app.domain.economy.RewardRules
 import hr.brushy.app.domain.mascot.LevelRules
 import hr.brushy.app.domain.mascot.MascotContext
@@ -80,6 +76,7 @@ import hr.brushy.app.domain.mascot.MascotMood
 import hr.brushy.app.domain.mascot.MascotMoodResolver
 import hr.brushy.app.domain.streak.DayMark
 import hr.brushy.app.domain.streak.RepairOption
+import java.time.DayOfWeek
 
 /**
  * "BLISTAVO!" (DESIGN_SPEC §3.8) after the first completed session of the day. [onGoldenUnlocked]
@@ -270,7 +267,7 @@ fun DaysCard(days: Int, active: Boolean, modifier: Modifier = Modifier) {
 /** Pose art for a mood (`mascot_celebrating`, `mascot_sad`, … via AssetCatalog). */
 @Composable
 private fun MoodMascot(mood: MascotMood, modifier: Modifier) {
-    Image(painterResource(rememberAssetCatalog().mascot(mood)), null, modifier, contentScale = ContentScale.Fit)
+    MascotRenderer(modifier = modifier, mood = mood)
 }
 
 @Composable

@@ -72,7 +72,6 @@ import hr.brushy.app.core.ui.theme.BrushyType
 import hr.brushy.app.core.ui.theme.pressScale
 import hr.brushy.app.core.ui.theme.tick
 import hr.brushy.app.data.content.QuizAnswer
-import hr.brushy.app.domain.mascot.MascotForm
 import hr.brushy.app.domain.mascot.MascotMood
 
 /** Soft blue-white quiz background (DESIGN_SPEC §1.1 "quiz question"). */
@@ -152,8 +151,8 @@ fun QuizSessionContent(
                             textAlign = TextAlign.Center,
                         )
                         // Brushy replaces the question: winking on correct, standing on wrong.
-                        AnswerPhase.CORRECT -> MascotRenderer(MascotForm.Level(1), Modifier.size(width = 230.dp, height = 184.dp), mood = MascotMood.ENCOURAGING)
-                        AnswerPhase.WRONG -> MascotRenderer(MascotForm.Level(1), Modifier.size(width = 230.dp, height = 190.dp).offset(y = 8.dp), mood = MascotMood.HAPPY)
+                        AnswerPhase.CORRECT -> MascotRenderer(modifier = Modifier.size(width = 230.dp, height = 184.dp), mood = MascotMood.ENCOURAGING)
+                        AnswerPhase.WRONG -> MascotRenderer(modifier = Modifier.size(width = 230.dp, height = 190.dp).offset(y = 8.dp), mood = MascotMood.HAPPY)
                     }
                 }
                 if (question != null) {

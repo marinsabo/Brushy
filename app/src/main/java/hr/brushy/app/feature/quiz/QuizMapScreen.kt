@@ -58,11 +58,11 @@ import hr.brushy.app.core.ui.components.Brushy3DSurface
 import hr.brushy.app.core.ui.components.BrushyIcon
 import hr.brushy.app.core.ui.components.TailEdge
 import hr.brushy.app.core.ui.components.bottomBarContentPadding
+import hr.brushy.app.core.ui.mascot.LocalMascotLook
 import hr.brushy.app.core.ui.mascot.MascotRenderer
 import hr.brushy.app.core.ui.theme.BrushyColors
 import hr.brushy.app.core.ui.theme.BrushyShapes
 import hr.brushy.app.core.ui.theme.BrushyType
-import hr.brushy.app.domain.mascot.MascotForm
 import hr.brushy.app.domain.mascot.MascotMood
 import hr.brushy.app.domain.quiz.ChapterNode
 import hr.brushy.app.domain.quiz.LevelNode
@@ -205,10 +205,11 @@ private fun LevelPath(
         fun centerX(i: Int): Dp = width * NodeX[i % NodeX.size]
         fun centerY(i: Int): Dp = FirstNodeTop + NodeStep * i + NodeFace / 2
 
-        // Brushy peeks in from the right edge, beside the middle of the visible path.
+        // The bare pose peeks in from the right edge. Fit an outfit within the visible area.
+        val hasOutfit = LocalMascotLook.current?.loadout?.equipped?.isNotEmpty() == true
         MascotRenderer(
-            MascotForm.Level(1),
-            Modifier.offset(x = width - 153.dp, y = 54.dp).size(width = 264.dp, height = 304.dp),
+            modifier = Modifier.offset(x = width - 153.dp, y = 54.dp)
+                .size(width = if (hasOutfit) 153.dp else 264.dp, height = 304.dp),
             mood = MascotMood.HAPPY,
         )
         Canvas(Modifier.fillMaxSize()) {
