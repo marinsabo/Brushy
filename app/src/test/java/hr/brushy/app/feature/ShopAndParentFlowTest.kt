@@ -23,6 +23,7 @@ import hr.brushy.app.feature.parent.RepairMessage
 import hr.brushy.app.feature.shop.ItemAction
 import hr.brushy.app.feature.shop.ShopUiState
 import hr.brushy.app.feature.shop.ShopViewModel
+import hr.brushy.app.reminders.ReminderSchedule
 import hr.brushy.app.reminders.ReminderScheduler
 import hr.brushy.app.testing.FakeClock
 import kotlinx.coroutines.CoroutineScope
@@ -69,9 +70,9 @@ class ShopAndParentFlowTest {
     private lateinit var c: AppContainer
 
     private class RecordingReminders : ReminderScheduler {
-        var scheduled: Pair<LocalTime, LocalTime>? = null
+        var scheduled: Pair<LocalTime?, LocalTime?>? = null
         var cancelled = 0
-        override fun schedule(morning: LocalTime, evening: LocalTime) { scheduled = morning to evening }
+        override fun schedule(schedule: ReminderSchedule) { scheduled = schedule.morning to schedule.evening }
         override fun cancelAll() { cancelled++ }
     }
 
@@ -265,6 +266,27 @@ class ShopAndParentFlowTest {
         assertEquals(LocalTime.of(7, 15), s.morning)
         withTimeout(5_000) { while (reminders.scheduled?.second != LocalTime.of(19, 45)) delay(10) }
         assertEquals(LocalTime.of(7, 15) to LocalTime.of(19, 45), reminders.scheduled)
+    }
+
+    @Test fun dentistSummaryUsesEveryCompletedSessionInTheLastFourWeeks() = runBlocking {
+        suspend fun record(at: String, seconds: Int, completed: Boolean = true) {
+            clock.setLocal(LocalDateTime.parse(at))
+            val start = clock.now()
+            c.brushingActivity.execute(TimerResult(start, start.plusSeconds(seconds.toLong()), seconds, if (completed) 4 else 1, completed))
+        }
+        record("2026-11-05T08:00", 120) // 28 days ago, outside the period
+        record("2026-11-06T08:00", 120)
+        record("2026-11-06T09:00", 120) // same slot, still a completed brushing
+        record("2026-12-03T19:00", 180)
+        record("2026-12-03T19:05", 30, completed = false)
+        val vm = unlockedPanel()
+        vm.loadDentistSummary()
+        val summary = checkNotNull(vm.state.await { it.dentistSummary != null }.dentistSummary)
+        assertEquals(3, summary.total)
+        assertEquals(2, summary.morning)
+        assertEquals(1, summary.evening)
+        assertEquals(140, summary.averageSeconds)
+        assertEquals(1, summary.interrupted)
     }
 
     @Test fun changePinOldNewConfirm() = runBlocking {

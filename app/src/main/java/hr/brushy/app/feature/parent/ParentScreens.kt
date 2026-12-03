@@ -99,6 +99,7 @@ import hr.brushy.app.domain.parent.PinRules
 import hr.brushy.app.feature.onboarding.PrivacySections
 import hr.brushy.app.reminders.NotificationHelper
 import java.time.DayOfWeek
+import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
@@ -239,6 +240,7 @@ fun ParentPanelScreen(
         PinScreen(R.string.parent_delete_pin_title, R.string.parent_delete_pin_subtitle, entry, vm.deletePin::digit, vm.deletePin::backspace, vm::cancelDelete)
         return
     }
+    var showingDentistSummary by remember { mutableStateOf(false) }
     var guidance by remember { mutableStateOf<ParentGuide?>(null) }
     var editing by remember { mutableStateOf(false) }
     val context = LocalContext.current
@@ -249,6 +251,11 @@ fun ParentPanelScreen(
         notificationsBlocked = !NotificationManagerCompat.from(context).areNotificationsEnabled() ||
             channel?.importance == NotificationManager.IMPORTANCE_NONE
         onPauseOrDispose { }
+    }
+    if (showingDentistSummary) {
+        BackHandler { showingDentistSummary = false }
+        DentistSummaryScreen(state.dentistSummary) { showingDentistSummary = false }
+        return
     }
     guidance?.let { page ->
         BackHandler { guidance = null }
@@ -280,6 +287,15 @@ fun ParentPanelScreen(
             onBrushingVoice = vm::setBrushingVoice,
             onMorning = { pickTime(state.morning, vm::setMorning) },
             onEvening = { pickTime(state.evening, vm::setEvening) },
+            onMorningEnabled = vm::setMorningEnabled,
+            onEveningEnabled = vm::setEveningEnabled,
+            onDentistDate = vm::setDentistDate,
+            onDentistReminder = vm::setDentistReminder,
+            onDentistConfirm = vm::confirmDentistVisit,
+            onDentistSummary = {
+                vm.loadDentistSummary()
+                showingDentistSummary = true
+            },
             onChangePin = onChangePin,
             onStoredData = onStoredData,
             onPrivacyPolicy = onPrivacyPolicy,
@@ -332,6 +348,12 @@ class ParentPanelActions(
     val onDuration: (Int) -> Unit = {},
     val onMorning: () -> Unit = {},
     val onEvening: () -> Unit = {},
+    val onMorningEnabled: (Boolean) -> Unit = {},
+    val onEveningEnabled: (Boolean) -> Unit = {},
+    val onDentistDate: (LocalDate?) -> Unit = {},
+    val onDentistReminder: (Boolean) -> Unit = {},
+    val onDentistConfirm: (LocalDate) -> Unit = {},
+    val onDentistSummary: () -> Unit = {},
     val onChangePin: () -> Unit = {},
     val onStoredData: () -> Unit = {},
     val onPrivacyPolicy: () -> Unit = {},
@@ -384,6 +406,7 @@ fun ParentPanelContent(
                     ParentTab.OVERVIEW -> {
                         state.week?.let { ParentWeekCard(it) }
                         Column(Modifier.padding(horizontal = 12.dp)) {
+                            LinkRow(R.string.dentist_summary_title, actions.onDentistSummary)
                             LinkRow(R.string.parent_help, actions.onHowToHelp)
                             LinkRow(R.string.parent_urgent, actions.onUrgentCare)
                             SectionHeader(AssetKeys.ANALYTICS, R.string.parent_analytics, Modifier.padding(top = 14.dp))
@@ -408,14 +431,17 @@ fun ParentPanelContent(
                             LinkRow(R.string.parent_edit_child, actions.onEdit)
                         }
                         ControlRow(R.string.parent_duration) { DurationToggle(state.durationMin, actions.onDuration) }
-                        AudioSwitch(R.string.parent_brushing_sound, state.brushingSound, actions.onBrushingSound)
-                        AudioSwitch(R.string.parent_brushing_voice, state.brushingVoice, actions.onBrushingVoice, enabled = state.brushingSound)
-                        ControlRow(R.string.parent_morning) { TimePill(state.morning, R.string.parent_morning, actions.onMorning) }
-                        ControlRow(R.string.parent_evening) { TimePill(state.evening, R.string.parent_evening, actions.onEvening) }
+                        ParentSwitch(R.string.parent_brushing_sound, state.brushingSound, actions.onBrushingSound)
+                        ParentSwitch(R.string.parent_brushing_voice, state.brushingVoice, actions.onBrushingVoice, enabled = state.brushingSound)
+                        ParentSwitch(R.string.parent_morning, state.morningEnabled, actions.onMorningEnabled)
+                        if (state.morningEnabled) TimePill(state.morning, R.string.parent_morning, actions.onMorning)
+                        ParentSwitch(R.string.parent_evening, state.eveningEnabled, actions.onEveningEnabled)
+                        if (state.eveningEnabled) TimePill(state.evening, R.string.parent_evening, actions.onEvening)
                         if (notificationsBlocked) {
                             Text(stringResource(R.string.parent_notifications_blocked), style = BrushyType.Body)
                             LinkRow(R.string.parent_notification_settings, actions.onNotificationSettings)
                         }
+                        DentistSettings(state, actions)
                         LinkRow(R.string.parent_change_pin, actions.onChangePin)
                     }
                     ParentTab.PRIVACY -> Column(Modifier.padding(horizontal = 12.dp)) {
@@ -478,8 +504,9 @@ internal fun ProtectParentDialog() {
     SideEffect { protectParentWindow(window) }
 }
 
-private fun protectParentWindow(window: android.view.Window) {
+internal fun protectParentWindow(window: android.view.Window) {
     window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    window.decorView.filterTouchesWhenObscured = true
     if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
         runCatching { window.setHideOverlayWindows(true) }
     }
@@ -645,7 +672,7 @@ internal fun LinkRow(@StringRes label: Int, onClick: () -> Unit, color: Color = 
 }
 
 @Composable
-private fun AudioSwitch(@StringRes label: Int, checked: Boolean, onChange: (Boolean) -> Unit, enabled: Boolean = true) {
+internal fun ParentSwitch(@StringRes label: Int, checked: Boolean, onChange: (Boolean) -> Unit, enabled: Boolean = true) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp)
             .toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onChange),
@@ -752,6 +779,7 @@ fun StoredDataContent(state: StoredDataState, onBack: () -> Unit) {
             stringResource(R.string.stored_lab),
             stringResource(R.string.stored_tasks),
             stringResource(R.string.stored_settings),
+            stringResource(R.string.stored_dentist),
         ).forEach { Bullet(it) }
         Callout(stringResource(R.string.stored_nothing_leaves))
         Paragraph(stringResource(R.string.stored_delete_hint))
@@ -776,7 +804,7 @@ fun PrivacyPolicyScreen(onBack: () -> Unit) {
 }
 
 @Composable
-private fun TextScreen(@StringRes title: Int, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+internal fun TextScreen(@StringRes title: Int, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxSize().background(BrushyColors.White).verticalScroll(rememberScrollState()).windowInsetsPadding(WindowInsets.statusBars)) {
         BackLink(onBack)
         Column(Modifier.padding(horizontal = 18.dp)) {

@@ -78,6 +78,9 @@ interface LedgerDao {
     @Query("SELECT COALESCE(SUM(amount), 0) FROM coin_transaction WHERE amount > 0")
     fun observeLifetimeEarned(): Flow<Int>
 
+    @Query("SELECT MAX(createdAt) FROM coin_transaction WHERE reason = :reason AND amount > 0")
+    suspend fun lastRewardAt(reason: String): Long?
+
     @Query("SELECT * FROM coin_transaction ORDER BY id")
     suspend fun all(): List<CoinTransactionEntity>
 

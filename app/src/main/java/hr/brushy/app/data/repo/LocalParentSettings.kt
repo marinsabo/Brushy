@@ -1,11 +1,15 @@
 package hr.brushy.app.data.repo
 
+import hr.brushy.app.core.time.Clock
+import hr.brushy.app.core.time.today
 import hr.brushy.app.domain.parent.CalendarDay
+import hr.brushy.app.domain.parent.DentistConfirmation
 import hr.brushy.app.domain.parent.ParentSettings
 import hr.brushy.app.domain.parent.PinRules
 import hr.brushy.app.domain.streak.RepairResult
 import hr.brushy.app.domain.streak.StreakRepairService
 import hr.brushy.app.reminders.ReminderScheduler
+import hr.brushy.app.reminders.reminderSchedule
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.YearMonth
@@ -19,7 +23,10 @@ class LocalParentSettings(
     private val brushing: BrushingRepository,
     private val repairs: StreakRepairService,
     private val reminders: ReminderScheduler,
+    private val economy: EconomyRepository,
+    private val clock: Clock,
     private val wipe: suspend () -> Unit,
+    private val onRewarded: suspend () -> Unit = {},
 ) : ParentSettings {
     override suspend fun setBrushingSound(enabled: Boolean) = settings.setBrushingSound(enabled)
     override suspend fun setBrushingVoice(enabled: Boolean) = settings.setBrushingVoice(enabled)
@@ -35,6 +42,36 @@ class LocalParentSettings(
         reschedule()
     }
 
+    override suspend fun setMorningReminderEnabled(enabled: Boolean) {
+        settings.setMorningReminderEnabled(enabled)
+        reschedule()
+    }
+
+    override suspend fun setEveningReminderEnabled(enabled: Boolean) {
+        settings.setEveningReminderEnabled(enabled)
+        reschedule()
+    }
+
+    override suspend fun setDentistDate(date: LocalDate?) {
+        if (date != null && date < clock.today()) return
+        settings.setDentistDate(date)
+        reschedule()
+    }
+
+    override suspend fun setDentistReminderEnabled(enabled: Boolean) {
+        settings.setDentistReminderEnabled(enabled)
+        reschedule()
+    }
+
+    override suspend fun confirmDentistVisit(date: LocalDate): DentistConfirmation {
+        if (settings.current().dentistDate != date || date > clock.today()) return DentistConfirmation.UNAVAILABLE
+        val result = economy.confirmDentistVisit(date)
+        settings.setDentistDate(null)
+        reschedule()
+        if (result == DentistConfirmation.REWARDED) onRewarded()
+        return result
+    }
+
     override suspend fun changePin(oldPin: String, newPin: String): Boolean {
         if (!PinRules.isWellFormed(newPin) || !settings.verify(oldPin)) return false
         settings.setPin(newPin)
@@ -47,5 +84,5 @@ class LocalParentSettings(
 
     override suspend fun deleteAllData() = wipe()
 
-    private suspend fun reschedule() = settings.current().let { reminders.schedule(it.morningReminder, it.eveningReminder) }
+    private suspend fun reschedule() = settings.current().let { reminders.schedule(it.reminderSchedule()) }
 }

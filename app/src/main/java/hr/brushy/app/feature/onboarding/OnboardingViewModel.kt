@@ -16,6 +16,7 @@ import hr.brushy.app.domain.model.ProfileRules
 import hr.brushy.app.domain.parent.PinRules
 import hr.brushy.app.navigation.Route
 import hr.brushy.app.reminders.ReminderScheduler
+import hr.brushy.app.reminders.reminderSchedule
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -127,7 +128,7 @@ class OnboardingViewModel(
     /** After the notification step (granted or not): schedule the default/current reminders. */
     suspend fun scheduleReminders() {
         val current = settings.current()
-        reminders.schedule(current.morningReminder, current.eveningReminder)
+        reminders.schedule(current.reminderSchedule())
     }
 }
 

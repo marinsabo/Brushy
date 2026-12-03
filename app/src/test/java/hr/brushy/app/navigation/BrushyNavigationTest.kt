@@ -2,17 +2,21 @@ package hr.brushy.app.navigation
 
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.core.view.children
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.lifecycle.Lifecycle
@@ -45,6 +49,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
+import java.time.LocalDate
 import java.time.LocalDateTime
 
 @RunWith(AndroidJUnit4::class)
@@ -200,6 +205,37 @@ class BrushyNavigationTest {
         openResult()
         compose.onNodeWithContentDescription(compose.activity.getString(R.string.nav_home)).performClick()
         awaitRoute<Route.Dashboard>()
+    }
+
+    @Test fun dentistStoryOpensFromDashboardAndReturnsAfterFivePages() {
+        runBlocking { container.settingsRepository.setDentistDate(LocalDate.of(2026, 12, 8)) }
+        launch()
+        fun text(id: Int) = compose.onNodeWithText(compose.activity.getString(id))
+        val card = text(R.string.dentist_story_title)
+        compose.waitUntil(5_000) { compose.onAllNodesWithText(compose.activity.getString(R.string.dentist_story_title)).fetchSemanticsNodes().isNotEmpty() }
+        // A scrolled-to card can end under the floating bottom bar, so click through semantics.
+        card.performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        awaitRoute<Route.DentistStory>()
+        repeat(4) { text(R.string.dentist_story_next).performScrollTo().performClick() }
+        text(R.string.dentist_story_done).performScrollTo().performClick()
+        awaitRoute<Route.Dashboard>()
+    }
+
+    @Test fun dentistSummaryUsesTheParentWindowProtection() {
+        runBlocking {
+            container.settingsRepository.setPin("1234")
+            container.parentSettings.unlock("1234")
+        }
+        launch()
+        compose.runOnIdle { nav.navigate(Route.ParentPanel) }
+        awaitRoute<Route.ParentPanel>()
+        val title = compose.activity.getString(R.string.dentist_summary_title)
+        compose.onNodeWithText(title).performScrollTo().performClick()
+        val period = compose.activity.getString(R.string.dentist_summary_period)
+        compose.waitUntil(5_000) { compose.onNodeWithText(period).isDisplayed() }
+        compose.runOnIdle {
+            assertTrue(compose.activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0)
+        }
     }
 
     @Test fun confirmedWipeRestartsAtWelcome() {

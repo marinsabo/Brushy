@@ -1,5 +1,6 @@
 package hr.brushy.app.data
 
+import android.app.NotificationManager
 import android.content.Context
 import android.database.sqlite.SQLiteConstraintException
 import androidx.datastore.core.DataStore
@@ -20,7 +21,10 @@ import hr.brushy.app.domain.economy.LedgerReason
 import hr.brushy.app.core.time.Slot
 import hr.brushy.app.domain.mascot.CosmeticCategory
 import hr.brushy.app.domain.mascot.ShopCatalog
+import hr.brushy.app.domain.parent.DentistConfirmation
 import hr.brushy.app.domain.parent.GateResult
+import hr.brushy.app.domain.parent.ParentAccessDeniedException
+import hr.brushy.app.core.time.today
 import hr.brushy.app.domain.parent.PinAttempts
 import hr.brushy.app.domain.parent.WallElapsedClock
 import hr.brushy.app.domain.streak.DayMark
@@ -30,6 +34,9 @@ import hr.brushy.app.domain.tasks.WeeklyTaskType
 import hr.brushy.app.domain.timer.TimerResult
 import hr.brushy.app.testing.FakeClock
 import hr.brushy.app.testing.ZAGREB
+import hr.brushy.app.reminders.ReminderKind
+import hr.brushy.app.reminders.deliverReminder
+import hr.brushy.app.reminders.ReminderSchedule
 import hr.brushy.app.reminders.ReminderScheduler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -50,6 +57,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -70,7 +78,7 @@ class RoomRepositoriesTest {
 
     private var cancelledReminders = 0
     private val reminders = object : ReminderScheduler {
-        override fun schedule(morning: LocalTime, evening: LocalTime) = Unit
+        override fun schedule(schedule: ReminderSchedule) = Unit
         override fun cancelAll() { cancelledReminders++ }
     }
 
@@ -124,6 +132,88 @@ class RoomRepositoriesTest {
         assertEquals(0, ledger.balance())
         assertEquals(100, ledger.lifetimeEarned())
         assertEquals(2, db.ledgerDao().all().size)
+    }
+
+    @Test fun independentReminderSettingsPersistAndResetOnWipe() = runBlocking {
+        val settings = c.settingsRepository
+        val proxy = c.parentSettings
+        assertTrue(settings.current().morningReminderEnabled)
+        assertTrue(settings.current().eveningReminderEnabled)
+        assertTrue(runCatching { proxy.setEveningReminderEnabled(false) }.exceptionOrNull() is ParentAccessDeniedException)
+        settings.setPin("2468")
+        assertEquals(GateResult.Granted, proxy.unlock("2468"))
+        proxy.setMorningReminderEnabled(false)
+        assertFalse(settings.current().morningReminderEnabled)
+        assertTrue(settings.current().eveningReminderEnabled)
+        proxy.setEveningReminderEnabled(false)
+        proxy.setMorningReminderEnabled(true)
+        assertTrue(settings.current().morningReminderEnabled)
+        assertFalse(settings.current().eveningReminderEnabled)
+        proxy.deleteAllData()
+        assertTrue(settings.current().morningReminderEnabled)
+        assertTrue(settings.current().eveningReminderEnabled)
+    }
+
+    @Test fun inFlightAlarmsRespectTheCurrentSwitchesAndVisitDate() = runBlocking {
+        val manager = shadowOf(context.getSystemService(NotificationManager::class.java))
+        val settings = c.settingsRepository
+        settings.setOnboardingDone()
+        settings.setMorningReminderEnabled(false)
+        deliverReminder(context, c, ReminderKind.MORNING, clock.now())
+        assertTrue(manager.allNotifications.isEmpty())
+        deliverReminder(context, c, ReminderKind.EVENING, clock.now())
+        assertEquals(1, manager.allNotifications.size)
+        context.getSystemService(NotificationManager::class.java).cancelAll()
+
+        clock.setLocal(clock.today(), LocalTime.of(18, 0))
+        settings.setDentistDate(clock.today().plusDays(4))
+        deliverReminder(context, c, ReminderKind.DENTIST, clock.now())
+        assertTrue(manager.allNotifications.isEmpty())
+        settings.setDentistDate(clock.today().plusDays(3))
+        settings.setDentistReminderEnabled(false)
+        deliverReminder(context, c, ReminderKind.DENTIST, clock.now())
+        assertTrue(manager.allNotifications.isEmpty())
+        settings.setDentistReminderEnabled(true)
+        deliverReminder(context, c, ReminderKind.DENTIST, clock.now())
+        assertEquals(1, manager.allNotifications.size)
+    }
+
+    @Test fun dentistConfirmationIsPinProtectedIdempotentAndCappedAtNinetyDays() = runBlocking {
+        val settings = c.settingsRepository
+        val proxy = c.parentSettings
+        val first = clock.today()
+        assertTrue(runCatching { proxy.setDentistDate(first) }.exceptionOrNull() is ParentAccessDeniedException)
+        assertTrue(runCatching { proxy.confirmDentistVisit(first) }.exceptionOrNull() is ParentAccessDeniedException)
+        settings.setPin("2468")
+        assertEquals(GateResult.Granted, proxy.unlock("2468"))
+        proxy.setDentistDate(first.plusDays(1))
+        assertEquals(DentistConfirmation.UNAVAILABLE, proxy.confirmDentistVisit(first.plusDays(1)))
+        proxy.setDentistDate(first)
+        val confirmations = List(2) { async(Dispatchers.IO) { proxy.confirmDentistVisit(first) } }.awaitAll()
+        assertEquals(1, confirmations.count { it == DentistConfirmation.REWARDED })
+        assertNull(settings.current().dentistDate)
+        assertEquals(150, c.economyRepository.balance())
+
+        // Rescheduling the same date never produces another confirmation.
+        proxy.setDentistDate(first)
+        assertEquals(DentistConfirmation.CONFIRMED, proxy.confirmDentistVisit(first))
+        assertEquals(1, db.ledgerDao().all().size)
+
+        clock.setLocal(first.plusDays(89).atTime(8, 0))
+        proxy.setDentistDate(clock.today())
+        assertEquals(DentistConfirmation.CONFIRMED, proxy.confirmDentistVisit(clock.today()))
+        clock.setLocal(first.plusDays(90).atTime(8, 0))
+        proxy.setDentistDate(clock.today())
+        assertEquals(DentistConfirmation.REWARDED, proxy.confirmDentistVisit(clock.today()))
+        assertEquals(listOf(150, 0, 150), db.ledgerDao().all().map { it.amount })
+
+        proxy.setDentistDate(clock.today().plusDays(7))
+        proxy.setDentistReminderEnabled(false)
+        assertFalse(settings.current().dentistReminderEnabled)
+        proxy.deleteAllData()
+        assertNull(settings.current().dentistDate)
+        assertTrue(settings.current().dentistReminderEnabled)
+        assertTrue(db.ledgerDao().all().isEmpty())
     }
 
     @Test fun balanceFlowFollowsLedger() = runBlocking {

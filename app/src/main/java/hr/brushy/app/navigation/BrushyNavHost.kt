@@ -53,6 +53,7 @@ import hr.brushy.app.core.ui.components.BottomTab
 import hr.brushy.app.core.ui.theme.BrushyMotion
 import hr.brushy.app.domain.mascot.LevelRules
 import hr.brushy.app.feature.dashboard.DashboardScreen
+import hr.brushy.app.feature.dentist.DentistStoryScreen
 import hr.brushy.app.feature.lab.LabScreen
 import hr.brushy.app.feature.levelup.LevelUpScreen
 import hr.brushy.app.feature.onboarding.AddChildScreen
@@ -212,6 +213,7 @@ fun BrushyNavHost(
                     onOpenParent = { navController.navigate(Route.ParentPinGate) { launchSingleTop = true } },
                     onBrush = { navController.navigate(Route.Timer) { launchSingleTop = true } },
                     anchors = anchors,
+                    onOpenDentistStory = { navController.navigate(Route.DentistStory) { launchSingleTop = true } },
                 )
             }
             if (tutorial) {
@@ -232,6 +234,7 @@ fun BrushyNavHost(
                 }
             }
         }
+        composable<Route.DentistStory> { DentistStoryScreen(onClose = navController::popBackStack) }
         composable<Route.StreakExtended> { entry ->
             StreakExtendedScreen(
                 entry.toRoute<Route.StreakExtended>().coinsEarned,

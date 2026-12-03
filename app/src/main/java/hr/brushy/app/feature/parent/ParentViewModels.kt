@@ -14,6 +14,8 @@ import hr.brushy.app.domain.model.BrushingRecord
 import hr.brushy.app.domain.model.ProfileRules
 import hr.brushy.app.domain.parent.CalendarDay
 import hr.brushy.app.domain.parent.DayRing
+import hr.brushy.app.domain.parent.DentistConfirmation
+import hr.brushy.app.domain.parent.DentistSummary
 import hr.brushy.app.domain.parent.GateResult
 import hr.brushy.app.domain.parent.ParentAccessDeniedException
 import hr.brushy.app.domain.parent.ParentCalendar
@@ -127,6 +129,12 @@ data class ParentPanelState(
     val deleteStep: DeleteStep = DeleteStep.NONE,
     val brushingSound: Boolean = true,
     val brushingVoice: Boolean = true,
+    val morningEnabled: Boolean = true,
+    val eveningEnabled: Boolean = true,
+    val dentistDate: LocalDate? = null,
+    val dentistReminderEnabled: Boolean = true,
+    val dentistConfirmation: DentistConfirmation? = null,
+    val dentistSummary: DentistSummary? = null,
 ) {
     val canGoBack: Boolean get() = month > firstMonth
     val canGoForward: Boolean get() = month < lastMonth
@@ -180,6 +188,10 @@ class ParentPanelViewModel(
                         evening = s.eveningReminder,
                         brushingSound = s.brushingSound,
                         brushingVoice = s.brushingVoice,
+                        morningEnabled = s.morningReminderEnabled,
+                        eveningEnabled = s.eveningReminderEnabled,
+                        dentistDate = s.dentistDate,
+                        dentistReminderEnabled = s.dentistReminderEnabled,
                     )
                 }
             }
@@ -232,6 +244,28 @@ class ParentPanelViewModel(
     fun setDuration(minutes: Int) = guarded { proxy.setBrushingDuration(minutes) }
     fun setMorning(time: LocalTime) = guarded { proxy.setMorningReminder(time) }
     fun setEvening(time: LocalTime) = guarded { proxy.setEveningReminder(time) }
+
+    fun setMorningEnabled(enabled: Boolean) = guarded { proxy.setMorningReminderEnabled(enabled) }
+    fun setEveningEnabled(enabled: Boolean) = guarded { proxy.setEveningReminderEnabled(enabled) }
+
+    fun setDentistDate(date: LocalDate?) = guarded {
+        proxy.setDentistDate(date)
+        _state.update { it.copy(dentistConfirmation = null) }
+    }
+
+    fun setDentistReminder(enabled: Boolean) = guarded { proxy.setDentistReminderEnabled(enabled) }
+
+    fun confirmDentistVisit(date: LocalDate) = guarded {
+        val result = proxy.confirmDentistVisit(date)
+        if (result != DentistConfirmation.UNAVAILABLE) _state.update { it.copy(dentistConfirmation = result) }
+    }
+
+    fun loadDentistSummary() = guarded {
+        val today = clock.today()
+        val from = today.minusDays(DentistSummary.DAYS - 1)
+        val summary = DentistSummary.from(brushing.sessionsBetween(from, today))
+        _state.update { it.copy(dentistSummary = summary) }
+    }
 
     fun startDelete() = _state.update { it.copy(deleteStep = DeleteStep.CONFIRM) }
     fun confirmDelete() {

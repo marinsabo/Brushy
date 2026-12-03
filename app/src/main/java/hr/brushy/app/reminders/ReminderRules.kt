@@ -9,10 +9,10 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
-/** The two daily reminders (PRODUCT_SPEC §12); each belongs to one reward slot. */
-enum class ReminderKind(val slot: Slot, val requestCode: Int) {
+enum class ReminderKind(val slot: Slot?, val requestCode: Int) {
     MORNING(Slot.MORNING, 1),
     EVENING(Slot.EVENING, 2),
+    DENTIST(null, 3),
 }
 
 /** Pure timing and skip rules of the reminders (no Android; tested with a fake clock). */
@@ -27,6 +27,9 @@ object ReminderRules {
         val candidate = ZonedDateTime.of(today, time, zone).toInstant()
         return if (candidate.isAfter(after)) candidate else ZonedDateTime.of(today.plusDays(1), time, zone).toInstant()
     }
+
+    fun dentistTrigger(date: LocalDate, zone: ZoneId): Instant =
+        date.minusDays(3).atTime(18, 0).atZone(zone).toInstant()
 
     /** Slot instance the reminder firing at [now] is about (the evening slot runs past midnight). */
     fun slotDate(now: Instant, zone: ZoneId): LocalDate = DayRules.slotDate(now, zone)

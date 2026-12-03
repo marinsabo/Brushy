@@ -7,6 +7,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -60,6 +62,35 @@ class ParentPanelTest {
         compose.runOnIdle { assertTrue(opened) }
         text(R.string.parent_privacy_tab).performClick()
         text(R.string.parent_stored_data).assertIsDisplayed()
+    }
+
+    @Test fun reminderSwitchesAreIndependentAtLargeFontScale() {
+        val month = YearMonth.of(2026, 12)
+        var state by mutableStateOf(ParentPanelState(month, month, month))
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 1.35f)) {
+                BrushyTheme {
+                    ParentPanelContent(
+                        state,
+                        ParentPanelActions(
+                            onMorningEnabled = { state = state.copy(morningEnabled = it) },
+                            onEveningEnabled = { state = state.copy(eveningEnabled = it) },
+                        ),
+                        tab = ParentTab.SETTINGS,
+                    )
+                }
+            }
+        }
+
+        val morning = text(R.string.parent_morning)
+        val evening = text(R.string.parent_evening)
+        morning.performScrollTo().assertIsOn().performClick()
+        morning.assertIsOff()
+        val bounds = morning.getUnclippedBoundsInRoot()
+        assertTrue(bounds.bottom - bounds.top >= 48.dp)
+        evening.performScrollTo().assertIsOn().performClick()
+        evening.assertIsOff()
+        morning.assertIsOff()
     }
 
     @Test fun guideChangesWithAgeAndUrgentPageReachesEscalationAtLargeFontScale() {

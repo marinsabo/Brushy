@@ -60,6 +60,7 @@ import hr.brushy.app.LocalAppContainer
 import hr.brushy.app.R
 import hr.brushy.app.core.assets.AssetKeys
 import hr.brushy.app.core.assets.rememberAssetCatalog
+import hr.brushy.app.core.time.today
 import hr.brushy.app.core.ui.components.BrushyButton
 import hr.brushy.app.core.ui.components.BrushyCard
 import hr.brushy.app.core.ui.components.BrushyIcon
@@ -78,6 +79,7 @@ import hr.brushy.app.domain.economy.RewardRules
 import hr.brushy.app.domain.tasks.TaskStatus
 import hr.brushy.app.domain.tasks.WeeklyTaskState
 import hr.brushy.app.domain.tasks.WeeklyTaskType
+import hr.brushy.app.feature.dentist.DentistStoryCard
 import hr.brushy.app.feature.tutorial.TutorialAnchor
 import hr.brushy.app.feature.tutorial.TutorialAnchors
 import hr.brushy.app.feature.tutorial.tutorialAnchor
@@ -106,6 +108,7 @@ fun DashboardScreen(
     onOpenParent: () -> Unit,
     onBrush: () -> Unit,
     anchors: TutorialAnchors? = null,
+    onOpenDentistStory: () -> Unit = {},
 ) {
     val vm = dashboardViewModel()
     // Re-collect "today"-dependent state on every resume (midnight / new week while backgrounded).
@@ -117,7 +120,9 @@ fun DashboardScreen(
     DashboardContent(
         state, onOpenShop, vm::claim, anchors,
         onOpenStreak = onOpenStreak, onOpenParent = onOpenParent, onBrush = onBrush, onRepair = vm::repairBreak,
-    )
+    ) {
+        DentistStoryCard(LocalAppContainer.current.clock.today(), onOpenDentistStory)
+    }
 }
 
 @Composable
@@ -131,6 +136,7 @@ fun DashboardContent(
     onOpenParent: (() -> Unit)? = null,
     onBrush: () -> Unit = {},
     onRepair: () -> Unit = {},
+    dentistCard: @Composable () -> Unit = {},
 ) {
     val catalog = rememberAssetCatalog()
     Column(
@@ -158,6 +164,7 @@ fun DashboardContent(
         }
         TodayCard(state, onBrush, Modifier.padding(horizontal = 16.dp).tutorialAnchor(anchors, TutorialAnchor.TODAY_CARD))
         Spacer(Modifier.height(16.dp))
+        dentistCard()
         WeekCard(state, Modifier.padding(horizontal = 16.dp).tutorialAnchor(anchors, TutorialAnchor.WEEK_CARD))
         Spacer(Modifier.height(16.dp))
         TasksCard(state, onClaim, initiallyExpanded, Modifier.padding(horizontal = 16.dp).tutorialAnchor(anchors, TutorialAnchor.TASKS_CARD))

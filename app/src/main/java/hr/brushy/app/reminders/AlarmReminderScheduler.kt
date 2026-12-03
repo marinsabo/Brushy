@@ -25,20 +25,37 @@ import java.time.LocalTime
 class AlarmReminderScheduler(private val context: Context, private val clock: Clock) : ReminderScheduler {
     private val alarms: AlarmManager get() = context.getSystemService(AlarmManager::class.java)
 
-    override fun schedule(morning: LocalTime, evening: LocalTime) {
+    override fun schedule(schedule: ReminderSchedule) {
         val now = clock.now()
-        scheduleNext(ReminderKind.MORNING, morning, now)
-        scheduleNext(ReminderKind.EVENING, evening, now)
+        for (kind in ReminderKind.entries) {
+            val at = if (kind == ReminderKind.DENTIST) {
+                schedule.dentistDate?.let { ReminderRules.dentistTrigger(it, clock.zone()) }?.takeIf { it > now }
+            } else {
+                schedule.time(kind)?.let { ReminderRules.nextTrigger(now, clock.zone(), it) }
+            }
+            if (at == null) {
+                alarms.cancel(pendingIntent(kind))
+                if (kind != ReminderKind.DENTIST || schedule.dentistDate == null) NotificationHelper.cancel(context, kind)
+            } else {
+                book(kind, at)
+            }
+        }
     }
 
-    override fun cancelAll() {
-        ReminderKind.entries.forEach { alarms.cancel(pendingIntent(it)) }
+    override fun cancelAll() = ReminderKind.entries.forEach(::cancel)
+
+    private fun cancel(kind: ReminderKind) {
+        alarms.cancel(pendingIntent(kind))
+        NotificationHelper.cancel(context, kind)
     }
 
-    /** Books [kind] at the next [time] strictly after [after]. */
-    @SuppressLint("MissingPermission") // Exact alarms are gated by canScheduleExact().
+    /** Books the next daily reminder after this delivery. */
     fun scheduleNext(kind: ReminderKind, time: LocalTime, after: Instant) {
-        val at = ReminderRules.nextTrigger(after, clock.zone(), time)
+        book(kind, ReminderRules.nextTrigger(after, clock.zone(), time))
+    }
+
+    @SuppressLint("MissingPermission") // Exact alarms are gated by canScheduleExact().
+    private fun book(kind: ReminderKind, at: Instant) {
         val pi = pendingIntent(kind, at)
         val manager = alarms
         if (canScheduleExact(manager)) {
@@ -64,18 +81,18 @@ class AlarmReminderScheduler(private val context: Context, private val clock: Cl
 }
 
 /**
- * Keeps the alarms in line with the settings: observed once in the app scope, it schedules both
- * reminders whenever onboarding is done and a time changes (also on every app start), and cancels
+ * Keeps the alarms in line with the settings: observed once in the app scope, it schedules enabled
+ * reminders whenever onboarding is done and a reminder setting changes (also on every app start), and cancels
  * them when the data was wiped (a fresh install has nothing to cancel).
  */
 fun CoroutineScope.launchReminderSync(settings: Flow<AppSettings>, scheduler: ReminderScheduler): Job = launch {
     var scheduled = false
     settings
-        .map { Triple(it.onboardingDone, it.morningReminder, it.eveningReminder) }
+        .map { it.onboardingDone to it.reminderSchedule() }
         .distinctUntilChanged()
-        .collect { (done, morning, evening) ->
+        .collect { (done, schedule) ->
             when {
-                done -> scheduler.schedule(morning, evening)
+                done -> scheduler.schedule(schedule)
                 scheduled -> scheduler.cancelAll()
             }
             scheduled = done

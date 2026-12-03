@@ -103,7 +103,7 @@ class AppContainer(
         eventBus.subscribe(progression)
     }
 
-    // Template Method activities — the only way to earn Zubići.
+    // Template Method activities for brushing, quizzes and weekly tasks.
     val brushingActivity = BrushingActivity(brushingRepository, clock, eventBus)
     val quizActivity = QuizActivity(quizRepository, clock, eventBus)
     val weeklyTaskActivity = WeeklyTaskActivity(weeklyTaskRepository, clock, eventBus)
@@ -111,7 +111,11 @@ class AppContainer(
 
     /** PIN-guarded parent settings (Proxy). Call `unlock(pin)` on the gate, `endSession()` on leaving. */
     val parentSettings = ParentSettingsProxy(
-        LocalParentSettings(settingsRepository, brushingRepository, streakRepair, reminderScheduler, ::clearAllData),
+        LocalParentSettings(
+            settingsRepository, brushingRepository, streakRepair, reminderScheduler, economyRepository, clock, ::clearAllData,
+            // The reward can cross a level threshold; the next reward screen celebrates it.
+            onRewarded = progression::refresh,
+        ),
         settingsRepository,
         clock,
         attemptStore = settingsRepository,

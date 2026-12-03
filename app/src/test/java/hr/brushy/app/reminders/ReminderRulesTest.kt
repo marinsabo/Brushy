@@ -82,7 +82,7 @@ class ReminderRulesTest {
 
     private class RecordingScheduler : ReminderScheduler {
         val calls = mutableListOf<String>()
-        override fun schedule(morning: LocalTime, evening: LocalTime) { calls += "schedule $morning $evening" }
+        override fun schedule(schedule: ReminderSchedule) { calls += "schedule ${schedule.morning} ${schedule.evening}" }
         override fun cancelAll() { calls += "cancel" }
     }
 
@@ -98,9 +98,13 @@ class ReminderRulesTest {
         runCurrent()
         settings.value = settings.value.copy(eveningReminder = LocalTime.of(19, 30))
         runCurrent()
+        settings.value = settings.value.copy(eveningReminderEnabled = false)
+        runCurrent()
+        settings.value = settings.value.copy(morningReminderEnabled = false)
+        runCurrent()
         settings.value = AppSettings() // data wiped
         runCurrent()
-        assertEquals(listOf("schedule 08:00 20:00", "schedule 08:00 19:30", "cancel"), scheduler.calls)
+        assertEquals(listOf("schedule 08:00 20:00", "schedule 08:00 19:30", "schedule 08:00 null", "schedule null null", "cancel"), scheduler.calls)
         job.cancel()
     }
 }

@@ -62,14 +62,14 @@
     <string name="stored_items">Broj kupljenih predmeta iz Trgovine: %1$d. Sprema se i popis opremljenih predmeta.</string>
     <string name="stored_lab">Laboratorij: koje je namirnice dijete pregledalo i kada (za tjednu misiju)</string>
     <string name="stored_tasks">Tjedne misije: preuzete nagrade</string>
-    <string name="stored_settings">Postavke: roditeljski PIN (samo kao zaštićeni sažetak, nikad sam PIN), trajanje pranja, vrijeme podsjetnika, jesu li upute već prikazane</string>
+    <string name="stored_settings">Postavke: roditeljski PIN (samo kao zaštićeni sažetak, nikad sam PIN), trajanje pranja, vrijeme i stanje podsjetnika, jesu li upute već prikazane</string>
     <string name="stored_nothing_leaves">Svi podaci ostaju samo na ovom uređaju. Aplikacija nema pristup internetu, ne koristi analitiku ni oglase i ništa ne šalje izvan uređaja. Podaci se ne uključuju u sigurnosne kopije u oblaku.</string>
     <string name="stored_delete_hint">Sve podatke možete obrisati u Roditeljskom panelu: Privatnost → Obriši sve podatke.</string>
     <string name="stored_empty">—</string>
 
     <!-- Politika privatnosti -->
     <string name="privacy_title">Politika privatnosti</string>
-    <string name="privacy_updated">Verzija 1.0, posljednja izmjena: prosinac 2026.</string>
+    <string name="privacy_updated">Verzija 1.1, posljednja izmjena: prosinac 2026.</string>
     <string name="privacy_h_summary">Ukratko, za djecu</string>
     <string name="privacy_p_summary">Brushy pamti tvoje ime, koliko puta pereš zube i tvoje Zubiće. Sve to ostaje samo na ovom telefonu ili tabletu. Brushy ne može ništa poslati nikome jer nema interneta. Roditelj može sve obrisati kad god želi.</string>
     <string name="privacy_h_who">Za koga je Brushy</string>
@@ -79,13 +79,13 @@
     <string name="privacy_h_offline">Sve ostaje na uređaju</string>
     <string name="privacy_p_offline">Brushy radi potpuno bez interneta. Aplikacija nema dopuštenje za pristup internetu, nema korisničkih računa na poslužitelju, ne koristi analitiku, oglase ni usluge trećih strana, ne čita oglasni ni drugi identifikator uređaja i ne traži lokaciju, kameru, mikrofon ni kontakte. Nikome ne šaljemo niti prodajemo nikakve podatke.</string>
     <string name="privacy_h_what">Koje podatke spremamo i zašto</string>
-    <string name="privacy_p_what">Samo ono što je potrebno za rad aplikacije: ime i godinu rođenja djeteta, povijest pranja zuba, niz, Zubiće, kupljene predmete, napredak u kvizovima, pregledane namirnice u Laboratoriju i postavke. Služe za praćenje niza pranja, dodjelu nagrada, tjedne misije i podsjetnike. Godina rođenja služi za prilagodbu redoslijeda kvizova i savjeta za roditelje dobi djeteta. Ne radimo profiliranje niti automatizirane odluke. Točan popis nalazi se u Roditeljskom panelu pod „Spremljeni podaci”.</string>
+    <string name="privacy_p_what">Samo ono što je potrebno za rad aplikacije: ime i godinu rođenja djeteta, povijest pranja zuba, niz, Zubiće, kupljene predmete, napredak u kvizovima, pregledane namirnice u Laboratoriju i postavke. Ako unesete termin pregleda kod stomatologa, spremamo datum i Vašu potvrdu dolaska. Služe za praćenje niza pranja, dodjelu nagrada, tjedne misije i podsjetnike. Godina rođenja služi za prilagodbu redoslijeda kvizova i savjeta za roditelje dobi djeteta. Ne radimo profiliranje niti automatizirane odluke. Točan popis nalazi se u Roditeljskom panelu pod „Spremljeni podaci”.</string>
     <string name="privacy_h_retention">Koliko dugo čuvamo podatke</string>
     <string name="privacy_p_retention">Podaci se čuvaju na uređaju dok ih ne obrišete u Roditeljskom panelu ili dok ne obrišete aplikaciju. Brisanjem aplikacije podaci se trajno gube i ne mogu se vratiti jer se ne spremaju nigdje drugdje.</string>
     <string name="privacy_h_pin">Roditeljski PIN</string>
     <string name="privacy_p_pin">PIN se ne sprema kao takav, nego samo kao zaštićeni sažetak (PBKDF2 sa slučajnom „soli” i ključem pohranjenim u sigurnosnom modulu uređaja). Bez PIN-a dijete ne može mijenjati postavke ni brisati podatke.</string>
     <string name="privacy_h_notifications">Podsjetnici</string>
-    <string name="privacy_p_notifications">Ako to dopustite, aplikacija u odabrano vrijeme prikazuje lokalni podsjetnik za pranje zuba. Podsjetnike stvara sam uređaj; ne šalju se putem interneta. Dopuštenje možete u svakom trenutku isključiti u postavkama uređaja.</string>
+    <string name="privacy_p_notifications">Ako to dopustite, aplikacija u odabrano vrijeme prikazuje lokalni podsjetnik za pranje zuba. Možete uključiti i podsjetnik za pregled kod stomatologa. Podsjetnike stvara sam uređaj; ne šalju se putem interneta. Dopuštenje možete u svakom trenutku isključiti u postavkama uređaja.</string>
     <string name="privacy_h_rights">Vaša prava (GDPR)</string>
     <string name="privacy_p_rights">Imate pravo na pristup podacima, ispravak, brisanje, ograničenje i prigovor te na prenosivost podataka. Budući da su svi podaci samo na Vašem uređaju, većinu tih prava ostvarujete sami: u Roditeljskom panelu možete u svakom trenutku vidjeti što je spremljeno („Spremljeni podaci”) i trajno obrisati sve („Obriši sve podatke”). Pristanak možete povući u svakom trenutku brisanjem podataka ili aplikacije; time se ne dira zakonitost dosadašnje obrade. Za sva ostala pitanja pišite na marin.sabo.development@gmail.com. Podaci se ne prenose u sigurnosne kopije u oblaku ni na drugi uređaj.</string>
     <string name="privacy_h_complaint">Pritužba nadzornom tijelu</string>
@@ -181,4 +181,30 @@
     <string name="parent_brushing_voice">Brushyjev glas</string>
     <string name="parent_gate_child_note">Ovo je za roditelje. Vrati se na 🏠</string>
     <string name="parent_gate_home">DOM</string>
+    <string name="stored_dentist">Datum sljedećeg pregleda kod stomatologa i datumi pregleda koje ste potvrdili</string>
+    <string name="dentist_next_visit">Sljedeći pregled kod stomatologa</string>
+    <string name="dentist_date_empty">Termin nije unesen.</string>
+    <string name="dentist_putovnica_hint">Zubna putovnica predviđa preventivni pregled u 1. i 6. razredu.</string>
+    <string name="dentist_select_date">Odaberite datum</string>
+    <string name="dentist_remove_date">Uklonite termin</string>
+    <string name="dentist_reminder_switch">Podsjetnik za pregled</string>
+    <string name="dentist_reminder_hint">Podsjetnik stiže tri dana prije pregleda u 18:00.</string>
+    <string name="dentist_confirm">Bili smo kod stomatologa</string>
+    <string name="dentist_confirm_hint">Potvrdite da je dijete bilo na pregledu.</string>
+    <string name="dentist_confirm_action">Potvrdite dolazak</string>
+    <string name="dentist_confirmed">Dolazak je potvrđen.</string>
+    <plurals name="dentist_rewarded">
+        <item quantity="one">Dolazak je potvrđen. Nagrada: %d Zubić.</item>
+        <item quantity="few">Dolazak je potvrđen. Nagrada: %d Zubića.</item>
+        <item quantity="other">Dolazak je potvrđen. Nagrada: %d Zubića.</item>
+    </plurals>
+    <string name="dentist_summary_title">Za stomatologa</string>
+    <string name="dentist_summary_period">Posljednja četiri tjedna</string>
+    <plurals name="dentist_brushings">
+        <item quantity="one">%d dovršeno pranje</item>
+        <item quantity="few">%d dovršena pranja</item>
+        <item quantity="other">%d dovršenih pranja</item>
+    </plurals>
+    <string name="dentist_summary_split">Jutro: %1$d · Večer: %2$d</string>
+    <string name="dentist_summary_scope">Brushy mjeri trajanje pranja, ne čistoću zuba.</string>
 </resources>
