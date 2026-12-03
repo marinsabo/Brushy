@@ -55,6 +55,24 @@ Hitno i pasta lives behind the parent PIN.
   shows over or in place of the space it needs. Shrink spacing and the answer layout as needed, and
   keep 48 dp touch targets. (S–M)
 
+- [ ] **Redo the brand book and all 6 pitch decks: the first versions are generic and not convincing.**
+  The owner rejected them on 2026-12-03 as boilerplate. They don't use what makes Brushy
+  impossible to fake: the whole thesis (survey design, numbers, quotes, hypotheses), the working
+  app, the Zubi Score formula and the competitor gaps. The old team is retired (`brand-strategist`
+  removed). The new team:
+  - `creative-director`: finds one big idea from the research, rewrites `BRAND_GUIDELINES.md` around
+    it (voice with "Tako / Ne" examples, signature devices, slogans, a strict claims policy), and
+    writes a brief per audience: who is in the room, what they must believe, the one sentence to
+    remember, the 3 strongest proofs, and the storyline as headline sentences.
+  - `deck-builder`: one per audience. It writes the headline story first, builds one idea and one
+    real visual per slide (survey charts, real screens from the current build, the habit loop, the
+    Zubi Score worked on a real food, the 66-day path) and writes speaker notes.
+  - `deck-critic`: scores each deck as its toughest listener (specificity, story, proof, truth,
+    audience fit, craft); a deck ships only at ≥ 4/5 on every score with no truth issues.
+  The bar is the Kravopis brand work: one idea used everywhere, a sharp voice, and content that
+  teaches. Use real screenshots, which need the current build on the phone or Roborazzi. Cost: L–XL
+  in Claude usage, so run it after the current build work, or split it into one deck per session.
+
 ## Next
 
 ### 1. Full UX audit of the whole app, including structure (not only screens)
