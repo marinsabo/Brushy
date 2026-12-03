@@ -1,6 +1,10 @@
 # Phone test checklist (OPPO, owner)
 
-Build from `main`. Test at the phone's normal font (1.15) and once at the largest font (1.35).
+Install (phone plugged in, USB debugging on), from the repo:
+`source ~/.brushy-toolchain/env.sh && ./gradlew -q :app:assembleDebug && adb install -r app/build/outputs/apk/debug/app-debug.apk`
+
+Already checked on the emulator (2026-12-03, 21:18): all 15 instrumented journeys pass.
+Test at the phone's normal font (1.15) and once at the largest font (1.35).
 Mark each line ✓ or write what went wrong.
 
 ## Merged 2026-12-03, never seen on a phone
