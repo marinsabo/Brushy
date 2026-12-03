@@ -165,7 +165,54 @@ class ShopAndParentFlowTest {
     private suspend fun unlockedPanel(): ParentPanelViewModel {
         c.settingsRepository.setPin("2468")
         c.parentSettings.unlock("2468")
-        return ParentPanelViewModel(c.parentSettings, c.settingsRepository, c.profileRepository, clock)
+        return ParentPanelViewModel(c.parentSettings, c.settingsRepository, c.profileRepository, clock, c.brushingRepository)
+    }
+
+    @Test fun editsProfileWithExistingValidationAndPreservesHistory() = runBlocking {
+        c.profileRepository.save("Ana", 2018)
+        val original = c.profileRepository.get()!!
+        brush("2026-11-23")
+        val vm = unlockedPanel()
+        vm.editChild("123", "2017").join()
+        vm.editChild("Iva", "2009").join()
+        assertEquals(original, c.profileRepository.get())
+        vm.editChild("  Iva-Marija  ", "2017").join()
+        val updated = vm.state.await { it.child?.name == "Iva-Marija" }.child!!
+        assertEquals(original.copy(name = "Iva-Marija", birthYear = 2017), updated)
+        assertEquals(1, c.brushingRepository.completedSessionCount.first())
+
+        c.parentSettings.endSession()
+        vm.editChild("Mia", "2018").join()
+        assertTrue(vm.denied.value)
+        assertEquals(updated, c.profileRepository.get())
+    }
+
+    @Test fun weekCountsDistinctSlotsAndDayDetailIncludesInterruptedSessions() = runBlocking {
+        c.profileRepository.save("Ana", 2018)
+        brush("2026-11-24")
+        brush("2026-11-27") // Later weekday than the report date.
+        brush("2026-12-01")
+        brush("2026-12-01")
+        clock.setLocal(LocalDateTime.parse("2026-12-01T20:00"))
+        val start = clock.now()
+        c.brushingActivity.execute(TimerResult(start, start.plusSeconds(40), 40, 1, false))
+
+        val vm = unlockedPanel()
+        val week = vm.state.await { it.week != null }.week!!
+        assertEquals(1, week.morning)
+        assertEquals(0, week.evening)
+        assertEquals(1, week.previous)
+        assertEquals(120, week.averageSeconds)
+        assertEquals(1, week.abandoned)
+
+        val day = vm.state.await { it.days.isNotEmpty() }.days.first { it.date == LocalDate.of(2026, 12, 1) }
+        vm.select(day)
+        val detail = vm.state.await { it.detail != null }.detail!!
+        assertEquals(listOf(120, 120, 40), detail.sessions.map { it.durationSec })
+        assertFalse(detail.sessions.last().completed)
+        assertNull(vm.state.value.selected)
+        vm.closeDetail()
+        assertNull(vm.state.value.detail)
     }
 
     @Test fun gateLocksOutAfterFiveWrongPins() = runBlocking {

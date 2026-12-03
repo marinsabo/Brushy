@@ -181,15 +181,26 @@ Balance can never go negative; purchase + ownership insert is one transaction.
 
 ## 11. Parental panel
 
+- **Pregled:** current ISO-week summary. One completed morning and evening slot per calendar day
+  count toward the 14-slot goal. Compare the same weekdays of the previous week. Show the average
+  duration of completed sessions and count interruptions. Tapping a calendar day through today
+  shows completed and interrupted sessions and selects it for repair if eligible.
 - Calendar (current month, chevrons to previous months back to profile creation): ring green
   ≥ 2 completed sessions, yellow 1, red 0 (past days only), repaired days red ring + small ✓.
-- Parent repair (see §4). Duration 2/3 min. Morning/evening reminder time pickers (24 h).
-- Promijeni PIN. "Spremljeni podaci": plain list of exactly what is stored on the device
+- Parent repair (see §4).
+- **Postavke:** edit the child profile using §2.3 validation while preserving progress and creation
+  date. Duration 2/3 min, 24-hour reminder times, blocked-notification notice with Android notification
+  settings, and Promijeni PIN.
+- **Privatnost:** "Spremljeni podaci": plain list of exactly what is stored on the device
   (child name, birth year, brushing sessions count, quiz progress, Zubići, items, settings) and
   the statement that nothing leaves the device. "Politika privatnosti": in-app text.
 - "Obriši sve podatke": two confirmations (second requires typing/entering
   the PIN) → wipe Room + DataStore + cancel alarms → restart at Welcome.
 - Access via PIN gate every time the panel is opened (session ends when leaving the panel).
+  Forgot-PIN help explains that clearing app data in Android settings also irreversibly erases progress.
+- **Kako pomoći** and **Hitno i pasta** are offline pages within the unlocked panel. The former
+  adapts advice to age based on birth year. The latter covers a knocked-out permanent tooth,
+  warning signs and the fluoride label check, with escalation to a dentist or emergency services.
 
 ## 12. Reminders
 

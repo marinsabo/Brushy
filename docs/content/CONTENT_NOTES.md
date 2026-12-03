@@ -347,3 +347,30 @@ HTTP 200 on 2026-12-01 and are listed in `VERIFIED_EMOJI` in the validator.
 | `u2b50` | ⭐ | white medium star | quiz |
 
 Illustrated keys used: `apple`, `calendar`, `candy_cane`, `chocolate`, `cutlery`, `ice_cream`, `juice_glass`, `lightning`, `orange_juice`, `tooth`, `tooth_sparkle`, `toothbrush`
+
+## Parent guidance and Hitno i pasta
+
+Sources checked on 2026-12-03. The Croatian copy is bundled in `strings_parent.xml`.
+
+- **Izbijen trajni zub.** [IADT 2020, avulsion of permanent teeth, §2](https://doi.org/10.1111/edt.12573).
+  Hold by the crown, gently rinse if dirty, replant a confirmed permanent tooth when safe, or
+  keep it moist in milk or saline and see a dentist immediately. Never replant a primary tooth.
+- **Kada potražiti pomoć.** [NHS tooth decay](https://www.nhs.uk/conditions/tooth-decay/),
+  [gum disease](https://www.nhs.uk/conditions/gum-disease/),
+  [dental abscess](https://www.nhs.uk/conditions/dental-abscess/) and
+  [urgent dental care](https://www.nhs.uk/nhs-services/dentists/how-to-find-an-nhs-dentist-in-an-emergency/).
+  These support the warning signs and escalation. Persistent gum bleeding warrants a dentist
+  visit. The one-week example is a product prompt, with separate immediate-care advice for
+  severe symptoms.
+- **Provjerite pastu.** [EAPD fluoride policy, 2019, table 5](https://www.eapd.eu/uploads/files/EAPD_Fluoride_Guidelines_2019.pdf)
+  specifies 1450 ppm F and up to a full brush length for children over 6.
+  [HZJZ supervised brushing material](https://www.hzjz.hr/wp-content/uploads/2019/09/Nadzirano-%C4%8Detkanje-zubi-u-vrti%C4%87ima-i-%C5%A1kolama.pdf#page=11)
+  uses 1450 ppm F and [HZJZ national standards](https://www.hzjz.hr/wp-content/uploads/2023/06/Nacionalni-standardi_nadzirano-cetkanje_SVE.pdf)
+  use a pea-sized amount from age 3. Brushy follows the owner's approximate 1000–1450 ppm F
+  label check for age 7+, points toward 1450 ppm F, and uses the HZJZ pea-sized amount.
+- **Kako pomoći.** [NHS brushing guidance](https://www.nhs.uk/live-well/healthy-teeth-and-gums/how-to-keep-your-teeth-clean/)
+  covers adult help and spitting after brushing without rinsing. [HZJZ Zubna putovnica](https://www.hzjz.hr/wp-content/uploads/2023/06/Zubna_putovnica_obrazac.pdf)
+  includes a six-month check-up. Follow the child's dentist's interval. The advice on praising
+  effort is Brushy editorial guidance.
+
+Clinical sign-off and reviewer name are pending.

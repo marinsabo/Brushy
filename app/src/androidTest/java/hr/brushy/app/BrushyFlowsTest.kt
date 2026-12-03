@@ -162,13 +162,13 @@ class BrushyFlowsTest {
         awaitText(R.string.parent_pin_locked, 30)
         enterDigits(PIN)
         awaitText(R.string.parent_pin_locked, 30)
-        compose.onNodeWithText(string(R.string.parent_analytics)).assertDoesNotExist()
+        compose.onNodeWithText(string(R.string.parent_panel_title)).assertDoesNotExist()
 
         advance(31.seconds)
         val locked = hasText(string(R.string.parent_pin_locked, 30))
         compose.waitUntil(5_000) { compose.onAllNodes(locked).fetchSemanticsNodes().isEmpty() }
         enterDigits(PIN)
-        awaitText(R.string.parent_analytics)
+        awaitText(R.string.parent_panel_title)
     }
 
     @Test
@@ -248,9 +248,29 @@ class BrushyFlowsTest {
     }
 
     @Test
+    fun parentGuidesRequirePinAndForgotPinOnlyShowsResetInfo() {
+        launch()
+        openTab(R.string.cd_nav_parent)
+        awaitText(R.string.parent_gate_title)
+        compose.onNodeWithText(string(R.string.parent_urgent)).assertDoesNotExist()
+        click(R.string.parent_forgot_pin)
+        awaitText(R.string.parent_forgot_body)
+        click(R.string.parent_close)
+        awaitText(R.string.parent_gate_title)
+        enterDigits(PIN)
+        awaitText(R.string.parent_panel_title)
+        textNode(R.string.parent_help).performScrollTo().performClick()
+        awaitText(R.string.parent_help_evening)
+        click(R.string.back_label)
+        textNode(R.string.parent_urgent).performScrollTo().performClick()
+        awaitText(R.string.parent_urgent_tooth)
+    }
+
+    @Test
     fun parentChangesPinAndUsesNewPinAtTheGate() {
         launch()
         openParent()
+        click(R.string.parent_controls)
         textNode(R.string.parent_change_pin).performScrollTo().performClick()
         awaitText(R.string.change_pin_old)
         enterDigits(PIN)
@@ -258,25 +278,26 @@ class BrushyFlowsTest {
         enterDigits("2468")
         awaitText(R.string.change_pin_confirm)
         enterDigits("2468")
-        val panel = hasText(string(R.string.parent_analytics))
+        val panel = hasText(string(R.string.parent_panel_title))
         compose.waitUntil(5_000) { compose.onAllNodes(panel).fetchSemanticsNodes().size == 1 }
-        textNode(R.string.back_label).performScrollTo().performClick()
+        click(R.string.back_label)
 
         openTab(R.string.cd_nav_parent)
         awaitText(R.string.parent_gate_title)
         enterDigits(PIN)
         awaitText(R.string.parent_pin_wrong, 4)
         enterDigits("2468")
-        awaitText(R.string.parent_analytics)
+        awaitText(R.string.parent_panel_title)
     }
 
     @Test
     fun parentSetsThreeMinutesAndChildGetsFortyFiveSecondQuadrants() {
         launch()
         openParent()
+        click(R.string.parent_controls)
         textNode(R.string.parent_duration_3).performScrollTo().performClick()
         compose.waitUntil(5_000) { runBlocking { container.settingsRepository.current().durationMin == 3 } }
-        textNode(R.string.back_label).performScrollTo().performClick()
+        click(R.string.back_label)
 
         openTab(R.string.cd_nav_timer)
         awaitNode(hasText("3:00"))
@@ -292,6 +313,7 @@ class BrushyFlowsTest {
     fun parentConfirmsWipeTwiceAndReturnsToWelcome() {
         launch()
         openParent()
+        click(R.string.parent_privacy_tab)
         textNode(R.string.parent_delete).performScrollTo().performClick()
         awaitText(R.string.parent_delete_confirm_title)
         assertEquals(CHILD_NAME, runBlocking { container.profileRepository.get()?.name })
@@ -359,7 +381,7 @@ class BrushyFlowsTest {
         openTab(R.string.cd_nav_parent)
         awaitText(R.string.parent_gate_title)
         enterDigits(PIN)
-        awaitText(R.string.parent_analytics)
+        awaitText(R.string.parent_panel_title)
     }
 
     private fun description(@StringRes res: Int) = compose.onNodeWithContentDescription(string(res))
