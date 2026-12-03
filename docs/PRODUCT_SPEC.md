@@ -39,7 +39,7 @@ X on Laboratorij/Kvizovi/Trgovina returns to Dashboard. System back behaves the 
   (Decision confirmed by the product owner.)
 
 ### 2.2 PIN
-- 4 digits, entered twice (setup + confirm). Stored as salted SHA-256 hash (never plaintext).
+- 4 digits, entered twice (setup + confirm). Stored as a salted PBKDF2 hash, HMAC-bound to an Android Keystore key (never plaintext).
 - PIN gate: 5 wrong attempts → 30 s lockout with countdown text.
 - "Promijeni PIN" in the panel: old PIN → new PIN → confirm.
 
