@@ -2,6 +2,7 @@ package hr.brushy.app
 
 import android.os.Build
 import androidx.activity.ComponentActivity
+import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.geometry.Offset
@@ -134,7 +135,7 @@ class BrushyFlowsTest {
         awaitText(R.string.shop_section_effects)
         awaitNode(hasText(startingBalance.toString()), unmerged = true)
         compose.onNodeWithText(item.name).performClick()
-        val buy = hasContentDescription(string(R.string.cd_shop_buy, item.price)) and hasClickAction()
+        val buy = hasContentDescription(plural(R.plurals.cd_shop_buy, item.price, item.price)) and hasClickAction()
         awaitNode(buy)
         compose.onNode(buy).performClick()
 
@@ -329,8 +330,8 @@ class BrushyFlowsTest {
         }
         launch(waitForDashboard = false)
         awaitText(R.string.streak_broken_title)
-        awaitNode(hasContentDescription(string(R.string.cd_streak_repair, "utorak", 200)))
-        compose.onNodeWithContentDescription(string(R.string.cd_streak_repair, "utorak", 200)).performClick()
+        awaitNode(hasContentDescription(plural(R.plurals.cd_streak_repair, 200, "utorak", 200)))
+        compose.onNodeWithContentDescription(plural(R.plurals.cd_streak_repair, 200, "utorak", 200)).performClick()
         awaitText(R.string.dashboard_week_title)
         assertEquals(0, runBlocking { container.economyRepository.balance() })
         assertEquals(2, runBlocking { container.brushingRepository.streak.first().current })
@@ -345,7 +346,7 @@ class BrushyFlowsTest {
         val item = container.shopRepository.catalog.single { it.id == "fx_iskrice" }
         compose.onNodeWithText(item.name).performClick()
         awaitText(R.string.shop_need_more, item.price)
-        compose.onNodeWithContentDescription(string(R.string.cd_shop_buy, item.price)).assertIsNotEnabled()
+        compose.onNodeWithContentDescription(plural(R.plurals.cd_shop_buy, item.price, item.price)).assertIsNotEnabled()
         assertTrue(runBlocking { container.shopRepository.owned.first().isEmpty() })
     }
 
@@ -398,6 +399,7 @@ class BrushyFlowsTest {
     }
 
     private fun string(@StringRes res: Int, vararg args: Any) = compose.activity.getString(res, *args)
+    private fun plural(@PluralsRes res: Int, count: Int, vararg args: Any) = compose.activity.resources.getQuantityString(res, count, *args)
 
     private fun awaitText(@StringRes res: Int, vararg args: Any) {
         awaitNode(hasText(string(res, *args)))

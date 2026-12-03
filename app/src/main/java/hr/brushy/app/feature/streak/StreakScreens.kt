@@ -257,7 +257,7 @@ fun DaysCard(days: Int, active: Boolean, modifier: Modifier = Modifier) {
             BrushyIcon(AssetKeys.STREAK, Modifier.size(70.dp).alpha(if (active) 1f else 0.5f))
             Text(days.toString(), style = BrushyType.Numeric.copy(fontSize = 66.sp, lineHeight = 70.sp), color = color)
             Spacer(Modifier.width(22.dp))
-            Text(stringResource(R.string.streak_days), style = BrushyType.Numeric.copy(fontSize = 48.sp, lineHeight = 52.sp), color = color)
+            Text(pluralStringResource(R.plurals.streak_days, days), style = BrushyType.Numeric.copy(fontSize = 48.sp, lineHeight = 52.sp), color = color)
         }
     }
 }
@@ -314,7 +314,7 @@ fun CelebrationButton(text: String, onClick: () -> Unit, modifier: Modifier = Mo
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RepairButton(day: String, cost: Int, onClick: () -> Unit, enabled: Boolean) {
-    val description = stringResource(R.string.cd_streak_repair, day, cost)
+    val description = pluralStringResource(R.plurals.cd_streak_repair, cost, day, cost)
     BrushyPill(onClick, Modifier.fillMaxWidth(), ButtonVariant.White, ButtonSize.Medium, enabled) {
         FlowRow(
             Modifier.clearAndSetSemantics { contentDescription = description },
