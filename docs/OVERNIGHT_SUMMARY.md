@@ -28,6 +28,8 @@ Main is green: unit tests, lint, androidTest compile and the content validator p
 ## Needs you
 
 1. ~~Shop pick~~ decided: C "Put do mora" with the AI-art changes (see the backlog).
+   Art prompts ready: `docs/design/art-prompts/SHOP_C_PROMPTS.md` (25 pictures; generate on white, cut out after).
+   Decide: the trip after day 66 goes Šibenik (94) → Mljet (105) → Osijek (116)? (one catalogue said Rijeka for 94).
 2. **Plug in the phone** and run `docs/PHONE_TEST.md`.
 3. Still open from before: voice recordings (`VOICE_SCRIPT.md`, now incl. the spit line), journey art, a
    spitting pose for the spit card, where to host the privacy policy and terms, the lawyer's review of the terms.
