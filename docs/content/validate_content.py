@@ -22,6 +22,9 @@ ILLUSTRATED = {
 }
 
 # Noto Emoji keys verified (HTTP 200 at NOTO_URL) on 2026-12-01.
+# Lab picture categories (PRODUCT_SPEC §8), in tile order; mirrors FoodCategory.
+FOOD_CATEGORIES = ("fruit", "vegetables", "sweets", "drinks", "dairy", "snacks", "meals")
+
 VERIFIED_EMOJI = {
     "u0030_20e3", "u0031_20e3", "u0032_20e3", "u0033_20e3", "u0034_20e3", "u0035_20e3",
     "u0036_20e3", "u1f30a", "u1f319", "u1f32d", "u1f330", "u1f331", "u1f337", "u1f33b", "u1f33d",
@@ -172,7 +175,9 @@ def check_foods(used):
     ids, names = set(), {}
     for f in foods:
         w = f"food {f.get('id')}"
-        keys(w, f, ["id", "name", "aliases", "score", "icon", "properties", "comment", "source"])
+        keys(w, f, ["id", "category", "name", "aliases", "score", "icon", "properties", "comment", "source"])
+        if f.get("category") not in FOOD_CATEGORIES:
+            err(w, f"category must be one of {FOOD_CATEGORIES}, got {f.get('category')!r}")
         if not re.match(r"^[a-z][a-z0-9_]*$", str(f.get("id"))):
             err(w, "id must be snake_case")
         if f.get("id") in ids:
@@ -211,10 +216,9 @@ def check_foods(used):
                     err(w, f"name '{name}' collides with a term of food '{other}'")
         if f.get("comment", "").count(". ") + f.get("comment", "").count("! ") > 0:
             err(w, "comment should be one sentence")
-    for need, nm in (("chocolate", "Čokolada"), ("apple", "Jabuka"), ("juice", "Sok")):
-        hit = [f for f in foods if f.get("id") == need]
-        if not hit or hit[0]["name"] != nm:
-            err("foods", f"quick-search food '{need}' ({nm}) missing")
+    for c in FOOD_CATEGORIES:
+        if not any(f.get("category") == c for f in foods):
+            err("foods", f"Lab picture category '{c}' has no foods")
     return len(foods)
 
 

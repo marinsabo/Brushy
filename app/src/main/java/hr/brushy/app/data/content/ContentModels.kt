@@ -1,6 +1,7 @@
 package hr.brushy.app.data.content
 
 import hr.brushy.app.BrushyLocale
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 // Mirrors ARCHITECTURE §4 exactly; optional fields default so partial content still loads.
@@ -44,6 +45,17 @@ data class QuizAnswer(val id: String, val label: String, val icon: String = "")
 data class FoodsContent(val foods: List<Food> = emptyList())
 
 @Serializable
+enum class FoodCategory {
+    @SerialName("fruit") FRUIT,
+    @SerialName("vegetables") VEGETABLES,
+    @SerialName("sweets") SWEETS,
+    @SerialName("drinks") DRINKS,
+    @SerialName("dairy") DAIRY,
+    @SerialName("snacks") SNACKS,
+    @SerialName("meals") MEALS,
+}
+
+@Serializable
 data class Food(
     val id: String,
     val name: String,
@@ -53,6 +65,7 @@ data class Food(
     val properties: List<FoodProperty> = emptyList(),
     val comment: String = "",
     val source: String = "",
+    val category: FoodCategory = FoodCategory.SNACKS,
 ) {
     /** Score colour rule (PRODUCT_SPEC §8): ≥ 5 good (green, thumbs-up), ≤ 4 bad (red). */
     val isGood: Boolean get() = score >= 5

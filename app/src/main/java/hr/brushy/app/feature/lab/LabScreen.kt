@@ -35,6 +35,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -71,18 +75,32 @@ import hr.brushy.app.core.ui.theme.BrushyShapes
 import hr.brushy.app.core.ui.theme.BrushyType
 import hr.brushy.app.data.content.Fact
 import hr.brushy.app.data.content.Food
+import hr.brushy.app.data.content.FoodCategory
+import hr.brushy.app.core.time.today
+import hr.brushy.app.domain.model.ProfileRules
 
 /** Doctor Brushy pose: holding a test tube (search), thumbs-up (good score) or worried (bad score / unknown food). */
 enum class DoctorPose { PLAIN, THUMBS_UP, WORRIED }
 
-/** One BRZA PRETRAGA pill (PRODUCT_SPEC §8: Čokolada, Jabuka, Sok). */
-private data class QuickSearch(val label: Int, val query: String, val icon: String)
+private val FoodCategory.label: Int get() = when (this) {
+    FoodCategory.FRUIT -> R.string.lab_fruit
+    FoodCategory.VEGETABLES -> R.string.lab_vegetables
+    FoodCategory.SWEETS -> R.string.lab_sweets
+    FoodCategory.DRINKS -> R.string.lab_drinks
+    FoodCategory.DAIRY -> R.string.lab_dairy
+    FoodCategory.SNACKS -> R.string.lab_snacks
+    FoodCategory.MEALS -> R.string.lab_meals
+}
 
-private val QuickSearches = listOf(
-    QuickSearch(R.string.lab_quick_chocolate, "Čokolada", "chocolate"),
-    QuickSearch(R.string.lab_quick_apple, "Jabuka", "apple"),
-    QuickSearch(R.string.lab_quick_juice, "Sok", "orange_juice"),
-)
+private val FoodCategory.icon: String get() = when (this) {
+    FoodCategory.FRUIT -> "apple"
+    FoodCategory.VEGETABLES -> "u1f955"
+    FoodCategory.SWEETS -> "u1f36c"
+    FoodCategory.DRINKS -> "juice_glass"
+    FoodCategory.DAIRY -> "u1f95b"
+    FoodCategory.SNACKS -> "u1f968"
+    FoodCategory.MEALS -> "u1f35d"
+}
 
 /**
  * Laboratorij search + result (DESIGN_SPEC §3.10–3.11). The bottom nav is drawn by the nav host;
@@ -93,6 +111,8 @@ fun LabScreen(header: @Composable () -> Unit) {
     val container = LocalAppContainer.current
     val vm: LabViewModel = viewModel(factory = container.vmFactory { LabViewModel(foodRepository, eventBus, clock) })
     val state by vm.state.collectAsState()
+    val profile by container.profileRepository.profile.collectAsState(initial = null)
+    val showSearch = profile?.let { !ProfileRules.isYoung(it.birthYear, container.clock.today()) } == true
     val keyboard = LocalSoftwareKeyboardController.current
 
     val food = state.result
@@ -104,7 +124,9 @@ fun LabScreen(header: @Composable () -> Unit) {
             header = header,
             onQueryChange = vm::onQueryChange,
             onSearch = { keyboard?.hide(); vm.search() },
-            onQuickSearch = { keyboard?.hide(); vm.quickSearch(it) },
+            onCategory = { keyboard?.hide(); vm.browse(it) },
+            onCloseCategory = vm::closeCategory,
+            showSearch = showSearch,
             onChoose = vm::choose,
             onFactTap = vm::nextFact,
         )
@@ -122,20 +144,25 @@ private fun Doctor(pose: DoctorPose, modifier: Modifier = Modifier) {
     Image(painterResource(art), contentDescription = null, modifier = modifier, contentScale = ContentScale.Fit)
 }
 
-/** Stateless search screen (also used by screenshot tests). */
+/**
+ * Stateless search screen (also used by screenshot tests): picture categories → a food grid → result
+ * (PRODUCT_SPEC §8). Typed search sits below the categories from age 9.
+ */
 @Composable
 fun LabSearchContent(
     state: LabUiState,
     header: @Composable () -> Unit,
     onQueryChange: (String) -> Unit,
     onSearch: () -> Unit,
-    onQuickSearch: (String) -> Unit,
+    onCategory: (FoodCategory) -> Unit,
     onChoose: (Food) -> Unit,
     onFactTap: () -> Unit,
+    onCloseCategory: () -> Unit = {},
+    showSearch: Boolean = true,
 ) {
-    val scroll = rememberScrollState()
-    LaunchedEffect(state.outcome) {
-        if (state.outcome != LabOutcome.None) {
+    val scroll = key(state.category) { rememberScrollState() }
+    LaunchedEffect(state.outcome, state.category) {
+        if (state.category == null && state.outcome != LabOutcome.None) {
             val end = snapshotFlow { scroll.maxValue }.first { it != Int.MAX_VALUE }
             scroll.animateScrollTo(end)
         }
@@ -146,48 +173,81 @@ fun LabSearchContent(
             Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 17.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Spacer(Modifier.height(42.dp))
-            Row(Modifier.fillMaxWidth()) {
-                Doctor(
-                    if (state.outcome == LabOutcome.NotFound) DoctorPose.WORRIED else DoctorPose.PLAIN,
-                    Modifier.fillMaxWidth(0.48f).height(206.dp),
-                )
-                Column(Modifier.weight(1f).padding(start = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(stringResource(R.string.lab_quick_search), style = BrushyType.Title.copy(fontSize = 19.sp, lineHeight = 23.sp), textAlign = TextAlign.Center)
-                    Spacer(Modifier.height(10.dp))
-                    QuickSearches.forEach { q ->
-                        BrushyPill({ onQuickSearch(q.query) }, Modifier.fillMaxWidth().padding(bottom = 12.dp), ButtonVariant.Cyan, ButtonSize.Small) {
-                            BrushyIcon(q.icon, Modifier.size(24.dp))
-                            Text(
-                                stringResource(q.label),
-                                style = BrushyType.Label.copy(fontSize = 15.sp, lineHeight = 18.sp),
-                                color = BrushyColors.OnCyan,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
+            Spacer(Modifier.height(16.dp))
+            val category = state.category
+            if (category != null) {
+                BrushyPill(onCloseCategory, Modifier.minimumInteractiveComponentSize(), ButtonVariant.Cyan, ButtonSize.Medium) {
+                    Text(stringResource(R.string.lab_back_categories), style = BrushyType.Label, color = BrushyColors.OnCyan)
+                }
+                Spacer(Modifier.height(12.dp))
+                Text(stringResource(category.label), style = BrushyType.Title)
+                Spacer(Modifier.height(12.dp))
+                PictureGrid(state.categoryFoods) { food, modifier ->
+                    PictureTile(food.name, food.icon, modifier) { onChoose(food) }
+                }
+            } else {
+                PictureGrid(FoodCategory.entries) { item, modifier ->
+                    PictureTile(stringResource(item.label), item.icon, modifier) { onCategory(item) }
+                }
+                if (showSearch) {
+                    Spacer(Modifier.height(20.dp))
+                    Text(stringResource(R.string.lab_type_food), style = BrushyType.Title, textAlign = TextAlign.Center)
+                    Spacer(Modifier.height(12.dp))
+                    FoodField(state.query, onQueryChange, onSearch)
+                    Spacer(Modifier.height(12.dp))
+                    BrushyPill(onSearch, size = ButtonSize.Medium) {
+                        Text(stringResource(R.string.lab_search), style = BrushyType.Label, color = BrushyColors.OnYellow)
                     }
                 }
-            }
-            Spacer(Modifier.height(20.dp))
-            Text(stringResource(R.string.lab_type_food), style = BrushyType.Title.copy(fontSize = 23.sp), textAlign = TextAlign.Center)
-            Spacer(Modifier.height(18.dp))
-            FoodField(state.query, onQueryChange, onSearch)
-            Spacer(Modifier.height(22.dp))
-            BrushyPill(onSearch, Modifier.width(250.dp), size = ButtonSize.Medium) {
-                Text(stringResource(R.string.lab_search), style = BrushyType.Label.copy(fontSize = 22.sp, lineHeight = 26.sp), color = BrushyColors.OnYellow)
-            }
-            Spacer(Modifier.height(40.dp))
-            when (val outcome = state.outcome) {
-                LabOutcome.None -> state.fact?.let { FactCard(it, onFactTap) }
-                is LabOutcome.Choices -> ChoicesCard(outcome.foods, onChoose)
-                LabOutcome.NotFound -> SpeechBubble(BubbleTail.TopStart, Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.lab_not_found), style = BrushyType.Body.copy(fontSize = 17.sp, lineHeight = 24.sp), textAlign = TextAlign.Center)
+                Spacer(Modifier.height(24.dp))
+                when (val outcome = state.outcome) {
+                    LabOutcome.None -> state.fact?.let { FactCard(it, onFactTap) }
+                    is LabOutcome.Choices -> ChoicesCard(outcome.foods, onChoose)
+                    LabOutcome.NotFound -> Column(Modifier.fillMaxWidth()) {
+                        Doctor(DoctorPose.WORRIED, Modifier.size(120.dp))
+                        SpeechBubble(BubbleTail.TopStart, Modifier.fillMaxWidth()) {
+                            Text(stringResource(R.string.lab_not_found), style = BrushyType.Body, textAlign = TextAlign.Center)
+                        }
+                    }
                 }
             }
             Spacer(Modifier.height(bottomBarContentPadding + 24.dp))
             Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
         }
+    }
+}
+
+/** Three tiles per row, equal heights; a short last row is centred. */
+@Composable
+private fun <T> PictureGrid(items: List<T>, tile: @Composable (T, Modifier) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        items.chunked(3).forEach { row ->
+            Row(
+                Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                val gap = (3 - row.size) / 2f
+                if (gap > 0) Spacer(Modifier.weight(gap))
+                row.forEach { tile(it, Modifier.weight(1f).fillMaxHeight()) }
+                if (gap > 0) Spacer(Modifier.weight(gap))
+            }
+        }
+    }
+}
+
+@Composable
+private fun PictureTile(label: String, icon: String, modifier: Modifier, onClick: () -> Unit) {
+    Column(
+        modifier
+            .background(BrushyColors.Cyan.copy(alpha = 0.18f), LabCardShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = 84.dp)
+            .padding(horizontal = 4.dp, vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        BrushyIcon(icon, Modifier.size(42.dp))
+        Text(label, style = BrushyType.Caption, textAlign = TextAlign.Center)
     }
 }
 
@@ -207,7 +267,7 @@ private fun FoodField(query: String, onQueryChange: (String) -> Unit, onSearch: 
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 46.dp)
+                    .heightIn(min = 48.dp)
                     .background(BrushyColors.White, BrushyShapes.Pill)
                     .border(2.dp, Color(0xFF111111), BrushyShapes.Pill)
                     .padding(start = 18.dp, end = 18.dp),
@@ -278,7 +338,7 @@ fun LabResultContent(food: Food, header: @Composable () -> Unit, onBackToSearch:
                 Modifier
                     .padding(horizontal = 18.dp)
                     .fillMaxWidth()
-                    .height(41.dp)
+                    .heightIn(min = 48.dp)
                     .background(BrushyColors.White, BrushyShapes.Pill)
                     .border(2.dp, Color(0xFF111111), BrushyShapes.Pill)
                     .clickable(role = Role.Button, onClick = onBackToSearch)

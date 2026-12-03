@@ -181,4 +181,7 @@
     <string name="parent_brushing_voice">Brushyjev glas</string>
     <string name="parent_gate_child_note">Ovo je za roditelje. Vrati se na 🏠</string>
     <string name="parent_gate_home">DOM</string>
+    <string name="parent_pro_brushing">Pro pranje</string>
+    <string name="parent_pro_suggested">Preporučujemo Pro pranje. Možete ga uključiti ovdje.</string>
+    <string name="parent_pro_details">Vodi dijete kroz vanjske i unutarnje plohe, pa kroz žvačne plohe i jezik.</string>
 </resources>

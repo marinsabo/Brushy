@@ -126,6 +126,8 @@ data class ParentPanelState(
     val detail: DayDetail? = null,
     val deleteStep: DeleteStep = DeleteStep.NONE,
     val brushingSound: Boolean = true,
+    val proBrushing: Boolean = false,
+    val brushyLevel: Int = 1,
     val brushingVoice: Boolean = true,
 ) {
     val canGoBack: Boolean get() = month > firstMonth
@@ -146,6 +148,7 @@ class ParentPanelViewModel(
     private val profile: ProfileRepository,
     private val clock: Clock,
     private val brushing: BrushingRepository,
+    level: kotlinx.coroutines.flow.Flow<Int>,
 ) : ViewModel() {
     private val today = clock.today()
     private val current = YearMonth.from(today)
@@ -171,6 +174,7 @@ class ParentPanelViewModel(
             _state.update { it.copy(week = ParentWeek.from(today, records)) }
         }
         guarded { profile.profile.collect { child -> _state.update { it.copy(child = child) } } }
+        guarded { level.collect { level -> _state.update { it.copy(brushyLevel = level) } } }
         viewModelScope.launch {
             settings.settings.collect { s ->
                 _state.update {
@@ -179,6 +183,7 @@ class ParentPanelViewModel(
                         morning = s.morningReminder,
                         evening = s.eveningReminder,
                         brushingSound = s.brushingSound,
+                        proBrushing = s.proBrushing,
                         brushingVoice = s.brushingVoice,
                     )
                 }
@@ -228,6 +233,7 @@ class ParentPanelViewModel(
     }
 
     fun setBrushingSound(enabled: Boolean) = guarded { proxy.setBrushingSound(enabled) }
+    fun setProBrushing(enabled: Boolean) = guarded { proxy.setProBrushing(enabled) }
     fun setBrushingVoice(enabled: Boolean) = guarded { proxy.setBrushingVoice(enabled) }
     fun setDuration(minutes: Int) = guarded { proxy.setBrushingDuration(minutes) }
     fun setMorning(time: LocalTime) = guarded { proxy.setMorningReminder(time) }

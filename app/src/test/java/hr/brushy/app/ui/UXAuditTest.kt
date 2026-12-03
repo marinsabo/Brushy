@@ -117,7 +117,7 @@ class UXAuditTest {
                         state, {},
                         onQueryChange = { state = state.copy(query = it) },
                         onSearch = { if (state.query == "kamen") state = state.copy(outcome = LabOutcome.NotFound) },
-                        onQuickSearch = {}, onChoose = {}, onFactTap = {},
+                        onCategory = {}, onChoose = {}, onFactTap = {},
                     )
                     BottomNavBar(BottomTab.Lab, {}, Modifier.align(Alignment.BottomCenter))
                 }

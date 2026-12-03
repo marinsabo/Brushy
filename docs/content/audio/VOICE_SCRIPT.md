@@ -14,6 +14,8 @@ naziv i zamijenite nastavak s `.wav`. Za svaki naziv dodajte samo jednu datoteku
 | `brushy_voice_day_halfway.ogg` | Odmah nakon upute za treću zonu | Na pola si! | 0,9–1,3 s |
 | `brushy_voice_day_lower_left.ogg` | Četvrta zona | Još dolje lijevo! | 1,2–1,6 s |
 | `brushy_voice_day_last_ten.ogg` | Deset sekundi do kraja | Još deset sekundi! | 1,2–1,6 s |
+| `brushy_voice_day_pro_inner.ogg` | Pro pranje: unutarnja strana iste zone | Sad s unutarnje strane! | 1,2–1,6 s |
+| `brushy_voice_day_pro_finish.ogg` | Pro pranje: zadnjih deset sekundi | Sad žvačne plohe i jezik! | 1,4–1,8 s |
 | `brushy_voice_day_finish.ogg` | Nakon završnog zvuka | Ispljuni pjenu. Ne ispiraj vodom. | 1,7–1,9 s |
 
 ## Večernje snimke
@@ -26,7 +28,13 @@ naziv i zamijenite nastavak s `.wav`. Za svaki naziv dodajte samo jednu datoteku
 | `brushy_voice_evening_halfway.ogg` | Odmah nakon upute za treću zonu | Lijepo ti ide. | 1,0–1,4 s |
 | `brushy_voice_evening_lower_left.ogg` | Četvrta zona | Još nježno dolje lijevo. | 1,6–2,0 s |
 | `brushy_voice_evening_last_ten.ogg` | Deset sekundi do kraja | Još malo, deset sekundi. | 1,6–2,0 s |
+| `brushy_voice_evening_pro_inner.ogg` | Pro pranje: unutarnja strana iste zone | Polako s unutarnje strane. | 1,6–2,0 s |
+| `brushy_voice_evening_pro_finish.ogg` | Pro pranje: zadnjih deset sekundi | Još žvačne plohe i jezik. | 1,6–2,0 s |
 | `brushy_voice_evening_finish.ogg` | Nakon završnog zvuka | Ispljuni pjenu. Bez ispiranja. | 1,7–1,9 s |
+
+U Pro pranju vanjska strana svake zone koristi iste snimke kao obično pranje
+(„Kreni gore desno!”, „Sad četkaj gore lijevo!” …). Snimka „Još deset sekundi!” tada se ne
+čuje jer zadnjih deset sekundi najavljuje snimka za žvačne plohe.
 
 ## Snimanje i provjera
 

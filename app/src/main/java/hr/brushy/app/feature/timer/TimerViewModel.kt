@@ -7,9 +7,9 @@ import hr.brushy.app.core.time.Clock
 import hr.brushy.app.domain.activity.ActivityResult
 import hr.brushy.app.domain.activity.BrushingOutcome
 import hr.brushy.app.domain.activity.BrushingActivity
+import hr.brushy.app.domain.timer.BrushingSurface
 import hr.brushy.app.domain.timer.Quadrant
 import hr.brushy.app.domain.timer.TimerEngine
-import hr.brushy.app.domain.timer.TimerEvent
 import hr.brushy.app.domain.timer.TimerResult
 import hr.brushy.app.domain.timer.TimerState
 import kotlinx.coroutines.CoroutineScope
@@ -18,13 +18,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.receiveAsFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
@@ -48,6 +44,7 @@ data class TimerUiState(
     val showSideHint: Boolean = false,
     val ready: Boolean = true,
     val countdown: Int? = null,
+    val surface: BrushingSurface? = null,
 )
 
 /** One-shot navigation outcomes of a session. */
@@ -70,6 +67,7 @@ class TimerViewModel(
     private val claimSideHint: suspend () -> Boolean,
     private val playAudio: suspend (List<AudioCue>) -> Unit = {},
     private val restartedStreakOn: suspend (LocalDate) -> Boolean = { false },
+    private val proBrushing: suspend () -> Boolean = { false },
 ) : ViewModel() {
     private val engine = engineFactory(viewModelScope)
 
@@ -79,9 +77,8 @@ class TimerViewModel(
     private val _outcome = Channel<TimerOutcome>(Channel.BUFFERED)
     val outcome: Flow<TimerOutcome> = _outcome.receiveAsFlow()
 
-    /** Emits once per finished quadrant (haptic tick + sparkle). */
-    val quadrantTicks: SharedFlow<TimerEvent.QuadrantFinished> =
-        engine.events.filterIsInstance<TimerEvent.QuadrantFinished>().shareIn(viewModelScope, SharingStarted.Eagerly)
+    /** Emits once per finished segment for haptic feedback. */
+    val zoneTicks = engine.events
 
     private var audioJob: Job? = null
     private var startCuePending = false
@@ -99,7 +96,7 @@ class TimerViewModel(
         if (minutes != null && elapsedMs != null && startedAt != null) {
             val zone = saved.get<String>(KEY_ZONE)?.let(ZoneId::of) ?: clock.zone()
             saved[KEY_ZONE] = zone.id
-            engine.restore(minutes, elapsedMs.milliseconds, Instant.ofEpochMilli(startedAt), zone)
+            engine.restore(minutes, elapsedMs.milliseconds, Instant.ofEpochMilli(startedAt), zone, saved[KEY_PRO] ?: false)
             _ui.value = _ui.value.copy(ready = false)
         }
         viewModelScope.launch { engine.state.collect(::onState) }
@@ -113,7 +110,9 @@ class TimerViewModel(
                 delay(1_000)
             }
             val minutes = durationMin()
+            val pro = proBrushing()
             val showHint = claimSideHint()
+            saved[KEY_PRO] = pro
             saved[KEY_SIDE_HINT] = showHint
             saved[KEY_MINUTES] = minutes
             saved[KEY_STARTED_AT] = clock.now().toEpochMilli()
@@ -121,7 +120,7 @@ class TimerViewModel(
             saved[KEY_ELAPSED_MS] = 0L
             _ui.value = _ui.value.copy(ready = false, countdown = null, remainingSec = minutes * 60, showSideHint = showHint)
             startCuePending = true
-            engine.start(minutes, paused = backgrounded)
+            engine.start(minutes, paused = backgrounded, pro = pro)
             countdownJob = null
         }
     }
@@ -179,6 +178,7 @@ class TimerViewModel(
                 saved[KEY_ELAPSED_MS] = (state.total - state.remaining).inWholeMilliseconds
                 _ui.value = _ui.value.copy(
                     quadrant = state.quadrant,
+                    surface = state.surface,
                     completedQuadrants = state.completedQuadrants,
                     quadrantProgress = state.quadrantProgress,
                     remainingSec = state.remaining.inWholeMilliseconds.let { ((it + 999) / 1000).toInt() },
@@ -209,17 +209,22 @@ class TimerViewModel(
             if (startCuePending) {
                 startCuePending = false
                 add(AudioCue.START)
-            } else if (previous != null && previous.quadrant != state.quadrant) {
-                add(when (state.quadrant) {
-                    Quadrant.UPPER_RIGHT -> AudioCue.START
-                    Quadrant.UPPER_LEFT -> AudioCue.UPPER_LEFT
-                    Quadrant.LOWER_RIGHT -> AudioCue.LOWER_RIGHT
-                    Quadrant.LOWER_LEFT -> AudioCue.LOWER_LEFT
+            } else if (previous != null && previous.zoneIndex != state.zoneIndex) {
+                // Pro mode: an outer zone opens a new quadrant, so it reuses that quadrant's line.
+                add(when (state.surface) {
+                    BrushingSurface.INNER -> AudioCue.PRO_INNER
+                    BrushingSurface.FINISH -> AudioCue.PRO_FINISH
+                    BrushingSurface.OUTER, null -> when (state.quadrant) {
+                        Quadrant.UPPER_RIGHT -> AudioCue.START
+                        Quadrant.UPPER_LEFT -> AudioCue.UPPER_LEFT
+                        Quadrant.LOWER_RIGHT -> AudioCue.LOWER_RIGHT
+                        Quadrant.LOWER_LEFT -> AudioCue.LOWER_LEFT
+                    }
                 })
             }
             if (previous != null) {
                 if (previous.remaining > state.total / 2 && state.remaining <= state.total / 2) add(AudioCue.HALFWAY)
-                if (previous.remaining > 10.seconds && state.remaining <= 10.seconds) add(AudioCue.LAST_TEN)
+                if (!state.pro && previous.remaining > 10.seconds && state.remaining <= 10.seconds) add(AudioCue.LAST_TEN)
             }
         }
         if (cues.isEmpty()) return
@@ -239,6 +244,7 @@ class TimerViewModel(
     }
 
     private fun clearSaved() {
+        saved.remove<Boolean>(KEY_PRO)
         saved.remove<Int>(KEY_MINUTES)
         saved.remove<Long>(KEY_ELAPSED_MS)
         saved.remove<Long>(KEY_STARTED_AT)
@@ -249,6 +255,7 @@ class TimerViewModel(
     private companion object {
         const val KEY_SIDE_HINT = "timer_side_hint"
         const val KEY_ZONE = "timer_zone"
+        const val KEY_PRO = "timer_pro"
         const val KEY_MINUTES = "timer_minutes"
         const val KEY_ELAPSED_MS = "timer_elapsed_ms"
         const val KEY_STARTED_AT = "timer_started_at"

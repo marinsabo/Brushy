@@ -23,6 +23,7 @@ object SettingsKeys {
     val PIN_LOCKED_UNTIL = longPreferencesKey("pin_locked_until_elapsed")
     val PIN_LOCK_BOOT = intPreferencesKey("pin_lock_boot")
     val BRUSHING_SOUND = booleanPreferencesKey("brushing_sound")
+    val PRO_BRUSHING = booleanPreferencesKey("pro_brushing")
     val BRUSHING_VOICE = booleanPreferencesKey("brushing_voice")
     val DURATION_MIN = intPreferencesKey("duration_min")
     /** Minutes after midnight. */
@@ -47,5 +48,6 @@ data class AppSettings(
     val hasPin: Boolean = false,
     val brushingSound: Boolean = true,
     val brushingVoice: Boolean = true,
+    val proBrushing: Boolean = false,
     val handoffPending: Boolean = false,
 )

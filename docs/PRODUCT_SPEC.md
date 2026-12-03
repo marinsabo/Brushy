@@ -68,6 +68,10 @@ Quiz map ─► level preview ─► QuizSession ─► QuizEnd ─► [LevelUp]
 - Duration 2 min (default) or 3 min (parent setting). 4 quadrants, equal length (30 s / 45 s),
   order: **GORNJI DESNI → GORNJI LIJEVI → DONJI DESNI → DONJI LIJEVI** (research order).
 - Each finished quadrant: +25 shown in the top chip (pending), sparkle animation, haptic tick.
+- **Pro pranje** (parent setting, off by default): the same 2/3 min split into 8 equal zones (outer,
+  then inner surface of each quadrant in the order above) and a final 10 s "ŽVAČNE PLOHE + JEZIK".
+  Each zone change gives a chime and a haptic tick; the pending chip grows in eighths of 100. The
+  parent panel recommends it from age 9 or Brushy level 4, but it never switches on by itself.
 - Zubići are **credited only when the whole session completes** (anti-farming). Quitting (X)
   asks "Sigurno želiš stati? Još malo i zubi su čisti!" [NASTAVI PRANJE] [PREKINI]; quitting
   records an abandoned session (not shown to child, no rewards, no streak).
@@ -160,7 +164,11 @@ profile and does not change the balance or lifetime earnings.
 ## 8. Laboratorij
 
 - ≥ 80 foods (`foods.json`), each: name, aliases, Zubi Score 0–10, properties (good/bad),
-  short Brushy comment, icon. Quick search buttons: Čokolada, Jabuka, Sok.
+  short Brushy comment, icon and a picture category.
+- Browsing: 7 picture tiles (Voće, Povrće, Slatkiši, Pića, Mliječno, Grickalice, Obroci) → a grid
+  of that category's foods → result. The on-screen back pills return to the grid, then to the
+  tiles; system back still returns to Dom (§1). Typed search sits below the tiles from age 9
+  (younger children browse by picture only).
 - Search: case- and diacritic-insensitive ("cokolada" finds "Čokolada"), matches name and
   aliases; exact match → result; several matches → a list of pills to choose; none → doctor
   Brushy "Hmm, tu hranu još ne poznajem. Probaj nešto drugo!".
@@ -211,7 +219,7 @@ profile and does not change the balance or lifetime earnings.
   date. Duration 2/3 min, 24-hour reminder times, blocked-notification notice with Android notification
   settings, and Promijeni PIN. Brushing sound and Brushy voice are separate settings, both on by
   default. Turning sound off mutes all timer audio and preserves the voice preference. Turning voice
-  off keeps the chimes.
+  off keeps the chimes. Pro pranje switch (§3).
 - **Privatnost:** "Spremljeni podaci": plain list of exactly what is stored on the device
   (child name, birth year, brushing sessions count, quiz progress, Zubići, items, settings) and
   the statement that nothing leaves the device. "Politika privatnosti": in-app text.
