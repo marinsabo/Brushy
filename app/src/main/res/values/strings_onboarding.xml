@@ -22,8 +22,8 @@
     <string name="add_child_caption">(moguće je dodati jedno dijete po uređaju)</string>
     <string name="add_child_name_label">Ime djeteta:</string>
     <string name="add_child_year_label">Godina rođenja:</string>
-    <string name="add_child_terms_prefix">"Roditelj sam ili skrbnik djeteta, pristajem na spremanje podataka na ovom uređaju i prihvaćam "</string>
-    <string name="add_child_terms_link">uvjete korištenja i politiku privatnosti</string>
+    <string name="add_child_terms">Roditelj sam ili skrbnik djeteta, pristajem na spremanje podataka na ovom uređaju i prihvaćam uvjete korištenja i politiku privatnosti.</string>
+    <string name="add_child_consent_documents">Pročitajte uvjete korištenja i politiku privatnosti</string>
     <string name="add_child_save">Spremi profil</string>
     <string name="add_child_name_error">Unesite do 20 znakova. Dopušteni su slova, razmaci i spojnice.</string>
     <string name="add_child_year_error">Unesite godinu od 2010. do %1$d.</string>
@@ -37,9 +37,6 @@
     <string name="notifications_continue">Dalje</string>
     <string name="notifications_skip">Ne sada</string>
 
-    <!-- Privacy policy chrome (the text itself is the privacy_h_/privacy_p_ sections in strings_parent.xml) -->
-    <string name="privacy_policy_title">Politika privatnosti</string>
-    <string name="privacy_policy_close">Zatvori</string>
     <string name="onboarding_handoff_title">Sve je spremno!</string>
     <string name="onboarding_handoff_body">Dajte uređaj djetetu. Na redu je %s! 👋</string>
     <string name="onboarding_handoff_ready">%s je tu</string>

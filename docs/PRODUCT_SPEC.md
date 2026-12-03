@@ -51,7 +51,8 @@ Quiz map ─► level preview ─► QuizSession ─► QuizEnd ─► [LevelUp]
 
 ### 2.3 Child profile
 - Name: 1–20 chars, letters/spaces/hyphen, trimmed. Birth year: 4 digits, 2010..current year.
-- Terms checkbox required. Then request notification permission (Android 13+) with a short
+- The parent must accept the terms and privacy policy. One link opens the terms followed by the
+  privacy policy. Then request notification permission (Android 13+) with a short
   parent-facing explanation, then schedule reminders (defaults 08:00 / 20:00).
 - Birth year drives quiz difficulty: age ≤ 8 → chapters flagged `young` first; otherwise normal
   order. (Content is suitable for all 7–11; this only affects ordering/wording variants if present.)
@@ -284,7 +285,8 @@ profile and does not change the balance or lifetime earnings.
   from seven days before the scheduled visit through the visit date.
 - **Privatnost:** "Spremljeni podaci": plain list of exactly what is stored on the device
   including profile, activity and reward records, progression flags, all preferences, and PIN protection
-  data, plus a statement that all data stays on the device. "Politika privatnosti": in-app text.
+  data, plus a statement that all data stays on the device. "Uvjeti korištenja" and
+  "Politika privatnosti" open their respective in-app documents.
 - "Obriši sve podatke": two confirmations (second requires typing/entering
   the PIN) → wipe Room + DataStore + cancel alarms → restart at Welcome.
 - Access via PIN gate every time the panel is opened (session ends when leaving the panel).

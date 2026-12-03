@@ -6,14 +6,12 @@ import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
-import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -25,8 +23,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
-import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hr.brushy.app.core.ui.mascot.LocalMascotLook
@@ -80,9 +76,16 @@ class BrushyFlowsTest {
         description(R.string.cd_year_field).assert(hasText(BIRTH_YEAR.toString()))
         compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.onNodeWithText(string(R.string.add_child_save)).assertIsNotEnabled()
-        val terms = compose.onNode(isToggleable()).performScrollTo()
-        // Tap the checkbox. The text in the same row includes a separate privacy-policy link.
-        terms.performTouchInput { click(Offset(24.dp.toPx(), centerY)) }.assertIsOn()
+        textNode(R.string.add_child_consent_documents).performScrollTo().performClick()
+        awaitText(R.string.terms_document_title)
+        textNode(R.string.terms_h_dental).performScrollTo().assertIsDisplayed()
+        textNode(R.string.privacy_title).performScrollTo().assertIsDisplayed()
+        textNode(R.string.privacy_h_summary).performScrollTo().assertIsDisplayed()
+        compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        awaitText(R.string.add_child_title)
+        description(R.string.cd_year_field).assert(hasText(BIRTH_YEAR.toString()))
+        textNode(R.string.add_child_save).assertIsNotEnabled()
+        compose.onNode(isToggleable()).performScrollTo().performClick().assertIsOn()
         textNode(R.string.add_child_save).performScrollTo().assertIsEnabled().performClick()
 
         awaitText(R.string.notifications_title)
@@ -281,6 +284,17 @@ class BrushyFlowsTest {
         click(R.string.back_label)
         textNode(R.string.parent_urgent).performScrollTo().performClick()
         awaitText(R.string.parent_urgent_tooth)
+    }
+
+    @Test
+    fun parentOpensTermsFromPrivacyTab() {
+        launch()
+        openParent()
+        click(R.string.parent_privacy_tab)
+        textNode(R.string.terms_title).performScrollTo().performClick()
+        awaitText(R.string.terms_document_title)
+        textNode(R.string.terms_h_contact).performScrollTo().assertIsDisplayed()
+        textNode(R.string.privacy_title).assertDoesNotExist()
     }
 
     @Test

@@ -7,6 +7,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
@@ -18,6 +22,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import com.github.takahirom.roborazzi.captureRoboImage
 import hr.brushy.app.R
 import hr.brushy.app.core.ui.theme.BrushyTheme
@@ -29,6 +34,7 @@ import hr.brushy.app.feature.parent.ParentPanelState
 import hr.brushy.app.feature.parent.PinEntryState
 import hr.brushy.app.feature.parent.PinScreen
 import hr.brushy.app.feature.parent.PrivacyPolicyScreen
+import hr.brushy.app.feature.parent.TermsOfUseScreen
 import hr.brushy.app.feature.parent.RepairMessage
 import hr.brushy.app.feature.parent.StoredDataContent
 import hr.brushy.app.feature.parent.StoredDataState
@@ -118,4 +124,23 @@ class ParentScreenshotTest {
 
     @Config(qualifiers = "w390dp-h2600dp-xhdpi")
     @Test fun privacyPolicy() = shoot("privacy") { PrivacyPolicyScreen {} }
+
+    @Config(qualifiers = "w360dp-h640dp-xhdpi")
+    @Test fun termsContactIsReachableAtLargeFontScale() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val contactHeading = context.getString(R.string.terms_h_contact)
+        val contactBody = context.getString(R.string.terms_p_contact)
+        compose.setContent {
+            val density = Density(LocalDensity.current.density, fontScale = 1.35f)
+            CompositionLocalProvider(LocalDensity provides density) {
+                BrushyTheme { TermsOfUseScreen(onBack = {}) }
+            }
+        }
+
+        val heading = compose.onNodeWithText(contactHeading)
+        heading.assertIsNotDisplayed()
+        heading.performScrollTo().assertIsDisplayed()
+            .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
+        compose.onNodeWithText(contactBody).performScrollTo().assertIsDisplayed()
+    }
 }
