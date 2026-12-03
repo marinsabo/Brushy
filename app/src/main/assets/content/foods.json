@@ -26,7 +26,7 @@
           "good": true
         }
       ],
-      "comment": "Jabuka je hrskava i malo kisela, pa poslije popij vode.",
+      "comment": "Hrskava jabuka tjera slinu, a nakon nje popij vodu jer je malo kisela.",
       "source": "ADA; WHO 2017 (Moynihan)"
     },
     {
@@ -58,7 +58,7 @@
           "good": true
         }
       ],
-      "comment": "Kruška je blago kisela, pa nakon sočnog zalogaja popij vode.",
+      "comment": "U kruški je šećer skriven u vlaknima, a poslije popij vodu jer je malo kisela.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -114,7 +114,7 @@
           "good": true
         }
       ],
-      "comment": "Naranča je sočna i malo kisela, pa poslije popij vode.",
+      "comment": "Naranča je sočna i malo kisela, pa poslije popij vodu.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -166,7 +166,7 @@
           "good": false
         }
       ],
-      "comment": "Limun je jako kiseo za caklinu, pa nakon zalogaja popij vode.",
+      "comment": "Limun je jako kiseo, pa ga ne drži dugo u ustima i poslije popij vodu.",
       "source": "ADA – Dental erosion; WHO 2015"
     },
     {
@@ -196,7 +196,7 @@
           "good": true
         }
       ],
-      "comment": "Grožđe je malo kiselo, pa ga pojedi uz obrok i zatim popij vode.",
+      "comment": "Grožđe je slatko i malo kiselo, pa ga jedi uz obrok i popij vodu.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -220,7 +220,7 @@
           "good": false
         }
       ],
-      "comment": "Sočne jagode su malo kisele, pa nakon njih popij vode.",
+      "comment": "Jagode imaju malo šećera, a nakon njih popij vodu jer su malo kisele.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -244,7 +244,7 @@
           "good": true
         }
       ],
-      "comment": "Lubenica te osvježava, a njezin prirodni šećer ostaje u cijelom voću.",
+      "comment": "Lubenica je puna vode, a šećer joj je skriven u vlaknima.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -272,7 +272,7 @@
           "good": true
         }
       ],
-      "comment": "Breskva je sočna i malo kisela, pa poslije popij vode.",
+      "comment": "Breskva je sočna i malo kisela, pa poslije popij vodu.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -304,7 +304,7 @@
           "good": true
         }
       ],
-      "comment": "Trešnje su malo kisele, pa nakon njih popij vode.",
+      "comment": "Trešnje su malo kisele, pa nakon njih popij vodu.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -385,7 +385,7 @@
           "good": true
         }
       ],
-      "comment": "Borovnice su sočne i kisele, pa nakon njih popij vode.",
+      "comment": "Borovnice su kisele za caklinu, pa nakon njih popij vodu.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -418,7 +418,7 @@
           "good": false
         }
       ],
-      "comment": "U suhom voću ima puno šećera, pa ga pojedi uz obrok i popij vode.",
+      "comment": "Šećer iz suhog voća hrani bakterije, pa ga jedi uz obrok i popij vodu.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -544,7 +544,7 @@
           "good": false
         }
       ],
-      "comment": "Sočna rajčica je malo kisela, pa poslije možeš popiti vode.",
+      "comment": "Sočna rajčica je malo kisela, pa poslije popij vodu.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -652,7 +652,7 @@
           "good": true
         }
       ],
-      "comment": "Kuhani krumpir ima škroba i fino pristaje uz ručak.",
+      "comment": "Kuhani krumpir nema šećera i fino pristaje uz ručak.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -678,7 +678,7 @@
           "good": true
         }
       ],
-      "comment": "U grašku ima malo prirodnog šećera, a fino pristaje uz ručak.",
+      "comment": "Grašak je malo sladak, a taj šećer je skriven u vlaknima.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -706,7 +706,7 @@
           "good": true
         }
       ],
-      "comment": "Grah ima malo prirodnog šećera i fino pristaje uz ručak.",
+      "comment": "Grah nema šećera i ne lijepi se za zube.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -729,7 +729,7 @@
           "good": false
         }
       ],
-      "comment": "Masline su malo kisele, pa nakon njih popij vode.",
+      "comment": "Masline nemaju šećera, a nakon njih popij vodu jer su malo kisele.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -789,7 +789,7 @@
           "good": true
         }
       ],
-      "comment": "Svježi sir ima malo prirodnog šećera i fino pristaje uz obrok.",
+      "comment": "Svježi sir nema dodanog šećera i ne lijepi se za zube.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -818,7 +818,7 @@
           "good": true
         }
       ],
-      "comment": "U mlijeku ima malo prirodnog šećera, pa ga možeš popiti uz doručak.",
+      "comment": "Mlijeko ima malo mliječnog šećera, pa ga pij uz obrok, a ne prije spavanja.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -843,7 +843,7 @@
           "good": true
         }
       ],
-      "comment": "Obični jogurt nema dodanog šećera, a kalcij ublažava njegovu kiselost.",
+      "comment": "Obični jogurt nema dodanog šećera, a kalcij u njemu smanjuje kiselinu.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -898,7 +898,7 @@
           "good": true
         }
       ],
-      "comment": "Voćni jogurt ima dodani šećer, pa nakon njega popij vode.",
+      "comment": "Voćni jogurt ima dodani šećer, pa nakon njega popij vodu.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -927,7 +927,7 @@
           "good": true
         }
       ],
-      "comment": "Čokoladno mlijeko ima dodani šećer, pa ga popij uz obrok.",
+      "comment": "Čokoladno mlijeko ima dodani šećer, pa ga popij odjednom uz obrok.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -954,7 +954,7 @@
           "good": false
         }
       ],
-      "comment": "U slatkom kakau ima puno šećera, pa ga popij uz doručak.",
+      "comment": "Slatki kakao ima puno šećera, pa ga popij odjednom uz doručak.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -1005,7 +1005,7 @@
           "good": false
         }
       ],
-      "comment": "Sladoled ima puno šećera, pa nakon poslastice popij vode.",
+      "comment": "Sladoled ima puno šećera, pa nakon kuglice popij vodu.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -1125,7 +1125,7 @@
           "good": true
         }
       ],
-      "comment": "Piletina nema šećera, a uz nju možeš pojesti povrće.",
+      "comment": "Piletina nema šećera i ne lijepi se za zube.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1214,7 +1214,7 @@
           "good": true
         }
       ],
-      "comment": "Pašteta ima vrlo malo šećera, pa je možeš tanko namazati na kruh.",
+      "comment": "Pašteta nema šećera, a najfinija je tanko namazana na kruh.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1243,7 +1243,7 @@
           "good": true
         }
       ],
-      "comment": "Hrenovka ima malo šećera, pa je probaj uz povrće i čašu vode.",
+      "comment": "Hrenovka ima vrlo malo šećera, a uz nju je fino i povrće.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1298,7 +1298,7 @@
           "good": true
         }
       ],
-      "comment": "Pecivo u hamburgeru ima malo šećera, pa uz obrok popij vode.",
+      "comment": "Pecivo hamburgera ima malo šećera, a uz njega je najbolja voda.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1327,7 +1327,7 @@
           "good": true
         }
       ],
-      "comment": "Mekani kruh može ostati na zubima, pa ga pojedi uz obrok.",
+      "comment": "Mekani kruh lako ostaje na zubima, pa ga jedi uz obrok.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1357,7 +1357,7 @@
           "good": true
         }
       ],
-      "comment": "I integralni kruh može ostati na zubima, pa ga pojedi uz obrok.",
+      "comment": "I integralni kruh može ostati na zubima, pa ga jedi uz obrok.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1411,7 +1411,7 @@
           "good": false
         }
       ],
-      "comment": "Tijesto kroasana ostaje na zubima, pa ga pojedi uz obrok i popij vode.",
+      "comment": "Tijesto kroasana lijepi se za zube, pa ga jedi uz obrok i popij vodu.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1436,7 +1436,7 @@
           "good": false
         }
       ],
-      "comment": "Čokoladni kroasan ima puno šećera, pa ga povremeno pojedi uz obrok i popij vode.",
+      "comment": "Čokoladni kroasan je pun šećera i lijepi se, pa ga jedi ponekad uz obrok i popij vodu.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -1464,7 +1464,7 @@
           "good": true
         }
       ],
-      "comment": "Tijesto bureka ostaje na zubima, pa poslije popij vode.",
+      "comment": "Tijesto bureka ostaje na zubima, pa poslije popij vodu.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1493,7 +1493,7 @@
           "good": true
         }
       ],
-      "comment": "Tijesto pizze može ostati na zubima, pa uz krišku popij vode.",
+      "comment": "Tijesto pizze može ostati na zubima, pa uz krišku popij vodu.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1525,7 +1525,7 @@
           "good": true
         }
       ],
-      "comment": "Tjestenina može ostati na zubima, pa poslije ručka popij vode.",
+      "comment": "Tjestenina može ostati na zubima, pa poslije ručka popij vodu.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1556,7 +1556,7 @@
           "good": true
         }
       ],
-      "comment": "Zrnca riže mogu ostati među zubima, pa nakon ručka popij vode.",
+      "comment": "Zrnca riže mogu ostati među zubima, pa nakon ručka popij vodu.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1586,7 +1586,7 @@
           "good": true
         }
       ],
-      "comment": "Zobene pahuljice mogu ostati na zubima, pa ih pojedi uz doručak i popij vode.",
+      "comment": "Zobene pahuljice mogu ostati na zubima, pa ih jedi uz doručak i popij vodu.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1616,7 +1616,7 @@
           "good": false
         }
       ],
-      "comment": "U slatkim pahuljicama ima puno šećera, pa ih povremeno pojedi uz obrok i popij vode.",
+      "comment": "Slatke pahuljice imaju puno šećera, pa ih jedi ponekad uz obrok i popij vodu.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -1640,7 +1640,7 @@
           "good": true
         }
       ],
-      "comment": "Suhi musli ostaje na zubima, pa ga pojedi uz obrok i poslije popij vode.",
+      "comment": "Suhi musli ostaje na zubima, pa ga jedi uz obrok i popij vodu.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1667,7 +1667,7 @@
           "good": false
         }
       ],
-      "comment": "Nadjev palačinke ima dodani šećer, pa nakon nje popij vode.",
+      "comment": "Slatki nadjev u palačinkama ima dodani šećer, pa poslije popij vodu.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -1693,7 +1693,7 @@
           "good": false
         }
       ],
-      "comment": "U sendviču ima malo šećera, a uz njega možeš popiti vode.",
+      "comment": "Kruh u sendviču može ostati na zubima, pa uz njega popij vodu.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1718,7 +1718,7 @@
           "good": false
         }
       ],
-      "comment": "Škrob iz kestena može ostati na zubima, pa ih grickaj uz obrok.",
+      "comment": "Kesteni su brašnasti i mogu ostati na zubima, pa ih jedi uz obrok.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1936,7 +1936,7 @@
           "good": true
         }
       ],
-      "comment": "Škrob iz sjemenki može ostati na zubima, pa ih pospi po obroku.",
+      "comment": "Hrskave sjemenke potiču slinu, a najbolje su uz obrok.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1968,7 +1968,7 @@
           "good": false
         }
       ],
-      "comment": "Čokolada ima puno šećera, pa je pojedi uz obrok i poslije popij vode.",
+      "comment": "Šećer iz čokolade hrani bakterije, pa je jedi uz obrok i popij vodu.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -1996,7 +1996,7 @@
           "good": false
         }
       ],
-      "comment": "Čokoladni namaz ima puno šećera, pa ga povremeno pojedi uz obrok i popij vode.",
+      "comment": "Čokoladni namaz je pun šećera i lijepi se, pa ga jedi ponekad uz obrok i popij vodu.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2022,7 +2022,7 @@
           "good": false
         }
       ],
-      "comment": "Marmelada ima puno šećera, pa je povremeno pojedi uz obrok i popij vode.",
+      "comment": "Marmelada ima puno šećera i lijepi se, pa je jedi ponekad uz obrok i popij vodu.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2046,7 +2046,7 @@
           "good": false
         }
       ],
-      "comment": "Med ima puno šećera, pa ga povremeno pojedi uz obrok i popij vode.",
+      "comment": "Za bakterije je med isto što i šećer, pa ga jedi ponekad uz obrok i popij vodu.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2075,7 +2075,7 @@
           "good": false
         }
       ],
-      "comment": "Bomboni imaju puno šećera, pa ih povremeno pojedi uz obrok i popij vode.",
+      "comment": "Bombon se dugo topi i hrani bakterije, pa ga jedi ponekad uz obrok i popij vodu.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2101,7 +2101,7 @@
           "good": false
         }
       ],
-      "comment": "Gumeni bomboni imaju puno šećera, pa ih povremeno pojedi uz obrok i popij vode.",
+      "comment": "Gumeni bomboni puni su šećera i lijepe se, pa ih jedi ponekad uz obrok i popij vodu.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2129,7 +2129,7 @@
           "good": false
         }
       ],
-      "comment": "Kiseli bomboni imaju puno šećera, pa ih povremeno pojedi uz obrok i popij vode.",
+      "comment": "Kiseli bomboni imaju šećer i kiselinu, pa ih jedi ponekad uz obrok i popij vodu.",
       "source": "ADA – Dental erosion; WHO 2015"
     },
     {
@@ -2155,7 +2155,7 @@
           "good": false
         }
       ],
-      "comment": "Karamele imaju puno šećera, pa nakon poslastice popij vode.",
+      "comment": "Karamele imaju puno šećera, pa nakon njih popij vodu.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2184,7 +2184,7 @@
           "good": false
         }
       ],
-      "comment": "Lizalica ima puno šećera, pa je povremeno uzmi uz obrok i popij vode.",
+      "comment": "Lizalica dugo hrani bakterije dok je ližeš, pa je jedi ponekad i popij vodu.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2278,7 +2278,7 @@
           "good": false
         }
       ],
-      "comment": "Keksi imaju puno šećera, pa ih povremeno pojedi uz obrok i popij vode.",
+      "comment": "Keksi su puni šećera i lijepe se, pa ih jedi ponekad uz obrok i popij vodu.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2308,7 +2308,7 @@
           "good": false
         }
       ],
-      "comment": "Kolač ima puno šećera, pa ga povremeno pojedi uz obrok i popij vode.",
+      "comment": "Kolač je pun šećera, pa ga čuvaj za proslave i poslije popij vodu.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2333,7 +2333,7 @@
           "good": false
         }
       ],
-      "comment": "Krafna ima puno šećera, pa je povremeno pojedi uz obrok i popij vode.",
+      "comment": "Krafna je puna šećera i lijepi se, pa je jedi ponekad uz obrok i popij vodu.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2359,7 +2359,7 @@
           "good": false
         }
       ],
-      "comment": "Mafin ima puno šećera, pa ga povremeno pojedi uz obrok i popij vode.",
+      "comment": "Mafin je pun šećera kao kolač, pa ga jedi ponekad uz obrok i popij vodu.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2384,7 +2384,7 @@
           "good": false
         }
       ],
-      "comment": "Napolitanke imaju puno šećera, pa ih povremeno pojedi uz obrok i popij vode.",
+      "comment": "Napolitanke imaju puno šećera kao keksi, pa ih jedi ponekad uz obrok i popij vodu.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2414,7 +2414,7 @@
           "good": false
         }
       ],
-      "comment": "Ledena lizalica je kisela, pa je povremeno pojedi uz obrok i popij vode.",
+      "comment": "Ledena lizalica je kisela i dugo je ližeš, pa je jedi ponekad i popij vodu.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2441,7 +2441,7 @@
           "good": false
         }
       ],
-      "comment": "U kečapu ima dosta šećera, pa ga uz obrok možeš staviti malo.",
+      "comment": "Kečap ima puno šećera, pa na tanjur stavi samo malo.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2499,7 +2499,7 @@
           "good": true
         }
       ],
-      "comment": "Mineralna voda bez šećera osvježava te i gasi žeđ.",
+      "comment": "Mineralna voda nema šećera i gasi žeđ kao obična voda.",
       "source": "ADA – Dental erosion; WHO 2015"
     },
     {
@@ -2560,7 +2560,7 @@
           "good": true
         }
       ],
-      "comment": "Čaj ima dodani šećer, pa ga popij uz obrok.",
+      "comment": "Šećer u čaju hrani bakterije, pa čaj popij uz obrok i ne pijuckaj ga dugo.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2594,7 +2594,7 @@
           "good": false
         }
       ],
-      "comment": "U soku ima puno šećera, pa ga povremeno popij uz obrok i zatim popij vode.",
+      "comment": "U soku je šećer bez vlakana, pa uz obrok uzmi samo jednu čašu.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2626,7 +2626,7 @@
           "good": false
         }
       ],
-      "comment": "Cijeđeni sok ima puno šećera, pa ga povremeno popij uz obrok i zatim popij vode.",
+      "comment": "I cijeđeni sok ima šećer bez vlakana i kiselinu, pa ga pij samo uz obrok.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2655,7 +2655,7 @@
           "good": false
         }
       ],
-      "comment": "U smoothieju ima šećera kao u soku, pa ga povremeno popij uz obrok i popij vode.",
+      "comment": "U smoothieju je šećer bez vlakana kao u soku, pa ga popij odjednom uz obrok.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2684,7 +2684,7 @@
           "good": false
         }
       ],
-      "comment": "Razrijeđeni sirup ima puno šećera, pa ga povremeno popij uz obrok i popij vode.",
+      "comment": "I razrijeđeni sirup ima puno šećera i kiseline, pa ga pij samo ponekad uz obrok.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2709,7 +2709,7 @@
           "good": false
         }
       ],
-      "comment": "Vitaminski napitak je kiseo za caklinu, pa nakon njega popij vode.",
+      "comment": "Vitaminski napitak je kiseo za caklinu, pa ga ne pijuckaj dugo.",
       "source": "ADA – Dental erosion; WHO 2015"
     },
     {
@@ -2737,7 +2737,7 @@
           "good": false
         }
       ],
-      "comment": "Limunada ima puno šećera, pa je povremeno popij uz obrok i zatim popij vode.",
+      "comment": "Limunada je slatka i kisela, pa je pij uz obrok i ne pijuckaj je dugo.",
       "source": "ADA – Dental erosion; WHO 2015"
     },
     {
@@ -2771,7 +2771,7 @@
           "good": false
         }
       ],
-      "comment": "Gazirani sok ima puno šećera, pa ga povremeno popij uz obrok i zatim popij vode.",
+      "comment": "Gazirani sok ima puno šećera i kiseline, pa ga pij samo ponekad uz obrok.",
       "source": "ADA – Dental erosion; WHO 2015"
     },
     {
@@ -2801,7 +2801,7 @@
           "good": false
         }
       ],
-      "comment": "Ledeni čaj ima puno šećera, pa ga povremeno popij uz obrok i zatim popij vode.",
+      "comment": "Ledeni čaj je sladak i kiseo kao gazirani sok, pa ga pij samo ponekad uz obrok.",
       "source": "ADA – Dental erosion; WHO 2015"
     },
     {
@@ -2830,7 +2830,7 @@
           "good": false
         }
       ],
-      "comment": "Energetsko piće ima puno šećera, a za žeđ možeš odabrati vodu.",
+      "comment": "Energetsko piće ima puno šećera, kiseline i kofeina, pa za žeđ uzmi vodu.",
       "source": "ADA – Dental erosion; WHO 2015"
     },
     {
@@ -2860,7 +2860,7 @@
           "good": false
         }
       ],
-      "comment": "Sportski napitak je jako kiseo, pa za trening radije uzmi vodu.",
+      "comment": "Sportski napitak je jako kiseo i sladak, pa na treningu radije pij vodu.",
       "source": "ADA – Dental erosion; WHO 2015"
     },
     {
@@ -2892,7 +2892,7 @@
           "good": true
         }
       ],
-      "comment": "Šljiva je sočna i malo kisela, pa poslije popij vode.",
+      "comment": "Šljiva je sočna i malo kisela, pa poslije popij vodu.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -2922,7 +2922,7 @@
           "good": true
         }
       ],
-      "comment": "Marelica je sočna i malo kisela, pa poslije popij vode.",
+      "comment": "Marelica je sočna i malo kisela, pa poslije popij vodu.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -2949,7 +2949,7 @@
           "good": true
         }
       ],
-      "comment": "Dinja ima prirodni šećer u vlaknima i fino pristaje uz obrok.",
+      "comment": "Šećer u dinji skriven je u vlaknima, pa je dinja fina užina.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -3014,7 +3014,7 @@
           "good": true
         }
       ],
-      "comment": "Kobasica ima vrlo malo šećera, pa je možeš pojesti uz povrće.",
+      "comment": "Kobasica ima vrlo malo šećera i ne lijepi se za zube.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -3044,7 +3044,7 @@
           "good": false
         }
       ],
-      "comment": "Žitna pločica ima puno šećera, pa je povremeno pojedi uz obrok i popij vode.",
+      "comment": "Žitna pločica je skriveni slatkiš, pa je jedi ponekad uz obrok i popij vodu.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -3067,7 +3067,7 @@
           "good": false
         }
       ],
-      "comment": "Tijesto bureka sa sirom može ostati na zubima, pa poslije popij vode.",
+      "comment": "Sir je dobar za zube, a tijesto bureka ostaje na njima, pa poslije popij vodu.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -3091,7 +3091,7 @@
           "good": false
         }
       ],
-      "comment": "Tijesto pite s krumpirom može ostati na zubima, pa poslije popij vode.",
+      "comment": "Tijesto pite ostaje na zubima, pa nakon nje popij vodu.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -3115,13 +3115,13 @@
           "good": false
         }
       ],
-      "comment": "Tijesto pite sa špinatom može ostati na zubima, pa uz obrok popij vode.",
+      "comment": "Tijesto pite sa špinatom može ostati na zubima, pa uz obrok popij vodu.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
       "id": "plain_kifla",
       "category": "snacks",
-      "name": "Kifla od bijelog brašna",
+      "name": "Bijela kifla",
       "aliases": [
         "kifla od bijelog brašna",
         "kifla od bijelog brasna",
@@ -3141,7 +3141,7 @@
           "good": false
         }
       ],
-      "comment": "Mekana kifla može ostati na zubima, pa je pojedi uz obrok i popij vode.",
+      "comment": "Mekana kifla lako ostaje na zubima, pa je jedi uz obrok i popij vodu.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -3170,7 +3170,7 @@
           "good": true
         }
       ],
-      "comment": "Slanac može ostati na zubima, pa poslije popij vode.",
+      "comment": "Slanac može ostati na zubima, pa poslije popij vodu.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -3193,7 +3193,7 @@
           "good": false
         }
       ],
-      "comment": "Tijesto peciva može ostati na zubima, pa ga pojedi uz obrok.",
+      "comment": "Mekano pecivo može ostati na zubima, pa ga jedi uz obrok.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -3221,7 +3221,7 @@
           "good": true
         }
       ],
-      "comment": "Kukuruzno pecivo može ostati na zubima, pa poslije popij vode.",
+      "comment": "Kukuruzno pecivo lako ostaje na zubima, pa ga jedi uz obrok i popij vodu.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -3244,7 +3244,7 @@
           "good": false
         }
       ],
-      "comment": "Mrvice lisnatog tijesta mogu ostati na zubima, pa poslije popij vode.",
+      "comment": "Mrvice lisnatog tijesta mogu ostati na zubima, pa poslije popij vodu.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -3273,7 +3273,7 @@
           "good": false
         }
       ],
-      "comment": "Kruh iz sendviča može ostati na zubima, pa nakon užine popij vode.",
+      "comment": "Mekani kruh u sendviču može ostati na zubima, pa nakon užine popij vodu.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -3297,7 +3297,7 @@
           "good": false
         }
       ],
-      "comment": "Pecivo s tunom može ostaviti mrvice na zubima, pa poslije popij vode.",
+      "comment": "Pecivo s tunom može ostaviti mrvice na zubima, pa poslije popij vodu.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -3322,7 +3322,7 @@
           "good": false
         }
       ],
-      "comment": "Kruh iz sendviča može ostati na zubima, pa uz njega popij vode.",
+      "comment": "Sir u sendviču ima kalcija, a kruh može ostati na zubima, pa popij vodu.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -3350,7 +3350,7 @@
           "good": true
         }
       ],
-      "comment": "Mekani kruh s namazom može ostati na zubima, pa poslije popij vode.",
+      "comment": "Mekani kruh s namazom može ostati na zubima, pa poslije popij vodu.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -3377,7 +3377,7 @@
           "good": true
         }
       ],
-      "comment": "Kruh s namazom od slanutka može ostati na zubima, pa poslije popij vode.",
+      "comment": "Kruh s namazom od slanutka može ostati na zubima, pa poslije popij vodu.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -3401,7 +3401,7 @@
           "good": false
         }
       ],
-      "comment": "Marmelada na kruhu ima dodani šećer, pa poslije popij vode.",
+      "comment": "Marmelada na kruhu ima dodani šećer, pa poslije popij vodu.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -3430,7 +3430,7 @@
           "good": true
         }
       ],
-      "comment": "Namaz ima dodani šećer, pa ovakav kruh pojedi povremeno uz obrok i popij vode.",
+      "comment": "Čokoladni namaz ima dodani šećer, pa takav kruh jedi ponekad uz obrok i popij vodu.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -3459,7 +3459,7 @@
           "good": true
         }
       ],
-      "comment": "Slatki pohani kruh ima dodani šećer, pa poslije popij vode.",
+      "comment": "Slatki pohani kruh ima dodani šećer, pa poslije popij vodu.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -3488,7 +3488,7 @@
           "good": true
         }
       ],
-      "comment": "Griz s kakaom ima dodani šećer, pa poslije popij vode.",
+      "comment": "Griz s kakaom ima dodani šećer, pa poslije popij vodu.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -3517,7 +3517,7 @@
           "good": true
         }
       ],
-      "comment": "Mekana palenta može ostati na zubima, pa poslije doručka popij vode.",
+      "comment": "Palenta s mlijekom nema dodanog šećera i fina je uz doručak.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -3544,7 +3544,7 @@
           "good": false
         }
       ],
-      "comment": "U slatkoj riži na mlijeku ima dodanog šećera, pa poslije popij vode.",
+      "comment": "Slatka riža na mlijeku ima dodani šećer, pa poslije popij vodu.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -3575,7 +3575,7 @@
           "good": true
         }
       ],
-      "comment": "Tijesto štrukli može ostati na zubima, pa nakon obroka popij vode.",
+      "comment": "Štrukli sa sirom nemaju dodanog šećera i fini su uz ručak.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -3602,7 +3602,7 @@
           "good": true
         }
       ],
-      "comment": "Kupus u sarmi je malo kiseo, pa nakon ručka popij vode.",
+      "comment": "Kupus u sarmi je malo kiseo, pa nakon ručka popij vodu.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -3626,7 +3626,7 @@
           "good": true
         }
       ],
-      "comment": "Riža iz punjene paprike može ostati među zubima, pa poslije popij vode.",
+      "comment": "Punjena paprika ima vrlo malo šećera i fina je uz ručak.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -3652,7 +3652,7 @@
           "good": true
         }
       ],
-      "comment": "U grahu ima malo prirodnog šećera, a fino grije za ručak.",
+      "comment": "Varivo od graha ima vrlo malo šećera i ne lijepi se za zube.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -3681,7 +3681,7 @@
           "good": true
         }
       ],
-      "comment": "U varivu od leće ima malo šećera, pa ga možeš pojesti za ručak.",
+      "comment": "Varivo od leće ima vrlo malo šećera i fino je za ručak.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -3710,7 +3710,7 @@
           "good": true
         }
       ],
-      "comment": "U mahunama ima malo prirodnog šećera, a fine su na žlicu.",
+      "comment": "Mahune s piletinom imaju vrlo malo šećera i fine su na žlicu.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -3735,7 +3735,7 @@
           "good": false
         }
       ],
-      "comment": "Zrnca rižota mogu ostati među zubima, pa nakon ručka popij vode.",
+      "comment": "Zrnca rižota mogu ostati među zubima, pa nakon ručka popij vodu.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -3761,7 +3761,7 @@
           "good": false
         }
       ],
-      "comment": "Zrnca riže mogu ostati među zubima, pa nakon ručka popij vode.",
+      "comment": "Zrnca riže i graška mogu ostati među zubima, pa nakon ručka popij vodu.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -3788,7 +3788,7 @@
           "good": true
         }
       ],
-      "comment": "Mekani njoki mogu ostati na zubima, pa nakon ručka popij vode.",
+      "comment": "Mekani njoki mogu malo ostati na zubima, pa nakon ručka popij vodu.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -3818,7 +3818,7 @@
           "good": true
         }
       ],
-      "comment": "Mrvice s odreska mogu ostati na zubima, pa poslije popij vode.",
+      "comment": "Pohani odrezak nema šećera, a gutljaj vode spere mrvice sa zuba.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -3844,7 +3844,7 @@
           "good": false
         }
       ],
-      "comment": "Mrvice s medaljona mogu ostati na zubima, pa poslije popij vode.",
+      "comment": "Mrvice s medaljona mogu ostati na zubima, pa poslije popij vodu.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -3869,7 +3869,7 @@
           "good": false
         }
       ],
-      "comment": "Mrvice s ribljih štapića mogu ostati na zubima, pa poslije popij vode.",
+      "comment": "Mrvice s ribljih štapića mogu ostati na zubima, pa poslije popij vodu.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -3897,7 +3897,7 @@
           "good": true
         }
       ],
-      "comment": "Mekani pire može ostati na zubima, pa nakon ručka popij vode.",
+      "comment": "Mekani pire može malo ostati na zubima, pa nakon ručka popij vodu.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -3924,7 +3924,7 @@
           "good": false
         }
       ],
-      "comment": "Tjestenina može ostati na zubima, pa nakon obroka popij vode.",
+      "comment": "Špageti mogu ostati na zubima, pa nakon ručka popij vodu.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -3951,7 +3951,7 @@
           "good": true
         }
       ],
-      "comment": "Umak od rajčice daje okruglicama blagu kiselost, pa uz ručak popij vode.",
+      "comment": "Okruglice u umaku imaju vrlo malo šećera i fine su uz ručak.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -3982,7 +3982,7 @@
           "good": true
         }
       ],
-      "comment": "Gulaš je blago kiseo, pa nakon ručka možeš popiti vode.",
+      "comment": "Gulaš nema šećera i ne lijepi se za zube.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -4010,7 +4010,7 @@
           "good": true
         }
       ],
-      "comment": "Mekani krumpir iz musake može ostati na zubima, pa poslije popij vode.",
+      "comment": "Musaka od krumpira nema šećera i fina je uz ručak.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -4041,7 +4041,7 @@
           "good": true
         }
       ],
-      "comment": "Mesna štruca ima malo šećera, a uz nju možeš pojesti povrće.",
+      "comment": "Mesna štruca ima vrlo malo šećera i fina je uz povrće.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -4069,7 +4069,7 @@
           "good": true
         }
       ],
-      "comment": "Mlinci mogu ostati na zubima, pa nakon ručka popij vode.",
+      "comment": "Piletina s mlincima nema šećera i fina je za nedjeljni ručak.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -4096,7 +4096,7 @@
           "good": false
         }
       ],
-      "comment": "Male rajčice su sočne i malo kisele, pa poslije popij vode.",
+      "comment": "Mini rajčice potiču slinu, a nakon njih popij vodu jer su malo kisele.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -4119,7 +4119,7 @@
           "good": false
         }
       ],
-      "comment": "Krastavci iz octa su kiseli, pa nakon njih popij vode.",
+      "comment": "Kiseli krastavci nemaju šećera, a nakon njih popij vodu zbog octa.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -4143,7 +4143,7 @@
           "good": false
         }
       ],
-      "comment": "Kiseli kupus je blago kiseo za zube, pa uz obrok popij vode.",
+      "comment": "Kiseli kupus je malo kiseo, pa uz obrok popij vodu.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -4172,7 +4172,7 @@
           "good": true
         }
       ],
-      "comment": "Voćna salata je sočna i malo kisela, pa poslije popij vode.",
+      "comment": "Voćna salata je sočna i malo kisela, pa poslije popij vodu.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -4197,7 +4197,7 @@
           "good": false
         }
       ],
-      "comment": "U kompotu ima šećera i u sirupu, pa nakon njega popij vode.",
+      "comment": "Kompot ima dodani šećer u sirupu, pa nakon njega popij vodu.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -4224,7 +4224,7 @@
           "good": false
         }
       ],
-      "comment": "U kašici se oslobađa šećer iz jabuke, pa je pojedi uz obrok i popij vode.",
+      "comment": "Kad se jabuka zgnječi, šećer izlazi iz vlakana, pa kašicu jedi uz obrok.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -4251,7 +4251,7 @@
           "good": false
         }
       ],
-      "comment": "Savijača ima puno šećera, pa je povremeno pojedi uz obrok i popij vode.",
+      "comment": "Savijača ima puno šećera i lijepi se, pa je jedi ponekad uz obrok i popij vodu.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -4276,7 +4276,7 @@
           "good": false
         }
       ],
-      "comment": "Medenjak ima puno šećera, pa ga povremeno pojedi uz obrok i popij vode.",
+      "comment": "Medenjak je pun šećera i lijepi se, pa ga jedi ponekad uz obrok i popij vodu.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -4300,7 +4300,7 @@
           "good": false
         }
       ],
-      "comment": "Keks s vanilijom ima puno šećera, pa ga povremeno pojedi uz obrok i popij vode.",
+      "comment": "Keks s vanilijom ima puno šećera, pa ga jedi ponekad uz obrok i popij vodu.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -4324,7 +4324,7 @@
           "good": true
         }
       ],
-      "comment": "Flips može ostati na zubima, pa nakon grickanja popij vode.",
+      "comment": "Flips lako ostaje na zubima, pa nakon grickanja popij vodu.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -4351,13 +4351,13 @@
           "good": true
         }
       ],
-      "comment": "Rižini krekeri mogu ostati na zubima, pa poslije popij vode.",
+      "comment": "Rižini krekeri mogu ostati na zubima, pa poslije popij vodu.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
       "id": "choc_pretzels",
       "category": "sweets",
-      "name": "Čokoladom preliveni pereci",
+      "name": "Pereci s čokoladom",
       "aliases": [
         "čokoladom preliveni pereci",
         "cokoladom preliveni pereci",
@@ -4378,7 +4378,7 @@
           "good": false
         }
       ],
-      "comment": "Čokoladni preljev ima puno šećera, pa perece pojedi povremeno uz obrok i popij vode.",
+      "comment": "Čokoladni preljev ima puno šećera, pa perece jedi ponekad uz obrok i popij vodu.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -4406,7 +4406,7 @@
           "good": false
         }
       ],
-      "comment": "Nektar od breskve ima puno šećera, pa ga povremeno popij uz obrok i popij vode.",
+      "comment": "Nektar od breskve ima puno šećera i kiseline, pa ga pij samo ponekad uz obrok.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -4434,7 +4434,7 @@
           "good": false
         }
       ],
-      "comment": "Nektar od marelice ima puno šećera, pa ga povremeno popij uz obrok i popij vode.",
+      "comment": "U nektaru od marelice je puno šećera bez vlakana, pa ga pij samo ponekad uz obrok.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -4468,7 +4468,7 @@
           "good": false
         }
       ],
-      "comment": "Sok od grožđa ima puno šećera, pa ga povremeno popij uz obrok i popij vode.",
+      "comment": "I sok od grožđa bez dodanog šećera pun je šećera, pa uz obrok uzmi samo jednu čašu.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -4498,7 +4498,7 @@
           "good": false
         }
       ],
-      "comment": "Sok od mandarine ima puno šećera, pa ga povremeno popij uz obrok i popij vode.",
+      "comment": "Sok od mandarine je kiseo i pun šećera, pa uz obrok uzmi samo jednu čašu.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -4527,7 +4527,7 @@
           "good": false
         }
       ],
-      "comment": "U gaziranom napitku ima puno šećera, pa ga povremeno popij uz obrok i popij vode.",
+      "comment": "Ovaj gazirani napitak je sladak i jako kiseo, pa ga pij samo ponekad uz obrok.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -4557,7 +4557,7 @@
           "good": false
         }
       ],
-      "comment": "Gazirani napitak od naranče je kiseo za caklinu, pa poslije popij vode.",
+      "comment": "Gazirani napitak od naranče je kiseo za caklinu, pa ga ne pijuckaj dugo.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -4587,7 +4587,7 @@
           "good": false
         }
       ],
-      "comment": "Kola bez šećera je jako kisela za caklinu, pa poslije popij vode.",
+      "comment": "Kola nema šećera, ali je jako kisela, pa je ne pijuckaj dugo.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -4604,7 +4604,7 @@
       "icon": "u1f375",
       "properties": [
         {
-          "text": "Ipak je šećer",
+          "text": "Dodani šećer",
           "good": false
         },
         {
@@ -4612,7 +4612,7 @@
           "good": false
         }
       ],
-      "comment": "Med u čaju donosi šećer, pa čaj popij uz obrok.",
+      "comment": "Med u čaju je isto šećer, pa čaj popij uz obrok i ne pijuckaj ga dugo.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -4637,7 +4637,7 @@
           "good": false
         }
       ],
-      "comment": "Kefir s jagodom ima dodani šećer, pa ga popij uz obrok.",
+      "comment": "Kefir s jagodom ima dodani šećer, pa ga popij odjednom uz obrok.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -4668,7 +4668,7 @@
           "good": true
         }
       ],
-      "comment": "Tekući jogurt ima malo prirodnog mliječnog šećera i fino pristaje uz obrok.",
+      "comment": "Tekući jogurt ima puno kalcija i nema dodanog šećera.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     }
   ]
