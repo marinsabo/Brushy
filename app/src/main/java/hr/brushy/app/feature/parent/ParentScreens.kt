@@ -65,6 +65,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -96,7 +97,6 @@ import hr.brushy.app.domain.model.ProfileRules
 import hr.brushy.app.domain.parent.CalendarDay
 import hr.brushy.app.domain.parent.DayRing
 import hr.brushy.app.domain.parent.PinRules
-import hr.brushy.app.feature.onboarding.PrivacySections
 import hr.brushy.app.reminders.NotificationHelper
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -221,6 +221,7 @@ fun ParentPanelScreen(
     onChangePin: () -> Unit,
     onStoredData: () -> Unit,
     onPrivacyPolicy: () -> Unit,
+    onTermsOfUse: () -> Unit,
     onDataDeleted: () -> Unit,
 ) {
     val container = LocalAppContainer.current
@@ -302,6 +303,7 @@ fun ParentPanelScreen(
             onChangePin = onChangePin,
             onStoredData = onStoredData,
             onPrivacyPolicy = onPrivacyPolicy,
+            onTermsOfUse = onTermsOfUse,
             onDelete = vm::startDelete,
             onEdit = { editing = true },
             onHowToHelp = { guidance = ParentGuide.HELP },
@@ -360,6 +362,7 @@ class ParentPanelActions(
     val onChangePin: () -> Unit = {},
     val onStoredData: () -> Unit = {},
     val onPrivacyPolicy: () -> Unit = {},
+    val onTermsOfUse: () -> Unit = {},
     val onDelete: () -> Unit = {},
     val onEdit: () -> Unit = {},
     val onHowToHelp: () -> Unit = {},
@@ -464,6 +467,7 @@ fun ParentPanelContent(
                     }
                     ParentTab.PRIVACY -> Column(Modifier.padding(horizontal = 12.dp)) {
                         LinkRow(R.string.parent_stored_data, actions.onStoredData)
+                        LinkRow(R.string.terms_title, actions.onTermsOfUse)
                         LinkRow(R.string.parent_privacy, actions.onPrivacyPolicy)
                         LinkRow(R.string.parent_delete, actions.onDelete, color = BrushyColors.Red)
                     }
@@ -807,21 +811,81 @@ fun StoredDataContent(state: StoredDataState, onBack: () -> Unit) {
     }
 }
 
-/** In-app privacy policy (also opened from the onboarding terms checkbox, no PIN needed) + credits. */
+private val TermsSections = listOf(
+    R.string.terms_h_summary to R.string.terms_p_summary,
+    R.string.terms_h_provider to R.string.terms_p_provider,
+    R.string.terms_h_acceptance to R.string.terms_p_acceptance,
+    R.string.terms_h_app to R.string.terms_p_app,
+    R.string.terms_h_dental to R.string.terms_p_dental,
+    R.string.terms_h_free to R.string.terms_p_free,
+    R.string.terms_h_parent to R.string.terms_p_parent,
+    R.string.terms_h_permitted to R.string.terms_p_permitted,
+    R.string.terms_h_rights to R.string.terms_p_rights,
+    R.string.terms_h_data to R.string.terms_p_data,
+    R.string.terms_h_warranty to R.string.terms_p_warranty,
+    R.string.terms_h_liability to R.string.terms_p_liability,
+    R.string.terms_h_changes to R.string.terms_p_changes,
+    R.string.terms_h_law to R.string.terms_p_law,
+    R.string.terms_h_contact to R.string.terms_p_contact,
+)
+
+private val PrivacySections = listOf(
+    R.string.privacy_h_summary to R.string.privacy_p_summary,
+    R.string.privacy_h_who to R.string.privacy_p_who,
+    R.string.privacy_h_controller to R.string.privacy_p_controller,
+    R.string.privacy_h_offline to R.string.privacy_p_offline,
+    R.string.privacy_h_what to R.string.privacy_p_what,
+    R.string.privacy_h_retention to R.string.privacy_p_retention,
+    R.string.privacy_h_pin to R.string.privacy_p_pin,
+    R.string.privacy_h_notifications to R.string.privacy_p_notifications,
+    R.string.privacy_h_rights to R.string.privacy_p_rights,
+    R.string.privacy_h_complaint to R.string.privacy_p_complaint,
+    R.string.privacy_h_children to R.string.privacy_p_children,
+    R.string.privacy_h_changes to R.string.privacy_p_changes,
+)
+
 @Composable
-fun PrivacyPolicyScreen(onBack: () -> Unit) {
-    TextScreen(R.string.privacy_title, onBack) {
-        Text(stringResource(R.string.privacy_updated), style = BrushyType.Caption, color = BrushyColors.TextSecondary)
-        PrivacySections.forEach { (h, p) ->
+fun TermsOfUseScreen(onBack: () -> Unit, includePrivacyPolicy: Boolean = false) {
+    TextScreen(R.string.terms_document_title, onBack) {
+        Text(stringResource(R.string.terms_version), style = BrushyType.Caption, color = BrushyColors.TextSecondary)
+        TermsSections.forEach { (h, p) ->
             Heading(stringResource(h))
             Paragraph(stringResource(p))
         }
-        Text(stringResource(R.string.credits_title), style = BrushyType.Title.copy(fontSize = 20.sp), modifier = Modifier.padding(top = 28.dp))
-        Heading(stringResource(R.string.credits_h_art))
-        Paragraph(stringResource(R.string.credits_p_art))
-        Heading(stringResource(R.string.credits_h_font))
-        Paragraph(stringResource(R.string.credits_p_font))
+        if (includePrivacyPolicy) {
+            Spacer(Modifier.height(24.dp))
+            DocumentTitle(R.string.privacy_title)
+            PrivacyPolicyContent()
+        }
     }
+}
+
+@Composable
+fun PrivacyPolicyScreen(onBack: () -> Unit) {
+    TextScreen(R.string.privacy_title, onBack) { PrivacyPolicyContent() }
+}
+
+@Composable
+private fun PrivacyPolicyContent() {
+    Text(stringResource(R.string.privacy_updated), style = BrushyType.Caption, color = BrushyColors.TextSecondary)
+    PrivacySections.forEach { (h, p) ->
+        Heading(stringResource(h))
+        Paragraph(stringResource(p))
+    }
+    Text(stringResource(R.string.credits_title), style = BrushyType.Title.copy(fontSize = 20.sp), modifier = Modifier.padding(top = 28.dp))
+    Heading(stringResource(R.string.credits_h_art))
+    Paragraph(stringResource(R.string.credits_p_art))
+    Heading(stringResource(R.string.credits_h_font))
+    Paragraph(stringResource(R.string.credits_p_font))
+}
+
+@Composable
+private fun DocumentTitle(@StringRes title: Int) {
+    Text(
+        stringResource(title),
+        style = BrushyType.Headline.copy(fontSize = 26.sp),
+        modifier = Modifier.padding(top = 8.dp, bottom = 12.dp).semantics { heading() },
+    )
 }
 
 @Composable
@@ -829,7 +893,7 @@ internal fun TextScreen(@StringRes title: Int, onBack: () -> Unit, content: @Com
     Column(Modifier.fillMaxSize().background(BrushyColors.White).verticalScroll(rememberScrollState()).windowInsetsPadding(WindowInsets.statusBars)) {
         BackLink(onBack)
         Column(Modifier.padding(horizontal = 18.dp)) {
-            Text(stringResource(title), style = BrushyType.Headline.copy(fontSize = 26.sp), modifier = Modifier.padding(top = 8.dp, bottom = 12.dp))
+            DocumentTitle(title)
             content()
             Spacer(Modifier.height(32.dp))
             Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
@@ -838,7 +902,7 @@ internal fun TextScreen(@StringRes title: Int, onBack: () -> Unit, content: @Com
 }
 
 @Composable
-private fun Heading(text: String) = Text(text, style = BrushyType.Label.copy(fontSize = 17.sp), modifier = Modifier.padding(top = 18.dp, bottom = 4.dp))
+private fun Heading(text: String) = Text(text, style = BrushyType.Label.copy(fontSize = 17.sp), modifier = Modifier.padding(top = 18.dp, bottom = 4.dp).semantics { heading() })
 
 @Composable
 private fun Paragraph(text: String) =

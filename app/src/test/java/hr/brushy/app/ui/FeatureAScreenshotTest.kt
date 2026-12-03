@@ -37,8 +37,8 @@ import hr.brushy.app.feature.onboarding.AskParentScreen
 import hr.brushy.app.feature.onboarding.ChildFormState
 import hr.brushy.app.feature.onboarding.NotificationPermissionContent
 import hr.brushy.app.feature.onboarding.PinStep
-import hr.brushy.app.feature.onboarding.PrivacyPolicyCard
 import hr.brushy.app.feature.onboarding.WelcomeScreen
+import hr.brushy.app.feature.parent.TermsOfUseScreen
 import hr.brushy.app.feature.tutorial.TutorialAnchor
 import hr.brushy.app.feature.tutorial.TutorialAnchors
 import hr.brushy.app.feature.tutorial.tutorialAnchor
@@ -86,7 +86,7 @@ class FeatureAScreenshotTest {
 
     @Test fun addChildInvalid() = shot { AddChild(ChildFormState(name = "Ana3", birthYear = "2005", currentYear = 2026)) }
 
-    @Test fun privacyPolicy() = shot { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { PrivacyPolicyCard({}) } }
+    @Test fun consentDocuments() = shot { TermsOfUseScreen(onBack = {}, includePrivacyPolicy = true) }
 
     @Test fun notificationPermission() = shot { NotificationPermissionContent(needsRequest = true, onAllow = {}, onSkip = {}) }
 
@@ -138,7 +138,7 @@ class FeatureAScreenshotTest {
 
     @Composable
     private fun AddChild(state: ChildFormState) =
-        AddChildContent(state, {}, {}, {}, {}, {}, {}, {})
+        AddChildContent(state, {}, {}, {}, {}, {}, {}, {}, onOpenConsentDocuments = {})
 
     @Test
     @Config(qualifiers = "w360dp-h806dp-xhdpi")

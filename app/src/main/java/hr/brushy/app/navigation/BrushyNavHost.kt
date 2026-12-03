@@ -68,6 +68,7 @@ import hr.brushy.app.feature.parent.ParentPanelScreen
 import hr.brushy.app.feature.parent.ParentPinGateScreen
 import hr.brushy.app.feature.parent.PrivacyPolicyScreen
 import hr.brushy.app.feature.parent.StoredDataScreen
+import hr.brushy.app.feature.parent.TermsOfUseScreen
 import hr.brushy.app.feature.quiz.QuizEndScreen
 import hr.brushy.app.feature.quiz.QuizMapScreen
 import hr.brushy.app.feature.quiz.QuizSessionScreen
@@ -165,8 +166,12 @@ fun BrushyNavHost(
                 AddChildScreen(
                     onboardingViewModel(navController, entry),
                     onSaved = { navController.navigate(Route.NotificationPermission) },
+                    onOpenConsentDocuments = { navController.navigate(Route.ConsentDocuments) },
                     onBack = navController::popBackStack,
                 )
+            }
+            composable<Route.ConsentDocuments> {
+                TermsOfUseScreen(onBack = navController::popBackStack, includePrivacyPolicy = true)
             }
             composable<Route.NotificationPermission> { entry ->
                 NotificationPermissionScreen(onboardingViewModel(navController, entry), onDone = {
@@ -368,6 +373,7 @@ fun BrushyNavHost(
                     onBack = navController::popBackStack,
                     onChangePin = { navController.navigate(Route.ChangePin) },
                     onStoredData = { navController.navigate(Route.StoredData) },
+                    onTermsOfUse = { navController.navigate(Route.TermsOfUse) },
                     onPrivacyPolicy = { navController.navigate(Route.PrivacyPolicy) },
                     onDataDeleted = {
                         navController.navigate(Route.Onboarding) { popUpTo(navController.graph.id) { inclusive = true } }
@@ -380,6 +386,11 @@ fun BrushyNavHost(
         }
         composable<Route.StoredData> {
             ParentOnly(container.parentSettings, navController) { StoredDataScreen(onBack = navController::popBackStack) }
+        }
+        composable<Route.TermsOfUse> {
+            ParentOnly(container.parentSettings, navController) {
+                TermsOfUseScreen(onBack = navController::popBackStack)
+            }
         }
         composable<Route.PrivacyPolicy> { PrivacyPolicyScreen(onBack = navController::popBackStack) }
     }

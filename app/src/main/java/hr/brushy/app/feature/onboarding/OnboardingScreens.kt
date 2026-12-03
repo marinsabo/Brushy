@@ -1,8 +1,5 @@
 package hr.brushy.app.feature.onboarding
 
-import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.TextLinkStyles
-import androidx.compose.ui.text.withLink
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.BackHandler
@@ -50,11 +47,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -71,8 +65,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -81,7 +73,6 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import hr.brushy.app.R
 import hr.brushy.app.core.assets.AssetKeys
 import hr.brushy.app.core.assets.rememberAssetCatalog
@@ -264,7 +255,7 @@ fun PinStep(
 
 /** Add child — `Role-Roditelj (screen 2).webp`. Name uses the system keyboard, birth year the custom keypad. */
 @Composable
-fun AddChildScreen(vm: OnboardingViewModel, onSaved: () -> Unit, onBack: () -> Unit) {
+fun AddChildScreen(vm: OnboardingViewModel, onSaved: () -> Unit, onBack: () -> Unit, onOpenConsentDocuments: () -> Unit) {
     val state by vm.child.collectAsState()
     LaunchedEffect(state.saved) { if (state.saved) onSaved() }
     AddChildContent(
@@ -276,6 +267,7 @@ fun AddChildScreen(vm: OnboardingViewModel, onSaved: () -> Unit, onBack: () -> U
         onTerms = vm::setTermsAccepted,
         onSave = vm::saveChild,
         onBack = onBack,
+        onOpenConsentDocuments = onOpenConsentDocuments,
     )
 }
 
@@ -289,12 +281,11 @@ fun AddChildContent(
     onTerms: (Boolean) -> Unit,
     onSave: () -> Unit,
     onBack: () -> Unit,
-    initialPolicyOpen: Boolean = false,
+    onOpenConsentDocuments: () -> Unit,
 ) {
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     val nameFocus = remember { FocusRequester() }
-    var policyOpen by rememberSaveable { mutableStateOf(initialPolicyOpen) }
     fun activateYear() {
         focus.clearFocus()
         keyboard?.hide()
@@ -338,7 +329,17 @@ fun AddChildContent(
                     Text(state.birthYear, style = BrushyType.Body.copy(fontSize = 18.sp))
                 }
                 FieldError(if (state.yearError) stringResource(R.string.add_child_year_error, state.currentYear) else null)
-                TermsRow(state.termsAccepted, onTerms, onOpenPolicy = { policyOpen = true })
+                TermsRow(state.termsAccepted, onTerms)
+                Text(
+                    stringResource(R.string.add_child_consent_documents),
+                    Modifier.fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .clickable(role = Role.Button, onClick = onOpenConsentDocuments)
+                        .padding(start = 48.dp, top = 12.dp, bottom = 12.dp),
+                    style = BrushyType.Caption,
+                    color = BrushyColors.BrushyBlue,
+                    textDecoration = TextDecoration.Underline,
+                )
             }
             Spacer(Modifier.height(14.dp))
             BrushyButton(
@@ -353,7 +354,6 @@ fun AddChildContent(
         BackHandler(enabled = state.yearActive) { onYearActive(false) }
         if (state.yearActive) PinPad(onYearDigit, onYearBackspace, panelColor = BrushyColors.Keypad.copy(alpha = 0.55f))
     }
-    if (policyOpen) PrivacyPolicyDialog(onDismiss = { policyOpen = false })
 }
 
 @Composable
@@ -385,7 +385,7 @@ private fun PillField(iconKey: String, active: Boolean, onClick: () -> Unit, mod
 }
 
 @Composable
-private fun TermsRow(checked: Boolean, onChecked: (Boolean) -> Unit, onOpenPolicy: () -> Unit) {
+private fun TermsRow(checked: Boolean, onChecked: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(top = 2.dp).toggleable(checked, role = Role.Checkbox, onValueChange = onChecked), verticalAlignment = Alignment.CenterVertically) {
         Box(
             Modifier.size(48.dp),
@@ -398,63 +398,11 @@ private fun TermsRow(checked: Boolean, onChecked: (Boolean) -> Unit, onOpenPolic
                 contentAlignment = Alignment.Center,
             ) { if (checked) CheckMark(Modifier.size(18.dp), BrushyColors.White, strokeFraction = 0.2f) }
         }
-        val text = buildAnnotatedString {
-            append(stringResource(R.string.add_child_terms_prefix))
-            withLink(
-                LinkAnnotation.Clickable(
-                    tag = "privacy",
-                    styles = TextLinkStyles(style = SpanStyle(color = BrushyColors.BrushyBlue, textDecoration = TextDecoration.Underline)),
-                    linkInteractionListener = { onOpenPolicy() },
-                ),
-            ) {
-                append(stringResource(R.string.add_child_terms_link))
-            }
-        }
         Text(
-            text,
+            stringResource(R.string.add_child_terms),
             Modifier.weight(1f).padding(vertical = 4.dp),
             style = BrushyType.Caption,
         )
-    }
-}
-
-/** Heading/body pairs of the in-app privacy policy, shared by the onboarding dialog and the parent panel. */
-internal val PrivacySections = listOf(
-    R.string.privacy_h_summary to R.string.privacy_p_summary,
-    R.string.privacy_h_who to R.string.privacy_p_who,
-    R.string.privacy_h_controller to R.string.privacy_p_controller,
-    R.string.privacy_h_offline to R.string.privacy_p_offline,
-    R.string.privacy_h_what to R.string.privacy_p_what,
-    R.string.privacy_h_retention to R.string.privacy_p_retention,
-    R.string.privacy_h_pin to R.string.privacy_p_pin,
-    R.string.privacy_h_notifications to R.string.privacy_p_notifications,
-    R.string.privacy_h_rights to R.string.privacy_p_rights,
-    R.string.privacy_h_complaint to R.string.privacy_p_complaint,
-    R.string.privacy_h_children to R.string.privacy_p_children,
-    R.string.privacy_h_changes to R.string.privacy_p_changes,
-)
-
-/** In-app privacy policy text ([PrivacySections], shared with the parent panel). */
-@Composable
-fun PrivacyPolicyDialog(onDismiss: () -> Unit) {
-    Dialog(onDismissRequest = onDismiss) {
-        PrivacyPolicyCard(onDismiss)
-    }
-}
-
-@Composable
-fun PrivacyPolicyCard(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
-    BrushyCard(modifier.fillMaxWidth().heightIn(max = 600.dp), horizontalAlignment = Alignment.CenterHorizontally, contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp)) {
-        Text(stringResource(R.string.privacy_policy_title), style = BrushyType.Title, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(12.dp))
-        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
-            PrivacySections.forEach { (h, p) ->
-                Text(stringResource(h), style = BrushyType.Body.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold), modifier = Modifier.padding(top = 10.dp))
-                Text(stringResource(p), style = BrushyType.Body.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold))
-            }
-        }
-        Spacer(Modifier.height(16.dp))
-        BrushyButton(stringResource(R.string.privacy_policy_close), onDismiss, variant = ButtonVariant.Blue, size = ButtonSize.Small, modifier = Modifier.width(140.dp))
     }
 }
 

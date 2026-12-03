@@ -67,7 +67,7 @@ Storing on and reading from the terminal equipment needs consent unless strictly
 - Content: educational, no user-generated content, no chat, no location, no external links.
 - Only Families-compliant APIs; no advertising ID (AD_ID removed); no AAID reads.
 - Privacy policy URL in Console and the in-app policy (done).
-- Store listing: no misleading claims (e.g. "dentist approved" unless true); screenshots show the real app. Dental disclaimer is in the terms ("ne zamjenjuje savjet stomatologa").
+- Store listing: no misleading claims (e.g. "dentist approved" unless true); screenshots show the real app. The dental disclaimer appears in section 4, “Brushy ne zamjenjuje stomatologa”, of the in-app terms available from onboarding and the Parent panel.
 - Data safety form consistent with the above.
 - Add the "Designed for Families" questionnaire in Console → App content.
 

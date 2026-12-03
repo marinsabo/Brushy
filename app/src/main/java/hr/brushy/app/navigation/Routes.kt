@@ -52,6 +52,8 @@ sealed interface Route {
     @Serializable data object ParentPanel : Route
     @Serializable data object ChangePin : Route
     @Serializable data object StoredData : Route
+    @Serializable data object ConsentDocuments : Route
+    @Serializable data object TermsOfUse : Route
     @Serializable data object PrivacyPolicy : Route
 
     companion object {
