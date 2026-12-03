@@ -128,6 +128,8 @@ class BrushyFlowsTest {
         }
 
         advance(30.seconds)
+        awaitText(R.string.timer_spit_reminder)
+        textNode(R.string.timer_spit_reminder).performTouchInput { click() }
         awaitNode(hasText(string(R.string.timer_bravo)), unmerged = true)
         compose.onNodeWithContentDescription(string(R.string.cd_streak_earned, 100)).performScrollTo().assertIsDisplayed()
         assertEquals(100, runBlocking { container.economyRepository.balance() })

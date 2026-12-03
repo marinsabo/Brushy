@@ -26,7 +26,7 @@ later launches ─► Dom
 Child bar ─► Dom | Kviz | Peri! | Lab | Brushy (Moj Brushy)
 Dom ─► Za roditelje ─► ParentPinGate ─► ParentPanel
 Dom avatar ─► Moj Brushy ─► Trgovina
-Peri! / reminder ─► Ready ─► Timer ─► BRAVO ─► [Diploma] ─► [LevelUp] ─► Dom | Bedtime (closes the app)
+Peri! / reminder ─► Ready ─► Timer ─► Spit card ─► BRAVO ─► [Diploma] ─► [LevelUp] ─► Dom | Bedtime (closes the app)
 Quiz map ─► level preview ─► QuizSession ─► QuizEnd ─► [LevelUp] ─► Quiz map
 ```
 
@@ -89,19 +89,21 @@ Quiz map ─► level preview ─► QuizSession ─► QuizEnd ─► [LevelUp]
   recorded (count for calendar) but earn 0 and the end chip shows "+0" with Brushy message
   "Super! Zubiće za ovo pranje već imaš." (Keeps ≈ 200/day max from brushing, research
   Table 3.)
+- After the last zone in either mode, play the finish cue and show one card with “Ispljuni pjenu,
+  ne ispiri vodom!”. It adds no brushing time and opens BRAVO after 3 s or a tap anywhere.
 - Every completed session ends on one BRAVO screen: today's Danas slots, the streak, the Zubići
   earned and what comes next, with one button. Before 14:00: "Super jutro! Vidimo se večeras 🌙"
   → NASTAVI → Dom. 14:00–17:59: "Vidimo se sutra ujutro" → NASTAVI → Dom. From 18:00 to 03:59:
-  "Laku noć, <ime>! Zubi blistaju ✨" → LAKU NOĆ → a dark sleep screen without navigation; any tap
-  or back closes the app. If the parent turns off "Zatvaranje aplikacije nakon večernjeg pranja",
+  "Laku noć, <ime>! Zubi blistaju ✨" and “Do jutra samo voda.” → LAKU NOĆ → a dark sleep screen
+  without navigation. Any tap or back closes the app. If the parent turns off "Zatvaranje aplikacije nakon večernjeg pranja",
   the evening BRAVO leads back to Dom. The switch is on by default. Diploma, golden Brushy and
   LevelUp come between BRAVO and the ending.
 
 ### Reward feedback
 
 - Every completed brushing celebrates on BRAVO, including repeat sessions that earn no Zubići.
-  Brushy cheers, brand-colour confetti bursts, the earned amount counts up, and a short success
-  cue and haptic pattern play. A new personal streak record, streak day 7/14/30/66, a journey
+  Brushy cheers, brand-colour confetti bursts, the earned amount counts up, and a short haptic
+  pattern plays. A new personal streak record, streak day 7/14/30/66, a journey
   stop, a level or form unlock, the diploma, and a completed quiz level or Pitanje dana get
   stronger feedback. A correct answer, purchase or equip gets a small sparkle and light tick.
 - Feedback is deterministic and does not change Zubići awards. The BEDTIME ending uses shorter,

@@ -24,7 +24,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 @Composable
-internal fun rememberRewardAnimation(feedback: RewardFeedback, enabled: Boolean = true, skipped: Boolean = false): Boolean {
+internal fun rememberRewardAnimation(
+    feedback: RewardFeedback,
+    enabled: Boolean = true,
+    skipped: Boolean = false,
+    playSound: Boolean = true,
+): Boolean {
     val container = LocalAppContainer.current
     val context = LocalContext.current
     val view = LocalView.current
@@ -40,7 +45,9 @@ internal fun rememberRewardAnimation(feedback: RewardFeedback, enabled: Boolean 
             started = true
             try {
                 withTimeoutOrNull(feedback.durationMillis.toLong()) {
-                    launch { AudioCuePlayer(context, container.clock, container.settingsRepository).playReward(feedback) }
+                    if (playSound) {
+                        launch { AudioCuePlayer(context, container.clock, container.settingsRepository).playReward(feedback) }
+                    }
                     haptics.tick()
                     if (!feedback.bedtime && feedback.event.intensity != RewardIntensity.LIGHT) {
                         delay(105)
