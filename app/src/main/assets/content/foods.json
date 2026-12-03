@@ -26,7 +26,7 @@
           "good": true
         }
       ],
-      "comment": "Hrskava jabuka tjera slinu, a nakon nje popij vodu jer je malo kisela.",
+      "comment": "Hrskava jabuka tjera slinu, a nakon nje popij vodu, jer je malo kisela.",
       "source": "ADA; WHO 2017 (Moynihan)"
     },
     {
@@ -58,7 +58,7 @@
           "good": true
         }
       ],
-      "comment": "U kruški je šećer skriven u vlaknima, a poslije popij vodu jer je malo kisela.",
+      "comment": "U kruški je šećer skriven u vlaknima, a poslije popij vodu, jer je malo kisela.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -220,7 +220,7 @@
           "good": false
         }
       ],
-      "comment": "Jagode imaju malo šećera, a nakon njih popij vodu jer su malo kisele.",
+      "comment": "Jagode imaju malo šećera, a nakon njih popij vodu, jer su malo kisele.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -729,7 +729,7 @@
           "good": false
         }
       ],
-      "comment": "Masline nemaju šećera, a nakon njih popij vodu jer su malo kisele.",
+      "comment": "Masline nemaju šećera, a nakon njih popij vodu, jer su malo kisele.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1795,7 +1795,7 @@
           "good": false
         }
       ],
-      "comment": "Mrvice krekera ostaju na zubima, pa poslije popij vode.",
+      "comment": "Mrvice krekera ostaju na zubima, pa poslije popij vodu.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -1819,7 +1819,7 @@
           "good": true
         }
       ],
-      "comment": "Kokice mogu ostati među zubima, pa nakon grickanja popij vode.",
+      "comment": "Kokice mogu ostati među zubima, pa nakon grickanja popij vodu.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -2101,7 +2101,7 @@
           "good": false
         }
       ],
-      "comment": "Gumeni bomboni puni su šećera i lijepe se, pa ih jedi ponekad uz obrok i popij vodu.",
+      "comment": "Gumeni bomboni su puni šećera i lijepe se, pa ih jedi ponekad uz obrok i popij vodu.",
       "source": "WHO 2015 – Sugars guideline; Moynihan & Kelly 2014"
     },
     {
@@ -2949,7 +2949,7 @@
           "good": true
         }
       ],
-      "comment": "Šećer u dinji skriven je u vlaknima, pa je dinja fina užina.",
+      "comment": "Šećer u dinji je skriven u vlaknima, pa je dinja fina užina.",
       "source": "ADA – Nutrition and Oral Health"
     },
     {
@@ -4096,7 +4096,7 @@
           "good": false
         }
       ],
-      "comment": "Mini rajčice potiču slinu, a nakon njih popij vodu jer su malo kisele.",
+      "comment": "Mini rajčice potiču slinu, a nakon njih popij vodu, jer su malo kisele.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -4468,7 +4468,7 @@
           "good": false
         }
       ],
-      "comment": "I sok od grožđa bez dodanog šećera pun je šećera, pa uz obrok uzmi samo jednu čašu.",
+      "comment": "I sok od grožđa bez dodanog šećera je pun šećera, pa uz obrok uzmi samo jednu čašu.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
@@ -4612,7 +4612,7 @@
           "good": false
         }
       ],
-      "comment": "Med u čaju je isto šećer, pa čaj popij uz obrok i ne pijuckaj ga dugo.",
+      "comment": "Med u čaju je isto što i šećer, pa čaj popij uz obrok i ne pijuckaj ga dugo.",
       "source": "docs/content/nutrients/new_foods_candidates.csv"
     },
     {
