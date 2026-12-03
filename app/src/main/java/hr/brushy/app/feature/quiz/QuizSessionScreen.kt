@@ -4,6 +4,9 @@ import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.flow.first
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -93,7 +96,10 @@ fun QuizSessionScreen(levelId: String, onQuit: () -> Unit, onFinished: (correct:
     LaunchedEffect(state.finished) { state.finished?.let { onFinished(it.correct, it.total, it.coinsEarned) } }
     // An empty or unknown level has nothing to play.
     LaunchedEffect(state.total) { if (state.total == 0) onQuit() }
-    BackHandler { if (state.paused) vm.resume() else vm.pause() }
+    var confirmExit by rememberSaveable { mutableStateOf(false) }
+    val requestExit = { confirmExit = true; vm.pause() }
+    val resume = { confirmExit = false; vm.resume() }
+    BackHandler { if (state.paused) resume() else requestExit() }
 
     QuizSessionContent(
         state = state,
@@ -102,7 +108,9 @@ fun QuizSessionScreen(levelId: String, onQuit: () -> Unit, onFinished: (correct:
         onAnswer = vm::answer,
         onNext = vm::continueAfterWrong,
         onPause = vm::pause,
-        onResume = vm::resume,
+        onResume = resume,
+        onRequestExit = requestExit,
+        confirmExit = confirmExit,
         onQuit = { vm.quit(); onQuit() },
     )
 }
@@ -118,6 +126,8 @@ fun QuizSessionContent(
     onPause: () -> Unit,
     onResume: () -> Unit,
     onQuit: () -> Unit,
+    onRequestExit: () -> Unit = onPause,
+    confirmExit: Boolean = false,
 ) {
     val question = state.question
     Box(Modifier.fillMaxSize().background(QuizBackground)) {
@@ -176,13 +186,13 @@ fun QuizSessionContent(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 12.dp, vertical = 18.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            FadedRoundButton(onPause, ButtonVariant.Blue, AssetKeys.CLOSE, stringResource(R.string.cd_close))
+            FadedRoundButton(onRequestExit, ButtonVariant.Blue, AssetKeys.CLOSE, stringResource(R.string.cd_close))
             FadedRoundButton(onPause, ButtonVariant.Yellow, AssetKeys.PAUSE, stringResource(R.string.cd_quiz_pause))
         }
         if (state.phase == AnswerPhase.WRONG && question != null) {
             WrongSheet(question.explanationFor(state.chosenAnswer ?: question.answers.first()), onNext, Modifier.align(Alignment.BottomCenter))
         }
-        if (state.paused) PauseOverlay(onResume, onQuit)
+        if (state.paused) PauseOverlay(onResume, onQuit, confirmExit)
     }
 }
 
@@ -309,7 +319,7 @@ private fun WrongSheet(explanation: String, onNext: () -> Unit, modifier: Modifi
 }
 
 @Composable
-private fun PauseOverlay(onResume: () -> Unit, onExit: () -> Unit) {
+private fun PauseOverlay(onResume: () -> Unit, onExit: () -> Unit, confirmExit: Boolean) {
     Box(
         Modifier.fillMaxSize().background(BrushyColors.Scrim).clickable(remember { MutableInteractionSource() }, indication = null, onClick = onResume),
         contentAlignment = Alignment.Center,
@@ -324,9 +334,9 @@ private fun PauseOverlay(onResume: () -> Unit, onExit: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text(stringResource(R.string.quiz_pause_title), style = BrushyType.Headline)
-            BrushyButton(stringResource(R.string.quiz_pause_continue), onResume, Modifier.fillMaxWidth(), size = ButtonSize.Medium)
-            BrushyButton(stringResource(R.string.quiz_pause_exit), onExit, Modifier.fillMaxWidth(), variant = ButtonVariant.Blue, size = ButtonSize.Medium)
+            Text(stringResource(if (confirmExit) R.string.quiz_confirm_exit else R.string.quiz_pause_title), style = BrushyType.Headline, textAlign = TextAlign.Center)
+            BrushyButton(stringResource(R.string.quiz_pause_continue), onResume, Modifier.fillMaxWidth().heightIn(min = 48.dp), size = ButtonSize.Medium)
+            BrushyButton(stringResource(R.string.quiz_pause_exit), onExit, Modifier.fillMaxWidth().heightIn(min = 48.dp), variant = ButtonVariant.Blue, size = ButtonSize.Medium)
         }
     }
 }

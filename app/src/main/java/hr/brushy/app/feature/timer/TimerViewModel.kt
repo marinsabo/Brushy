@@ -14,6 +14,7 @@ import hr.brushy.app.domain.timer.TimerResult
 import hr.brushy.app.domain.timer.TimerState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,6 +27,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.launch
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -44,11 +46,13 @@ data class TimerUiState(
     val paused: Boolean = false,
     val confirmQuit: Boolean = false,
     val showSideHint: Boolean = false,
+    val ready: Boolean = true,
+    val countdown: Int? = null,
 )
 
 /** One-shot navigation outcomes of a session. */
 sealed interface TimerOutcome {
-    data class Finished(val coinsEarned: Int, val firstCompletedToday: Boolean) : TimerOutcome
+    data class Finished(val coinsEarned: Int, val firstCompletedToday: Boolean, val newStreak: Boolean = false) : TimerOutcome
     data object Abandoned : TimerOutcome
 }
 
@@ -65,6 +69,7 @@ class TimerViewModel(
     private val clock: Clock,
     private val claimSideHint: suspend () -> Boolean,
     private val playAudio: suspend (List<AudioCue>) -> Unit = {},
+    private val restartedStreakOn: suspend (LocalDate) -> Boolean = { false },
 ) : ViewModel() {
     private val engine = engineFactory(viewModelScope)
 
@@ -85,26 +90,46 @@ class TimerViewModel(
     private var finishing = false
     private var wasRunningBeforeDialog = false
 
+    private var countdownJob: Job? = null
+
     init {
-        viewModelScope.launch {
-            val minutes = saved.get<Int>(KEY_MINUTES)
-            val elapsedMs = saved.get<Long>(KEY_ELAPSED_MS)
-            val startedAt = saved.get<Long>(KEY_STARTED_AT)
-            if (minutes != null && elapsedMs != null && startedAt != null) {
-                val zone = saved.get<String>(KEY_ZONE)?.let(ZoneId::of) ?: clock.zone()
-                saved[KEY_ZONE] = zone.id
-                engine.restore(minutes, elapsedMs.milliseconds, Instant.ofEpochMilli(startedAt), zone)
-            } else {
-                val m = durationMin()
-                saved[KEY_SIDE_HINT] = claimSideHint()
-                saved[KEY_MINUTES] = m
-                saved[KEY_STARTED_AT] = clock.now().toEpochMilli()
-                saved[KEY_ZONE] = clock.zone().id
-                startCuePending = true
-                engine.start(m, paused = backgrounded)
-            }
-            engine.state.collect(::onState)
+        val minutes = saved.get<Int>(KEY_MINUTES)
+        val elapsedMs = saved.get<Long>(KEY_ELAPSED_MS)
+        val startedAt = saved.get<Long>(KEY_STARTED_AT)
+        if (minutes != null && elapsedMs != null && startedAt != null) {
+            val zone = saved.get<String>(KEY_ZONE)?.let(ZoneId::of) ?: clock.zone()
+            saved[KEY_ZONE] = zone.id
+            engine.restore(minutes, elapsedMs.milliseconds, Instant.ofEpochMilli(startedAt), zone)
+            _ui.value = _ui.value.copy(ready = false)
         }
+        viewModelScope.launch { engine.state.collect(::onState) }
+    }
+
+    fun startCountdown() {
+        if (!_ui.value.ready || countdownJob != null || backgrounded) return
+        countdownJob = viewModelScope.launch {
+            for (second in 3 downTo 1) {
+                _ui.value = _ui.value.copy(countdown = second)
+                delay(1_000)
+            }
+            val minutes = durationMin()
+            val showHint = claimSideHint()
+            saved[KEY_SIDE_HINT] = showHint
+            saved[KEY_MINUTES] = minutes
+            saved[KEY_STARTED_AT] = clock.now().toEpochMilli()
+            saved[KEY_ZONE] = clock.zone().id
+            saved[KEY_ELAPSED_MS] = 0L
+            _ui.value = _ui.value.copy(ready = false, countdown = null, remainingSec = minutes * 60, showSideHint = showHint)
+            startCuePending = true
+            engine.start(minutes, paused = backgrounded)
+            countdownJob = null
+        }
+    }
+
+    fun cancelCountdown() {
+        countdownJob?.cancel()
+        countdownJob = null
+        _ui.value = _ui.value.copy(countdown = null)
     }
 
     fun togglePause() {
@@ -117,6 +142,7 @@ class TimerViewModel(
     fun onBackground() {
         audioJob?.cancel()
         backgrounded = true
+        if (_ui.value.ready) cancelCountdown()
         wasRunningBeforeDialog = false
         engine.pause()
     }
@@ -162,7 +188,10 @@ class TimerViewModel(
                     showSideHint = saved.get<Boolean>(KEY_SIDE_HINT) == true && state.quadrant == Quadrant.UPPER_RIGHT,
                 )
             }
-            is TimerState.Completed -> finish(state.result) { TimerOutcome.Finished(it.reward, it.firstCompletedToday) }
+            is TimerState.Completed -> finish(state.result) {
+                val newStreak = it.firstCompletedToday && restartedStreakOn(it.session.localDate)
+                TimerOutcome.Finished(it.reward, it.firstCompletedToday, newStreak)
+            }
             is TimerState.Abandoned -> finish(state.result) { TimerOutcome.Abandoned }
             TimerState.Idle -> Unit
         }
@@ -198,7 +227,7 @@ class TimerViewModel(
         audioJob = viewModelScope.launch { playAudio(cues) }
     }
 
-    private suspend fun finish(result: TimerResult, outcome: (BrushingOutcome) -> TimerOutcome) {
+    private suspend fun finish(result: TimerResult, outcome: suspend (BrushingOutcome) -> TimerOutcome) {
         if (finishing) return
         finishing = true
         audioJob?.cancel()

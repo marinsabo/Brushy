@@ -18,6 +18,7 @@ object AssetKeys {
     const val STREAK = "lightning"
     const val ZUBICI = "tooth_sparkle"
     const val CHEST = "treasure"
+    const val NAV_HOME = "nav_home"
     const val NAV_LAB = "nav_lab"
     const val NAV_QUIZ = "nav_quiz"
     const val NAV_TIMER = "nav_toothbrush"

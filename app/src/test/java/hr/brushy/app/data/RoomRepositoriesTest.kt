@@ -17,6 +17,7 @@ import hr.brushy.app.domain.activity.ActivityResult
 import hr.brushy.app.domain.activity.BrushingOutcome
 import hr.brushy.app.domain.activity.QuizInput
 import hr.brushy.app.domain.economy.LedgerReason
+import hr.brushy.app.core.time.Slot
 import hr.brushy.app.domain.mascot.CosmeticCategory
 import hr.brushy.app.domain.mascot.ShopCatalog
 import hr.brushy.app.domain.parent.GateResult
@@ -71,6 +72,28 @@ class RoomRepositoriesTest {
     private val reminders = object : ReminderScheduler {
         override fun schedule(morning: LocalTime, evening: LocalTime) = Unit
         override fun cancelAll() { cancelledReminders++ }
+    }
+
+    @Test fun firstDayGiftCanOnlyClaimOneCommonCapeEvenWhenSelectionsRace() = runBlocking {
+        c.profileRepository.save("Mia", 2018)
+        val choices = c.shopRepository.firstDayGiftChoices()
+        assertEquals(setOf("cape_plavi", "cape_zeleni"), choices.map { it.id }.toSet())
+        assertFalse(c.shopRepository.claimFirstDayGift("cape_galakticki"))
+        val results = choices.map { item -> async { c.shopRepository.claimFirstDayGift(item.id) } }.awaitAll()
+        assertEquals(1, results.count { it })
+        val claimedId = choices[results.indexOf(true)].id
+        assertEquals(setOf(claimedId), c.shopRepository.owned.first())
+        assertEquals(claimedId, c.shopRepository.loadout.first().equipped[CosmeticCategory.CAPE])
+        assertEquals(0, c.economyRepository.balance())
+        assertEquals(0, c.economyRepository.lifetimeEarned())
+        assertTrue(c.shopRepository.firstDayGiftChoices().isEmpty())
+    }
+
+    @Test fun anUnclaimedGiftExpiresAfterTheProfileCreationDay() = runBlocking {
+        c.profileRepository.save("Mia", 2018)
+        clock.setLocal(LocalDateTime.parse("2026-12-04T08:00"))
+        assertTrue(c.shopRepository.firstDayGiftChoices().isEmpty())
+        assertFalse(c.shopRepository.claimFirstDayGift("cape_plavi"))
     }
 
     @Before fun setUp() {
@@ -204,6 +227,37 @@ class RoomRepositoriesTest {
         assertEquals(2, sundayWeek.sessions.size)
         assertEquals(0, mondayWeek.sessions.size)
         assertEquals("2026-W50", c.weeklyTaskRepository.state.first().weekId)
+    }
+
+    @Test fun dashboardKeepsMorningAndEveningSeparateAcrossMidnight() = runBlocking {
+        brush("2026-12-03T08:00")
+        clock.setLocal(LocalDateTime.parse("2026-12-03T14:00"))
+        val openEvening = c.brushingRepository.observeSlots().first()
+        assertTrue(openEvening.canBrushNow)
+        assertEquals(mapOf(Slot.MORNING to 100), openEvening.today)
+
+        brush("2026-12-03T20:00")
+        clock.setLocal(LocalDateTime.parse("2026-12-04T01:00"))
+        val overnight = c.brushingRepository.observeSlots().first()
+        assertTrue(overnight.overnight)
+        assertFalse(overnight.canBrushNow)
+        assertEquals(mapOf(Slot.EVENING to 100), overnight.today)
+        assertEquals(Slot.entries.toSet(), overnight.week[3])
+
+        clock.setLocal(LocalDateTime.parse("2026-12-04T04:00"))
+        val nextMorning = c.brushingRepository.observeSlots().first()
+        assertTrue(nextMorning.canBrushNow)
+        assertTrue(nextMorning.today.isEmpty())
+    }
+
+    @Test fun firstBrushingAfterABreakClearsTheDashboardCard() = runBlocking {
+        brush("2026-12-01T08:00")
+        clock.setLocal(LocalDateTime.parse("2026-12-03T08:00"))
+        assertTrue(c.streakRepair.pendingDashboardBreak()?.repairableByChild == true)
+        brush("2026-12-03T08:00")
+        assertNull(c.streakRepair.pendingDashboardBreak())
+        clock.setLocal(LocalDateTime.parse("2026-12-04T00:01"))
+        assertTrue(c.streakRepair.restartedOn(LocalDate.parse("2026-12-03")))
     }
 
     @Test fun movingWestPreservesTheStreakDaysStoredInZagreb() = runBlocking {

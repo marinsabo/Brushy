@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Dashboard (DESIGN_SPEC §3.4) -->
-    <string name="dashboard_week_title">Tjedni niz</string>
     <string name="dashboard_tasks_title">Tjedne misije</string>
     <string name="dashboard_claim">PREUZMI</string>
     <string name="dashboard_task_progress">%1$d / %2$d</string>
@@ -22,4 +21,35 @@
     <string name="task_nocna_straza_desc">Operi zube navečer 5 puta.</string>
     <string name="task_savrsen_dan">Savršen dan</string>
     <string name="task_savrsen_dan_desc">Tri dana operi zube i ujutro i navečer.</string>
+    <string name="dashboard_week_title">Ovaj tjedan</string>
+    <string name="dashboard_today">Danas</string>
+    <string name="dashboard_for_parents">🔒 Za roditelje</string>
+    <string name="dashboard_brush_now">PERI SADA</string>
+    <string name="dashboard_slot_morning">☀ Jutro</string>
+    <string name="dashboard_slot_evening">☾ Večer</string>
+    <string name="dashboard_tomorrow_morning">sutra ujutro</string>
+    <string name="dashboard_tonight">večeras</string>
+    <plurals name="dashboard_slot_done">
+        <item quantity="one">Oprano. Osvojen je %d Zubić.</item>
+        <item quantity="few">Oprano. Osvojena su %d Zubića.</item>
+        <item quantity="other">Oprano. Osvojeno je %d Zubića.</item>
+    </plurals>
+    <string name="dashboard_morning_done">Ujutro oprano</string>
+    <string name="dashboard_morning_empty">Ujutro nije označeno</string>
+    <string name="dashboard_evening_done">Navečer oprano</string>
+    <string name="dashboard_evening_empty">Navečer nije označeno</string>
+    <string name="dashboard_streak_fresh_start">Danas kreće novi!</string>
+    <string name="dashboard_repair">Popravi %1$s (%2$d 🦷)</string>
+    <plurals name="dashboard_streak_stopped">
+        <item quantity="one">Niz je stao nakon %d dana.</item>
+        <item quantity="few">Niz je stao nakon %d dana.</item>
+        <item quantity="other">Niz je stao nakon %d dana.</item>
+    </plurals>
+    <plurals name="dashboard_repair_missing">
+        <item quantity="one">Treba ti još %d Zubić.</item>
+        <item quantity="few">Trebaju ti još %d Zubića.</item>
+        <item quantity="other">Treba ti još %d Zubića.</item>
+    </plurals>
+    <string name="dashboard_slot_overnight">☾ Sinoć</string>
+    <string name="dashboard_this_morning">ujutro</string>
 </resources>

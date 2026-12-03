@@ -69,7 +69,6 @@ import hr.brushy.app.core.ui.components.BrushyIcon
 import hr.brushy.app.core.ui.components.BrushyPill
 import hr.brushy.app.core.ui.components.ButtonSize
 import hr.brushy.app.core.ui.components.ButtonVariant
-import hr.brushy.app.core.ui.components.ChildTopBar
 import hr.brushy.app.core.ui.components.bottomBarContentPadding
 import hr.brushy.app.core.ui.mascot.MascotCrop
 import hr.brushy.app.core.ui.mascot.MascotRenderer
@@ -85,13 +84,13 @@ import kotlin.math.roundToInt
 
 /** Trgovina (DESIGN_SPEC §3.18–3.19, PRODUCT_SPEC §10). */
 @Composable
-fun ShopScreen(onClose: () -> Unit) {
+fun ShopScreen(header: @Composable () -> Unit) {
     val container = LocalAppContainer.current
     val vm: ShopViewModel = viewModel(factory = container.vmFactory { ShopViewModel(shopRepository, mascotRepository, economyRepository.balance) })
     val state by vm.state.collectAsStateWithLifecycle()
     val haptics = LocalHapticFeedback.current
     LaunchedEffect(state.purchased) { if (state.purchased != null) haptics.tick() }
-    ShopContent(state, onClose = onClose, onSelect = vm::select, onDismiss = vm::dismiss, onAct = vm::act)
+    ShopContent(state, header = header, onSelect = vm::select, onDismiss = vm::dismiss, onAct = vm::act)
 }
 
 private val sections = listOf(
@@ -106,7 +105,7 @@ private val sections = listOf(
 @Composable
 fun ShopContent(
     state: ShopUiState,
-    onClose: () -> Unit,
+    header: @Composable () -> Unit,
     onSelect: (CosmeticItem) -> Unit,
     onDismiss: () -> Unit,
     onAct: () -> Unit,
@@ -114,7 +113,7 @@ fun ShopContent(
 ) {
     Box(Modifier.fillMaxSize().background(BrushyColors.White)) {
         Column(Modifier.fillMaxSize()) {
-            ChildTopBar(state.balance, onClose)
+            header()
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 26.dp, bottom = bottomBarContentPadding + 24.dp)) {
                 sections.forEach { (title, category) -> ShopSection(title, ShopCatalog.byCategory(category), state, onSelect) }
             }

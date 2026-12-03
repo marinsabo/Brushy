@@ -114,7 +114,7 @@ class UXAuditTest {
             AtFontScale(2f) {
                 Box(Modifier.fillMaxSize()) {
                     LabSearchContent(
-                        state, 0, {},
+                        state, {},
                         onQueryChange = { state = state.copy(query = it) },
                         onSearch = { if (state.query == "kamen") state = state.copy(outcome = LabOutcome.NotFound) },
                         onQuickSearch = {}, onChoose = {}, onFactTap = {},
@@ -148,21 +148,24 @@ class UXAuditTest {
         compose.onNodeWithText("10000").assertIsDisplayed()
     }
 
-    @Test fun closingTheQuizOpensPauseWithoutQuitting() {
+    @Test fun closingTheQuizAsksBeforeQuitting() {
         var state by mutableStateOf(QuizSessionUiState(questions = questions()))
         var quits = 0
+        var confirming by mutableStateOf(false)
         compose.setContent {
             BrushyTheme {
                 QuizSessionContent(
                     state, 0, 0, {}, {},
                     onPause = { state = state.copy(paused = true) },
-                    onResume = { state = state.copy(paused = false) },
+                    onResume = { state = state.copy(paused = false); confirming = false },
                     onQuit = { quits++ },
+                    onRequestExit = { state = state.copy(paused = true); confirming = true },
+                    confirmExit = confirming,
                 )
             }
         }
         compose.onNodeWithContentDescription(context.getString(R.string.cd_close)).performClick()
-        compose.onNodeWithText(context.getString(R.string.quiz_pause_title)).assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.quiz_confirm_exit)).assertIsDisplayed()
         assertEquals(0, quits)
         compose.onNodeWithText(context.getString(R.string.quiz_pause_exit)).performClick()
         assertEquals(1, quits)
@@ -183,9 +186,9 @@ class UXAuditTest {
         assertTrue(reward.bottom <= close.top)
     }
 
-    @Test fun timerEndAdvancesAfterTwoAndAHalfSecondsWithReward() = checkTimerEnd(100, 2_500)
+    @Test fun timerEndWaitsForContinueWithReward() = checkTimerEnd(100)
 
-    @Test fun timerEndLeavesFiveSecondsToReadTheAlreadyEarnedNote() = checkTimerEnd(0, 5_000)
+    @Test fun timerEndWaitsForContinueWithoutReward() = checkTimerEnd(0)
 
     @Test fun timerEndOffersOneActionAndOnlyAdvancesOnce() {
         var continuations = 0
@@ -201,13 +204,13 @@ class UXAuditTest {
         compose.runOnIdle { assertEquals(1, continuations) }
     }
 
-    private fun checkTimerEnd(coins: Int, delay: Long) {
+    private fun checkTimerEnd(coins: Int) {
         var continuations = 0
         compose.mainClock.autoAdvance = false
         showTimerEnd(coins) { continuations++ }
-        compose.mainClock.advanceTimeBy(delay - 100)
+        compose.mainClock.advanceTimeBy(10_000)
         compose.runOnIdle { assertEquals(0, continuations) }
-        compose.mainClock.advanceTimeBy(200)
+        compose.onNodeWithText(context.getString(R.string.timer_end_continue)).performClick()
         compose.runOnIdle { assertEquals(1, continuations) }
     }
 
@@ -225,7 +228,7 @@ class UXAuditTest {
         val container = ApplicationProvider.getApplicationContext<BrushyApp>().container
         compose.setContent {
             CompositionLocalProvider(LocalAppContainer provides container) {
-                BrushyTheme { TimerEndScreen(coins, onContinue) }
+                BrushyTheme { TimerEndScreen(coins, onContinue = onContinue) }
             }
         }
     }

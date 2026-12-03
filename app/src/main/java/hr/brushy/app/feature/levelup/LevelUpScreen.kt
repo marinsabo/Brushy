@@ -60,6 +60,7 @@ fun LevelUpContent(level: Int, golden: Boolean, loadout: Loadout, onContinue: ()
         title = stringResource(if (golden) R.string.levelup_golden_title else R.string.levelup_title),
         mascot = { MascotRenderer(MascotForm.of(level, golden), it, loadout) },
         confetti = true,
+        onTap = onContinue,
         animate = animate,
     ) {
         if (golden) {

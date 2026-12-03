@@ -64,6 +64,17 @@ class StreakRepairService(
 
     suspend fun pendingBreak(): StreakBreak? = calculator().pendingBreak(clock.today(), history.acknowledgedBreaks())
 
+    suspend fun pendingDashboardBreak(): StreakBreak? {
+        val today = clock.today()
+        val calc = calculator()
+        return if (calc.isStreakDay(today)) null else calc.pendingBreak(today, history.acknowledgedBreaks())
+    }
+
+    suspend fun restartedOn(date: LocalDate): Boolean {
+        val calc = calculator()
+        return calc.isStreakDay(date) && calc.pendingBreak(date, history.acknowledgedBreaks()) != null
+    }
+
     suspend fun paidRepairOption(): RepairOption = paidRepairOption(pendingBreak())
 
     suspend fun paidRepairOption(streakBreak: StreakBreak?): RepairOption {

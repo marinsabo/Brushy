@@ -120,6 +120,7 @@ fun ParentPinGateScreen(onUnlocked: () -> Unit, onBack: () -> Unit) {
     PinScreen(
         R.string.parent_gate_title, R.string.parent_gate_subtitle, entry, vm.pin::digit, vm.pin::backspace, onBack,
         onForgot = { showHelp = true },
+        showChildHome = true,
     )
     if (showHelp) {
         AlertDialog(
@@ -147,6 +148,7 @@ fun PinScreen(
     onBack: () -> Unit,
     errorOverride: String? = null,
     onForgot: (() -> Unit)? = null,
+    showChildHome: Boolean = false,
 ) {
     val error = errorOverride ?: when {
         entry.locked -> stringResource(R.string.parent_pin_locked, entry.lockSeconds.toInt())
@@ -155,7 +157,15 @@ fun PinScreen(
     }
     Column(Modifier.fillMaxSize().background(BrushyColors.White), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(Modifier.weight(1f).fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars), horizontalAlignment = Alignment.CenterHorizontally) {
-            BackLink(onBack, Modifier.align(Alignment.Start))
+            if (showChildHome) {
+                Text(
+                    stringResource(R.string.parent_gate_child_note), Modifier.padding(top = 8.dp),
+                    style = BrushyType.Body, textAlign = TextAlign.Center,
+                )
+                BrushyButton(stringResource(R.string.parent_gate_home), onBack, Modifier.padding(top = 4.dp), size = ButtonSize.Large)
+            } else {
+                BackLink(onBack, Modifier.align(Alignment.Start))
+            }
             // Design gaps, shrunk proportionally when a small screen or large font leaves less room,
             // so the error line under the dots never ends up hidden behind the keypad.
             Spacer(Modifier.weight(72f).heightIn(max = 72.dp))

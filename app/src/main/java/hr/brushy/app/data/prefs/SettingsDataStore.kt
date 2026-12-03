@@ -30,6 +30,7 @@ object SettingsKeys {
     val EVENING_REMINDER = intPreferencesKey("evening_reminder")
     val TIMER_SIDE_HINT_SHOWN = booleanPreferencesKey("timer_side_hint_shown")
     val TUTORIAL_DONE = booleanPreferencesKey("tutorial_done")
+    val HANDOFF_PENDING = booleanPreferencesKey("handoff_pending")
     val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
     val GOLDEN_UNLOCKED = booleanPreferencesKey("golden_unlocked")
     val CELEBRATED_LEVEL = intPreferencesKey("celebrated_level")
@@ -46,4 +47,5 @@ data class AppSettings(
     val hasPin: Boolean = false,
     val brushingSound: Boolean = true,
     val brushingVoice: Boolean = true,
+    val handoffPending: Boolean = false,
 )

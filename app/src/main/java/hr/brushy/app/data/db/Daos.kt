@@ -80,6 +80,9 @@ interface LedgerDao {
 
     @Query("SELECT * FROM coin_transaction ORDER BY id")
     suspend fun all(): List<CoinTransactionEntity>
+
+    @Query("SELECT EXISTS(SELECT 1 FROM coin_transaction WHERE refKey = :refKey)")
+    suspend fun hasRefKey(refKey: String): Boolean
 }
 
 @Dao

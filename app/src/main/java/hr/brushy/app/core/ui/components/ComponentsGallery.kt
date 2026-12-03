@@ -36,7 +36,7 @@ fun ComponentsGallery() {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             DashboardHeader(streak = 3, balance = 350, avatar = { MascotRenderer(MascotForm.Level(3), Modifier.fillMaxSize().padding(top = 8.dp)) })
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                ChildTopBar(balance = 360, onClose = {})
+                DashboardHeader(streak = 4, balance = 360)
                 BrushyCard(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("Tjedni niz", style = BrushyType.Title)
                     WeekStrip(week, Modifier.padding(top = 12.dp))

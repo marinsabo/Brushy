@@ -41,11 +41,18 @@ class TimerViewModelTest {
         minutes: Int = 2,
         claimSideHint: suspend () -> Boolean = { false },
         playAudio: suspend (List<AudioCue>) -> Unit = {},
+        start: Boolean = true,
     ): TimerViewModel {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         return TimerViewModel(
-            saved, { scope -> TimerEngine(scope, clock, testScheduler.timeSource) }, world.brushing, { minutes }, clock, claimSideHint, playAudio,
-        ).also { runCurrent() }
+            saved, { scope -> TimerEngine(scope, clock, testScheduler.timeSource) }, world.brushing, { minutes }, clock, claimSideHint, playAudio = playAudio,
+        ).also {
+            runCurrent()
+            if (start && it.ui.value.ready) {
+                it.startCountdown()
+                advance(3)
+            }
+        }
     }
 
     /** Moves virtual time and the wall clock together. */
@@ -53,6 +60,33 @@ class TimerViewModelTest {
         clock.advance(java.time.Duration.ofSeconds(seconds.toLong()))
         advanceTimeBy(seconds.seconds)
         runCurrent()
+    }
+
+    @Test fun waitsUntilCountdownCompletesAndCancelsCountdownInBackground() = runTest {
+        val played = mutableListOf<AudioCue>()
+        val vm = vm(start = false, playAudio = { played.addAll(it) })
+        advance(40)
+        assertTrue(vm.ui.value.ready)
+        assertTrue(world.sessions.isEmpty())
+
+        vm.startCountdown()
+        advance(2)
+        assertEquals(1, vm.ui.value.countdown)
+        vm.onBackground()
+        advance(10)
+        assertTrue(vm.ui.value.ready)
+        assertEquals(null, vm.ui.value.countdown)
+
+        assertTrue(played.isEmpty())
+
+        vm.onForeground()
+        vm.startCountdown()
+        advance(2)
+        assertTrue(played.isEmpty())
+        advance(1)
+        assertEquals(listOf(AudioCue.START), played)
+        assertFalse(vm.ui.value.ready)
+        assertEquals(120, vm.ui.value.remainingSec)
     }
 
     @Test fun hintStaysWithTheRestoredFirstQuadrantAndEndsAtTheNextQuadrant() = runTest {

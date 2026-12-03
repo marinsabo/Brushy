@@ -33,6 +33,8 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -121,6 +123,7 @@ fun StreakBrokenScreen(onDone: () -> Unit) {
 fun StreakExtendedContent(streak: Int, week: List<DayMark>, coinsEarned: Int, onContinue: () -> Unit, animate: Boolean = true, today: DayOfWeek? = null) {
     CelebrationLayout(
         title = stringResource(R.string.streak_extended_title),
+        onTap = onContinue,
         mascot = { MoodMascot(MascotMoodResolver.resolve(MascotContext.REWARD), it) },
         confetti = true,
         animate = animate,
@@ -227,12 +230,14 @@ fun CelebrationLayout(
     confetti: Boolean,
     animate: Boolean,
     titleModifier: Modifier = Modifier,
+    onTap: (() -> Unit)? = null,
     bottom: @Composable ColumnScope.() -> Unit,
 ) {
     val haptics = LocalHapticFeedback.current
     LaunchedEffect(Unit) { if (animate) haptics.tick() }
     Column(
-        Modifier.fillMaxSize().background(BrushyColors.Cyan).statusBarsPadding().navigationBarsPadding().padding(horizontal = 15.dp),
+        Modifier.fillMaxSize().then(if (onTap == null) Modifier else Modifier.pointerInput(onTap) { detectTapGestures { onTap() } })
+            .background(BrushyColors.Cyan).statusBarsPadding().navigationBarsPadding().padding(horizontal = 15.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(Modifier.height(26.dp))

@@ -18,13 +18,16 @@ sealed interface Route {
 
     /** Hosts the 6-step tutorial overlay until `tutorialDone`. */
     @Serializable data object Dashboard : Route
-    @Serializable data object StreakBroken : Route
     @Serializable data class StreakExtended(val coinsEarned: Int) : Route
     /** [toQuizMap]: return to the quiz map instead of the dashboard afterwards. [golden]: 66-day golden-Brushy unlock. */
     @Serializable data class LevelUp(val level: Int, val toQuizMap: Boolean = false, val golden: Boolean = false) : Route
 
     @Serializable data object Timer : Route
-    @Serializable data class TimerEnd(val coinsEarned: Int, val firstCompletedToday: Boolean) : Route
+    @Serializable data class TimerEnd(
+        val coinsEarned: Int,
+        val firstCompletedToday: Boolean,
+        val newStreak: Boolean = false,
+    ) : Route
 
     @Serializable data object Lab : Route
     @Serializable data object QuizMap : Route

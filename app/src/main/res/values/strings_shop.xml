@@ -21,4 +21,7 @@
         <item quantity="few">Kupi za %d Zubića</item>
         <item quantity="other">Kupi za %d Zubića</item>
     </plurals>
+    <string name="shop_savings_title">Štednja Zubića</string>
+    <string name="shop_savings_ready">Imaš dovoljno za novi predmet!</string>
+    <string name="shop_savings_complete">Imaš sve predmete iz trgovine!</string>
 </resources>

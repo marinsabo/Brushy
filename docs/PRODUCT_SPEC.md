@@ -21,14 +21,18 @@ Hard constraints (from the research):
 
 ```
 first launch ─► Welcome(role) ─► [child: AskParent] ─► PinSetup ─► PinConfirm ─► AddChild
-             ─► (request POST_NOTIFICATIONS) ─► Dashboard + Tutorial(6 steps, once)
-later launches ─► [StreakBroken if applicable] ─► Dashboard
-Dashboard ─ bottom nav ─► Laboratorij | Kvizovi | Timer | Trgovina | ParentPinGate ─► ParentPanel
-Timer ─► TimerEnd ─► [StreakExtended if first completed session today] ─► [LevelUp] ─► Dashboard
+             ─► (request POST_NOTIFICATIONS) ─► Handoff ─► [First-day cape] ─► Dom + Tutorial (once)
+later launches ─► Dom
+Child bar ─► Dom | Kviz | Peri! | Lab | Trgovina
+Dom ─► Za roditelje ─► ParentPinGate ─► ParentPanel
+Peri! / reminder ─► Ready ─► Timer ─► TimerEnd ─► [StreakExtended] ─► [LevelUp] ─► Dom
 Quiz map ─► level preview ─► QuizSession ─► QuizEnd ─► [LevelUp] ─► Quiz map
-Notification tap ─► Timer
 ```
-X on Laboratorij/Kvizovi/Trgovina returns to Dashboard. System back behaves the same.
+
+- Child tabs show the selected destination and share streak and Zubići chips. The streak chip opens
+  streak progress. The Zubići chip opens the shop, or shows the savings goal when in the shop.
+- System back from a child tab returns to Dom. Back on Dom exits. Activity exits ask for
+  confirmation. Celebrations wait for a tap or their single continue button.
 
 ## 2. Onboarding
 
@@ -50,8 +54,17 @@ X on Laboratorij/Kvizovi/Trgovina returns to Dashboard. System back behaves the 
 - Birth year drives quiz difficulty: age ≤ 8 → chapters flagged `young` first; otherwise normal
   order. (Content is suitable for all 7–11; this only affects ordering/wording variants if present.)
 
+### 2.4 Handoff and tutorial
+
+- After notification setup, the parent confirms the child has the phone. The tutorial greets the
+  child by name and introduces Brushy, today’s slots, the week, missions and Zubići.
+- The last step offers brushing when the active slot is unfinished. Otherwise it points to the
+  next slot and opens the quiz map.
+
 ## 3. Brushing timer
 
+- Ready screen prompts for a toothbrush and pea-sized toothpaste. The child taps “KRENI!”
+  for a 3–2–1 countdown before brushing time starts. Leaving during setup records no session.
 - Duration 2 min (default) or 3 min (parent setting). 4 quadrants, equal length (30 s / 45 s),
   order: **GORNJI DESNI → GORNJI LIJEVI → DONJI DESNI → DONJI LIJEVI** (research order).
 - Each finished quadrant: +25 shown in the top chip (pending), sparkle animation, haptic tick.
@@ -80,23 +93,21 @@ X on Laboratorij/Kvizovi/Trgovina returns to Dashboard. System back behaves the 
   or ending yesterday (if today isn't yet). Today never breaks the streak until it is over.
 - Day boundary = local midnight in the device's current time zone. Store sessions as epoch
   millis + zone id; derive the local date once, in one place.
-- **Broken**: on app start/resume, if yesterday was not a streak day and the streak that ended
-  before yesterday was > 0 and the child hasn't dismissed this break → show StreakBroken.
-  - "Ups, niz je stao!" shows the previous streak length. "Popravi [dan] (200 🦷)" is secondary
-    and appears only when exactly one day (yesterday) is missing. Costs 200,
-    marks yesterday repaired, streak restored. Disabled with "Treba ti još N 🦷" if balance <200.
-  - If ≥ 2 days are missing, the repair button is hidden (only parent can excuse days).
-  - "Kreni ispočetka – danas je novi dan!" is the primary action and dismisses the break. The
-    current streak shows 0 until the next completed brushing.
+- **Broken**: Dom shows a card when a previous unacknowledged streak ended before yesterday.
+  The card disappears after today’s first completed brushing or a successful repair. Brushing and
+  reminders open the ready screen directly. After a break, BRAVO shows “Novi niz: 1 dan!”.
+  - Paid repair appears only when exactly yesterday is missing. It costs 200 Zubići and is
+    disabled when the balance is lower. The parent can still excuse days under the rule below.
 - **Parent repair**: in the panel calendar the parent taps a red past day, then "Popravi niz"
   approves it (free). Max one parent repair per ISO week (prevents abuse via child).
   If "Popravi niz" is tapped with no selection: hint "Odaberite crveni dan u kalendaru."
 - **Streak bonuses** (credited once per streak, when the day becomes a streak day):
   day 7 → +25, day 14 → +50, day 30 → +100; afterwards every 30th day +100 and every other
   7th day +25.
-- Header ⚡ chip shows current streak. Week strip on dashboard = Mon..Sun of the current week:
-  done ✓ (streak day), missed — (past non-streak day), today/future empty, Sunday shows the
-  treasure chest until it becomes a streak day.
+- Dom shows morning and evening brushing in “Danas”. The unfinished active slot offers “PERI
+  SADA”, completed slots show their reward, and later slots show when to return. Before 04:00 the
+  active evening is labeled “Sinoć”. “Ovaj tjedan” shows separate halves for each day’s morning and
+  evening slots. A full green circle marks both slots and yellow marks a single completed slot.
 - Research requires Memento for restore: implement a `StreakSnapshot` (immutable, captured at
   the end of each streak day) used by the repair service; the persisted source of truth is
   session history + repaired-day records, so the streak can always be recomputed.
@@ -106,8 +117,11 @@ X on Laboratorij/Kvizovi/Trgovina returns to Dashboard. System back behaves the 
 Append-only ledger; balance = SUM. Sources (reason codes):
 `BRUSHING` (+25/quadrant on completion, max 2 rewarded sessions/day), `QUIZ` (+5 per newly
 correct answer, see §7), `QUIZ_PERFECT` (+10 once per level), `WEEKLY_TASK` (+40 on claim),
-`STREAK_BONUS`, `PURCHASE` (−price), `STREAK_REPAIR` (−200).
+`STREAK_BONUS`, `PURCHASE` (−price), `STREAK_REPAIR` (−200), `FIRST_DAY_GIFT` (0).
 Balance can never go negative; purchase + ownership insert is one transaction.
+On the profile’s creation day, the child may choose one free 500-Zubići cape (blue or green).
+The gift grants ownership and equips the cape in one transaction. It can be claimed once per
+profile and does not change the balance or lifetime earnings.
 
 ## 6. Weekly tasks (Tjedne misije)
 
@@ -139,7 +153,7 @@ Balance can never go negative; purchase + ownership insert is one transaction.
   green, chosen red, red bottom sheet with explanation, "DALJE".
 - End screen header text by score: 5 "Genijalno!", 3–4 "Odlično!", 0–2 "Probaj opet!";
   title "BRAVO!!!" for ≥ 3, "DOBAR POKUŠAJ!" for < 3.
-- Pause shows an overlay "Pauza" with [Nastavi] [Izađi]. X = quit without saving progress.
+- Pause shows “Pauza”. X asks before exiting. Confirming exit discards the current attempt.
 - Preview button "POČNI +N" where N = the max Zubići still obtainable on that level
   (35 on first try); for fully-earned levels it says "PONOVI".
 
@@ -215,7 +229,7 @@ Balance can never go negative; purchase + ownership insert is one transaction.
 - Skip if a completed session already exists in that slot today.
 - Re-schedule on boot, time change, time-zone change and after settings change.
 - Copy: morning "Dobro jutro! ☀️ Vrijeme je za jutarnje pranje zuba s Brushyjem." / evening
-  "Prije spavanja još jedna misija! 🌙 Operi zube s Brushyjem." Tap → Timer.
+  "Prije spavanja još jedna misija! 🌙 Operi zube s Brushyjem." Tap → brushing ready screen.
 - Use inexact-window alarms when exact alarms aren't permitted (no SCHEDULE_EXACT_ALARM
   requirement for Play policy).
 

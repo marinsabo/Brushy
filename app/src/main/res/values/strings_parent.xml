@@ -179,4 +179,6 @@
     <string name="parent_urgent_call">Ako ste zabrinuti, nazovite stomatologa. Kod znakova hitnog stanja nazovite hitnu.</string>
     <string name="parent_brushing_sound">Zvuk pri pranju</string>
     <string name="parent_brushing_voice">Brushyjev glas</string>
+    <string name="parent_gate_child_note">Ovo je za roditelje. Vrati se na 🏠</string>
+    <string name="parent_gate_home">DOM</string>
 </resources>

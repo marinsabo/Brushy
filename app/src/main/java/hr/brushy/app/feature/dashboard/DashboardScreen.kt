@@ -43,6 +43,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import hr.brushy.app.core.time.Slot
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -50,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
+import java.time.DayOfWeek
 import hr.brushy.app.LocalAppContainer
 import hr.brushy.app.R
 import hr.brushy.app.core.assets.AssetKeys
@@ -63,8 +69,8 @@ import hr.brushy.app.core.ui.components.ButtonVariant
 import hr.brushy.app.core.ui.components.CheckMark
 import hr.brushy.app.core.ui.components.DashboardHeader
 import hr.brushy.app.core.ui.components.ProgressRing
+import hr.brushy.app.core.ui.components.RewardAmount
 import hr.brushy.app.core.ui.components.SpeechBubble
-import hr.brushy.app.core.ui.components.WeekStrip
 import hr.brushy.app.core.ui.components.bottomBarContentPadding
 import hr.brushy.app.core.ui.theme.BrushyColors
 import hr.brushy.app.core.ui.theme.BrushyType
@@ -76,32 +82,42 @@ import hr.brushy.app.feature.tutorial.TutorialAnchor
 import hr.brushy.app.feature.tutorial.TutorialAnchors
 import hr.brushy.app.feature.tutorial.tutorialAnchor
 
-/**
- * Dashboard (DESIGN_SPEC §3.4). The bottom nav is drawn by the nav host around this screen.
- * [anchors] receives the spotlight bounds for the tutorial overlay.
- */
 @Composable
-fun DashboardScreen(onOpenShop: () -> Unit, anchors: TutorialAnchors? = null) {
+fun dashboardViewModel(): DashboardViewModel {
     val container = LocalAppContainer.current
-    val vm: DashboardViewModel = viewModel(
-        factory = container.vmFactory {
-            DashboardViewModel(
-                brushingRepository.streak,
-                economyRepository.balance,
-                mascotRepository.look,
-                weeklyTaskRepository.state,
-                weeklyTaskActivity,
-                clock,
-            )
-        },
-    )
+    return viewModel(factory = container.vmFactory {
+        DashboardViewModel(
+            brushingRepository.streak,
+            economyRepository.balance,
+            mascotRepository.look,
+            weeklyTaskRepository.state,
+            weeklyTaskActivity,
+            clock,
+            brushingRepository::observeSlots,
+            streakRepair,
+        )
+    })
+}
+
+@Composable
+fun DashboardScreen(
+    onOpenShop: () -> Unit,
+    onOpenStreak: () -> Unit,
+    onOpenParent: () -> Unit,
+    onBrush: () -> Unit,
+    anchors: TutorialAnchors? = null,
+) {
+    val vm = dashboardViewModel()
     // Re-collect "today"-dependent state on every resume (midnight / new week while backgrounded).
     LifecycleResumeEffect(vm) {
         vm.onResume()
         onPauseOrDispose { vm.onPause() }
     }
     val state by vm.state.collectAsState()
-    DashboardContent(state, onOpenShop = onOpenShop, onClaim = vm::claim, anchors = anchors)
+    DashboardContent(
+        state, onOpenShop, vm::claim, anchors,
+        onOpenStreak = onOpenStreak, onOpenParent = onOpenParent, onBrush = onBrush, onRepair = vm::repairBreak,
+    )
 }
 
 @Composable
@@ -111,6 +127,10 @@ fun DashboardContent(
     onClaim: (WeeklyTaskType) -> Unit,
     anchors: TutorialAnchors? = null,
     initiallyExpanded: WeeklyTaskType? = null,
+    onOpenStreak: (() -> Unit)? = null,
+    onOpenParent: (() -> Unit)? = null,
+    onBrush: () -> Unit = {},
+    onRepair: () -> Unit = {},
 ) {
     val catalog = rememberAssetCatalog()
     Column(
@@ -121,6 +141,7 @@ fun DashboardContent(
             streak = state.streak,
             balance = state.balance,
             onBalanceClick = onOpenShop,
+            onStreakClick = onOpenStreak,
             streakChipModifier = Modifier.height(52.dp).widthIn(min = 108.dp),
             balanceChipModifier = Modifier.height(52.dp).widthIn(min = 108.dp).tutorialAnchor(anchors, TutorialAnchor.ZUBICI_CHIP),
             avatarModifier = Modifier.tutorialAnchor(anchors, TutorialAnchor.AVATAR),
@@ -130,12 +151,143 @@ fun DashboardContent(
             val cd = stringResource(R.string.cd_avatar)
             Image(painterResource(catalog.mascotAvatar(state.avatar)), cd, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         }
-        Spacer(Modifier.height(32.dp))
+        Spacer(Modifier.height(16.dp))
+        if (state.streakBreak != null) {
+            StreakBreakCard(state, onRepair, Modifier.padding(horizontal = 16.dp))
+            Spacer(Modifier.height(16.dp))
+        }
+        TodayCard(state, onBrush, Modifier.padding(horizontal = 16.dp).tutorialAnchor(anchors, TutorialAnchor.TODAY_CARD))
+        Spacer(Modifier.height(16.dp))
         WeekCard(state, Modifier.padding(horizontal = 16.dp).tutorialAnchor(anchors, TutorialAnchor.WEEK_CARD))
-        Spacer(Modifier.height(35.dp))
+        Spacer(Modifier.height(16.dp))
         TasksCard(state, onClaim, initiallyExpanded, Modifier.padding(horizontal = 16.dp).tutorialAnchor(anchors, TutorialAnchor.TASKS_CARD))
+        if (onOpenParent != null) {
+            Text(
+                stringResource(R.string.dashboard_for_parents),
+                Modifier.padding(top = 12.dp).clip(RoundedCornerShape(24.dp))
+                    .clickable(role = Role.Button, onClick = onOpenParent)
+                    .padding(horizontal = 16.dp, vertical = 14.dp).heightIn(min = 20.dp),
+                style = BrushyType.Body,
+            )
+        }
         Spacer(Modifier.height(bottomBarContentPadding + 24.dp))
         Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+    }
+}
+
+@Composable
+private fun TodayCard(state: DashboardUiState, onBrush: () -> Unit, modifier: Modifier = Modifier) {
+    BrushyCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(12.dp)) {
+        Text(stringResource(R.string.dashboard_today), style = BrushyType.Title)
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Slot.entries.forEach { slot ->
+                val slots = state.slots
+                val earned = slots?.today?.get(slot)
+                val open = slots?.current == slot && earned == null
+                val face = if (open || earned != null) BrushyColors.CyanLight else BrushyColors.DayEmpty
+                Column(
+                    Modifier.weight(1f).background(face, RoundedCornerShape(16.dp)).padding(8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(slotLabel(slot, slots?.overnight == true), style = BrushyType.Label, textAlign = TextAlign.Center)
+                    when {
+                        earned != null -> Row(verticalAlignment = Alignment.CenterVertically) {
+                            CheckMark(Modifier.size(20.dp))
+                            val description = pluralStringResource(R.plurals.dashboard_slot_done, earned, earned)
+                            RewardAmount(earned, Modifier.clearAndSetSemantics { contentDescription = description })
+                        }
+                        open -> BrushyButton(stringResource(R.string.dashboard_brush_now), onBrush, Modifier.fillMaxWidth().heightIn(min = 48.dp), size = ButtonSize.Small)
+                        slots != null -> Text(
+                            stringResource(
+                                when {
+                                    slot == Slot.EVENING -> R.string.dashboard_tonight
+                                    slots.overnight -> R.string.dashboard_this_morning
+                                    else -> R.string.dashboard_tomorrow_morning
+                                },
+                            ),
+                            style = BrushyType.Caption,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun slotLabel(slot: Slot, overnight: Boolean) = stringResource(
+    when {
+        slot == Slot.MORNING -> R.string.dashboard_slot_morning
+        overnight -> R.string.dashboard_slot_overnight
+        else -> R.string.dashboard_slot_evening
+    },
+)
+
+@Composable
+private fun SlotWeekStrip(week: List<Set<Slot>>, today: DayOfWeek?) {
+    val letters = stringResource(R.string.week_letters)
+    val weekdays = stringArrayResource(R.array.cd_weekdays)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        week.forEachIndexed { index, slots ->
+            val isToday = today?.value == index + 1
+            val description = listOfNotNull(
+                weekdays[index],
+                if (isToday) stringResource(R.string.cd_week_today) else null,
+                stringResource(if (Slot.MORNING in slots) R.string.dashboard_morning_done else R.string.dashboard_morning_empty),
+                stringResource(if (Slot.EVENING in slots) R.string.dashboard_evening_done else R.string.dashboard_evening_empty),
+            ).joinToString(", ")
+            Column(
+                Modifier.weight(1f).clearAndSetSemantics { contentDescription = description },
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(letters[index].toString(), style = BrushyType.Caption)
+                Column(
+                    Modifier.size(36.dp).clip(CircleShape)
+                        .then(if (isToday) Modifier.border(2.dp, BrushyColors.BrushyBlue, CircleShape) else Modifier),
+                ) {
+                    Slot.entries.forEach { slot ->
+                        val done = slot in slots
+                        val color = when {
+                            !done -> BrushyColors.DayEmpty
+                            slots.size == 2 -> BrushyColors.Green
+                            else -> BrushyColors.Yellow
+                        }
+                        Box(Modifier.weight(1f).fillMaxWidth().background(color), contentAlignment = Alignment.Center) {
+                            Text(if (slot == Slot.MORNING) "☀" else "☾", fontSize = 10.sp, lineHeight = 12.sp)
+                            if (done) CheckMark(Modifier.align(Alignment.CenterEnd).padding(end = 4.dp).size(10.dp), BrushyColors.TextPrimary)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StreakBreakCard(state: DashboardUiState, onRepair: () -> Unit, modifier: Modifier = Modifier) {
+    val streakBreak = state.streakBreak ?: return
+    val length = streakBreak.before.length
+    BrushyCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
+        Text(pluralStringResource(R.plurals.dashboard_streak_stopped, length, length), style = BrushyType.Label)
+        Text(stringResource(R.string.dashboard_streak_fresh_start), style = BrushyType.Body)
+        if (streakBreak.repairableByChild) {
+            val price = RewardRules.STREAK_REPAIR_COST
+            val day = stringArrayResource(R.array.streak_repair_weekdays)[streakBreak.firstMissedDay.dayOfWeek.value - 1]
+            Spacer(Modifier.height(8.dp))
+            BrushyButton(
+                stringResource(R.string.dashboard_repair, day, price), onRepair,
+                Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                variant = ButtonVariant.Blue, size = ButtonSize.Medium, enabled = state.balance >= price,
+            )
+            if (state.balance < price) {
+                val missing = price - state.balance
+                Text(pluralStringResource(R.plurals.dashboard_repair_missing, missing, missing), style = BrushyType.Caption)
+            }
+        }
     }
 }
 
@@ -149,7 +301,7 @@ private fun WeekCard(state: DashboardUiState, modifier: Modifier = Modifier) {
     ) {
         Text(stringResource(R.string.dashboard_week_title), style = BrushyType.Title)
         Spacer(Modifier.height(16.dp))
-        WeekStrip(state.week, circle = 40.dp, today = state.today)
+        SlotWeekStrip(state.slots?.week ?: List(7) { emptySet() }, state.today)
     }
 }
 

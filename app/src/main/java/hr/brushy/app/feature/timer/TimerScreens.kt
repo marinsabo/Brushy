@@ -2,7 +2,6 @@ package hr.brushy.app.feature.timer
 
 import androidx.compose.foundation.border
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.activity.compose.BackHandler
@@ -17,6 +16,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.aspectRatio
@@ -38,6 +39,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -67,6 +70,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -97,18 +101,20 @@ import hr.brushy.app.core.ui.theme.BrushyColors
 import hr.brushy.app.core.ui.theme.BrushyType
 import hr.brushy.app.core.ui.theme.LargeTextAsIs
 import hr.brushy.app.domain.timer.Quadrant
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-
-/** Auto-advance delay of the "BRAVO!!!" screen (DESIGN_SPEC §3.7). */
-private const val END_AUTO_ADVANCE_MS = 2_500L
+import hr.brushy.app.core.ui.mascot.MascotRenderer
+import hr.brushy.app.data.repo.MascotLook
+import hr.brushy.app.domain.mascot.Loadout
+import hr.brushy.app.domain.mascot.MascotForm
 
 /**
- * Brushing timer (DESIGN_SPEC §3.6, PRODUCT_SPEC §3). Starts on entry; [onFinished] gets the
+ * Brushing timer (DESIGN_SPEC §3.6, PRODUCT_SPEC §3). Starts after the ready countdown; [onFinished] gets the
  * credited reward and `firstCompletedToday`; [onAbandoned] after "Prekini" was recorded.
  */
 @Composable
-fun TimerScreen(onFinished: (coinsEarned: Int, firstCompletedToday: Boolean) -> Unit, onAbandoned: () -> Unit) {
+fun TimerScreen(
+    onFinished: (coinsEarned: Int, firstCompletedToday: Boolean, newStreak: Boolean) -> Unit,
+    onAbandoned: () -> Unit,
+) {
     val container = LocalAppContainer.current
     val context = LocalContext.current
     val vm: TimerViewModel = viewModel(
@@ -122,6 +128,7 @@ fun TimerScreen(onFinished: (coinsEarned: Int, firstCompletedToday: Boolean) -> 
                     clock = container.clock,
                     claimSideHint = container.settingsRepository::claimTimerSideHint,
                     playAudio = AudioCuePlayer(context, container.clock, container.settingsRepository)::play,
+                    restartedStreakOn = container.streakRepair::restartedOn,
                 )
             }
         },
@@ -134,24 +141,36 @@ fun TimerScreen(onFinished: (coinsEarned: Int, firstCompletedToday: Boolean) -> 
     KeepScreenOn()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.onForeground() }
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { vm.onBackground() }
-    BackHandler { vm.requestQuit() }
+    var confirmReadyExit by rememberSaveable { mutableStateOf(false) }
+    val requestReadyExit = {
+        vm.cancelCountdown()
+        confirmReadyExit = true
+    }
+    BackHandler { if (ui.ready) requestReadyExit() else vm.requestQuit() }
     LaunchedEffect(vm) { vm.quadrantTicks.collect { haptics.performHapticFeedback(HapticFeedbackType.LongPress) } }
     LaunchedEffect(vm) {
         vm.outcome.collect {
             when (it) {
-                is TimerOutcome.Finished -> finished(it.coinsEarned, it.firstCompletedToday)
+                is TimerOutcome.Finished -> finished(it.coinsEarned, it.firstCompletedToday, it.newStreak)
                 TimerOutcome.Abandoned -> abandoned()
             }
         }
+    }
+
+    if (ui.ready) {
+        val look by container.mascotRepository.look.collectAsStateWithLifecycle(initialValue = null)
+        TimerReadyContent(ui.countdown, look, vm::startCountdown, requestReadyExit)
+        if (confirmReadyExit) QuitDialog(onContinue = { confirmReadyExit = false }, onQuit = onAbandoned, ready = true)
+        return
     }
 
     TimerRunningContent(ui, onQuit = vm::requestQuit, onTogglePause = vm::togglePause)
     if (ui.confirmQuit) QuitDialog(onContinue = vm::dismissQuit, onQuit = vm::confirmQuit)
 }
 
-/** "BRAVO!!!" (DESIGN_SPEC §3.7): auto-advances after ≈ 2.5 s, or on any tap. */
+/** "BRAVO!!!" remains visible until the child continues. */
 @Composable
-fun TimerEndScreen(coinsEarned: Int, onContinue: () -> Unit) {
+fun TimerEndScreen(coinsEarned: Int, newStreak: Boolean = false, onContinue: () -> Unit) {
     val container = LocalAppContainer.current
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -163,21 +182,51 @@ fun TimerEndScreen(coinsEarned: Int, onContinue: () -> Unit) {
             onContinue()
         }
     }
-    val advance by rememberUpdatedState(proceed)
-    LaunchedEffect(lifecycle, container, context, coinsEarned) {
+    LaunchedEffect(lifecycle, container, context) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             if (!finishCuePlayed) {
                 finishCuePlayed = true
-                launch {
-                    AudioCuePlayer(context, container.clock, container.settingsRepository).play(listOf(AudioCue.FINISH))
-                }
+                AudioCuePlayer(context, container.clock, container.settingsRepository).play(listOf(AudioCue.FINISH))
             }
-            delay(if (coinsEarned == 0) 5_000L else END_AUTO_ADVANCE_MS)
-            advance()
         }
     }
     BackHandler { proceed() }
-    TimerEndContent(coinsEarned, onTap = proceed)
+    TimerEndContent(coinsEarned, onTap = proceed, newStreak = newStreak)
+}
+
+@Composable
+private fun TimerReadyContent(countdown: Int?, look: MascotLook?, onStart: () -> Unit, onQuit: () -> Unit) {
+    Column(
+        Modifier.fillMaxSize().background(BrushyColors.Cyan).statusBarsPadding().navigationBarsPadding()
+            .verticalScroll(rememberScrollState()).padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            BrushyRoundButton(onQuit, variant = ButtonVariant.Blue, diameter = 48.dp) {
+                BrushyIcon(AssetKeys.CLOSE, Modifier.size(24.dp), stringResource(R.string.cd_close), tint = Color.White)
+            }
+            Text(
+                stringResource(R.string.timer_ready_title), Modifier.weight(1f).padding(start = 8.dp),
+                style = BrushyType.Headline, textAlign = TextAlign.Center,
+            )
+        }
+        MascotRenderer(
+            look?.form ?: MascotForm.Level(1),
+            Modifier.size(width = 198.dp, height = 156.dp),
+            look?.loadout ?: Loadout(),
+        )
+        Text(stringResource(R.string.timer_ready_brush), style = BrushyType.Label)
+        Text(stringResource(R.string.timer_ready_paste), style = BrushyType.Label, textAlign = TextAlign.Center)
+        if (countdown == null) {
+            BrushyButton(stringResource(R.string.timer_ready_start), onStart, Modifier.fillMaxWidth())
+        } else {
+            Text(
+                countdown.toString(), Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                style = BrushyType.Display, textAlign = TextAlign.Center,
+            )
+        }
+    }
 }
 
 /** Stateless running timer (screenshot tests drive it directly). */
@@ -213,15 +262,9 @@ fun TimerRunningContent(ui: TimerUiState, onQuit: () -> Unit, onTogglePause: () 
 
 /** Stateless "BRAVO!!!" end state: all quadrants sparkle, "+100" (or "+0" with Brushy's note). */
 @Composable
-fun TimerEndContent(coinsEarned: Int, onTap: () -> Unit, animate: Boolean = true) {
+fun TimerEndContent(coinsEarned: Int, onTap: () -> Unit, animate: Boolean = true, newStreak: Boolean = false) {
     Box(
-        Modifier.fillMaxSize().clickable(
-            remember { MutableInteractionSource() },
-            indication = null,
-            onClickLabel = stringResource(R.string.timer_end_continue),
-            role = Role.Button,
-            onClick = onTap,
-        ),
+        Modifier.fillMaxSize().pointerInput(onTap) { detectTapGestures { onTap() } },
     ) {
         TimerLayout(
             title = stringResource(R.string.timer_bravo),
@@ -231,7 +274,11 @@ fun TimerEndContent(coinsEarned: Int, onTap: () -> Unit, animate: Boolean = true
             progress = 1f,
             paused = false,
             animate = animate,
-            note = if (coinsEarned == 0) stringResource(R.string.timer_already_earned) else null,
+            note = listOfNotNull(
+                if (newStreak) pluralStringResource(R.plurals.timer_new_streak, 1, 1) else null,
+                if (coinsEarned == 0) stringResource(R.string.timer_already_earned) else null,
+            ).joinToString("\n").ifEmpty { null },
+            onContinue = onTap,
         )
     }
 }
@@ -266,6 +313,7 @@ private fun TimerLayout(
     animate: Boolean,
     note: String? = null,
     showSideHint: Boolean = false,
+    onContinue: (() -> Unit)? = null,
 ) {
     BoxWithConstraints(Modifier.fillMaxSize().background(BrushyColors.Cyan)) {
         // Lighter centre behind the teeth (radial gradient of the design).
@@ -334,12 +382,12 @@ private fun TimerLayout(
                     )
                 }
             }
-            Spacer(Modifier.height(TimerDimens.Band + TimerDimens.Ring / 2))
+            Spacer(Modifier.height(if (onContinue == null) TimerDimens.Band + TimerDimens.Ring / 2 else TimerDimens.Ring + 76.dp))
         }
 
         CountdownRing(
             remainingSec, progress,
-            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = TimerDimens.Band - TimerDimens.Ring / 2),
+            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = if (onContinue == null) TimerDimens.Band - TimerDimens.Ring / 2 else 78.dp),
             paused = paused,
         )
         if (paused) {
@@ -348,6 +396,12 @@ private fun TimerLayout(
                 Modifier.align(Alignment.Center).background(BrushyColors.White, RoundedCornerShape(20.dp))
                     .padding(horizontal = 16.dp, vertical = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
                 style = BrushyType.Title,
+            )
+        }
+        if (onContinue != null) {
+            BrushyButton(
+                stringResource(R.string.timer_end_continue), onContinue,
+                Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 24.dp, vertical = 10.dp).fillMaxWidth(),
             )
         }
         if (onQuit != null && onTogglePause != null) {
@@ -493,14 +547,14 @@ private fun Quadrant.title(): Int = when (this) {
 
 /** "Sigurno želiš prestati?" — [onContinue] keeps brushing, [onQuit] records an abandoned session. */
 @Composable
-private fun QuitDialog(onContinue: () -> Unit, onQuit: () -> Unit) {
+private fun QuitDialog(onContinue: () -> Unit, onQuit: () -> Unit, ready: Boolean = false) {
     Dialog(onDismissRequest = onContinue) {
         BrushyCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(stringResource(R.string.timer_quit_question), style = BrushyType.Title, textAlign = TextAlign.Center)
+            Text(stringResource(if (ready) R.string.timer_ready_exit else R.string.timer_quit_question), style = BrushyType.Title, textAlign = TextAlign.Center)
             Spacer(Modifier.height(20.dp))
-            BrushyButton(stringResource(R.string.timer_quit_continue), onContinue, Modifier.fillMaxWidth(), size = ButtonSize.Medium)
+            BrushyButton(stringResource(if (ready) R.string.timer_ready_stay else R.string.timer_quit_continue), onContinue, Modifier.fillMaxWidth().heightIn(min = 48.dp), size = ButtonSize.Medium)
             Spacer(Modifier.height(12.dp))
-            BrushyButton(stringResource(R.string.timer_quit_stop), onQuit, Modifier.fillMaxWidth(), variant = ButtonVariant.Blue, size = ButtonSize.Medium)
+            BrushyButton(stringResource(R.string.timer_quit_stop), onQuit, Modifier.fillMaxWidth().heightIn(min = 48.dp), variant = ButtonVariant.Blue, size = ButtonSize.Medium)
         }
     }
 }
