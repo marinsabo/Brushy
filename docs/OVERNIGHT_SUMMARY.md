@@ -33,6 +33,7 @@ Main is green: unit tests, lint, androidTest compile and the content validator p
 2. **Brand: pick 1 "Do jutra samo voda", 2 "Račun" or 3 "Putokaz"** — `docs/branding/redo/FINALISTS.md`.
    Creative director: Račun as the idea, "Do jutra samo voda" as every asset's sign-off, Putokaz as the
    progress screen. Note C (shop) and Putokaz (brand) fit together.
+   Visual comparison (private page): https://claude.ai/artifact/2WvQNEdz1CmCpU33ZJZWK4
 3. **Thesis chart 16** reports "[25]" with no unit: what is it? Until then nobody quotes it.
 4. **Plug in the phone** and run `docs/PHONE_TEST.md`.
 5. Still open from before: voice recordings (`VOICE_SCRIPT.md`, now incl. the spit line), journey art, a
