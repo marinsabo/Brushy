@@ -1,6 +1,8 @@
 package hr.brushy.app
 
 import android.app.Application
+import android.content.Context
+import android.content.res.Configuration
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.ProcessLifecycleOwner
@@ -11,8 +13,13 @@ class BrushyApp : Application() {
     lateinit var container: AppContainer
         private set
 
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base.withBrushyLocale())
+    }
+
     override fun onCreate() {
         super.onCreate()
+        applyBrushyLocale()
         container = AppContainer(this)
         // A level reached just before the app was killed is still celebrated.
         container.appScope.launch { container.progression.refresh() }
@@ -25,5 +32,10 @@ class BrushyApp : Application() {
         ProcessLifecycleOwner.get().lifecycle.addObserver(LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_STOP) container.parentSettings.endSession()
         })
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        applyBrushyLocale()
     }
 }

@@ -1,5 +1,6 @@
 package hr.brushy.app
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -24,6 +25,10 @@ import kotlinx.coroutines.flow.receiveAsFlow
 class MainActivity : ComponentActivity() {
     private val openTimer = Channel<Unit>(Channel.CONFLATED)
     private val openTimerRequests = openTimer.receiveAsFlow()
+
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base.withBrushyLocale())
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()

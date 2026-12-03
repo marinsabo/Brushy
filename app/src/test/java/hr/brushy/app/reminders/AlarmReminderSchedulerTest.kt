@@ -4,6 +4,8 @@ import android.app.AlarmManager
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
+import android.os.LocaleList
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hr.brushy.app.R
@@ -61,7 +63,10 @@ class AlarmReminderSchedulerTest {
     }
 
     @Test fun notificationUsesChannelCopyAndOpensTimer() {
-        NotificationHelper.show(context, ReminderKind.MORNING)
+        val receiverContext = context.createConfigurationContext(Configuration().apply {
+            setLocales(LocaleList.forLanguageTags("en"))
+        })
+        NotificationHelper.show(receiverContext, ReminderKind.MORNING)
         val manager = context.getSystemService(NotificationManager::class.java)
         assertEquals(context.getString(R.string.reminders_channel), manager.getNotificationChannel(NotificationHelper.CHANNEL_ID).name)
         val posted = shadowOf(manager).allNotifications.single()

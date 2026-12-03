@@ -20,7 +20,7 @@ object NotificationHelper {
         val manager = context.getSystemService(NotificationManager::class.java)
         if (manager.getNotificationChannel(CHANNEL_ID) != null) return
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, context.getString(R.string.reminders_channel), NotificationManager.IMPORTANCE_DEFAULT),
+            NotificationChannel(CHANNEL_ID, context.applicationContext.getString(R.string.reminders_channel), NotificationManager.IMPORTANCE_DEFAULT),
         )
     }
 
@@ -30,10 +30,10 @@ object NotificationHelper {
         val notifications = NotificationManagerCompat.from(context)
         if (!notifications.areNotificationsEnabled()) return
         ensureChannel(context)
-        val text = context.getString(if (kind == ReminderKind.MORNING) R.string.reminders_morning else R.string.reminders_evening)
+        val text = context.applicationContext.getString(if (kind == ReminderKind.MORNING) R.string.reminders_morning else R.string.reminders_evening)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_brushy)
-            .setContentTitle(context.getString(R.string.app_name))
+            .setContentTitle(context.applicationContext.getString(R.string.app_name))
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setContentIntent(openTimer(context, kind))

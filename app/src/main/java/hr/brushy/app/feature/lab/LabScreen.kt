@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import hr.brushy.app.LocalAppContainer
+import hr.brushy.app.BrushyLocale
 import hr.brushy.app.R
 import hr.brushy.app.core.assets.AssetKeys
 import hr.brushy.app.core.assets.rememberAssetCatalog
@@ -263,7 +264,7 @@ private fun ChoicesCard(foods: List<Food>, onChoose: (Food) -> Unit) {
             foods.forEach { food ->
                 BrushyPill({ onChoose(food) }, variant = ButtonVariant.Cyan, size = ButtonSize.Small) {
                     BrushyIcon(food.icon, Modifier.size(22.dp))
-                    Text(food.name.uppercase(), style = BrushyType.Label.copy(fontSize = 14.sp, lineHeight = 17.sp), color = BrushyColors.OnCyan, maxLines = 1)
+                    Text(food.name.uppercase(BrushyLocale), style = BrushyType.Label.copy(fontSize = 14.sp, lineHeight = 17.sp), color = BrushyColors.OnCyan, maxLines = 1)
                 }
             }
         }
@@ -292,7 +293,7 @@ fun LabResultContent(food: Food, balance: Int, onClose: () -> Unit, onBackToSear
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 BrushyIcon(AssetKeys.CUTLERY, Modifier.size(28.dp))
-                Text(food.name.uppercase(), style = BrushyType.Title.copy(fontSize = 21.sp), textAlign = TextAlign.Center, modifier = Modifier.weight(1f), maxLines = 1)
+                Text(food.name.uppercase(BrushyLocale), style = BrushyType.Title.copy(fontSize = 21.sp), textAlign = TextAlign.Center, modifier = Modifier.weight(1f), maxLines = 1)
                 Spacer(Modifier.width(28.dp))
             }
             Spacer(Modifier.height(45.dp))
@@ -329,7 +330,7 @@ fun LabResultContent(food: Food, balance: Int, onClose: () -> Unit, onBackToSear
                             .border(1.5.dp, if (p.good) BrushyColors.Green else BrushyColors.Red, BrushyShapes.Pill),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(p.text.uppercase(), style = BrushyType.Label.copy(fontSize = 18.sp), textAlign = TextAlign.Center)
+                        Text(p.text.uppercase(BrushyLocale), style = BrushyType.Label.copy(fontSize = 18.sp), textAlign = TextAlign.Center)
                     }
                 }
             }
