@@ -60,7 +60,7 @@ thesis's own; "Graf." = the numbered chart in section 6). "Market" = `docs/resea
 
 **N22.** The Zubi Score is published arithmetic: `10 − SUGAR − STARCH − RETENTION − COMBO − ACID − CONTACT + PROTECT`, clamped to 0 to 10, every point traceable to one named term, so a dentist can audit a number a child reads as a face. (Zubi sections 1 and 3.)
 
-**N23.** Cola scores 0 because its three terms stack to −0.8 before clamping (sugar 5.30, acid 4.50, contact 1.00), while plain yoghurt scores 10 despite pH about 4.2, because its calcium "shields" the acid. (Zubi section 5 table and section 4, ACID.)
+**N23.** Cola scores 0 because its three terms stack to −0.8 before clamping (sugar 5.30, acid 4.50, contact 1.00), while plain yoghurt scores 10 despite pH 4.35, because its calcium "shields" the acid. (Zubi section 5 table and section 4, ACID.)
 
 **N24.** Raisins score 4 (red) and plain yoghurt 10, so "fruit is healthy" and "dairy is fine" are both tested against a number, which is exactly where the survey found the knowledge gap (fruit, milk, bread). (Zubi section 5; Thesis 6.6.)
 
