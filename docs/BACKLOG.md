@@ -21,36 +21,36 @@ Owner decisions: all of S1–S16; the S11 daily quiz (+~15 Zubići a day) and th
 diploma counts 66 brushed days in total (not a streak); Brushy's voice comes from recorded clips (chimes until then);
 Hitno i pasta lives behind the parent PIN.
 
-- [ ] Codex wave 1, child: S3, S14, S1, S6, S7, S13, S16.
-- [ ] Codex, parent: S9, S4, S15, then Hitno i pasta.
-- [ ] Codex: Brushy govori (audio timer, chimes, voice-clip slots, `VOICE_SCRIPT.md` for the owner to record).
-- [ ] Codex wave 2, child: S2, S5, S8, S10, S11, S12. Then Put od 66 dana (needs S5).
-- [ ] Codex: Brushy ide zubaru (after the parent wave).
+- [x] Codex wave 1, child: S3, S14, S1, S6, S7, S13, S16.
+- [x] Codex, parent: S9, S4, S15, then Hitno i pasta.
+- [x] Codex: Brushy govori (audio timer, chimes, voice-clip slots, `VOICE_SCRIPT.md` for the owner to record).
+- [x] Codex wave 2, child: S2, S5, S8, S10, S11, S12. Then Put od 66 dana (needs S5).
+- [x] Codex: Brushy ide zubaru (after the parent wave).
 - [ ] Zubi Scores for all 168 foods → owner approval → into foods.json, then a copy and lektor check.
 - [ ] Open questions from the copy review: check that long food names and pills fit at 1.35, and that "Ispod noktiju" fits the 2×2 answer grid. (S, during the phone test)
 
 ## From the owner's phone test (2026-12-03)
 
-- [ ] **Bug: equipping an item does nothing.** Bought "Iskrice"; applying it changed nothing and it is
+- [x] **Bug: equipping an item does nothing.** Bought "Iskrice"; applying it changed nothing and it is
   not shown anywhere. Find out why equipped cosmetics don't render on Brushy (dashboard avatar,
   celebration, level-up), fix it, and add a test that equipping changes the rendered avatar. (S–M)
-- [ ] **Tap Brushy on Dom → "Moj Brushy".** The big avatar circle is not clickable. Proposal for the
+- [x] **Tap Brushy on Dom → "Moj Brushy".** The big avatar circle is not clickable. Proposal for the
   owner (builds on S5, which is in progress): tapping the avatar opens Moj Brushy. It shows the
   current Brushy form for the child's level with everything equipped, the level and the next form,
   the wardrobe (owned items, tap to put on or take off, with a live preview) and a savings goal for the
   next item. A small "tap me" bounce on Dom the first time hints that the avatar is tappable. (M)
-- [ ] **Remove AI-style copy.** Go through all strings, quiz, foods, facts and the parent texts, and
+- [x] **Remove AI-style copy.** Go through all strings, quiz, foods, facts and the parent texts, and
   remove em dashes (—), "not X, but Y" constructions, stacked colons, filler like "simply" or "just",
   and other tells of machine-written text. Spaced en dashes (–) that the IHJJ norm requires in
   Croatian stay. Run by hr-copy-editor, then hr-lektor. (M)
-- [ ] **Bigger rewards for real achievements.** When the child finishes brushing (and at milestones:
+- [x] **Bigger rewards for real achievements.** When the child finishes brushing (and at milestones:
   streak days, level-up, 66-day diploma, a finished quiz level), make it feel great: a short
   celebration animation (confetti or stars, Brushy reacting), a success sound, and a haptic pattern.
   Scale it to the moment: brushing done is the biggest every time, milestones bigger still, and small
   things (a correct answer) get a light tick. Rules: reward the behaviour (brushing) consistently, no
   random loot-box rewards, respect the sound/silent settings, keep the evening version calmer so it
   doesn't wake the child up before bed, and keep the whole thing under ~3 s with a tap to skip. (M)
-- [ ] **Quiz fits on one screen.** The question and all answers must be visible without scrolling, on
+- [x] **Quiz fits on one screen.** The question and all answers must be visible without scrolling, on
   a 360 dp phone at font scale 1.35. The hint is hidden until the child taps the hint button, then it
   shows over or in place of the space it needs. Shrink spacing and the answer layout as needed, and
   keep 48 dp touch targets. (S–M)
@@ -78,6 +78,14 @@ Hitno i pasta lives behind the parent PIN.
   insights → at least 4 independent concept teams → the hard filter → 3 finalists for the owner →
   brand book → deck briefs → decks with the critic gate. Use real screenshots, which need the current build on the phone or Roborazzi. Cost: L–XL
   in Claude usage, so run it after the current build work, or split it into one deck per session.
+
+- [ ] **Welcome screen:** on the owner's phone (font 1.15) the "Ja sam roditelj / Ja sam dijete" buttons sit
+  under the navigation bar until the child scrolls. Make the first screen fit without scrolling, or make
+  the buttons the first thing visible. (S)
+- [ ] Owner decisions from copy pass 3: "Pitanje dana" or "Pitanja dana", the mission name "Savršen dan",
+  the "Hitno i pasta" title, and "BRAVO!!!" vs "BRAVO!". (S)
+- [ ] Owner recordings for Brushy govori: `docs/content/audio/VOICE_SCRIPT.md` (16 lines incl. Pro pranje).
+- [ ] Art for journey stops Pula, Split and Dubrovnik (`journey_<id>`), and better art for the first three.
 
 ## Next
 
