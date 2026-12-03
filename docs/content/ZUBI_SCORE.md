@@ -1,6 +1,8 @@
-# Zubi Score — method (v1)
+# Zubi Score — method (v2)
 
-> Status: proposal for review by the dental co-author. It replaces the hand-placed rubric in
+> Status: proposal for review by the dental co-author. §3–5 describe v1; **v2 (2026-12-03)
+> changes four rules, listed with their evidence in §10**. `nutrients/zubi_score.py` implements
+> v2 and keeps v1 as a switch for the validation check. It replaces the hand-placed rubric in
 > `CONTENT_NOTES.md` ("Zubi Score rubric") once signed off. Weights marked **[judgment]** are
 > calibration choices, not values taken from a study.
 
@@ -100,9 +102,8 @@ def zubi_score(f):
     return score, {sugar, starch, retention, combo, acid, contact, protect, raw}
 ```
 
-The reference implementation used for validation is
-`/tmp/claude-1000/-home-marin-dev-Personal-Brushy/e5196c5f-7be8-4faa-a001-c914e7325165/scratchpad/zubi/zubi.py`
-(scratch copy; the production script belongs next to the nutrient CSVs).
+The prototype used for validation is `zubi_validation_sketch.py`; the production script is
+`nutrients/zubi_score.py` (v2 by default, v1 reproduced term by term in `--selftest`).
 
 ## 4. Rationale per term
 
@@ -269,7 +270,8 @@ script should stop with an error rather than treat a blank as zero.
 | `calcium_mg` | mg | calcium credit, calcium shield | yes |
 | `ph` | number or range `a–b` (midpoint used) | ACID | yes |
 | `sticky_retentive` | yes / no, from retention data where available [Kas91] | RETENTION, chewing credit | yes |
-| `requires_chewing` | yes / no | chewing credit | yes |
+| `requires_chewing` | yes / no | chewing credit (v1 only) | yes |
+| **`fibrous_chewing`** *(v2)* | yes / no: raw firm fruit, raw crisp vegetables, nuts and seeds | chewing credit, protective factor | yes |
 | `contains_xylitol_or_polyols` | yes / no | polyol credit (only with total sugars < 1 g) | yes |
 | `eating_context` | `meal` / `snack` | meal factor | yes |
 | **`form`** *(new)* | `solid` / `drink` | drink ×2, ACID exposure | yes |
@@ -415,3 +417,118 @@ The hr-copy-editor and hr-lektor write the final Croatian text from these rules.
 - [UK-FOP] Department of Health / Food Standards Agency. *Guide to creating a front of pack
   (FoP) nutrition label for pre-packed products sold through retail outlets.* 2016 (sugars:
   low ≤ 5 g/100 g, ≤ 2.5 g/100 mL; high > 22.5 g/100 g, > 11.25 g/100 mL).
+
+## 10. v2 changes (2026-12-03)
+
+Scoring all 168 foods with v1 (`nutrients/SCORES_REVIEW.md`, first run) showed three
+structural problems: 33 of 108 foods at 10, including sausage, hot dog and butter; 24 at 0–1,
+with cookies and cake at the level of cola; and a meal/snack flag worth up to 2.75 points
+(fries 8, popcorn 4). v2 fixes each with a rule that follows from the evidence already cited in
+§4. No weight was tuned to reproduce the hand-placed scores.
+
+### 10.1 Chewing credit only for firm, fibrous foods
+
+**Change.** The 0.5 chewing credit now uses a new field `fibrous_chewing` (raw firm fruit, raw
+crisp vegetables, nuts and seeds) instead of `requires_chewing` (anything chewed, including
+ham, pâté and soft bread).
+
+**Why.** The evidence for chewing is about *stimulated saliva*: sugar-free gum is protective
+through saliva, not an ingredient [Sto08], and fibre is only *possibly* protective [WHO-916].
+Chewing an apple does not remove plaque [Rub18], so the credit cannot rest on "cleaning".
+Saliva flow scales with how hard and how long a food must be chewed; soft processed meat,
+butter, pâté or cooked pasta give no more stimulation than any meal. Cheese keeps its
+protection through the calcium credit [Her91] and no longer also gets the chewing credit.
+Lemon is sucked, not chewed: `requires_chewing = no` (data fix).
+
+### 10.2 10 needs a protective factor
+
+**Change.** A food without a protective factor scores at most 9. Protective factors:
+calcium ≥ 100 mg/100 g (dairy matrix [WHO-916; Her91]), the polyol credit [EFSA10; EFSA11],
+the fibrous-chewing credit (§10.1), or plain water (a drink with no sugar, no starch and
+pH ≥ 6.5).
+
+**Why.** The scale (§2) defines 10 as "no free sugar *plus a protective factor*" and 8–9 as
+"tooth-friendly: no free sugar, little acid". v1 did not enforce the "plus": absence of harm
+rounded up to 10. Water is the one exception without a mechanism of its own: it is the
+reference drink that replaces sugary and acidic drinks and clears the mouth. Mineral waters,
+still or sparkling, dissolved about a hundred times less apatite than soft drinks and
+carbonation was not an important factor [Par01], so sparkling water counts as plain water.
+This option was chosen over flattening SUGAR because it changes no evidence-based dose term;
+it only applies the definition of the top band.
+
+### 10.3 One ceiling for fermentable substrate
+
+**Change.** STARCH is limited so that SUGAR + STARCH ≤ 6 (the existing SUGAR ceiling).
+RETENTION, COMBO, ACID and CONTACT are unchanged and still add on top.
+
+**Why.** Sugars and starch act through the same mechanism: plaque bacteria ferment them to
+acid, and retained starch particles reach as much fermentable sugar as confectionery [Kas96].
+The plaque-pH (Stephan) curve reaches its minimum at a moderate substrate dose; more substrate
+prolongs the drop rather than deepening it [Ste44]. v1 gave sugar and starch separate
+ceilings, so a biscuit paid for "acid production" twice (up to 9 points) while its extra
+mechanisms (stays on the teeth, cooked starch with sucrose) were already scored by RETENTION
+and COMBO. With one substrate ceiling, the bottom of the scale is ordered by the *number of
+mechanisms*: sugar alone (chocolate 4) < sugar + retention (cookies 1, cake 2) < sugar + acid
++ long contact (cola, lemonade, lollipop, sour sweets 0).
+
+### 10.4 Meal discount at most 1 point
+
+**Change.** For `eating_context = meal`, STARCH and RETENTION are still halved, but the total
+discount is capped at 1 point.
+
+**Why.** The meal effect is an effect of *eating frequency*: between-meal eating of processed
+sugar- and starch-containing foods is what is associated with caries [HZS20], and Vipeholm
+compared the same sweets at or between meals [Gus54]. Frequency is graded *convincing*, but
+the amount of sugars mattered more than frequency in the prospective dose–response data
+[Ber16]. A per-food flag also cannot know how often a child actually eats the food. The
+discount therefore gets the same size as the CONTACT term, the formula's other
+frequency/duration modifier (1 point), and stays smaller than the amount terms.
+Fries go from 8 (v1) to 7 and popcorn stays at 4; the remaining gap comes from starch amount
+(32.5 vs 58.7 g) and the meal context, both measured.
+
+### 10.5 Data fixes that move scores
+
+- Hamburger free sugar: 4.0 g from the FNDDS recipe (bun 52 g + patty 65 g, food code
+  27510575) plus 17 g ketchup (FNDDS guideline amount on a regular sandwich), using FPED
+  added sugars for white bread (4.2 g/100 g) and ketchup (18.9 g/100 g). v1 used the upper
+  bound 5.95 g.
+- Apple purée, nectars, smoothies and jam keep the UK free-sugars rule [Swa18]: sugars in
+  purées and jam count as free because the cell structure is broken. WHO 2015 alone names
+  only juices and concentrates.
+
+### 10.6 Validation (v2)
+
+The 23 reference rows of §5, from the same inputs (`fibrous_chewing = yes` for apple and
+carrot):
+
+| Food | v1 | v2 | Raw v2 | Food | v1 | v2 | Raw v2 |
+|---|---|---|---|---|---|---|---|
+| Cheese | 10 | 10 | 11.45 | Chips | 4 | 4 | 4.46 |
+| Xylitol gum | 10 | 10 | 11.00 | Raisins | 4 | 4 | 3.70 |
+| Carrot | 10 | 10 | 10.07 | Milk chocolate | 4 | 4 | 4.00 |
+| Water | 10 | 10 | 10.01 | Orange juice | 2 | 2 | 1.66 |
+| Yoghurt | 10 | 10 | 9.89 | Gummies | 0 | 0 | −0.30 |
+| Milk | 9 | 9 | 9.46 | Cola | 0 | 0 | −0.80 |
+| Apple | 8 | 8 | 7.90 | Chocolate milk | 4 | 4 | 6.01 |
+| Banana | 7 | 7 | 6.98 | Fruit yoghurt | 4 | 4 | 8.01 |
+| White bread | 7 | **5** | 5.00 | Cake | 0 | **1** | 1.00 |
+| Pasta | 8 | 8 | 7.74 | Hard candy | 0 | 0 | −1.50 |
+| Sparkling water | 8 | 8 | 8.12 | Sugared gum | 1 | 1 | 0.50 |
+| Lemon | 4 | 4 | 4.35 | | | | |
+
+Only white bread (meal discount capped; 5 is still "fine with a meal") and cake (substrate
+ceiling) change. On the full dataset (108 foods): 13 foods at 10 (v1: 33), 9 at 0 (v1: 14),
+mean absolute change against the hand-placed scores 0.93 (v1: 1.13), 5 colour flips (v1: 6).
+Details: `nutrients/SCORES_REVIEW.md`.
+
+### 10.7 New references
+
+- [Ste44] Stephan RM. Intra-oral hydrogen-ion concentrations associated with dental caries
+  activity. *J Dent Res* 1944;23(4):257–266.
+- [Par01] Parry J, Shaw L, Arnaud MJ, Smith AJ. Investigation of mineral waters and soft drinks
+  in relation to dental erosion. *J Oral Rehabil* 2001;28(8):766–772. PMID 11556958.
+- [Rub18] Rubido S, García-Caballero L, Abeleira MT, et al. Effect of chewing an apple on dental
+  plaque removal and on salivary bacterial viability. *PLoS One* 2018;13(7):e0199812.
+  PMID 30020943.
+- [Swa18] Swan GE, Powell NA, Knowles BL, Bush MT, Levy LB. A definition of free sugars for the
+  UK. *Public Health Nutr* 2018;21(9):1636–1638. doi:10.1017/S136898001800085X.

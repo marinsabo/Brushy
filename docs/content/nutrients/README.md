@@ -40,14 +40,20 @@ comes from, in words) and `<field>_status` (how good it is, §3). `requires_chew
 | `ph` | number or range `a–b` | pH; the script uses the midpoint of a range | ACID |
 | `titratable_acidity`, `_unit` | mixed units | As published; units are not yet normalised | no (v1) |
 | `sticky_retentive` | yes / no | Stays on the teeth, from retention data where available (Kashket 1991) | RETENTION, chewing credit |
-| `requires_chewing` | yes / no | Firm or fibrous food that needs chewing (saliva) | chewing credit |
+| `requires_chewing` | yes / no | Food that is chewed (any texture) | v1 chewing credit only |
+| `fibrous_chewing` | yes / no | Raw firm fruit, raw crisp vegetables, nuts and seeds: chewing that stimulates saliva | v2 chewing credit, protective factor |
 | `contains_xylitol_or_polyols` | yes / no | Contains xylitol or other polyols (also natural sorbitol in fruit) | polyol credit if total sugars < 1 g |
-| `eating_context` | `meal` / `snack` | How the food is normally eaten | meal factor (halves STARCH, RETENTION) |
+| `eating_context` | `meal` / `snack` | How the food is normally eaten | meal factor (halves STARCH, RETENTION; v2: at most 1 point) |
 | `form` | `solid` / `drink` | Drunk (drink: sugar ×2, full acid exposure) or eaten | SUGAR, ACID, red line |
 | `long_contact` | yes / no | Sipped over time, sucked or slowly dissolving | CONTACT, ACID exposure |
 | `zubi_score` | 0–10 | Hand-placed score from `foods.json` (current foods only) | no (comparison) |
 
-## 2. How `form` and `long_contact` were set (2026-12-03)
+## 2. How `form`, `long_contact` and `fibrous_chewing` were set (2026-12-03)
+
+- `fibrous_chewing = yes` for 24 foods: raw firm fruit (apple, pear, citrus, grapes, berries,
+  stone fruit, kiwi, pineapple, fruit salad), raw crisp vegetables (carrot, cucumber, pepper,
+  tomato, cherry tomatoes, lettuce, mixed salad), nuts, peanuts and seeds. `no` for soft raw
+  fruit (banana, watermelon, melon), cooked or processed foods, and the lemon (sucked).
 
 - `form = drink` for the 28 foods drunk from a cup or bottle: milk, kefir, drinkable yoghurt
   and flavoured kefir, chocolate milk, cocoa, waters, teas, juices, nectars, smoothie, syrup,
@@ -79,7 +85,8 @@ Fill rules used on 2026-12-03 (all stated in the `_source` text):
 - **Free sugars**: from the FDC sugar profile where it separates sucrose and lactose; from the
   WHO/UK definition for juices, purées and jam (free = total); for products whose sugars are
   mostly added but the split is unknown, a conservative upper bound free = total
-  (`estimate`).
+  (`estimate`). Exception (v2): hamburger 4.0 g from the FNDDS bun-plus-ketchup recipe
+  (`SCORES_REVIEW.md` §2).
 - **pH**: FDA/CFSAN table value for the food or a close proxy; for mixed dishes the range
   spanning the main components (`estimate`). A pH ≥ 5.5 does not affect the score.
 
@@ -103,6 +110,10 @@ The weakest inputs for scoring are pH (86 of 168 are estimates) and free sugars 
 rarely report them). `sticky_retentive` is inferred for all but 9 foods.
 
 ## 5. Sources
+
+Citations resolved on 2026-12-03 from the data job's search log and the papers themselves.
+Keys marked **unresolved** could not be traced to one publication. Their values are still in
+the CSVs, but they should be re-sourced before the data is published.
 
 Short keys as they appear in the `_source` columns.
 
@@ -142,16 +153,44 @@ Short keys as they appear in the `_source` columns.
   sugar-free confections. *Aust Dent J* 2017;62(2):215–222.
 - **Phelan & Rees 2003** — Phelan J, Rees J. The erosive potential of some herbal teas. *J Dent*
   2003;31(4):241–246.
-- Keys from the data job of 2026-12-02 (Muz, Gasic15, Barac, Zimmer, Neretva, FruitRisk,
-  Yogurt20, Kefir2024, Brews, Lemonade, Sports, Nielsen, Polyol review, FODMAP cohort) refer to
-  published measurement tables cited by table number in the `_source` text; their full
-  citations were not recorded in the repo and should be added by whoever re-runs that job.
+- **Muz** — Mužinić D, Vrček D, Ivanišević Malčić A, Matijević J, Rošin Grget K, Jukić Krmek S.
+  The concentration of fluorides in tap water and commercial bottled beverages. *Acta Stomatol
+  Croat* 2012;46(1):23–30. Table 1 gives the pH of Croatian waters and drinks. Carbonated drinks
+  were degassed for 12 h before measurement.
+- **Gasic15** — Barac R, Gasic J, Trutic N, Sunaric S, et al. Erosive effect of different soft
+  drinks on enamel surface in vitro: application of stylus profilometry. *Med Princ Pract*
+  2015;24(5):451–457. doi:10.1159/000433435 (Table 2: Coca-Cola 2.67, Cedevita 3.49,
+  strawberry yoghurt 4.21).
+- **Barac** — Barac R, Popović J, Nikolić M, et al. Evaluation of the erosion potential of
+  fourteen commercial beverages by measuring pH and determining titratable acidity. *Acta Med
+  Medianae* 2023;62(3):24–31. doi:10.5633/amm.2023.0304.
+- **Zimmer** — Zimmer S, Kirchner G, Bizhang M, Benedix M. Influence of various acidic beverages
+  on tooth erosion. Evaluation by a new method. *PLoS One* 2015;10(6):e0129462 (Table 1:
+  Coca-Cola light 2.59, Red Bull 3.38).
+- **Neretva** — Maslov Bandić L, Vlahoviček-Kahlina K, Sigurnjak Bureš M, et al. Fruit quality
+  of Satsuma mandarins from Neretva Valley and their flavonoid and carotenoid content.
+  *Horticulturae* 2023;9(3):383.
+- **Brews** — Wyrostek J, Kowalski R. The effect of water mineralization on the extraction of
+  active compounds from selected herbs and on the antioxidant properties of the obtained brews.
+  *Foods* 2021;10(6):1227 (chamomile 5.52–7.27).
+- **Lemonade** — Tamer CE, Yekeler FZ, Çopur ÖU, İncedayı B, et al. A study of fortification of
+  lemonade with herbal extracts. *Food Sci Technol (Campinas)* 2017;37(1):45–51.
+  doi:10.1590/1678-457x.06016 (identified from the data-job log; the control lemonade row).
+- **Polyol review** — probably Lenhart A, Chey WD. A systematic review of the effects of polyols
+  on gastrointestinal health and irritable bowel syndrome. *Adv Nutr* 2017;8(4):587–596
+  (the only polyol review in the data-job log).
+- **Nielsen** — probably Nielsen SS (ed.). *Food Analysis*, 4th ed. Springer, 2010,
+  titratable acidity chapter (the table of fruit acids the data-job log retrieved).
+- **Unresolved:** **Sports** (Table 2, Gatorade sample), **Yogurt20** (Table 3, plain yoghurt
+  during storage), **Kefir2024** (milk kefir made with grains), **FruitRisk** (Table 2,
+  kiwifruit), **FODMAP cohort**. These values are used only for pH or titratable acidity
+  (Sports, Yogurt20, Kefir2024, FruitRisk) or for the polyol flag (FODMAP cohort).
 
 **Retention and dental factors**
 
 - **Kashket** — Kashket S, Van Houte J, Lopez LR, Stocks S. Lack of correlation between food
   retention on the human dentition and consumer perception of food stickiness. *J Dent Res*
   1991;70(10):1314–1319.
-- Linke and Birkenfeld (cooked starch clearance) — cited in `sticky_retentive_source`; full
-  citation not recorded.
+- **Linke and Birkenfeld** — Linke HA, Birkenfeld LH. Clearance and metabolism of starch foods
+  in the oral cavity. *Ann Nutr Metab* 1999;43(3):131–139. PMID 10545668.
 - The formula's own references are listed in `../ZUBI_SCORE.md` §9.

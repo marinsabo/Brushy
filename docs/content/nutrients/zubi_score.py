@@ -1,4 +1,4 @@
-"""Zubi Score v1: reproducible scoring of the nutrient CSVs (method: docs/content/ZUBI_SCORE.md).
+"""Zubi Score v2: reproducible scoring of the nutrient CSVs (method: docs/content/ZUBI_SCORE.md).
 
 Usage (from the repo root):
     python3 docs/content/nutrients/zubi_score.py            # score both CSVs, write proposed_scores.csv
@@ -30,6 +30,7 @@ INTRINSIC_W = 1 / 3          # weight of intrinsic (whole fruit, vegetable, plai
 DRINK_X = 2                  # drinks: UK FOP drink thresholds are half the food thresholds
 STARCH_PER_G, STARCH_MAX = 0.06, 3.0
 MEAL_FACTOR = 0.5            # starch and retention when normally eaten with a meal
+MEAL_DISCOUNT_MAX = 1.0      # v2: the meal discount is at most 1 point (same size as CONTACT)
 RETENTION_MAX, RETENTION_CARB = 2.5, 40.0
 COMBO, COMBO_FREE, COMBO_STARCH = 0.5, 10.0, 15.0
 ACID_MAX, ACID_START, ACID_RANGE = 4.5, 5.5, 2.5   # zero at pH 5.5, full at pH <= 3.0
@@ -41,10 +42,20 @@ CHEW_CREDIT, POLYOL_CREDIT, POLYOL_MAX_SUGAR = 0.5, 1.0, 1.0
 PROTECT_MAX, PROTECT_FADE = 2.5, 22.5
 RED_LINE = 5.0               # free sugar g/100 g (drinks 2.5 g/100 mL through DRINK_X)
 GREEN_FROM = 5               # Food.isGood = score >= 5
+NO_PROTECTION_MAX = 9        # v2: 10 needs a protective factor (or plain water)
+PROTECTIVE_CALCIUM = 100.0   # mg; the dairy threshold of the "Puno kalcija" pill
+WATER_MIN_PH = 6.5           # plain water: a drink with no sugar, no starch and a neutral pH
+
+# Method switches. V1 is the formula as first published (zubi_validation_sketch.py); V2 adds the
+# calibration of ZUBI_SCORE.md §10. --selftest checks both.
+V1 = dict(chew_field="requires_chewing", substrate_cap=False, meal_discount_max=None, protection_cap=False)
+V2 = dict(chew_field="fibrous_chewing", substrate_cap=True, meal_discount_max=MEAL_DISCOUNT_MAX,
+          protection_cap=True)
 
 COMPONENTS = ("SUGAR", "STARCH", "RETENTION", "COMBO", "ACID", "CONTACT", "PROTECT")
 NUMERIC = ("total_sugars_g", "free_sugars_g", "starch_g", "calcium_mg")
-YES_NO = ("sticky_retentive", "requires_chewing", "contains_xylitol_or_polyols", "long_contact")
+YES_NO = ("sticky_retentive", "requires_chewing", "fibrous_chewing", "contains_xylitol_or_polyols",
+          "long_contact")
 ENUMS = {"eating_context": ("meal", "snack"), "form": ("solid", "drink")}
 
 
@@ -61,10 +72,10 @@ def parse_ph(text):
     return sum(vals) / len(vals)
 
 
-def parse_food(row):
+def parse_food(row, yes_no=YES_NO):
     """Validate one CSV row and return typed scoring inputs. Raises InputError on any blank."""
     fid = row.get("id", "?")
-    blank = [k for k in NUMERIC + YES_NO + tuple(ENUMS) + ("ph",) if not str(row.get(k, "")).strip()]
+    blank = [k for k in NUMERIC + yes_no + tuple(ENUMS) + ("ph",) if not str(row.get(k, "")).strip()]
     if blank:
         raise InputError(f"{fid}: blank required field(s): {', '.join(blank)}")
     f = {"id": fid}
@@ -75,7 +86,7 @@ def parse_food(row):
             raise InputError(f"{fid}: {k} is not a number: {row[k]!r}") from None
         if f[k] < 0:
             raise InputError(f"{fid}: {k} is negative")
-    for k in YES_NO:
+    for k in yes_no:
         if row[k] not in ("yes", "no"):
             raise InputError(f"{fid}: {k} must be yes/no, got {row[k]!r}")
         f[k] = row[k] == "yes"
@@ -91,8 +102,8 @@ def round_half_up(x):
     return math.floor(x + 0.5)
 
 
-def zubi_score(f):
-    """Return (score, components dict) for typed inputs, exactly as ZUBI_SCORE.md §3."""
+def zubi_score(f, method=V2):
+    """Return (score, components dict) for typed inputs (ZUBI_SCORE.md §3, v2 changes in §10)."""
     drink = f["form"] == "drink"
     x = DRINK_X if drink else 1
     free = f["free_sugars_g"]
@@ -100,11 +111,19 @@ def zubi_score(f):
     starch_g = f["starch_g"]
     ca = f["calcium_mg"]
     s_eff = (free + INTRINSIC_W * (total - free)) * x          # effective sugar S
-    m = MEAL_FACTOR if f["eating_context"] == "meal" else 1.0
+    meal = f["eating_context"] == "meal"
 
     sugar = min(SUGAR_MAX, SUGAR_PER_G * s_eff)
-    starch = min(STARCH_MAX, STARCH_PER_G * starch_g) * m
-    retention = RETENTION_MAX * f["sticky_retentive"] * min(1.0, (total + starch_g) / RETENTION_CARB) * m
+    starch = min(STARCH_MAX, STARCH_PER_G * starch_g)
+    if method["substrate_cap"]:                                # v2: one ceiling for all substrate
+        starch = min(starch, max(0.0, SUGAR_MAX - sugar))
+    retention = RETENTION_MAX * f["sticky_retentive"] * min(1.0, (total + starch_g) / RETENTION_CARB)
+    if meal:
+        discount = (1 - MEAL_FACTOR) * (starch + retention)
+        if method["meal_discount_max"] is not None:            # v2: at most 1 point
+            discount = min(discount, method["meal_discount_max"])
+        share = discount / (starch + retention) if starch + retention else 0.0
+        starch, retention = starch * (1 - share), retention * (1 - share)
     combo = COMBO if free >= COMBO_FREE and starch_g >= COMBO_STARCH else 0.0
 
     acid = 0.0
@@ -114,20 +133,24 @@ def zubi_score(f):
         acid = ACID_MAX * min(1.0, (ACID_START - f["ph"]) / ACID_RANGE) * exposure * shield
     contact = CONTACT if f["long_contact"] and (s_eff >= 1 or acid > 0) else 0.0
 
-    protect = min(CA_MAX, ca * CA_PER_MG)
-    if f["requires_chewing"] and not f["sticky_retentive"]:
-        protect += CHEW_CREDIT
-    if f["contains_xylitol_or_polyols"] and total < POLYOL_MAX_SUGAR:
-        protect += POLYOL_CREDIT
+    chew = f[method["chew_field"]] and not f["sticky_retentive"]
+    polyol = f["contains_xylitol_or_polyols"] and total < POLYOL_MAX_SUGAR
+    protect = min(CA_MAX, ca * CA_PER_MG) + CHEW_CREDIT * chew + POLYOL_CREDIT * polyol
     protect = min(PROTECT_MAX, protect) * max(0.0, 1.0 - s_eff / PROTECT_FADE)
 
     raw = 10 - sugar - starch - retention - combo - acid - contact + protect
     score = min(10, max(0, round_half_up(raw)))
+    plain_water = drink and total == 0 and starch_g == 0 and f["ph"] >= WATER_MIN_PH
+    protective = ca >= PROTECTIVE_CALCIUM or chew or polyol or plain_water
+    capped_9 = method["protection_cap"] and not protective and score > NO_PROTECTION_MAX
+    if capped_9:                                               # v2: neutral is not protective
+        score = NO_PROTECTION_MAX
     red_line = free * x > RED_LINE
     if red_line:
         score = min(score, 4)
     comps = dict(SUGAR=sugar, STARCH=starch, RETENTION=retention, COMBO=combo, ACID=acid,
-                 CONTACT=contact, PROTECT=protect, raw=raw, S=s_eff, red_line=red_line)
+                 CONTACT=contact, PROTECT=protect, raw=raw, S=s_eff, red_line=red_line,
+                 protective=protective, capped_9=capped_9)
     return score, comps
 
 
@@ -180,6 +203,7 @@ def score_all():
                     delta="" if cur is None else score - cur,
                     **{k: f"{c[k]:.2f}" for k in COMPONENTS}, raw=f"{c['raw']:.2f}",
                     red_line="yes" if c["red_line"] else "no",
+                    capped_9="yes" if c["capped_9"] else "no",
                     dominant=dominant(c),
                     colour_change="" if cur is None else
                     ("yes" if (score >= GREEN_FROM) != (cur >= GREEN_FROM) else "no"),
@@ -197,32 +221,41 @@ def write(rows):
         w.writerows(rows)
 
 
-# ZUBI_SCORE.md §5: the 15 reference foods and 8 spot checks (score after rounding).
-EXPECTED = dict(water=10, milk=9, cheese=10, apple=8, banana=7, raisins=4, white_bread=7, chips=4,
-                chocolate=4, gummies=0, cola=0, orange_juice=2, gum_xylitol=10, yogurt=10, carrot=10,
-                chocolate_milk=4, fruit_yogurt=4, cake=0, candy=0, gum_sugar=1, pasta=8,
-                sparkling_water=8, lemon=4)
+# ZUBI_SCORE.md §5 (v1) and §10 (v2): the 15 reference foods and 8 spot checks, scored from the
+# researcher's reference inputs in zubi_validation_sketch.py.
+EXPECTED_V1 = dict(water=10, milk=9, cheese=10, apple=8, banana=7, raisins=4, white_bread=7, chips=4,
+                   chocolate=4, gummies=0, cola=0, orange_juice=2, gum_xylitol=10, yogurt=10, carrot=10,
+                   chocolate_milk=4, fruit_yogurt=4, cake=0, candy=0, gum_sugar=1, pasta=8,
+                   sparkling_water=8, lemon=4)
+EXPECTED_V2 = dict(water=10, milk=9, cheese=10, apple=8, banana=7, raisins=4, white_bread=5, chips=4,
+                   chocolate=4, gummies=0, cola=0, orange_juice=2, gum_xylitol=10, yogurt=10, carrot=10,
+                   chocolate_milk=4, fruit_yogurt=4, cake=1, candy=0, gum_sugar=1, pasta=8,
+                   sparkling_water=8, lemon=4)
+# v2 input: firm, fibrous foods among the reference foods (the sketch predates the field).
+FIBROUS_REF = {"apple", "carrot"}
 
 
 def selftest():
-    """Score the researcher's reference inputs and compare with §5 and with the prototype."""
+    """V1 must equal the prototype term by term; both versions must match their expected table."""
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(HERE.parent))
     import zubi_validation_sketch as sketch  # noqa: E402  (docs/content/zubi_validation_sketch.py)
+    pairs = (("SUGAR", "sugar"), ("STARCH", "starch"), ("RETENTION", "retention"), ("COMBO", "combo"),
+             ("ACID", "acid"), ("CONTACT", "contact"), ("PROTECT", "credit"), ("raw", "raw"))
     fails = 0
+    print(f"{'food':16} {'v1 doc':>6} {'sketch':>6} {'v1':>3} {'v2 doc':>6} {'v2':>3} {'v2 raw':>7}")
     for ref in sketch.REF:
         row = {k: ("" if v is None else str(v)) for k, v in ref.items()}
+        row["fibrous_chewing"] = "yes" if ref["id"] in FIBROUS_REF else "no"
         f = parse_food(row)
-        score, c = zubi_score(f)
-        s_score, s_c = sketch.components(ref)
-        same = score == s_score == EXPECTED[ref["id"]] and all(
-            abs(c[a] - s_c[b]) < 1e-9 for a, b in (("SUGAR", "sugar"), ("STARCH", "starch"),
-                                                    ("RETENTION", "retention"), ("COMBO", "combo"),
-                                                    ("ACID", "acid"), ("CONTACT", "contact"),
-                                                    ("PROTECT", "credit"), ("raw", "raw")))
-        fails += not same
-        print(f"{ref['id']:16} doc {EXPECTED[ref['id']]:2d}  sketch {s_score:2d}  script {score:2d}  "
-              f"raw {c['raw']:6.2f}  {'ok' if same else 'MISMATCH'}")
+        s1, c1 = zubi_score(f, V1)
+        s2, c2 = zubi_score(f, V2)
+        sk, skc = sketch.components(ref)
+        ok = (s1 == sk == EXPECTED_V1[ref["id"]] and s2 == EXPECTED_V2[ref["id"]]
+              and all(abs(c1[a] - skc[b]) < 1e-9 for a, b in pairs))
+        fails += not ok
+        print(f"{ref['id']:16} {EXPECTED_V1[ref['id']]:6d} {sk:6d} {s1:3d} {EXPECTED_V2[ref['id']]:6d} {s2:3d} "
+              f"{c2['raw']:7.2f}  {'ok' if ok else 'MISMATCH'}")
     print("selftest:", "PASS" if not fails else f"FAIL ({fails})")
     return fails == 0
 
