@@ -12,9 +12,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -197,8 +201,8 @@ class UXAuditTest {
 
     @Test fun timerEndOffersOneActionAndOnlyAdvancesOnce() {
         var continuations = 0
-        compose.mainClock.autoAdvance = false
         showTimerEnd(100) { continuations++ }
+        skipSpitCard()
 
         compose.onNodeWithContentDescription(context.getString(R.string.cd_timer_quit), useUnmergedTree = true)
             .assertDoesNotExist()
@@ -211,8 +215,8 @@ class UXAuditTest {
 
     private fun checkTimerEnd(coins: Int) {
         var continuations = 0
-        compose.mainClock.autoAdvance = false
         showTimerEnd(coins) { continuations++ }
+        skipSpitCard()
         compose.mainClock.advanceTimeBy(10_000)
         compose.runOnIdle { assertEquals(0, continuations) }
         compose.onNodeWithText(context.getString(R.string.streak_continue)).performClick()
@@ -234,11 +238,47 @@ class UXAuditTest {
 
     @Test fun eveningBravoSaysGoodNightWithOneButton() {
         var continuations = 0
-        compose.mainClock.autoAdvance = false
         showTimerEnd(100, BrushingEnding.BEDTIME) { continuations++ }
+        skipSpitCard()
+        compose.onNodeWithText(context.getString(R.string.timer_bedtime_water)).assertExists()
         compose.onNodeWithText(context.getString(R.string.streak_continue)).assertDoesNotExist()
         compose.onNodeWithText(context.getString(R.string.timer_goodnight)).performClick()
         compose.runOnIdle { assertEquals(1, continuations) }
+    }
+
+    @Test fun spitCardAutoAdvancesOnceWithReducedMotion() {
+        val scale = Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
+        Settings.Global.putFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
+        try {
+            compose.mainClock.autoAdvance = false
+            showTimerEnd(100, fontScale = 1.35f) { error("BRAVO should wait for its button") }
+            val reminder = compose.onNodeWithText(context.getString(R.string.timer_spit_reminder))
+            reminder.assertIsDisplayed()
+            compose.mainClock.advanceTimeBy(2_900)
+            reminder.assertIsDisplayed()
+            compose.mainClock.advanceTimeBy(200)
+            reminder.assertDoesNotExist()
+            compose.onNodeWithText("+100", useUnmergedTree = true).assertExists()
+            compose.onNodeWithText(context.getString(R.string.timer_bravo)).assertIsDisplayed()
+            compose.mainClock.advanceTimeBy(3_000)
+            reminder.assertDoesNotExist()
+            compose.onNodeWithText(context.getString(R.string.timer_bedtime_water)).assertDoesNotExist()
+        } finally {
+            Settings.Global.putFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, scale)
+        }
+    }
+
+    @Test fun tappingOutsideSpitCardSkipsItAndAfternoonBravoOmitsWaterLine() {
+        showTimerEnd(100, BrushingEnding.AFTERNOON) { error("BRAVO should wait for its button") }
+        compose.onNodeWithText(context.getString(R.string.timer_spit_reminder)).assertIsDisplayed()
+        compose.onRoot().performTouchInput { click(Offset(center.x, height * 0.15f)) }
+        compose.onNodeWithText(context.getString(R.string.timer_spit_reminder)).assertDoesNotExist()
+        compose.onNodeWithText(context.getString(R.string.timer_bravo)).assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.timer_bedtime_water)).assertDoesNotExist()
+    }
+
+    private fun skipSpitCard() {
+        compose.onNode(hasClickAction()).performClick()
     }
 
     @Composable
@@ -251,11 +291,11 @@ class UXAuditTest {
     private fun questions() = ContentLoader({ context.assets.open("content/$it") })
         .quiz.chapters.first().levels.first().questions
 
-    private fun showTimerEnd(coins: Int, ending: BrushingEnding = BrushingEnding.MORNING, onContinue: () -> Unit) {
+    private fun showTimerEnd(coins: Int, ending: BrushingEnding = BrushingEnding.MORNING, fontScale: Float = 1f, onContinue: () -> Unit) {
         val container = ApplicationProvider.getApplicationContext<BrushyApp>().container
         compose.setContent {
             CompositionLocalProvider(LocalAppContainer provides container) {
-                BrushyTheme { TimerEndScreen(coins, ending = ending, onContinue = onContinue) }
+                AtFontScale(fontScale) { TimerEndScreen(coins, ending = ending, onContinue = onContinue) }
             }
         }
     }

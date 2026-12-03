@@ -228,7 +228,7 @@ phone loses 10–30 s walking, finding the brush and putting on toothpaste, and 
 window [Majstor kvizova, Sveznalica, Istraživač] contains **no brushing task**, so in that week 120 Zubići
 reward screen activities and nothing rewards brushing. This week has 2 non-brushing tasks out of 3.
 
-**Proposal.** Pick 2 from the brushing pool (Četkač, Ranoranilac, Noćna straža, Savršen dan) and 1 from the
+**Proposal.** Pick 2 from the brushing pool (Četkač, Ranoranilac, Noćna straža, Jutro i večer) and 1 from the
 learning pool (quiz/lab) each week, still deterministic by week number. Update PRODUCT_SPEC §6.
 **Impact.** C: the weekly goals point at the habit. P: rewards match the purpose of the app.
 **Effort.** S (generator + unit test). **Deps.** None.

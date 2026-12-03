@@ -17,6 +17,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.core.view.children
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
@@ -211,6 +213,7 @@ class BrushyNavigationTest {
         brush()
         compose.runOnIdle { nav.navigate(Route.TimerEnd(100, true, ending = BrushingEnding.BEDTIME)) }
         awaitRoute<Route.TimerEnd>()
+        compose.onNodeWithText(compose.activity.getString(R.string.timer_spit_reminder)).performTouchInput { click() }
         compose.onNodeWithText(compose.activity.getString(R.string.timer_goodnight)).performScrollTo().performClick()
         awaitRoute<Route.Bedtime>()
         compose.onNodeWithText(compose.activity.getString(R.string.timer_morning_return)).assertIsDisplayed()
@@ -218,6 +221,7 @@ class BrushyNavigationTest {
         runBlocking { container.settingsRepository.setBedtimeEnding(false) }
         compose.runOnIdle { nav.navigate(Route.TimerEnd(0, false, ending = BrushingEnding.BEDTIME)) }
         awaitRoute<Route.TimerEnd>()
+        compose.onNodeWithText(compose.activity.getString(R.string.timer_spit_reminder)).performTouchInput { click() }
         compose.onNodeWithText(compose.activity.getString(R.string.timer_goodnight)).performScrollTo().performClick()
         awaitRoute<Route.Dashboard>()
     }

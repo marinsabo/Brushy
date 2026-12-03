@@ -31,7 +31,7 @@ private fun style(weight: FontWeight, size: Int, line: Double = 1.25) = TextStyl
 
 /** DESIGN_SPEC §1.2. Titles use TextPrimary (#404040), never black. Button text is white ExtraBold. */
 object BrushyType {
-    /** "NIZ JE PUKAO!", "BLISTAVO!", "BRAVO!!!" — ALL CAPS. */
+    /** "NIZ JE PUKAO!", "BLISTAVO!", "BRAVO!" — ALL CAPS. */
     val Display = style(FontWeight.Black, 36, 1.15)
     val Headline = style(FontWeight.ExtraBold, 29, 1.3)
     val Title = style(FontWeight.ExtraBold, 21)

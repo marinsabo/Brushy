@@ -19,7 +19,7 @@
     <string name="task_ranoranilac_desc">Operi zube ujutro 5 puta.</string>
     <string name="task_nocna_straza">Noćna straža</string>
     <string name="task_nocna_straza_desc">Operi zube navečer 5 puta.</string>
-    <string name="task_savrsen_dan">Savršen dan</string>
+    <string name="task_savrsen_dan">Jutro i večer</string>
     <string name="task_savrsen_dan_desc">Tri dana operi zube i ujutro i navečer.</string>
     <string name="dashboard_week_title">Ovaj tjedan</string>
     <string name="dashboard_today">Danas</string>

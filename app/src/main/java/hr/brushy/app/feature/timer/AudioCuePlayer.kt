@@ -9,7 +9,6 @@ import android.media.MediaPlayer
 import hr.brushy.app.R
 import hr.brushy.app.core.time.Clock
 import hr.brushy.app.data.repo.SettingsRepository
-import hr.brushy.app.domain.reward.RewardEvent
 import hr.brushy.app.domain.reward.RewardFeedback
 import hr.brushy.app.domain.reward.RewardIntensity
 import java.io.IOException
@@ -25,7 +24,7 @@ enum class AudioCue(val voiceName: String, val sound: Int = 0) {
     PRO_FINISH("pro_finish", R.raw.brushy_chime),
     HALFWAY("halfway"),
     LAST_TEN("last_ten"),
-    FINISH("finish", R.raw.brushy_finish),
+    SPIT("spit"),
 }
 
 /** Plays cues in order. Cancelling the caller releases the active player and drops queued clips. */
@@ -60,10 +59,6 @@ internal class AudioCuePlayer(
             else -> R.raw.brushy_finish
         }
         playClip(resource, feedback.volume, AudioAttributes.CONTENT_TYPE_SONIFICATION)
-        if (feedback.event in BrushingRewards && settings.current().brushingVoice) {
-            val voice = voiceResource(AudioCue.FINISH, feedback.bedtime)
-            if (voice != 0) playClip(voice, feedback.volume, AudioAttributes.CONTENT_TYPE_SPEECH)
-        }
     }
 
     internal fun deviceAllowsAudio(): Boolean =
@@ -115,6 +110,3 @@ internal class AudioCuePlayer(
         }
     }
 }
-
-
-private val BrushingRewards = setOf(RewardEvent.FINISHED_BRUSHING, RewardEvent.STREAK, RewardEvent.JOURNEY_STOP)

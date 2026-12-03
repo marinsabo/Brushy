@@ -95,38 +95,47 @@ import kotlinx.coroutines.launch
 // Onboarding steps (PRODUCT_SPEC §2, DESIGN_SPEC §3.1–3.3). The steps live in the nested
 // `Route.Onboarding` graph and share one [OnboardingViewModel]; `onboardingDone` is set by the nav host.
 
-/** Welcome / role choice — `First-load-page.webp`. */
+/**
+ * Welcome / role choice — `First-load-page.webp`. Both role buttons fit a 360 × 806 dp phone at font
+ * scale 1.35 without scrolling; taller screens spread the space between the two groups.
+ */
 @Composable
 fun WelcomeScreen(onParent: () -> Unit, onChild: () -> Unit) {
     val catalog = rememberAssetCatalog()
-    Column(
-        Modifier.fillMaxSize().background(BrushyColors.SkyGradient).windowInsetsPadding(WindowInsets.statusBars)
-            .verticalScroll(rememberScrollState()).padding(horizontal = 17.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Spacer(Modifier.height(28.dp))
-        Text(
-            stringResource(R.string.welcome_title),
-            Modifier.padding(horizontal = 30.dp),
-            style = BrushyType.Headline.copy(fontSize = 36.sp, lineHeight = 48.sp, fontWeight = FontWeight.Black),
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.height(30.dp))
-        Image(
-            painterResource(catalog.mascot(MascotMood.HAPPY)),
-            contentDescription = null,
-            modifier = Modifier.width(220.dp).height(190.dp),
-            contentScale = ContentScale.Fit,
-        )
-        Spacer(Modifier.height(30.dp))
-        Text(stringResource(R.string.welcome_who), style = BrushyType.Headline.copy(fontSize = 31.sp, fontWeight = FontWeight.Black), textAlign = TextAlign.Center)
-        Spacer(Modifier.height(88.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(17.dp)) {
-            RoleCard(catalog.mascotParent(), stringResource(R.string.welcome_parent), onParent, Modifier.weight(1f))
-            RoleCard(catalog.mascotLevel(2), stringResource(R.string.welcome_child), onChild, Modifier.weight(1f))
+    BoxWithConstraints(Modifier.fillMaxSize().background(BrushyColors.SkyGradient).windowInsetsPadding(WindowInsets.statusBars)) {
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight).padding(horizontal = 17.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    stringResource(R.string.welcome_title),
+                    Modifier.padding(horizontal = 30.dp),
+                    style = BrushyType.Headline.copy(fontSize = 36.sp, lineHeight = 44.sp, fontWeight = FontWeight.Black),
+                    textAlign = TextAlign.Center,
+                )
+                Spacer(Modifier.height(12.dp))
+                Image(
+                    painterResource(catalog.mascot(MascotMood.HAPPY)),
+                    contentDescription = null,
+                    modifier = Modifier.width(180.dp).height(150.dp),
+                    contentScale = ContentScale.Fit,
+                )
+                Spacer(Modifier.height(12.dp))
+                Text(stringResource(R.string.welcome_who), style = BrushyType.Headline.copy(fontSize = 31.sp, fontWeight = FontWeight.Black), textAlign = TextAlign.Center)
+            }
+            Column {
+                Spacer(Modifier.height(24.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(17.dp)) {
+                    RoleCard(catalog.mascotParent(), stringResource(R.string.welcome_parent), onParent, Modifier.weight(1f))
+                    RoleCard(catalog.mascotLevel(2), stringResource(R.string.welcome_child), onChild, Modifier.weight(1f))
+                }
+                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+            }
         }
-        Spacer(Modifier.height(32.dp))
-        Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
     }
 }
 
@@ -134,15 +143,15 @@ fun WelcomeScreen(onParent: () -> Unit, onChild: () -> Unit) {
 private fun RoleCard(art: Int, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     // The whole card is the tap target (the pill alone is only 37 dp tall); TalkBack reads it as one button.
     BrushyCard(
-        modifier.height(248.dp).semantics(mergeDescendants = true) {}.clickable(role = Role.Button, onClick = onClick),
+        modifier.height(220.dp).semantics(mergeDescendants = true) {}.clickable(role = Role.Button, onClick = onClick),
         shape = RoundedCornerShape(24.dp),
         elevation = 6.dp,
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 10.dp, end = 10.dp, top = 30.dp, bottom = 18.dp),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 10.dp, end = 10.dp, top = 24.dp, bottom = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         // The cut-outs carry transparent margins; the design shows them larger than the card's content box.
         Image(painterResource(art), null, Modifier.fillMaxWidth().weight(1f).graphicsLayer { scaleX = 1.15f; scaleY = 1.15f }, contentScale = ContentScale.Fit)
-        Spacer(Modifier.height(30.dp))
+        Spacer(Modifier.height(20.dp))
         BrushyPill(onClick, Modifier.fillMaxWidth(), variant = ButtonVariant.Blue, size = ButtonSize.Small) {
             Text(label, style = BrushyType.Label.copy(fontSize = 16.sp, fontWeight = FontWeight.Black), color = BrushyColors.White, textAlign = TextAlign.Center, maxLines = 2)
         }
