@@ -4,7 +4,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.minimumInteractiveComponentSize
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import android.app.TimePickerDialog
 import androidx.activity.compose.BackHandler
@@ -62,6 +61,7 @@ import androidx.compose.ui.window.SecureFlagPolicy
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import hr.brushy.app.LocalAppContainer
+import hr.brushy.app.BrushyLocale
 import hr.brushy.app.R
 import hr.brushy.app.feature.onboarding.PrivacySections
 import hr.brushy.app.core.assets.AssetKeys
@@ -373,7 +373,7 @@ private fun DayCircle(day: CalendarDay, selected: Boolean, onDay: (CalendarDay) 
     val selectable = ParentPanelState.selectable(day)
     val repairedText = stringResource(R.string.cd_day_repaired)
     val selectedText = stringResource(R.string.cd_day_selected)
-    val date = day.date.format(DateTimeFormatter.ofPattern("d. MMMM", Locale.forLanguageTag("hr")))
+    val date = day.date.format(DateTimeFormatter.ofPattern("d. MMMM", BrushyLocale))
     val status = when {
         day.repaired -> repairedText
         day.completedSessions > 0 -> androidx.compose.ui.res.pluralStringResource(R.plurals.cd_parent_brushings, day.completedSessions, day.completedSessions)
@@ -476,7 +476,7 @@ private fun TimePill(time: LocalTime, onClick: () -> Unit) {
             .border(1.dp, Color(0xFFA5A5A5), BrushyShapes.Pill)
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
-    ) { Text("%02d:%02d".format(time.hour, time.minute), style = BrushyType.Caption.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold)) }
+    ) { Text("%02d:%02d".format(BrushyLocale, time.hour, time.minute), style = BrushyType.Caption.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold)) }
 }
 
 /** "Promijeni PIN": old → new → confirm, same layout as the gate. */

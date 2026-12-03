@@ -77,6 +77,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import hr.brushy.app.LocalAppContainer
+import hr.brushy.app.BrushyLocale
 import hr.brushy.app.R
 import hr.brushy.app.core.assets.AssetKeys
 import hr.brushy.app.core.assets.rememberAssetCatalog
@@ -375,7 +376,7 @@ private fun CountdownRing(remainingSec: Int, progress: Float, modifier: Modifier
             drawArc(BrushyColors.BrushyBlue, -90f, 360f * progress.coerceIn(0f, 1f), false, topLeft, arc, style = Stroke(stroke, cap = StrokeCap.Butt))
         }
         Text(
-            "%d:%02d".format(remainingSec / 60, remainingSec % 60),
+            "%d:%02d".format(BrushyLocale, remainingSec / 60, remainingSec % 60),
             style = BrushyType.Numeric.copy(fontSize = 48.sp, lineHeight = 52.sp),
             color = BrushyColors.TextPrimary,
         )

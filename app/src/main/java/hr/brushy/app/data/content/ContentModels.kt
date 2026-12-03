@@ -1,5 +1,6 @@
 package hr.brushy.app.data.content
 
+import hr.brushy.app.BrushyLocale
 import kotlinx.serialization.Serializable
 
 // Mirrors ARCHITECTURE §4 exactly; optional fields default so partial content still loads.
@@ -33,7 +34,7 @@ data class QuizQuestion(
 ) {
     /** Replaces `{chosen}` with the chosen label (already accusative), first letter lower-cased for mid-sentence use. */
     fun explanationFor(chosen: QuizAnswer): String =
-        explanation.replace("{chosen}", chosen.label.replaceFirstChar { it.lowercase() })
+        explanation.replace("{chosen}", chosen.label.replaceFirstChar { it.lowercase(BrushyLocale) })
 }
 
 @Serializable
