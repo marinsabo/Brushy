@@ -67,6 +67,7 @@ Hitno i pasta lives behind the parent PIN.
   - `deck-builder`: one per audience. It writes the headline story first, builds one idea and one
     real visual per slide (survey charts, real screens from the current build, the habit loop, the
     Zubi Score worked on a real food, the 66-day path) and writes speaker notes.
+  - `concept-team`: 4+ independent teams, each from one angle, deliver 3 concepts each to the hard filter.
   - `deck-critic`: scores each deck as its toughest listener (specificity, story, proof, truth,
     audience fit, craft); a deck ships only at ≥ 4/5 on every score with no truth issues.
   The lesson is how Kravopis got there, not what it looks like. It ran as an agency: a written brief,

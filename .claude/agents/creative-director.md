@@ -40,7 +40,7 @@ let the owner choose, and only then build.
    insights: surprising, specific and true facts and tensions (for example "children know why to brush but
    forget or are too tired", "one missed evening doesn't break a habit", "the app has no internet
    permission at all"). Write at least 20 in `docs/branding/INSIGHTS.md`, each with its source.
-3. **Divergent concepts.** Ask the manager to run at least 4 independent concept teams in parallel (or
+3. **Divergent concepts.** Ask the manager to run at least 4 independent `concept-team` agents in parallel (or
    run them yourself one after another without looking at the earlier ones). Each team works from a
    different angle: the child's world (superhero vs. Šećerna Vila), the science (the 66-day habit, the
    Stephan curve), Croatian culture and school life, and privacy and trust. Each team delivers 3 concepts:
