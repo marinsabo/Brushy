@@ -11,7 +11,22 @@ Claude usage.
 - [x] Codex: UX_AUDIT bugs A1–A14 and polish B1–B14, then review, merge and test on the phone. (M)
 - [x] Codex: approved redesigns C1–C13, then review, merge and test on the phone. (M)
 - [x] Full test on the phone at font 1.35, then ping the owner to test. (M)
-- [ ] Language phase 2 (hr-copy-editor, then hr-lektor): `strings*.xml`, the privacy text, and quiz `ch1_l1_q1`. (L)
+- [x] Language phase 2 (hr-copy-editor, then hr-lektor): `strings*.xml`, the privacy text, and quiz `ch1_l1_q1`. (L)
+- [x] Croatian plurals, wording follow-ups, and a fixed `hr` app locale. (S)
+- [x] Structure audit (`docs/design/UX_STRUCTURE_AUDIT.md`), market brief, top 10 features, brand guidelines, 6 pitch decks, Zubi Score formula and nutrient data.
+
+## Building now (2026-12-03, owner-approved)
+
+Owner decisions: all of S1–S16; the S11 daily quiz (+~15 Zubići a day) and the S13 first-day free cape; the 66-day
+diploma counts 66 brushed days in total (not a streak); Brushy's voice comes from recorded clips (chimes until then);
+Hitno i pasta lives behind the parent PIN.
+
+- [ ] Codex wave 1, child: S3, S14, S1, S6, S7, S13, S16.
+- [ ] Codex, parent: S9, S4, S15, then Hitno i pasta.
+- [ ] Codex: Brushy govori (audio timer, chimes, voice-clip slots, `VOICE_SCRIPT.md` for the owner to record).
+- [ ] Codex wave 2, child: S2, S5, S8, S10, S11, S12. Then Put od 66 dana (needs S5).
+- [ ] Codex: Brushy ide zubaru (after the parent wave).
+- [ ] Zubi Scores for all 168 foods → owner approval → into foods.json, then a copy and lektor check.
 - [ ] Open questions from the copy review: check that long food names and pills fit at 1.35, and that "Ispod noktiju" fits the 2×2 answer grid. (S, during the phone test)
 
 ## Next
