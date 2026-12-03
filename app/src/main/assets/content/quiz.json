@@ -833,7 +833,7 @@
             {
               "id": "ch2_l2_q2",
               "text": "Koliko puta na dan pereš zube?",
-              "hint": "Jednom ujutro i jednom navečer – koliko je to?",
+              "hint": "Jednom ujutro i jednom navečer. Koliko je to?",
               "answers": [
                 {
                   "id": "a",
@@ -959,7 +959,7 @@
             {
               "id": "ch2_l3_q1",
               "text": "Brushyjev brojač dijeli usta na dijelove. Na koliko dijelova?",
-              "hint": "Gore lijevo, gore desno, dolje lijevo, dolje desno – koliko je to?",
+              "hint": "Gore lijevo, gore desno, dolje lijevo, dolje desno. Koliko je to?",
               "answers": [
                 {
                   "id": "a",
@@ -1019,7 +1019,7 @@
             {
               "id": "ch2_l3_q3",
               "text": "Kako četkica treba ići po zubima?",
-              "hint": "Kako maziš psa – jako ili lagano?",
+              "hint": "Kako maziš psa? Jako ili lagano?",
               "answers": [
                 {
                   "id": "a",
@@ -2253,7 +2253,7 @@
             {
               "id": "ch4_l3_q2",
               "text": "Koliko često treba čistiti između zuba koncem?",
-              "hint": "Kao i četkanje – svaki…?",
+              "hint": "Zube četkaš svaki dan. A konac?",
               "answers": [
                 {
                   "id": "a",
@@ -2498,7 +2498,7 @@
             },
             {
               "id": "ch4_l4_q5",
-              "text": "Šećerna Vila je poražena! Sad znaš: kada je najbolje pojesti slatkiš?",
+              "text": "Šećerna Vila je poražena! Kada je najbolje pojesti slatkiš?",
               "hint": "Kada slina najjače pere zube?",
               "answers": [
                 {

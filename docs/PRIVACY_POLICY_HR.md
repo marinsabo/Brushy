@@ -35,7 +35,7 @@ Za djecu od 7 do 11 godina, uz roditelja ili skrbnika koji aplikaciju postavlja 
 | Postavke: trajanje pranja, vrijeme i stanje podsjetnika, zaštićeni sažetak PIN-a | Rad aplikacije i roditeljska zaštita |
 | Datum sljedećeg pregleda kod stomatologa i potvrde dolaska | Podsjetnik, priča i nagrada za dolazak |
 
-PIN se ne sprema kao takav, nego samo kao zaštićeni sažetak (PBKDF2 sa slučajnom „soli” i ključem u sigurnosnom modulu uređaja).
+PIN se sprema samo kao zaštićeni sažetak (PBKDF2 sa slučajnom „soli” i ključem u sigurnosnom modulu uređaja).
 
 Ne prikupljamo: lokaciju, kontakte, kameru, mikrofon, oglasni ili drugi identifikator uređaja, podatke o plaćanju. Ne radimo profiliranje niti automatizirano odlučivanje. Zubići su samo bodovi u aplikaciji bez novčane vrijednosti; aplikacija nema kupnji pravim novcem.
 
@@ -49,7 +49,7 @@ Ako dopustite, aplikacija prikazuje lokalni podsjetnik za pranje zuba u odabrano
 
 ## 6. Koliko dugo čuvamo podatke
 
-Dok ih ne obrišete u Roditeljskom panelu („Sigurnost → Obriši sve podatke”, uz dvostruku potvrdu i PIN) ili dok ne obrišete aplikaciju. Brisanjem aplikacije podaci se trajno gube i ne mogu se vratiti.
+Dok ih ne obrišete u Roditeljskom panelu („Privatnost → Obriši sve podatke”, uz dvostruku potvrdu i PIN) ili dok ne obrišete aplikaciju. Brisanjem aplikacije podaci se trajno gube i ne mogu se vratiti.
 
 ## 7. Vaša prava
 

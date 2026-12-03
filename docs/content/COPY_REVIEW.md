@@ -240,3 +240,120 @@ only for fit.
 
 Next: `hr-lektor` checks the phase 2 rows above. Focus on the new privacy sentence in `privacy_p_children`,
 *misliti na*, *Bravo za %d dan zaredom*, and en-dash spacing.
+
+# Faza 3: uklanjanje AI stila i novi tekstovi (2026-12-03)
+
+Scope: owner backlog item "Remove AI-style copy". Every `strings*.xml`, `quiz.json`, `foods.json`
+(names, properties, comments; aliases untouched), `facts.json` and both privacy policies. The strings
+added since phase 2 (Moj Brushy, Put od 66 dana, diploma, Pitanje dana, the dentist story, Za
+stomatologa, Hitno i pasta, Kako pomoći, Pro pranje, the bedtime screen, reminders) got a full
+copy-editor pass. Keys, ids, placeholders, plurals, `correct` and aliases are unchanged.
+
+Checks: `validate_content.py` prints OK (food comments stay one sentence). `testDebugUnitTest`
+passes. One test was updated: `StreakScreenshotTest` (*Kreni ispočetka. Danas je novi dan!*).
+
+What the scan found: one em dash (`stored_empty`), dashes used as pauses, two dramatic colons, one
+"Dobra vijest:" opener, four "nije X, nego Y / X, a ne Y" contrasts, one rhetorical question with its
+own answer (`parent_repair_text`) and a few calques. There were no filler intensifiers (*zaista,
+stvarno, jednostavno, upravo*) and no hype words, except the mission name *Savršen dan* (see Q2).
+Kept on purpose: en dashes in ranges (*1000–1450*, *7–11*), the colon in *Brushy je stigao: %1$s!*
+(it avoids inflecting place names), content lists such as *četkicom, pastom i zdravom hranom*, and
+*a ne cijeli dan* / *a ne prije spavanja* in food tips, where the contrast is the advice itself.
+
+## 1. Glossary additions
+
+| Term | Use | Don't use |
+|---|---|---|
+| **zubar / zubarica** | the dentist in child copy, the dentist story too | stomatolog(inja) in child copy |
+| **malo ogledalo** | the dentist's mirror | ogledalce |
+| **završeno pranje** | a brushing that ran to the end (parent copy) | dovršeno pranje |
+| **pregled** | parent copy too | kontrola |
+| **uređaj** | the phone or tablet (parent copy) | mobitel |
+| **na zaslonu Moj Brushy** | pointing to a screen by name | u Moj Brushy |
+| Parent link rows and buttons | 2nd-person-singular verb: *Uredi profil djeteta, Odaberi datum, Potvrdi dolazak* | Uredite, Odaberite |
+| Dash | only in ranges and where the IHJJ norm requires it; never as a pause | – as a pause, — |
+
+## 2. Before / after
+
+| File / key | Before | After | Reason |
+|---|---|---|---|
+| parent `stored_empty` | — | – | Em dash removed; the en dash is the empty-value mark (average duration, stored values). |
+| onboarding `notifications_body` | na ovom uređaju – ništa se ne šalje na internet. | na ovom uređaju. Ništa se ne šalje na internet. | Dash used as a pause; two plain sentences. |
+| streak `streak_start_over` | Kreni ispočetka – danas je novi dan! | Kreni ispočetka. Danas je novi dan! | Dash used as a pause; two short sentences for early readers. |
+| quiz `ch2_l2_q2` hint | Jednom ujutro i jednom navečer – koliko je to? | Jednom ujutro i jednom navečer. Koliko je to? | Dash used as a pause; one idea per sentence. |
+| quiz `ch2_l3_q1` hint | Gore lijevo, gore desno, dolje lijevo, dolje desno – koliko je to? | Gore lijevo, gore desno, dolje lijevo, dolje desno. Koliko je to? | Dash used as a pause. |
+| quiz `ch2_l3_q3` hint | Kako maziš psa – jako ili lagano? | Kako maziš psa? Jako ili lagano? | Dash used as a pause. |
+| quiz `ch4_l3_q2` hint | Kao i četkanje – svaki…? | Zube četkaš svaki dan. A konac? | Dash plus trailing ellipsis was a riddle, not a nudge; now a plain question. |
+| quiz `ch4_l4_q5` text | Šećerna Vila je poražena! Sad znaš: kada je najbolje pojesti slatkiš? | Šećerna Vila je poražena! Kada je najbolje pojesti slatkiš? | Dramatic "Sad znaš:" colon removed. |
+| foods `sour_candy` comment | Kiseli bomboni su dvostruki napad: i šećer i kiselina! | Kiseli bomboni imaju i šećer i kiselinu, pa dvaput napadaju caklinu. | Colon used for effect; one sentence (validator rule for food comments). |
+| foods `energy_drink` comment | Energetska pića nisu za djecu: imaju šećer, kiselinu i kofein. | Energetska pića nisu za djecu jer imaju šećer, kiselinu i kofein. | Colon replaced by *jer*; one sentence. |
+| facts (frequency) | Nije važno samo koliko slatkiša pojedeš, nego i koliko često. | Važno je i koliko često jedeš slatkiše. | "Nije samo X, nego i Y" contrast removed; shorter. |
+| facts (karijes) | Dobra vijest: možeš ga spriječiti četkicom, pastom i zdravom hranom! | Možeš ga spriječiti četkicom, pastom i zdravom hranom! | "Dobra vijest:" is a stock AI opener. |
+| foods `choc_croissant` comment | Čokoladni kroasan je slatkiš, a ne pravi doručak. | Čokoladni kroasan je slatkiš, pa ga jedi samo ponekad. | "X, a ne Y" contrast; same advice form as the other sweets. |
+| foods `muffin` comment | Mafin je kolač, a ne užina za svaki dan. | Mafin je kolač, pa ga jedi samo ponekad. | "X, a ne Y" contrast; same advice form as the other sweets. |
+| parent `parent_repair_text` | Dijete je propustilo dan (bolest, put)? Možete ga oprostiti. | Ako je dijete propustilo dan zbog bolesti ili puta, niz možete popraviti. | Rhetorical question answered by itself; "oprostiti dan" is a calque. Same verb as the button. |
+| parent `dentist_summary_scope` | Brushy mjeri trajanje pranja, ne čistoću zuba. | Brushy bilježi samo trajanje pranja. Čistoću zuba ne može provjeriti. | "X, ne Y" contrast; the limit is now stated plainly. |
+| parent `privacy_p_pin` | PIN se ne sprema kao takav, nego samo kao zaštićeni sažetak | PIN se sprema samo kao zaštićeni sažetak | "Ne X, nego Y" contrast; same meaning (only the digest is stored). |
+| policy HR §3 | PIN se ne sprema kao takav, nego samo kao zaštićeni sažetak | PIN se sprema samo kao zaštićeni sažetak | Same as `privacy_p_pin`. |
+| policy EN §3 | The PIN is never stored as such, only as a protected digest | The PIN is stored only as a protected digest | Same as the HR text; "never X, only Y" contrast. |
+| policy EN §6 | ("Sigurnost → Obriši sve podatke" – Security → Delete all data, with double confirmation and PIN) | ("Privatnost → Obriši sve podatke", that is Privacy → Delete all data, with double confirmation and PIN) | Spaced dash in English removed. The tab is called *Privatnost* in the app (`parent_privacy_tab`, `stored_delete_hint`); *Sigurnost* no longer exists. |
+| policy HR §6 | („Sigurnost → Obriši sve podatke” | („Privatnost → Obriši sve podatke” | Path fix only: the tab is *Privatnost* in the app. No change to what is deleted or how. |
+| parent `parent_week_tip_morning` | Pokušajte namjestiti podsjetnik na vrijeme doručka. | Postavite podsjetnik u vrijeme doručka. | "na vrijeme" read as "on time"; filler "Pokušajte" removed. |
+| parent `parent_week_tip_evening` | Pokušajte namjestiti podsjetnik prije odlaska na spavanje. | Postavite podsjetnik malo prije spavanja. | Shorter; same verb as the other settings. |
+| parent `parent_help_brushing_body` | Stavite fluoridnu pastu u količini zrna graška. | Na četkicu stavite pastu s fluorom veličine zrna graška. | Glossary *pasta s fluorom*; "u količini" is officialese. |
+| parent `parent_help_checkup_body` | Dogovorite kontrolu za šest mjeseci | Dogovorite pregled za šest mjeseci | Glossary: *pregled*, not *kontrola*. |
+| parent `parent_help_praise_body` | Pohvalite konkretan trud, primjerice što je dijete opralo i stražnje zube. | Pohvalite ono što je dijete napravilo, primjerice što je opralo i stražnje zube. | Didn't repeat the heading "Pohvalite trud"; "konkretan trud" is abstract. |
+| parent `parent_help_sources` | Izvori: HZJZ, Zubna putovnica i standardi nadziranog četkanja. NHS, upute o pranju i pregledima. | Izvori: HZJZ (Zubna putovnica, standardi nadziranog četkanja) i NHS (upute o pranju zuba i pregledima). | The second sentence had no verb and read as a separate source list. |
+| parent `parent_urgent_step_store` | nježno vratite trajni zub na mjesto bez forsiranja. | nježno vratite trajni zub na mjesto, bez sile. | "forsiranje" is a calque; same instruction. |
+| parent `parent_urgent_signs_body` | teške ozljede lica odmah zovite hitnu. | teške ozljede lica odmah nazovite hitnu. | Same verb as the rest of the text and `parent_urgent_call`. |
+| parent `parent_urgent_paste_body` | Ciljajte na 1450 ppm F. Ako pasta ima manje od 1000 ppm F, pitajte stomatologa za prikladnu pastu. Stavite količinu veličine zrna graška. | Prednost dajte pasti s 1450 ppm F. Ako pasta ima manje od 1000 ppm F, pitajte stomatologa koju pastu uzeti. Stavite pastu veličine zrna graška. | "Ciljajte na" is a calque of "aim for"; plainer wording, same advice. |
+| parent `dentist_reminder_hint` | Podsjetnik stiže tri dana prije pregleda u 18:00. | Podsjetnik stiže u 18:00, tri dana prije pregleda. | Read as if the visit were at 18:00. |
+| parent `parent_maintenance_note` | Stiže samo večernji podsjetnik ako je uključen. Na Domu i u Pregledu možete vidjeti večernja pranja. | Stiže samo večernji podsjetnik, ako je uključen. Večernja pranja vidite na Domu i u Pregledu. | Shorter, the condition is set off. |
+| parent `dentist_brushings` one | %d dovršeno pranje | %d završeno pranje | Same word as *završena/prekinuta pranja* elsewhere. |
+| parent `dentist_brushings` few | %d dovršena pranja | %d završena pranja | Same. |
+| parent `dentist_brushings` other | %d dovršenih pranja | %d završenih pranja | Same. |
+| parent `parent_edit_child` | Uredite profil djeteta | Uredi profil djeteta | Link rows use the 2nd-person-singular verb like *Promijeni PIN*, *Obriši sve podatke*. |
+| parent `parent_notification_settings` | Otvorite postavke obavijesti | Otvori postavke obavijesti | Same button form. |
+| parent `dentist_select_date` | Odaberite datum | Odaberi datum | Same button form. |
+| parent `dentist_remove_date` | Uklonite termin | Ukloni termin | Same button form. |
+| parent `dentist_confirm_action` | Potvrdite dolazak | Potvrdi dolazak | Same button form. |
+| onboarding `add_child_name_error` | Samo slova, razmaci i spojnica (do 20 znakova). | Unesite do 20 znakova. Dopušteni su slova, razmaci i spojnice. | Same rule, same text as `parent_invalid_name`; no parenthesis. |
+| onboarding `add_child_year_error` | Unesite godinu između 2010. i %1$d. | Unesite godinu od 2010. do %1$d. | Same as `parent_invalid_year`; "od…do" says both years are allowed. |
+| onboarding `onboarding_handoff_body` | Dajte mobitel djetetu. | Dajte uređaj djetetu. | It can be a tablet; same word as the rest of the parent copy. |
+| dashboard `dashboard_streak_fresh_start` | Danas kreće novi! | Danas kreće novi niz! | "novi" had no noun; a 7-year-old can't resolve it from the line above. |
+| dentist `dentist_story_arrival` | Ondje ga dočeka stomatologinja. | Ondje ga dočeka zubarica. | Glossary: *zubar* in child copy. |
+| dentist `dentist_story_mirror` | Svjetlo obasja Brushyjev osmijeh. Stomatologinja pogleda zube malim ogledalcem. | Zubarica upali svjetlo. Malim ogledalom pogleda mu zube. | Glossary *zubar*; "obasja" is literary; *malo ogledalo* as in quiz `ch3_l1_q2`. |
+| dentist `dentist_story_questions` | Brushy pita čemu služi ogledalce. I ti možeš pitati što te zanima. | Brushy pita čemu služi ogledalo. I ti smiješ pitati sve što te zanima. | Same word as the page before; *smiješ* matches quiz `ch3_l1_q4`. |
+| dentist `dentist_story_next` | Dalje | DALJE | Child button style. |
+| dentist `dentist_story_done` | Gotovo | GOTOVO | Child button style. |
+| dentist `dentist_story_previous` | Prethodna stranica | Natrag | Glossary back word; shorter for early readers. |
+| mojbrushy `shop_wear_in_brushy` | Obuci ga u Moj Brushy. | Isprobaj to na Brushyju! | "u Moj Brushy" is ungrammatical, and "ga" was wrong for *kruna*, *četkica*. The MOJ BRUSHY button follows. |
+| mojbrushy `journey_arrived` | Nova razglednica čeka te u Moj Brushy. | Nova razglednica čeka te na zaslonu Moj Brushy. | "u Moj Brushy" is ungrammatical; *zaslon* as in *Dodirni zaslon*. |
+| mojbrushy `diploma_reason` | za 66 dana pranja zubi | za 66 dana pranja zuba | Standard genitive plural (glossary *pranje zuba*). |
+| mojbrushy `diploma_message` | Pranje zubi sada je tvoja navika. | Pranje zuba sada je tvoja navika. | Same. |
+| quiz `quiz_daily_locked` | Riješi prvu razinu i otključaj pitanja dana. (+%1$d 🦷 za svaki točan) | Riješi prvu razinu i otključaj Pitanje dana. Svaki točan odgovor: +%1$d 🦷 | Feature name as in the title; no parenthesis after the full stop. |
+| shop `shop_savings_complete` | Imaš sve predmete iz trgovine! | Imaš sve predmete iz Trgovine! | Glossary capitalisation. |
+| timer `timer_end_continue` | Nastavi | NASTAVI | Child button style (BRAVO screen). |
+
+## 3. Open questions for the owner
+
+1. **"Pitanje dana" shows 3 questions.** The title is singular and the body says *3 pitanja*. A
+   7-year-old will read this as a contradiction. Rename to *Pitanja dana*? I didn't change the
+   feature name.
+2. **"Savršen dan"** (mission name) is the only hype word left. It means "brushed morning and
+   evening". Proposal: *Jutro i večer* or *Puni dan*. PRODUCT_SPEC §6 names it, so I left it.
+3. **"Hitno i pasta"** pairs two unrelated topics in one title. Proposal: split into two rows, or
+   *Hitni slučajevi i pasta*. Left as is because the section name is in the backlog and spec.
+4. **Privacy MD §6 path.** Both policies said *Sigurnost → Obriši sve podatke*; the app tab is
+   *Privatnost*. I corrected the path only. Please confirm, since it is the published text.
+5. **Parent buttons in 2nd person singular.** I aligned five *Vi* link rows (*Uredite, Otvorite,
+   Odaberite, Uklonite, Potvrdite*) to the existing *Promijeni PIN / Spremi / Odustani* form. If you
+   prefer *Vi* on every parent button, the other way round is the same size of change.
+6. **"BRAVO!!!"** (`quiz_end_bravo`, `timer_bravo`) keeps the triple exclamation mark from the
+   design. One mark reads calmer; your call.
+
+## Hand-over (phase 3)
+
+Next: `hr-lektor` checks the phase 3 rows. Focus: *Dopušteni su slova, razmaci i spojnice* (agreement),
+*Prednost dajte pasti s 1450 ppm F*, *na mjesto, bez sile*, *Malim ogledalom pogleda mu zube*,
+*Isprobaj to na Brushyju!*, *Svaki točan odgovor: +%1$d 🦷*, and the HR policy path fix.

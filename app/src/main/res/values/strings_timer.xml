@@ -8,7 +8,7 @@
     <string name="timer_bravo">BRAVO!!!</string>
     <string name="timer_already_earned">Super! Zubiće za ovo pranje već imaš.</string>
     <string name="timer_quit_question">Sigurno želiš stati? Još malo i zubi su čisti!</string>
-    <string name="timer_end_continue">Nastavi</string>
+    <string name="timer_end_continue">NASTAVI</string>
     <string name="timer_quit_continue">NASTAVI PRANJE</string>
     <string name="timer_quit_stop">PREKINI</string>
     <string name="cd_timer_pause">Pauza</string>
@@ -16,7 +16,7 @@
     <string name="cd_timer_quit">Prekini pranje</string>
     <string name="cd_timer_teeth">Zubi</string>
     <string name="timer_paused">Pauza</string>
-    <string name="timer_ready_title">Imaš četkicu i pastu?</string>
+    <string name="timer_ready_title">Imaš li četkicu i pastu?</string>
     <string name="timer_ready_brush">✓ Četkica</string>
     <string name="timer_ready_paste">✓ Pasta (veličine zrna graška)</string>
     <string name="timer_ready_start">KRENI!</string>
