@@ -13,6 +13,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import hr.brushy.app.core.ui.mascot.LocalMascotLook
 import hr.brushy.app.core.ui.theme.BrushyColors
 import hr.brushy.app.core.ui.theme.BrushyTheme
 import hr.brushy.app.navigation.BrushyNavHost
@@ -50,7 +52,12 @@ class MainActivity : ComponentActivity() {
                     }
                     when (val done = onboardingDone) {
                         null -> Box(Modifier.fillMaxSize().background(BrushyColors.White))
-                        else -> BrushyNavHost(container, done, openTimerRequests)
+                        else -> {
+                            val look by container.mascotRepository.look.collectAsStateWithLifecycle(initialValue = null)
+                            CompositionLocalProvider(LocalMascotLook provides look) {
+                                BrushyNavHost(container, done, openTimerRequests)
+                            }
+                        }
                     }
                 }
             }

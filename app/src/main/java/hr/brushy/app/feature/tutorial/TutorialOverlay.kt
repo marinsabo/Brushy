@@ -4,16 +4,15 @@ package hr.brushy.app.feature.tutorial
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -34,21 +33,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import hr.brushy.app.R
 import hr.brushy.app.core.time.Slot
-import hr.brushy.app.core.assets.rememberAssetCatalog
 import hr.brushy.app.core.ui.components.BubbleTail
 import hr.brushy.app.core.ui.components.SpeechBubbleCard
+import hr.brushy.app.core.ui.mascot.MascotRenderer
 import hr.brushy.app.core.ui.theme.BrushyColors
 import hr.brushy.app.domain.mascot.MascotMood
 import kotlin.math.roundToInt
@@ -199,11 +196,8 @@ fun TutorialOverlay(
 /** Small winking Brushy (ENCOURAGING pose) sitting on the bubble's top corner. */
 @Composable
 private fun androidx.compose.foundation.layout.BoxScope.PeekingBrushy(right: Boolean, tailOnTop: Boolean) {
-    val art = rememberAssetCatalog().mascot(MascotMood.ENCOURAGING)
-    Image(
-        painterResource(art),
-        contentDescription = null,
-        contentScale = ContentScale.Fit,
+    MascotRenderer(
+        mood = MascotMood.ENCOURAGING,
         modifier = Modifier
             .align(if (right) Alignment.TopEnd else Alignment.TopStart)
             .offset { IntOffset(if (right) (-18).dp.roundToPx() else 0, (if (tailOnTop) -44 else -60).dp.roundToPx()) }

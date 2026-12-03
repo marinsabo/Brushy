@@ -32,4 +32,5 @@
     </string-array>
     <string name="nav_home">Dom</string>
     <string name="child_info_close">Zatvori</string>
+    <string name="cd_mascot_outfit">%1$s. Oprema: %2$s.</string>
 </resources>

@@ -12,24 +12,32 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import hr.brushy.app.R
 import hr.brushy.app.core.assets.rememberAssetCatalog
+import hr.brushy.app.data.repo.MascotLook
 import hr.brushy.app.domain.mascot.CosmeticCategory
 import hr.brushy.app.domain.mascot.LayerPosition
 import hr.brushy.app.domain.mascot.Loadout
@@ -133,20 +141,18 @@ class EffectLayer(private val inner: MascotLayer, private val art: EffectArt) : 
 /**
  * Wraps [base] in one decorator per slot, back → front (PRODUCT_SPEC §9): cape recolour, belt,
  * brush recolour, crown, effect (its back part is drawn first, its front part last). Brush recolour
- * is applied before the belt so the hands-and-brush redraw shows the recoloured brush. Without
- * anchors (mood poses) every slot is an [EmptyLayer].
+ * is applied before the belt so the hands-and-brush redraw shows the recoloured brush.
  */
 fun decorate(base: MascotLayer, loadout: Loadout, form: MascotAnchors.FormAnchors?, anchors: MascotAnchors): MascotLayer {
     fun recolour(inner: MascotLayer, target: MascotAnchors.Recolour?, itemId: String?): MascotLayer {
         val tint = itemId?.let { anchors.tints[it] }
         return if (target == null || tint == null) EmptyLayer(inner) else RecolourLayer(inner, target, tint)
     }
-    if (form == null) return loadout.layers().fold(base) { inner, _ -> EmptyLayer(inner) }
     val id = { c: CosmeticCategory -> loadout.slot(c).item?.id }
     return loadout.layers().fold(base) { inner, (position, _) ->
         when (position) {
-            LayerPosition.CAPE -> recolour(inner, form.cape, id(CosmeticCategory.CAPE))
-            LayerPosition.BELT -> recolour(inner, form.brush, id(CosmeticCategory.BRUSH)).let { withBrush ->
+            LayerPosition.CAPE -> recolour(inner, form?.cape, id(CosmeticCategory.CAPE))
+            LayerPosition.BELT -> recolour(inner, form?.brush, id(CosmeticCategory.BRUSH)).let { withBrush ->
                 id(CosmeticCategory.BELT)?.let { BeltLayer(withBrush, "layer_$it") } ?: withBrush
             }
             LayerPosition.BRUSH -> EmptyLayer(inner) // recoloured together with the belt step above
@@ -163,7 +169,7 @@ enum class MascotCrop {
     Full,
     /** The canvas plus the effect margin, so effects fit and toggling one does not move Brushy. */
     WithEffects,
-    /** Head-and-shoulders square for the dashboard avatar (grows upwards to fit a crown). */
+    /** Portrait when bare, with room for the whole outfit when equipped. */
     Avatar,
 }
 
@@ -172,57 +178,95 @@ private fun bakeKey(art: String, loadout: Loadout): String =
     listOf(CosmeticCategory.CAPE, CosmeticCategory.BRUSH, CosmeticCategory.BELT, CosmeticCategory.CROWN)
         .joinToString("|", prefix = "$art|") { loadout.slot(it).item?.id.orEmpty() }
 
+/** The child's live appearance. Previews and level-up may override it. */
+val LocalMascotLook = compositionLocalOf<MascotLook?> { null }
+
 /**
- * Draws Brushy: [form] art (or a [mood] pose when given) wearing [loadout], composited per the
- * Art department's recipe (docs/design/ASSET_MANIFEST.md). Store previews pass
+ * Draws [form] wearing [loadout], composited per docs/design/ASSET_MANIFEST.md.
+ * A standalone [mood] pose or [poseArt] can be shown when there is no outfit. Store previews pass
  * `loadout.preview(item)`. Size it with [modifier]; the art keeps its aspect ratio (Fit).
  * Baked bodies are cached process-wide, so any size and any screen reuse them; effects shimmer
  * subtly unless [animateEffects] is false.
  */
 @Composable
 fun MascotRenderer(
-    form: MascotForm,
+    form: MascotForm = LocalMascotLook.current?.form ?: MascotForm.Level(1),
     modifier: Modifier = Modifier,
-    loadout: Loadout = Loadout(),
+    loadout: Loadout = LocalMascotLook.current?.loadout ?: Loadout(),
     mood: MascotMood? = null,
     crop: MascotCrop = MascotCrop.Full,
     animateEffects: Boolean = true,
+    contentDescription: String? = null,
+    poseArt: String? = null,
 ) {
     val context = LocalContext.current
     val catalog = rememberAssetCatalog()
     val compositor = remember(context) { MascotCompositor.get(context) }
-    val art = if (mood != null) moodArt(mood) else compositor.anchors.form(form)?.drawable ?: formArt(form)
-    val formAnchors = if (mood == null) compositor.anchors.form(form) else null
-    val result = remember(art, loadout, crop) {
-        val rig = compositor.rig(art, formAnchors) ?: return@remember null
-        val layer = decorate(BaseMascot(), loadout, formAnchors, compositor.anchors)
-        val body = compositor.bake(bakeKey(art, loadout), layer, rig)
-        Baked(
-            body.asImageBitmap(),
-            layer.effects().mapNotNull { fx ->
-                val back = compositor.bitmap(fx.back)?.asImageBitmap()
-                val front = compositor.bitmap(fx.front)?.asImageBitmap()
-                if (back == null && front == null) null else back to front
-            },
-            region(crop, formAnchors, loadout, compositor.anchors, rig.width, rig.height),
-            compositor.anchors.fxBounds,
-        )
-    }
-    if (result == null) {
-        // Art missing entirely: the catalog's fallback keeps the screen intact.
-        val fallback = if (mood != null) catalog.mascot(mood) else catalog.mascot(form)
-        Image(painterResource(fallback), contentDescription = null, modifier = modifier, contentScale = ContentScale.Fit)
+    val items = remember(loadout) { CosmeticCategory.entries.mapNotNull { loadout.slot(it).item } }
+    // Standalone poses have no wearable anchors or recolour masks.
+    val pose = (poseArt ?: mood?.let(::moodArt)).takeIf { items.isEmpty() }
+    val formAnchors = compositor.anchors.form(form).takeIf { pose == null }
+    val art = pose ?: formAnchors?.drawable ?: formArt(form)
+
+    if (crop == MascotCrop.Avatar && items.isEmpty() && pose == null) {
+        Image(painterResource(catalog.mascotAvatar(form)), contentDescription, modifier, contentScale = ContentScale.Crop)
         return
     }
-    val phase: State<Float> = if (animateEffects && result.effects.isNotEmpty()) {
-        rememberInfiniteTransition(label = "mascot-fx").animateFloat(
-            0f, 1f, infiniteRepeatable(tween(2400, easing = LinearEasing), RepeatMode.Restart), label = "phase",
+
+    val description = if (items.isEmpty()) contentDescription else stringResource(
+        R.string.cd_mascot_outfit,
+        contentDescription ?: stringResource(R.string.cd_avatar),
+        items.joinToString { it.name },
+    )
+    val result = remember(art, loadout, crop) {
+        val rig = compositor.rig(art, formAnchors) ?: return@remember null
+        val missing = items.filterNot(rig::supports)
+        val supportedLoadout = missing.fold(loadout) { outfit, item -> outfit.unequip(item.category) }
+        val layer = decorate(BaseMascot(), supportedLoadout, formAnchors, compositor.anchors)
+        Baked(
+            compositor.bake(bakeKey(art, supportedLoadout), layer, rig).asImageBitmap(),
+            layer.effects().map { fx ->
+                compositor.bitmap(fx.back)?.asImageBitmap() to compositor.bitmap(fx.front)?.asImageBitmap()
+            },
+            region(crop, layer.effects().isNotEmpty(), compositor.anchors, rig.width, rig.height),
+            compositor.anchors.fxBounds,
+            missing.map { it.id },
         )
-    } else {
-        remember { mutableFloatStateOf(0f) }
     }
-    val painter = remember(result) { MascotPainter(result, phase) }
-    Image(painter, contentDescription = null, modifier = modifier, contentScale = ContentScale.Fit)
+    val painter = if (result == null) {
+        val fallback = if (pose != null && mood != null) catalog.mascot(mood) else catalog.mascot(form)
+        painterResource(fallback)
+    } else {
+        val phase: State<Float> = if (animateEffects && result.effects.isNotEmpty()) {
+            rememberInfiniteTransition(label = "mascot-fx").animateFloat(
+                0f, 1f, infiniteRepeatable(tween(2400, easing = LinearEasing), RepeatMode.Restart), label = "phase",
+            )
+        } else {
+            remember { mutableFloatStateOf(0f) }
+        }
+        remember(result, phase) { MascotPainter(result, phase) }
+    }
+    val missing = result?.missing ?: items.map { it.id }
+    val placeholders = missing.map { painterResource(catalog.item(it)) }
+    Image(painter, description, modifier.mascotPlaceholders(placeholders), contentScale = ContentScale.Fit)
+}
+
+/** Worn art can be missing even when the shop thumbnail is present. */
+private fun Modifier.mascotPlaceholders(placeholders: List<Painter>): Modifier {
+    if (placeholders.isEmpty()) return this
+    return drawWithContent {
+        drawContent()
+        val diameter = size.minDimension * 0.18f
+        val icon = diameter * 0.8f
+        placeholders.forEachIndexed { index, painter ->
+            val x = center.x + (index - (placeholders.size - 1) / 2f) * diameter
+            val y = size.height * 0.69f
+            drawCircle(Color(0xFF174A83), diameter / 2f, Offset(x, y))
+            translate(x - icon / 2f, y - icon / 2f) {
+                with(painter) { draw(Size(icon, icon)) }
+            }
+        }
+    }
 }
 
 private fun formArt(form: MascotForm) = when (form) {
@@ -239,18 +283,15 @@ private fun moodArt(mood: MascotMood) = when (mood) {
 }
 
 /** Visible region in canvas pixels. */
-private fun region(crop: MascotCrop, form: MascotAnchors.FormAnchors?, loadout: Loadout, anchors: MascotAnchors, w: Int, h: Int): Rect = when {
-    crop == MascotCrop.WithEffects -> anchors.fxBounds.let { b -> Rect(b[0] * w, b[1] * h, b[2] * w, b[3] * h) }
-    crop == MascotCrop.Avatar && form != null -> {
-        val head = form.headTop
-        val crowned = form.hasPaintedCrown || loadout.slot(CosmeticCategory.CROWN).item != null
-        val headW = head.width * w
-        val side = headW * if (crowned) 2.45f else 2.1f
-        val top = head.y * h - if (crowned) headW * 0.72f else side * 0.08f
-        val left = head.x * w - side / 2
-        Rect(left, top, left + side, top + side)
+private fun region(crop: MascotCrop, hasEffect: Boolean, anchors: MascotAnchors, w: Int, h: Int): Rect {
+    val bounds = if (crop != MascotCrop.Full || hasEffect) {
+        anchors.fxBounds.let { b -> Rect(b[0] * w, b[1] * h, b[2] * w, b[3] * h) }
+    } else {
+        Rect(0f, 0f, w.toFloat(), h.toFloat())
     }
-    else -> Rect(0f, 0f, w.toFloat(), h.toFloat())
+    if (crop != MascotCrop.Avatar) return bounds
+    val half = bounds.size.maxDimension * 0.56f
+    return Rect(bounds.center.x - half, bounds.center.y - half, bounds.center.x + half, bounds.center.y + half)
 }
 
 private class Baked(
@@ -258,6 +299,7 @@ private class Baked(
     val effects: List<Pair<ImageBitmap?, ImageBitmap?>>,
     val region: Rect,
     val fxBounds: List<Float>,
+    val missing: List<String>,
 )
 
 /** Paints effect backs, the baked body and effect fronts into [Baked.region], scaled to fit. */
@@ -272,15 +314,17 @@ private class MascotPainter(private val baked: Baked, private val phase: State<F
         val b = baked.fxBounds
         val fx = Rect(b[0] * w, b[1] * h, b[2] * w, b[3] * h)
         val t = phase.value * 2 * PI.toFloat()
-        scale(s, s, pivot = androidx.compose.ui.geometry.Offset.Zero) {
-            translate(-r.left, -r.top) {
-                baked.effects.forEach { (back, _) -> back?.let { draw(it, fx, 0.88f + 0.12f * sin(t)) } }
-                draw(baked.body, Rect(0f, 0f, w, h), 1f)
-                baked.effects.forEach { (_, front) ->
-                    front?.let {
-                        // Subtle shimmer: the front sparkles breathe a little around the centre.
-                        val k = 1f + 0.015f * sin(t + PI.toFloat() / 2)
-                        scale(k, k, pivot = fx.center) { draw(it, fx, 0.8f + 0.2f * sin(t + PI.toFloat())) }
+        clipRect {
+            scale(s, s, pivot = Offset.Zero) {
+                translate(-r.left, -r.top) {
+                    baked.effects.forEach { (back, _) -> back?.let { draw(it, fx, 0.88f + 0.12f * sin(t)) } }
+                    draw(baked.body, Rect(0f, 0f, w, h), 1f)
+                    baked.effects.forEach { (_, front) ->
+                        front?.let {
+                            // Subtle shimmer: the front sparkles breathe a little around the centre.
+                            val k = 1f + 0.015f * sin(t + PI.toFloat() / 2)
+                            scale(k, k, pivot = fx.center) { draw(it, fx, 0.8f + 0.2f * sin(t + PI.toFloat())) }
+                        }
                     }
                 }
             }

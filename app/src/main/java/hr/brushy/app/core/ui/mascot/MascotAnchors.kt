@@ -57,7 +57,7 @@ data class MascotAnchors(
 
         fun parse(text: String): MascotAnchors = json.decodeFromString(serializer(), text)
 
-        /** Loaded once; a missing or broken file yields no anchors (cosmetics are then not drawn). */
+        /** Loaded once; a missing or broken file falls back to default effect bounds and no form anchors. */
         fun get(context: Context): MascotAnchors = instance ?: synchronized(this) {
             instance ?: runCatching {
                 context.assets.open("mascot/anchors.json").bufferedReader().use { parse(it.readText()) }
