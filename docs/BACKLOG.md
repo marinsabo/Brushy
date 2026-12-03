@@ -82,8 +82,14 @@ Hitno i pasta lives behind the parent PIN.
 - [ ] **Welcome screen:** on the owner's phone (font 1.15) the "Ja sam roditelj / Ja sam dijete" buttons sit
   under the navigation bar until the child scrolls. Make the first screen fit without scrolling, or make
   the buttons the first thing visible. (S)
-- [ ] Owner decisions from copy pass 3: "Pitanje dana" or "Pitanja dana", the mission name "Savršen dan",
-  the "Hitno i pasta" title, and "BRAVO!!!" vs "BRAVO!". (S)
+- [ ] Copy pass 3 follow-ups: "Pitanje dana" stays (owner). Renames proposed for "Savršen dan" and
+  "Hitno i pasta", plus "BRAVO!!!" vs "BRAVO!", waiting for the owner. (S)
+- [ ] **Bug: broken shop item art** (owner, phone): belts look bad in the preview, and an equipped toothbrush
+  shows half the default brush and half the new one. Codex is auditing all 21 items × 9 forms × every
+  place they are drawn. (M)
+- [ ] **Legal (owner):** terms of use, the legal basis and the postal address in the privacy policy;
+  written consent to name mentors or use faculty logos; whether "free / no ads / no IAP" is a permanent
+  claim. See docs/COMPLIANCE.md. (S–M)
 - [ ] Owner recordings for Brushy govori: `docs/content/audio/VOICE_SCRIPT.md` (16 lines incl. Pro pranje).
 - [ ] Art for journey stops Pula, Split and Dubrovnik (`journey_<id>`), and better art for the first three.
 
