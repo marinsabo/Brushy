@@ -16,5 +16,9 @@
     <string name="shop_equipped">Opremljeno</string>
     <string name="cd_shop_sheet_handle">Zatvori pregled</string>
     <string name="shop_purchased">Kupljeno!</string>
-    <string name="cd_shop_buy">Kupi za %d Zubića</string>
+    <plurals name="cd_shop_buy">
+        <item quantity="one">Kupi za %d Zubić</item>
+        <item quantity="few">Kupi za %d Zubića</item>
+        <item quantity="other">Kupi za %d Zubića</item>
+    </plurals>
 </resources>

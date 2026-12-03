@@ -25,7 +25,7 @@
     <string name="add_child_terms_prefix">"Roditelj sam ili skrbnik djeteta, pristajem na spremanje podataka na ovom uređaju i prihvaćam "</string>
     <string name="add_child_terms_link">uvjete korištenja i politiku privatnosti</string>
     <string name="add_child_save">Spremi profil</string>
-    <string name="add_child_name_error">Samo slova, razmaci i crtica (do 20 znakova).</string>
+    <string name="add_child_name_error">Samo slova, razmaci i spojnica (do 20 znakova).</string>
     <string name="add_child_year_error">Unesite godinu između 2010. i %1$d.</string>
     <string name="cd_name_field">Ime djeteta</string>
     <string name="cd_year_field">Godina rođenja</string>

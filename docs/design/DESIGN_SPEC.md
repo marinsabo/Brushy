@@ -16,17 +16,17 @@ Sampled from the exports (dominant-colour analysis). Use these names in `BrushyC
 
 | Token | Hex | Where |
 |---|---|---|
-| `Cyan` (primary surface) | `#13D5F3` | Top app bars, Timer background, Streak screens background, quiz-map current node, tutorial "Dalje" button |
+| `Cyan` (primary surface) | `#13D5F3` | Top app bars, Timer background, Streak screens background, quiz-map current node, tutorial "DALJE" button |
 | `CyanLight` | `#B8F0F8` | Bottom navigation bar background, chip fills on cyan (semi-transparent white over cyan also OK) |
 | `SkyGradientTop` | `#FFFFFF` | Onboarding/welcome gradient top |
 | `SkyGradientBottom` | `#B3F1FC` | Onboarding/welcome gradient bottom |
 | `ScreenBg` | `#F8F8F8` → `#E8F8FA` | Light screen backgrounds (dashboard `#EFF4FD`, quiz question `#E7F2F5` soft blue-white) |
 | `White` | `#FFFFFF` | Cards |
 | `BrushyBlue` | `#2B72C9` | Primary role buttons ("Ja sam roditelj"), chapter header card, timer quadrant title text, "DALJE" text on red panel, timer ring progress |
-| `Yellow` (reward / main CTA) | `#FFC800` | Centre nav button, "Spremi profil", "PRETRAŽI", "POPRAVI NIZ", "NASTAVI", "KUPI", "Popravi niz", price pills, Zubići amounts, quiz progress fill, "BRAVO" text |
+| `Yellow` (reward / main CTA) | `#FFC800` | Centre nav button, "Spremi profil", "PRETRAŽI", "Popravi utorak", "NASTAVI", "KUPI", "Popravi niz", price pills, Zubići amounts, quiz progress fill, "BRAVO" text |
 | `YellowShadow` | `#E0A800` | 3-4 dp bottom "pressed-in" edge under yellow buttons |
 | `YellowLight` | `#F6E17F` | Quiz progress-bar track |
-| `Green` (success only) | `#59CC01` | Check circles, Zubi Score good, "Genije!" header, correct-answer border, "Preuzmi" pill |
+| `Green` (success only) | `#59CC01` | Check circles, Zubi Score good, "Genijalno!" header, correct-answer border, "PREUZMI" pill |
 | `GreenLight` | `#BDEAB4` | Correct-answer card fill, completed-task border tint |
 | `Red` (error only) | `#F96161` | Incorrect-answer panel, delete-account text, Zubi Score bad, calendar missed-day ring |
 | `RedLight` | `#EAD5DA` | Incorrect-answer card fill |
@@ -49,9 +49,9 @@ Rounded, heavy, high-contrast sans → **Nunito** (Google Fonts, OFL), bundled i
 
 | Style | Weight | Size (sp) | Used for |
 |---|---|---|---|
-| `Display` | Black 900 | 34–40 | "NIZ JE PUKAO!", "BLISTAVO!", "BRAVO!!!" (ALL CAPS) |
-| `Headline` | ExtraBold 800 | 28–30 | "Bok! Moje ime je Brushy", "Postavite roditeljski PIN", "Dodajmo Vaše dijete!" |
-| `Title` | ExtraBold 800 | 20–22 | "Tjedni niz", "Tjedni zadaci", "UTIPKAJ HRANU", section titles "Analitika" |
+| `Display` | Black 900 | 34–40 | "Ups, niz je stao!", "BLISTAVO!", "BRAVO!!!" (ALL CAPS) |
+| `Headline` | ExtraBold 800 | 28–30 | "Bok! Ja sam Brushy!", "Postavite roditeljski PIN", "Dodajmo Vaše dijete!" |
+| `Title` | ExtraBold 800 | 20–22 | "Tjedni niz", "Tjedne misije", "UPIŠI HRANU", section titles "Kalendar pranja" |
 | `QuizQuestion` | Bold 700 | 20 | Quiz question text, centred |
 | `Body` | Bold 700 | 15–16 | Tutorial bubble body, task names |
 | `Label` | ExtraBold 800 | 14–16 | Buttons (white on blue/yellow), chips |
@@ -65,7 +65,7 @@ Text on yellow and blue buttons is **white**, ExtraBold. Titles are `TextPrimary
 - Cards: corner radius **20–24 dp**, white, soft shadow (y=4dp, blur 12dp, 8–10% black).
 - Buttons: fully rounded pill (radius 50%). Big CTA height 56–60 dp, small pill 32–36 dp.
 - **3D button style**: yellow/blue/cyan buttons have a darker 3–4 dp bottom edge (pressed state
-  removes it and shifts content down). Applies to: yellow CTAs, cyan "Dalje", quiz-map nodes,
+  removes it and shifts content down). Applies to: yellow CTAs, cyan "DALJE", quiz-map nodes,
   quick-search pills, price pills, timer X / pause round buttons, chapter header card.
 - Text fields: pill outline 1.5 dp `TextPrimary`, height 48 dp, leading black icon.
 - Chips in headers (streak ⚡ / Zubići 🦷): pill, translucent white/light-cyan fill on cyan bar,
@@ -112,7 +112,7 @@ Bottom-nav icons are the AI-generated blue set: `Lab.png` (flask), `Quiz.png` (?
 
 ### 2.4 Speech bubble (tutorial)
 - White card, radius 20 dp, with a small triangular tail pointing at the anchor.
-- Title (Bold 18, optional emoji), body (Bold 15, centred), cyan pill button "Dalje"/"Završi"
+- Title (Bold 18, optional emoji), body (Bold 15, centred), cyan pill button "DALJE"/"ZAVRŠI"
   (white text), centred.
 - A small Brushy (winking/flying cut-out) peeks over the bubble corner on steps 2–5.
 - Everything except the highlighted anchor is dimmed with a ~55% black scrim.
@@ -128,7 +128,7 @@ Bottom-nav icons are the AI-generated blue set: `Lab.png` (flask), `Quiz.png` (?
 
 ### 3.1 Welcome / role selection — `First-load-page.webp`
 - Background vertical gradient white → `SkyGradientBottom`.
-- Title "Bok! Moje ime je Brushy" (Headline, 2 lines, centred).
+- Title "Bok! Ja sam Brushy!" (Headline, 2 lines, centred).
 - Large Brushy (standing, hands on hips) ≈ 45% width.
 - "Tko koristi aplikaciju?" (Headline-ish 24).
 - Two white cards side by side (radius 24): left Brushy with moustache (`Brushy-Parent.png`) +
@@ -138,14 +138,14 @@ Bottom-nav icons are the AI-generated blue set: `Lab.png` (flask), `Quiz.png` (?
   parent flow.
 
 ### 3.2 Set parental PIN — `Role-Roditelj (screen 1).webp`
-- Gradient bg (light cyan → white). Top-left "‹ Nazad".
+- Gradient bg (light cyan → white). Top-left "‹ Natrag".
 - Title "Postavite roditeljski PIN" (2 lines). Subtitle "PIN sprječava slučajne izmjene postavki".
 - 4 PIN circles. Keypad at bottom.
 - After 4 digits: same layout, title "Ponovite PIN" (confirmation step; mismatch → shake +
   "PIN-ovi se ne podudaraju").
 
 ### 3.3 Add child — `Role-Roditelj (screen 2).webp`
-- "‹ Nazad". Title "Dodajmo Vaše dijete!" + caption "(moguće je dodati jedno dijete po uređaju)".
+- "‹ Natrag". Title "Dodajmo Vaše dijete!" + caption "(moguće je dodati jedno dijete po uređaju)".
 - Label "Ime djeteta:" + pill field with black user icon (system text keyboard).
 - Label "Godina rođenja:" + pill field with calendar icon (custom numeric keypad shown, 4 digits).
 - Terms line (added, small, Caption): checkbox "Roditelj sam ili skrbnik djeteta, pristajem na spremanje podataka na ovom uređaju i prihvaćam uvjete korištenja i politiku
@@ -165,22 +165,22 @@ Top to bottom:
    ring (right, blue arc on light grey track, "70%" inside). Three rows:
    - in progress: white row, number badge (cyan circle "1"), bold task name, reward on right
      (sparkle-tooth icon + yellow "+40").
-   - completed, unclaimed: white row with **green border**, green pill **"Preuzmi"** on right.
+   - completed, unclaimed: white row with **green border**, green pill **"PREUZMI"** on right.
    - claimed: light grey filled row, greyed text, green check on right.
 4. Bottom nav (§2.3).
 
 ### 3.5 Tutorial overlay — `Dashboard_instruction-1…6.webp`
 Six steps over the dimmed dashboard (exact copy):
-1. Anchor avatar. "Bok! Ja sam Brushy, tvoj zubni prijatelj! Provest ću te kroz aplikaciju" — [Dalje]
+1. Anchor avatar. "Bok! Ja sam Brushy, tvoj zubni prijatelj! Pokazat ću ti kako sve radi." — [DALJE]
 2. Anchor Tjedni niz card (shown un-dimmed, bubble below with tail at top-right).
-   Title "Tvoj tjedni niz! 🔥", body "Ovdje vidiš svoj tjedni niz! Svaki dan četkaj zube i ne prekini ga" — [Dalje]
-3. Anchor Tjedni zadaci card (bubble above it). Title "Tjedni zadaci 📋",
-   body "Ovo su tvoji tjedni zadaci! Završi ih sve i osvoji nagradu!" — [Dalje]
-4. Anchor Zubići chip (top-right; tail up-right). Title "Skupljaj zubiće! 🦷",
-   body "Za brojne aktivnosti dobivaš zubiće. Skupi ih i kupi nove stvari u trgovini!" — [Dalje]
+   Title "Tvoj tjedni niz! 🔥", body "Ovo je tvoj tjedni niz. Munja na vrhu pokazuje koliko dana zaredom pereš zube. Peri zube svaki dan i gledaj kako niz raste!" — [DALJE]
+3. Anchor Tjedni zadaci card (bubble above it). Title "Tjedne misije 📋",
+   body "Ovo su tvoje tjedne misije! Završi misiju i preuzmi nagradu!" — [DALJE]
+4. Anchor Zubići chip (top-right; tail up-right). Title "Skupljaj Zubiće! 🦷",
+   body "Zubiće dobivaš za pranje zuba, kvizove i misije. Njima kupuješ nove stvari u Trgovini!" — [DALJE]
 5. Anchor streak chip (top-left; tail up-left). Title "Tvoj niz! ⚡",
-   body "Ovdje vidiš svoj trenutni niz. Četkaj zube svaki dan kako bi bio što veći!" — [Dalje]
-6. Anchor avatar. Title "Sve znaš!", body "Sad je red na tebe — pokažimo karijesu i bakterijama tko je šef!" — [Završi]
+   body "Ovdje vidiš svoj trenutni niz. Četkaj zube svaki dan kako bi bio što veći!" — [DALJE]
+6. Anchor avatar. Title "Sve znaš!", body "Sad je red na tebe – pokažimo karijesu i bakterijama tko je šef!" — [ZAVRŠI]
 
 ### 3.6 Timer running — `Timer-ongoing.webp`
 - Full-screen radial gradient `Cyan` (lighter centre), decorative floating translucent bubbles.
@@ -208,25 +208,25 @@ Six steps over the dimmed dashboard (exact copy):
 - Yellow **"NASTAVI"** full-width CTA.
 
 ### 3.9 Streak broken — `Streak_broken.webp`
-- Full `Cyan` background. "NIZ JE PUKAO!" (Display, white).
+- Full `Cyan` background. "Ups, niz je stao!" (Display, white).
 - Sad Brushy.
 - White card: pale lightning + grey "0" + grey "DANA" (Numeric).
 - Week strip with dashes for missed days.
-- Yellow **"POPRAVI NIZ! (200 🦷)"** CTA. Below: white text link "Ne hvala, kreni ispočetka".
+- Yellow **"Popravi utorak (200 🦷)"** CTA. Below: white text link "Kreni ispočetka – danas je novi dan!".
 
 ### 3.10 Laboratorij search — `Laboratory.webp`
 - Child top bar (§2.1). White background.
 - Left: doctor Brushy (lab coat, holding a test tube). Right: "BRZA PRETRAGA" heading +
   three cyan 3D pills with small food icon + white caps label: ČOKOLADA, JABUKA, SOK.
-- "UTIPKAJ HRANU" (Title, centred), pill text field with cutlery icon.
+- "UPIŠI HRANU" (Title, centred), pill text field with cutlery icon.
 - Yellow **"PRETRAŽI"** pill.
-- Card "💡 JESTE LI ZNALI" with a fact paragraph (Body, `TextPrimary`). Rotates randomly on
+- Card "💡 ZNAŠ LI?" with a fact paragraph (Body, `TextPrimary`). Rotates randomly on
   each screen entry and on tap.
 - Bottom nav.
 
 ### 3.11 Laboratorij result — `Laboratory_search-result.webp`
 - Top bar. Pill showing cutlery icon + food name in caps ("JABUKA"), tap → back to search.
-- Doctor Brushy thumbs-up (left). Right: **ZUBI SCORE** box (white, radius 20, 2 dp border in
+- Doctor Brushy thumbs-up (left). Right: **OCJENA ZA ZUBE** box (white, radius 20, 2 dp border in
   score colour) "10/10" large in score colour (green good / red bad).
 - Property chips stacked: white pill, 1.5 dp border (green for good property, red for bad),
   caps Bold text ("IZVOR VLAKANA", "BOGATO VITAMINIMA", "JAČA ZUBE").
@@ -267,7 +267,7 @@ Six steps over the dimmed dashboard (exact copy):
 ### 3.17 Quiz end — `Quiz_end.webp`
 - White bg, celebrating Brushy with confetti, "BRAVO!!!" (Display, yellow).
 - Two cards with coloured header strips: yellow "Zubići" → sparkle tooth "+35";
-  green "Genije!" → green check box "5/5".
+  green "Genijalno!" → green check box "5/5".
 - Yellow **"NASTAVI"** CTA.
 
 ### 3.18 Store — `Shop.webp`
@@ -282,21 +282,21 @@ Six steps over the dimmed dashboard (exact copy):
   yellow **"KUPI (500 🦷)"**. Owned → "OPREMI" / "SKINI".
 
 ### 3.20 Parent PIN gate — `Parental-Control_access.webp`
-- White bg. "‹ Nazad", "Unesite PIN", subtitle "PIN sprječava neovlašten pristup postavkama",
+- White bg. "‹ Natrag", "Unesite PIN", subtitle "PIN sprječava neovlašten pristup postavkama",
   4 circles, keypad.
 
 ### 3.21 Parental panel — `Parental-Control_dashboard.webp`
 Plain white, parent-facing (black icons, compact text):
-- "‹ Nazad".
-- **Analitika** (donut-chart icon). Month label "travanj, 2026" (lowercase month, Croatian).
+- "‹ Natrag".
+- **Kalendar pranja** (donut-chart icon). Month label "travanj 2026." (lowercase month, Croatian).
   Card with 7-column grid of day circles (grey fill, number, 2 dp ring: green ≥2, yellow 1,
   red 0; future days: no ring). Month navigation chevrons (added).
-- Text "Dijete nije bilo u mogućnosti zabilježiti jedan od dana? Nema problema." + yellow pill
+- Text "Dijete je propustilo dan (bolest, put)? Možete ga oprostiti." + yellow pill
   **"Popravi niz"**.
-- Divider. **Kontrole** (gear): "Trajanje pranja zuba" segmented toggle **2 min | 3 min**;
+- Divider. **Postavke** (gear): "Trajanje pranja zuba" segmented toggle **2 min | 3 min**;
   "Jutarnji podsjetnik" pill "08:00"; "Večernji podsjetnik" pill "20:00"; "Promijeni PIN".
 - Divider. **Sigurnost** (shield): "Spremljeni podaci", "Politika privatnosti",
-  red "Obriši korisnički račun i sve podatke".
+  red "Obriši sve podatke".
 
 ---
 

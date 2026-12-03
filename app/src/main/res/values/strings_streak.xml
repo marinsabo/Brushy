@@ -8,7 +8,11 @@
     </plurals>
     <string name="streak_extended_coins">Zubići</string>
     <string name="streak_broken_title">Ups, niz je stao!</string>
-    <string name="streak_days">DANA</string>
+    <plurals name="streak_days">
+        <item quantity="one">DAN</item>
+        <item quantity="few">DANA</item>
+        <item quantity="other">DANA</item>
+    </plurals>
     <string name="streak_continue">NASTAVI</string>
     <string name="streak_repair">Popravi %1$s</string>
     <!-- Followed by the tooth icon and ")". -->
@@ -17,7 +21,11 @@
     <string name="streak_need_more">Treba ti još %1$d</string>
     <string name="streak_start_over">Kreni ispočetka – danas je novi dan!</string>
     <string name="streak_repaired">Niz je popravljen!</string>
-    <string name="cd_streak_repair">Popravi %1$s za %2$d Zubića</string>
+    <plurals name="cd_streak_repair">
+        <item quantity="one">Popravi %1$s za %2$d Zubić</item>
+        <item quantity="few">Popravi %1$s za %2$d Zubića</item>
+        <item quantity="other">Popravi %1$s za %2$d Zubića</item>
+    </plurals>
     <string name="cd_streak_earned">Zubići: +%d</string>
     <plurals name="streak_previous_length">
         <item quantity="one">Bravo za %d dan zaredom!</item>

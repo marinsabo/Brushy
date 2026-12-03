@@ -298,12 +298,12 @@ private fun SectionHeader(iconKey: String, @StringRes title: Int, modifier: Modi
 @Composable
 private fun SectionDivider() = Box(Modifier.fillMaxWidth().height(1.dp).background(DividerColor))
 
-/** "travanj, 2026" with the month chevrons (added to the design). */
+/** "travanj 2026." with the month chevrons (added to the design). */
 @Composable
 private fun MonthRow(state: ParentPanelState, actions: ParentPanelActions) {
     val months = stringArrayResource(R.array.parent_months)
     Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("${months[state.month.monthValue - 1]}, ${state.month.year}", style = ParentText, modifier = Modifier.weight(1f))
+        Text("${months[state.month.monthValue - 1]} ${state.month.year}.", style = ParentText, modifier = Modifier.weight(1f))
         Chevron(R.string.cd_prev_month, state.canGoBack, actions.onPreviousMonth, flip = false)
         Chevron(R.string.cd_next_month, state.canGoForward, actions.onNextMonth, flip = true)
     }

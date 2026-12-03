@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -276,7 +277,7 @@ private fun SheetAction(action: ItemAction, onAct: () -> Unit, busy: Boolean, pu
 private fun BuyButton(price: Int, enabled: Boolean, onClick: () -> Unit, modifier: Modifier) {
     BrushyPill(onClick, modifier, ButtonVariant.Yellow, ButtonSize.Large, enabled) {
         val style = BrushyType.Label.copy(fontSize = 22.sp)
-        val description = stringResource(R.string.cd_shop_buy, price)
+        val description = pluralStringResource(R.plurals.cd_shop_buy, price, price)
         Row(
             Modifier.clearAndSetSemantics { contentDescription = description },
             verticalAlignment = Alignment.CenterVertically,
