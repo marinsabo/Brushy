@@ -1,10 +1,8 @@
 # Zubi Score — method (v2)
 
-> Status: proposal for review by the dental co-author. §3–5 describe v1; **v2 (2026-12-03)
-> changes four rules, listed with their evidence in §10**. `nutrients/zubi_score.py` implements
-> v2 and keeps v1 as a switch for the validation check. It replaces the hand-placed rubric in
-> `CONTENT_NOTES.md` ("Zubi Score rubric") once signed off. Weights marked **[judgment]** are
-> calibration choices, not values taken from a study.
+> The owner approved v2 on 2026-12-03. §3–5 document v1 and §10 records the v2 changes.
+> `nutrients/zubi_score.py` computes the bundled catalog scores and retains v1 for the reference
+> self-test. Weights marked **[judgment]** are calibration choices.
 
 ## 1. Purpose
 
@@ -217,8 +215,7 @@ Consultation, TRS 916 (2003), Table 14 (caries) and Table 15 (erosion) [WHO-916]
 ## 5. Validation
 
 Approximate per-100 g values from USDA FoodData Central-style composition data and published pH
-ranges; the same values as the reference script. "Now" is the hand-placed score in
-`foods.json` today.
+ranges; the same values as the reference script. "Now" is the hand-placed score from before v2 shipped.
 
 | Food | Free / total sugar | Starch | Ca | pH | Sticky · chew · polyol · context | Sugar | Starch + ret. | Acid | Contact | Protect | **Score** | Now |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -265,7 +262,7 @@ script should stop with an error rather than treat a blank as zero.
 | Field | Unit / values | Used in | Required |
 |---|---|---|---|
 | `total_sugars_g` | g per 100 g (drinks per 100 mL) | SUGAR, RETENTION, polyol credit | yes |
-| `free_sugars_g` | g, WHO definition | SUGAR, COMBO, red line | yes |
+| `free_sugars_g` | g, approved UK definition in v2 | SUGAR, COMBO, red line | yes |
 | `starch_g` | g | STARCH, RETENTION, COMBO | yes (0 if none) |
 | `calcium_mg` | mg | calcium credit, calcium shield | yes |
 | `ph` | number or range `a–b` (midpoint used) | ACID | yes |
@@ -358,8 +355,7 @@ The hr-copy-editor and hr-lektor write the final Croatian text from these rules.
 - **Stickiness is binary and uncertain.** Perceived and measured retention disagree [Kas91];
   where no retention data exist, `sticky_retentive` is an inference.
 - **Apple drops from 10 to 8.** The formula penalises its acidity (pH ≈ 3.3–4.0) at half weight
-  for a chewed solid. The design images show apple at 10 as a sample; if the app must match
-  the image exactly, that needs an owner decision (an override would break reproducibility).
+  for a chewed solid. The owner approved the computed score of 8.
 - **Bottom of the scale is crowded.** Cola, gummies, cake and sour candy all reach 0–1. This is
   consistent with the rubric ("0 = sugar + acid + stickiness or long contact") but gives the
   red band less spread than the hand-placed scores (cake 3 → 0).

@@ -2,11 +2,12 @@
 
 Usage (from the repo root):
     python3 docs/content/nutrients/zubi_score.py            # score both CSVs, write proposed_scores.csv
+    python3 docs/content/nutrients/zubi_score.py --write-foods # update scores in the app catalog
     python3 docs/content/nutrients/zubi_score.py --selftest # check against the ZUBI_SCORE.md §5 table
 
 Inputs:  foods_nutrients.csv (current foods), new_foods_candidates.csv (candidates) and
-         app/src/main/assets/content/foods.json (current hand-placed scores, read only).
-Output:  proposed_scores.csv next to this file.
+         app/src/main/assets/content/foods.json (bundled catalog).
+Output:  proposed_scores.csv by default, or updated foods.json with --write-foods.
 
 A blank required field is an error, never a zero (ZUBI_SCORE.md §6). Standard library only.
 """
@@ -176,6 +177,35 @@ def dominant(c):
     return top if pen[top] > 0 else "none"
 
 
+def expected_scores():
+    """Compute v2 scores for all bundled and candidate IDs from the nutrient inputs."""
+    scores = {}
+    for _, path in CSV_FILES:
+        with path.open(newline="", encoding="utf-8") as fh:
+            for row in csv.DictReader(fh):
+                food = parse_food(row)
+                fid = food["id"]
+                if fid in scores:
+                    raise InputError(f"{path.name}: duplicate nutrient ID {fid}")
+                scores[fid] = zubi_score(food)[0]
+    return scores
+
+
+def write_food_scores():
+    original = FOODS_JSON.read_text(encoding="utf-8")
+    catalog = json.loads(original)
+    scores = expected_scores()
+    ids = {food["id"] for food in catalog["foods"]}
+    if len(ids) != len(catalog["foods"]) or ids != scores.keys():
+        raise InputError(f"Catalog IDs must match nutrient IDs. Missing: {sorted(scores.keys() - ids)}. "
+                         f"Unexpected: {sorted(ids - scores.keys())}.")
+    for food in catalog["foods"]:
+        food["score"] = scores[food["id"]]
+    updated = json.dumps(catalog, ensure_ascii=False, indent=2) + "\n"
+    if updated != original:
+        FOODS_JSON.write_text(updated, encoding="utf-8")
+
+
 def load_current_scores():
     data = json.loads(FOODS_JSON.read_text(encoding="utf-8"))
     return {f["id"]: f["score"] for f in data["foods"]}
@@ -263,9 +293,16 @@ def selftest():
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--selftest", action="store_true", help="check against ZUBI_SCORE.md §5")
+    ap.add_argument("--write-foods", action="store_true", help="update bundled scores from both CSVs")
     a = ap.parse_args()
     if a.selftest:
         sys.exit(0 if selftest() else 1)
+    if a.write_foods:
+        try:
+            write_food_scores()
+        except InputError as error:
+            ap.exit(1, f"zubi_score: {error}\n")
+        return
     rows = score_all()
     write(rows)
     cur = [r for r in rows if r["dataset"] == "current"]

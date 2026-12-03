@@ -357,3 +357,238 @@ Kept on purpose: en dashes in ranges (*1000–1450*, *7–11*), the colon in *Br
 Next: `hr-lektor` checks the phase 3 rows. Focus: *Dopušteni su slova, razmaci i spojnice* (agreement),
 *Prednost dajte pasti s 1450 ppm F*, *na mjesto, bez sile*, *Malim ogledalom pogleda mu zube*,
 *Isprobaj to na Brushyju!*, *Svaki točan odgovor: +%1$d 🦷*, and the HR policy path fix.
+
+# Faza 4: Zubi Score v2 i nove namirnice (2026-12-03)
+
+Scope: every name, pill and Brushy comment that commit `b790f7b` added or changed in `foods.json`
+(60 new foods, 83 rewritten comments, the re-ranked pills). Ids, scores and aliases are unchanged; no
+alias had a clear typo. Each comment was checked against the food's score, its component breakdown in
+`nutrients/proposed_scores.csv` and the pill and comment rules in ZUBI_SCORE.md §7.
+
+Checks: `validate_content.py` prints OK (every comment is one sentence, at most 86 characters). Gradle
+was not run (caller's instruction). `LabSearchTest` still finds `plain_kifla` by
+"Kifla od bijelog brašna", because that name stays as an alias.
+
+What the pass found:
+
+- **Monotony.** About 40 comments used one template, *X ima puno šećera, pa ga povremeno pojedi uz obrok
+  i popij vode*. A child who browses Slatkiši read the same sentence ten times. The sweets now vary
+  the reason (*hrani bakterije*, *lijepi se*, *dugo se topi*, *čuvaj za proslave*) and keep one action
+  form.
+- **Missing main reason.** Comments on acidic drinks named only the sugar (ACID 3–4.5), and comments
+  on lollipops, hard candy and the drinks with *Pijuckanje šteti* left out CONTACT. They now name it
+  and give the matching action (*ne pijuckaj dugo*, *popij odjednom*), as §7 asks.
+- **Comment against the pills.** *Grah* said *malo prirodnog šećera* next to *Bez šećera*. Green 9s
+  with only green pills (*Štrukli*, *Palenta*, *Punjena paprika*, *Musaka*, *Mlinci*) warned about
+  retention that no pill shows. Two comments named an acid that has no pill (*Gulaš*, *Okruglice*,
+  ACID 0.23).
+- **Non sequitur *pa*.** *X ima malo šećera, pa ga možeš pojesti uz povrće* has no cause and effect.
+  Removed everywhere.
+- **Glitches.** *pojedi … i zatim popij vode* (double verb), *nakon nje* pointing to nothing
+  (Palačinke), *Kruh iz sendviča*, *u kašici se oslobađa šećer*, *daje okruglicama blagu kiselost*.
+- No em dashes, colons for effect, *nije X, nego Y* contrasts or hype words were found in the new
+  text.
+
+## 1. Glossary additions
+
+| Term | Use | Don't use |
+|---|---|---|
+| **popij vodu** | the water action in food comments; same form as quiz `ch1_l4_q3` | popij vode, popij malo vode |
+| **ostaje na zubima / lijepi se** | starch and sticky foods (pill *Škrob se lijepi*, *Lijepi se za zube*) | škrob (alone, in a comment) |
+| **šećer je skriven u vlaknima** | intrinsic sugar in whole fruit and vegetables (pill *Šećer u vlaknima*) | prirodni šećer u vlaknima |
+| **šećer bez vlakana** | juice, smoothie, nectar, purée (pill of the same name) | oslobođeni šećer |
+| **jedi ponekad uz obrok i popij vodu** | the action for scores 0–2 | povremeno, rijetko |
+| **ne pijuckaj (ga) dugo / popij odjednom** | the action when *Pijuckanje šteti* or *Dugo u ustima* is a pill | gutljaj po gutljaj |
+| **jedi / pij** (habit) | advice about a food in general | pojedi / popij (one portion), except *popij vodu* and *popij odjednom* |
+
+## 2. Before / after
+
+138 changes: 2 names, 1 pill, 135 comments. A change that only fixes *vode* to *vodu* says so in the reason.
+
+| Food (`id`) | Field | Before | After | Reason |
+|---|---|---|---|---|
+| Kifla od bijelog brašna (`plain_kifla`) | name | Kifla od bijelog brašna | Bijela kifla | Children don't say "od bijelog brašna"; existing alias; fits the result pill better (23 → 12). |
+| Čokoladom preliveni pereci (`choc_pretzels`) | name | Čokoladom preliveni pereci | Pereci s čokoladom | Participle phrase is hard to read; existing alias; 26 → 18. |
+| Voćni čaj s medom (`fruit_tea_honey`) | pill | Ipak je šećer | Dodani šećer | Trigger table (ZUBI_SCORE §7): red line hit, SUGAR < 4; "Ipak je" lectures. |
+| Jabuka (`apple`) | comment | Jabuka je hrskava i malo kisela, pa poslije popij vode. | Hrskava jabuka tjera slinu, a nakon nje popij vodu jer je malo kisela. | Leads with the 8/10 praise (Potiče slinu), then the acid. |
+| Kruška (`pear`) | comment | Kruška je blago kisela, pa nakon sočnog zalogaja popij vode. | U kruški je šećer skriven u vlaknima, a poslije popij vodu jer je malo kisela. | Leads with the green pill; glossary *skriven u vlaknima*; differs from the apple. |
+| Naranča (`orange`) | comment | Naranča je sočna i malo kisela, pa poslije popij vode. | Naranča je sočna i malo kisela, pa poslije popij vodu. | *popij vodu* as in quiz `ch1_l4_q3` and the unchanged comments. |
+| Limun (`lemon`) | comment | Limun je jako kiseo za caklinu, pa nakon zalogaja popij vode. | Limun je jako kiseo, pa ga ne drži dugo u ustima i poslije popij vodu. | Names CONTACT too (*Dugo u ustima*); children suck lemons, they don't take bites. |
+| Grožđe (`grapes`) | comment | Grožđe je malo kiselo, pa ga pojedi uz obrok i zatim popij vode. | Grožđe je slatko i malo kiselo, pa ga jedi uz obrok i popij vodu. | Names both components; one *popij* instead of *pojedi … popij*. |
+| Jagode (`strawberry`) | comment | Sočne jagode su malo kisele, pa nakon njih popij vode. | Jagode imaju malo šećera, a nakon njih popij vodu jer su malo kisele. | Praise first for an 8; acid as the reason for the water. |
+| Lubenica (`watermelon`) | comment | Lubenica te osvježava, a njezin prirodni šećer ostaje u cijelom voću. | Lubenica je puna vode, a šećer joj je skriven u vlaknima. | Old text was unclear ("šećer ostaje u cijelom voću"); glossary phrase. |
+| Breskva (`peach`) | comment | Breskva je sočna i malo kisela, pa poslije popij vode. | Breskva je sočna i malo kisela, pa poslije popij vodu. | *vodu*, same form everywhere. |
+| Trešnje (`cherries`) | comment | Trešnje su malo kisele, pa nakon njih popij vode. | Trešnje su malo kisele, pa nakon njih popij vodu. | *vodu*. |
+| Borovnice (`blueberries`) | comment | Borovnice su sočne i kisele, pa nakon njih popij vode. | Borovnice su kisele za caklinu, pa nakon njih popij vodu. | Same words as the pill *Kiselo za caklinu*; "sočne i kisele" read as a contrast. |
+| Suho voće (`dried_fruit`) | comment | U suhom voću ima puno šećera, pa ga pojedi uz obrok i popij vode. | Šećer iz suhog voća hrani bakterije, pa ga jedi uz obrok i popij vodu. | Story frame (sugar feeds the bacteria); *ga* now has a clear noun. |
+| Rajčica (`tomato`) | comment | Sočna rajčica je malo kisela, pa poslije možeš popiti vode. | Sočna rajčica je malo kisela, pa poslije popij vodu. | Same action form as the other acid foods. |
+| Krumpir (`potato`) | comment | Kuhani krumpir ima škroba i fino pristaje uz ručak. | Kuhani krumpir nema šećera i fino pristaje uz ručak. | "ima škroba" is abstract and read as a fault on a 9; matches *Bez šećera*. |
+| Grašak (`peas`) | comment | U grašku ima malo prirodnog šećera, a fino pristaje uz ručak. | Grašak je malo sladak, a taj šećer je skriven u vlaknima. | Glossary phrase, matches the *Šećer u vlaknima* pill; "a fino pristaje" was a non sequitur. |
+| Grah (`beans`) | comment | Grah ima malo prirodnog šećera i fino pristaje uz ručak. | Grah nema šećera i ne lijepi se za zube. | Old text said "malo prirodnog šećera" next to the *Bez šećera* pill. |
+| Masline (`olives`) | comment | Masline su malo kisele, pa nakon njih popij vode. | Masline nemaju šećera, a nakon njih popij vodu jer su malo kisele. | Praise first for a 9; names both pills. |
+| Svježi sir (`cottage_cheese`) | comment | Svježi sir ima malo prirodnog šećera i fino pristaje uz obrok. | Svježi sir nema dodanog šećera i ne lijepi se za zube. | Matches the pills; "prirodnog šećera" put a minor component first. |
+| Mlijeko (`milk`) | comment | U mlijeku ima malo prirodnog šećera, pa ga možeš popiti uz doručak. | Mlijeko ima malo mliječnog šećera, pa ga pij uz obrok, a ne prije spavanja. | Keeps the old evening-water advice; "pa ga možeš popiti uz doručak" was a non sequitur. |
+| Jogurt (`yogurt`) | comment | Obični jogurt nema dodanog šećera, a kalcij ublažava njegovu kiselost. | Obični jogurt nema dodanog šećera, a kalcij u njemu smanjuje kiselinu. | "ublažava njegovu kiselost" is abstract; glossary *smanjuje kiselinu*, same as the pill. |
+| Voćni jogurt (`fruit_yogurt`) | comment | Voćni jogurt ima dodani šećer, pa nakon njega popij vode. | Voćni jogurt ima dodani šećer, pa nakon njega popij vodu. | *vodu*. |
+| Čokoladno mlijeko (`chocolate_milk`) | comment | Čokoladno mlijeko ima dodani šećer, pa ga popij uz obrok. | Čokoladno mlijeko ima dodani šećer, pa ga popij odjednom uz obrok. | CONTACT pill (*Pijuckanje šteti*) needs the *odjednom* action (ZUBI_SCORE §7). |
+| Kakao (`cocoa`) | comment | U slatkom kakau ima puno šećera, pa ga popij uz doručak. | Slatki kakao ima puno šećera, pa ga popij odjednom uz doručak. | Same CONTACT action; plain subject instead of "U slatkom kakau". |
+| Sladoled (`ice_cream`) | comment | Sladoled ima puno šećera, pa nakon poslastice popij vode. | Sladoled ima puno šećera, pa nakon kuglice popij vodu. | Concrete (*kuglica*) instead of "poslastica"; *vodu*. |
+| Piletina (`chicken`) | comment | Piletina nema šećera, a uz nju možeš pojesti povrće. | Piletina nema šećera i ne lijepi se za zube. | Matches the pills; the vegetable tip had no link to the score. |
+| Pašteta (`pate`) | comment | Pašteta ima vrlo malo šećera, pa je možeš tanko namazati na kruh. | Pašteta nema šećera, a najfinija je tanko namazana na kruh. | "vrlo malo šećera" next to *Bez šećera*; "pa" was a non sequitur. |
+| Hrenovka (`hot_dog`) | comment | Hrenovka ima malo šećera, pa je probaj uz povrće i čašu vode. | Hrenovka ima vrlo malo šećera, a uz nju je fino i povrće. | "pa je probaj uz povrće i čašu vode" was a non sequitur. |
+| Hamburger (`hamburger`) | comment | Pecivo u hamburgeru ima malo šećera, pa uz obrok popij vode. | Pecivo hamburgera ima malo šećera, a uz njega je najbolja voda. | No cause-effect *pa* where there is none; positive for an 8. |
+| Kruh (`bread`) | comment | Mekani kruh može ostati na zubima, pa ga pojedi uz obrok. | Mekani kruh lako ostaje na zubima, pa ga jedi uz obrok. | Shorter; *jedi* (habit) instead of *pojedi* (one piece). |
+| Integralni kruh (`wholegrain_bread`) | comment | I integralni kruh može ostati na zubima, pa ga pojedi uz obrok. | I integralni kruh može ostati na zubima, pa ga jedi uz obrok. | *jedi*, same as Kruh. |
+| Kroasan (`croissant`) | comment | Tijesto kroasana ostaje na zubima, pa ga pojedi uz obrok i popij vode. | Tijesto kroasana lijepi se za zube, pa ga jedi uz obrok i popij vodu. | Shorter; *vodu*. |
+| Čokoladni kroasan (`choc_croissant`) | comment | Čokoladni kroasan ima puno šećera, pa ga povremeno pojedi uz obrok i popij vode. | Čokoladni kroasan je pun šećera i lijepi se, pa ga jedi ponekad uz obrok i popij vodu. | Names both red pills; *ponekad* as in the unchanged sweets (Puding). |
+| Burek (`burek`) | comment | Tijesto bureka ostaje na zubima, pa poslije popij vode. | Tijesto bureka ostaje na zubima, pa poslije popij vodu. | *vodu*. |
+| Pizza (`pizza`) | comment | Tijesto pizze može ostati na zubima, pa uz krišku popij vode. | Tijesto pizze može ostati na zubima, pa uz krišku popij vodu. | *vodu*. |
+| Tjestenina (`pasta`) | comment | Tjestenina može ostati na zubima, pa poslije ručka popij vode. | Tjestenina može ostati na zubima, pa poslije ručka popij vodu. | *vodu*. |
+| Riža (`rice`) | comment | Zrnca riže mogu ostati među zubima, pa nakon ručka popij vode. | Zrnca riže mogu ostati među zubima, pa nakon ručka popij vodu. | *vodu*. |
+| Zobene pahuljice (`oats`) | comment | Zobene pahuljice mogu ostati na zubima, pa ih pojedi uz doručak i popij vode. | Zobene pahuljice mogu ostati na zubima, pa ih jedi uz doručak i popij vodu. | *jedi … popij vodu*. |
+| Žitarice za doručak (`cereal`) | comment | U slatkim pahuljicama ima puno šećera, pa ih povremeno pojedi uz obrok i popij vode. | Slatke pahuljice imaju puno šećera, pa ih jedi ponekad uz obrok i popij vodu. | Plain subject; *ponekad* instead of the bookish *povremeno*. |
+| Musli (`muesli`) | comment | Suhi musli ostaje na zubima, pa ga pojedi uz obrok i poslije popij vode. | Suhi musli ostaje na zubima, pa ga jedi uz obrok i popij vodu. | Shorter; *vodu*. |
+| Palačinke (`pancakes`) | comment | Nadjev palačinke ima dodani šećer, pa nakon nje popij vode. | Slatki nadjev u palačinkama ima dodani šećer, pa poslije popij vodu. | "nakon nje" pointed to nothing (nadjev is masculine). |
+| Sendvič (`sandwich`) | comment | U sendviču ima malo šećera, a uz njega možeš popiti vode. | Kruh u sendviču može ostati na zubima, pa uz njega popij vodu. | Names the largest component (starch + retention, pill *Škrob se lijepi*), not the sugar. |
+| Kesteni (`chestnuts`) | comment | Škrob iz kestena može ostati na zubima, pa ih grickaj uz obrok. | Kesteni su brašnasti i mogu ostati na zubima, pa ih jedi uz obrok. | "Škrob" is abstract for a 7-year-old; *brašnasti* is what they feel; *grickaj* didn't fit chestnuts. |
+| Sjemenke (`seeds`) | comment | Škrob iz sjemenki može ostati na zubima, pa ih pospi po obroku. | Hrskave sjemenke potiču slinu, a najbolje su uz obrok. | First pill is *Potiče slinu* (score 9); "pospi po obroku" was odd. |
+| Čokolada (`chocolate`) | comment | Čokolada ima puno šećera, pa je pojedi uz obrok i poslije popij vode. | Šećer iz čokolade hrani bakterije, pa je jedi uz obrok i popij vodu. | Story frame; varies the sweets. |
+| Čokoladni namaz (`chocolate_spread`) | comment | Čokoladni namaz ima puno šećera, pa ga povremeno pojedi uz obrok i popij vode. | Čokoladni namaz je pun šećera i lijepi se, pa ga jedi ponekad uz obrok i popij vodu. | Names both red pills (RETENTION 2.5 was missing). |
+| Marmelada (`jam`) | comment | Marmelada ima puno šećera, pa je povremeno pojedi uz obrok i popij vode. | Marmelada ima puno šećera i lijepi se, pa je jedi ponekad uz obrok i popij vodu. | Names both red pills. |
+| Med (`honey`) | comment | Med ima puno šećera, pa ga povremeno pojedi uz obrok i popij vode. | Za bakterije je med isto što i šećer, pa ga jedi ponekad uz obrok i popij vodu. | Keeps the honey myth-buster from the old text without a contrast. |
+| Bomboni (`candy`) | comment | Bomboni imaju puno šećera, pa ih povremeno pojedi uz obrok i popij vode. | Bombon se dugo topi i hrani bakterije, pa ga jedi ponekad uz obrok i popij vodu. | Names CONTACT (*Dugo u ustima*), the reason it scores 0. |
+| Gumeni bomboni (`gummies`) | comment | Gumeni bomboni imaju puno šećera, pa ih povremeno pojedi uz obrok i popij vode. | Gumeni bomboni puni su šećera i lijepe se, pa ih jedi ponekad uz obrok i popij vodu. | Names both red pills. |
+| Kiseli bomboni (`sour_candy`) | comment | Kiseli bomboni imaju puno šećera, pa ih povremeno pojedi uz obrok i popij vode. | Kiseli bomboni imaju šećer i kiselinu, pa ih jedi ponekad uz obrok i popij vodu. | Acid was missing although *Kiselo za caklinu* is a pill. |
+| Karamele (`caramel`) | comment | Karamele imaju puno šećera, pa nakon poslastice popij vode. | Karamele imaju puno šećera, pa nakon njih popij vodu. | "nakon poslastice" is vague; *vodu*. |
+| Lizalica (`lollipop`) | comment | Lizalica ima puno šećera, pa je povremeno uzmi uz obrok i popij vode. | Lizalica dugo hrani bakterije dok je ližeš, pa je jedi ponekad i popij vodu. | Names CONTACT; "uzmi uz obrok" doesn't fit a lollipop. |
+| Keksi (`cookies`) | comment | Keksi imaju puno šećera, pa ih povremeno pojedi uz obrok i popij vode. | Keksi su puni šećera i lijepe se, pa ih jedi ponekad uz obrok i popij vodu. | Names both red pills. |
+| Kolač (`cake`) | comment | Kolač ima puno šećera, pa ga povremeno pojedi uz obrok i popij vode. | Kolač je pun šećera, pa ga čuvaj za proslave i poslije popij vodu. | Keeps the old, concrete *proslave*; varies the sweets. |
+| Krafna (`donut`) | comment | Krafna ima puno šećera, pa je povremeno pojedi uz obrok i popij vode. | Krafna je puna šećera i lijepi se, pa je jedi ponekad uz obrok i popij vodu. | Names both red pills. |
+| Mafin (`muffin`) | comment | Mafin ima puno šećera, pa ga povremeno pojedi uz obrok i popij vode. | Mafin je pun šećera kao kolač, pa ga jedi ponekad uz obrok i popij vodu. | Comparison a child knows; *ponekad*. |
+| Napolitanke (`wafers`) | comment | Napolitanke imaju puno šećera, pa ih povremeno pojedi uz obrok i popij vode. | Napolitanke imaju puno šećera kao keksi, pa ih jedi ponekad uz obrok i popij vodu. | Varies the sweets; *ponekad*. |
+| Ledena lizalica (`ice_lolly`) | comment | Ledena lizalica je kisela, pa je povremeno pojedi uz obrok i popij vode. | Ledena lizalica je kisela i dugo je ližeš, pa je jedi ponekad i popij vodu. | Names CONTACT too; "uz obrok" doesn't fit an ice lolly. |
+| Kečap (`ketchup`) | comment | U kečapu ima dosta šećera, pa ga uz obrok možeš staviti malo. | Kečap ima puno šećera, pa na tanjur stavi samo malo. | Same words as the pill *Puno šećera*; simpler word order. |
+| Mineralna voda (`sparkling_water`) | comment | Mineralna voda bez šećera osvježava te i gasi žeđ. | Mineralna voda nema šećera i gasi žeđ kao obična voda. | "bez šećera osvježava te" was clumsy. |
+| Čaj sa šećerom (`sweet_tea`) | comment | Čaj ima dodani šećer, pa ga popij uz obrok. | Šećer u čaju hrani bakterije, pa čaj popij uz obrok i ne pijuckaj ga dugo. | Names CONTACT (*Pijuckanje šteti*) and its action. |
+| Sok (`juice`) | comment | U soku ima puno šećera, pa ga povremeno popij uz obrok i zatim popij vode. | U soku je šećer bez vlakana, pa uz obrok uzmi samo jednu čašu. | Same words as the pill; "popij … popij" removed; one glass is concrete. |
+| Sok od naranče (`orange_juice`) | comment | Cijeđeni sok ima puno šećera, pa ga povremeno popij uz obrok i zatim popij vode. | I cijeđeni sok ima šećer bez vlakana i kiselinu, pa ga pij samo uz obrok. | Names sugar and acid; "popij … popij" removed. |
+| Smoothie (`smoothie`) | comment | U smoothieju ima šećera kao u soku, pa ga povremeno popij uz obrok i popij vode. | U smoothieju je šećer bez vlakana kao u soku, pa ga popij odjednom uz obrok. | Same words as the pill; CONTACT action. |
+| Sirup (`syrup`) | comment | Razrijeđeni sirup ima puno šećera, pa ga povremeno popij uz obrok i popij vode. | I razrijeđeni sirup ima puno šećera i kiseline, pa ga pij samo ponekad uz obrok. | Acid was missing; "popij … popij" removed. |
+| Vitaminski napitak (`vitamin_drink`) | comment | Vitaminski napitak je kiseo za caklinu, pa nakon njega popij vode. | Vitaminski napitak je kiseo za caklinu, pa ga ne pijuckaj dugo. | CONTACT is the second pill; its action replaces the generic water tip. |
+| Limunada (`lemonade`) | comment | Limunada ima puno šećera, pa je povremeno popij uz obrok i zatim popij vode. | Limunada je slatka i kisela, pa je pij uz obrok i ne pijuckaj je dugo. | Names all three red pills; "popij … popij" removed. |
+| Gazirani sok (`soda`) | comment | Gazirani sok ima puno šećera, pa ga povremeno popij uz obrok i zatim popij vode. | Gazirani sok ima puno šećera i kiseline, pa ga pij samo ponekad uz obrok. | Acid was missing (ACID 4.5); "popij … popij" removed. |
+| Ledeni čaj (`ice_tea`) | comment | Ledeni čaj ima puno šećera, pa ga povremeno popij uz obrok i zatim popij vode. | Ledeni čaj je sladak i kiseo kao gazirani sok, pa ga pij samo ponekad uz obrok. | Acid was missing; keeps the old comparison. |
+| Energetsko piće (`energy_drink`) | comment | Energetsko piće ima puno šećera, a za žeđ možeš odabrati vodu. | Energetsko piće ima puno šećera, kiseline i kofeina, pa za žeđ uzmi vodu. | Keeps the caffeine point from the old text; acid was missing. |
+| Sportski napitak (`sports_drink`) | comment | Sportski napitak je jako kiseo, pa za trening radije uzmi vodu. | Sportski napitak je jako kiseo i sladak, pa na treningu radije pij vodu. | Names the *Dodani šećer* pill too. |
+| Šljiva (`plum`) | comment | Šljiva je sočna i malo kisela, pa poslije popij vode. | Šljiva je sočna i malo kisela, pa poslije popij vodu. | *vodu*. |
+| Marelica (`apricot`) | comment | Marelica je sočna i malo kisela, pa poslije popij vode. | Marelica je sočna i malo kisela, pa poslije popij vodu. | *vodu*. |
+| Dinja (`melon`) | comment | Dinja ima prirodni šećer u vlaknima i fino pristaje uz obrok. | Šećer u dinji skriven je u vlaknima, pa je dinja fina užina. | Glossary phrase; "prirodni šećer u vlaknima" was stiff. |
+| Kobasica (`sausage`) | comment | Kobasica ima vrlo malo šećera, pa je možeš pojesti uz povrće. | Kobasica ima vrlo malo šećera i ne lijepi se za zube. | Matches the pills; the vegetable tip had no link to the score. |
+| Žitna pločica (`cereal_bar`) | comment | Žitna pločica ima puno šećera, pa je povremeno pojedi uz obrok i popij vode. | Žitna pločica je skriveni slatkiš, pa je jedi ponekad uz obrok i popij vodu. | Keeps the old *skriveni slatkiš* (Šećerna Vila frame); varies the sweets. |
+| Burek sa sirom (`burek_cheese`) | comment | Tijesto bureka sa sirom može ostati na zubima, pa poslije popij vode. | Sir je dobar za zube, a tijesto bureka ostaje na njima, pa poslije popij vodu. | Names the green first pill (*Puno kalcija*) and the starch. |
+| Pita s krumpirom (`potato_pie`) | comment | Tijesto pite s krumpirom može ostati na zubima, pa poslije popij vode. | Tijesto pite ostaje na zubima, pa nakon nje popij vodu. | Shorter; *vodu*. |
+| Pita sa špinatom i sirom (`spinach_cheese_pie`) | comment | Tijesto pite sa špinatom može ostati na zubima, pa uz obrok popij vode. | Tijesto pite sa špinatom može ostati na zubima, pa uz obrok popij vodu. | *vodu*. |
+| Bijela kifla (`plain_kifla`) | comment | Mekana kifla može ostati na zubima, pa je pojedi uz obrok i popij vode. | Mekana kifla lako ostaje na zubima, pa je jedi uz obrok i popij vodu. | *jedi … popij vodu*. |
+| Slanac (`salty_roll`) | comment | Slanac može ostati na zubima, pa poslije popij vode. | Slanac može ostati na zubima, pa poslije popij vodu. | *vodu*. |
+| Pecivo sa sjemenkama (`seed_roll`) | comment | Tijesto peciva može ostati na zubima, pa ga pojedi uz obrok. | Mekano pecivo može ostati na zubima, pa ga jedi uz obrok. | "Tijesto peciva" doubled the noun; concrete *mekano*. |
+| Kukuruzno pecivo (`corn_roll`) | comment | Kukuruzno pecivo može ostati na zubima, pa poslije popij vode. | Kukuruzno pecivo lako ostaje na zubima, pa ga jedi uz obrok i popij vodu. | Score 3 needs both actions. |
+| Lisnato sa sirom (`cheese_puff_pastry`) | comment | Mrvice lisnatog tijesta mogu ostati na zubima, pa poslije popij vode. | Mrvice lisnatog tijesta mogu ostati na zubima, pa poslije popij vodu. | *vodu*. |
+| Sendvič s pilećom paštetom (`pate_sandwich`) | comment | Kruh iz sendviča može ostati na zubima, pa nakon užine popij vode. | Mekani kruh u sendviču može ostati na zubima, pa nakon užine popij vodu. | "Kruh iz sendviča" is unidiomatic; *vodu*. |
+| Pecivo s namazom od tune (`tuna_roll`) | comment | Pecivo s tunom može ostaviti mrvice na zubima, pa poslije popij vode. | Pecivo s tunom može ostaviti mrvice na zubima, pa poslije popij vodu. | *vodu*. |
+| Sendvič sa šunkom i sirom (`ham_cheese_sandwich`) | comment | Kruh iz sendviča može ostati na zubima, pa uz njega popij vode. | Sir u sendviču ima kalcija, a kruh može ostati na zubima, pa popij vodu. | Names the green first pill; differs from the other sandwiches. |
+| Kruh sa sirnim namazom (`spread_bread`) | comment | Mekani kruh s namazom može ostati na zubima, pa poslije popij vode. | Mekani kruh s namazom može ostati na zubima, pa poslije popij vodu. | *vodu*. |
+| Kruh s namazom od slanutka (`hummus_bread`) | comment | Kruh s namazom od slanutka može ostati na zubima, pa poslije popij vode. | Kruh s namazom od slanutka može ostati na zubima, pa poslije popij vodu. | *vodu*. |
+| Kruh s maslacem i marmeladom (`jam_bread`) | comment | Marmelada na kruhu ima dodani šećer, pa poslije popij vode. | Marmelada na kruhu ima dodani šećer, pa poslije popij vodu. | *vodu*. |
+| Kruh s čokoladnim namazom (`chocolate_spread_bread`) | comment | Namaz ima dodani šećer, pa ovakav kruh pojedi povremeno uz obrok i popij vode. | Čokoladni namaz ima dodani šećer, pa takav kruh jedi ponekad uz obrok i popij vodu. | "Namaz" alone is unclear; *ponekad*. |
+| Pohani kruh (`fried_bread`) | comment | Slatki pohani kruh ima dodani šećer, pa poslije popij vode. | Slatki pohani kruh ima dodani šećer, pa poslije popij vodu. | *vodu*. |
+| Mliječni griz s kakaom (`semolina_cocoa`) | comment | Griz s kakaom ima dodani šećer, pa poslije popij vode. | Griz s kakaom ima dodani šećer, pa poslije popij vodu. | *vodu*. |
+| Palenta s mlijekom (`polenta_milk`) | comment | Mekana palenta može ostati na zubima, pa poslije doručka popij vode. | Palenta s mlijekom nema dodanog šećera i fina je uz doručak. | All pills are green (score 9); the retention warning had no pill. |
+| Riža na mlijeku (`rice_milk_pudding`) | comment | U slatkoj riži na mlijeku ima dodanog šećera, pa poslije popij vode. | Slatka riža na mlijeku ima dodani šećer, pa poslije popij vodu. | Same form as the pill; *vodu*. |
+| Štrukli sa sirom (`cheese_strukli`) | comment | Tijesto štrukli može ostati na zubima, pa nakon obroka popij vode. | Štrukli sa sirom nemaju dodanog šećera i fini su uz ručak. | All pills are green (score 9); the retention warning had no pill. |
+| Sarma (`sarma`) | comment | Kupus u sarmi je malo kiseo, pa nakon ručka popij vode. | Kupus u sarmi je malo kiseo, pa nakon ručka popij vodu. | *vodu*. |
+| Punjena paprika (`stuffed_peppers`) | comment | Riža iz punjene paprike može ostati među zubima, pa poslije popij vode. | Punjena paprika ima vrlo malo šećera i fina je uz ručak. | All pills are green; the rice warning had no pill. |
+| Varivo od graha sa slaninom (`bean_stew_bacon`) | comment | U grahu ima malo prirodnog šećera, a fino grije za ručak. | Varivo od graha ima vrlo malo šećera i ne lijepi se za zube. | Matches *Ne lijepi se*; "fino grije" was a non sequitur. |
+| Varivo od leće (`lentil_stew`) | comment | U varivu od leće ima malo šećera, pa ga možeš pojesti za ručak. | Varivo od leće ima vrlo malo šećera i fino je za ručak. | "pa ga možeš pojesti" was a non sequitur. |
+| Varivo od mahuna s piletinom (`green_bean_stew`) | comment | U mahunama ima malo prirodnog šećera, a fine su na žlicu. | Mahune s piletinom imaju vrlo malo šećera i fine su na žlicu. | The name is a stew with chicken; "prirodnog" dropped for brevity. |
+| Pileći rižoto (`chicken_risotto`) | comment | Zrnca rižota mogu ostati među zubima, pa nakon ručka popij vode. | Zrnca rižota mogu ostati među zubima, pa nakon ručka popij vodu. | *vodu*. |
+| Rizi-bizi (`rizi_bizi`) | comment | Zrnca riže mogu ostati među zubima, pa nakon ručka popij vode. | Zrnca riže i graška mogu ostati među zubima, pa nakon ručka popij vodu. | Was identical to Riža. |
+| Njoki od krumpira (`boiled_gnocchi`) | comment | Mekani njoki mogu ostati na zubima, pa nakon ručka popij vode. | Mekani njoki mogu malo ostati na zubima, pa nakon ručka popij vodu. | *malo* matches the pill *Malo se lijepi*. |
+| Pohani pileći odrezak (`chicken_schnitzel`) | comment | Mrvice s odreska mogu ostati na zubima, pa poslije popij vode. | Pohani odrezak nema šećera, a gutljaj vode spere mrvice sa zuba. | Leads with the green pills (score 9); concrete action. |
+| Pileći medaljoni (`chicken_nuggets`) | comment | Mrvice s medaljona mogu ostati na zubima, pa poslije popij vode. | Mrvice s medaljona mogu ostati na zubima, pa poslije popij vodu. | *vodu*. |
+| Riblji štapići (`fish_fingers`) | comment | Mrvice s ribljih štapića mogu ostati na zubima, pa poslije popij vode. | Mrvice s ribljih štapića mogu ostati na zubima, pa poslije popij vodu. | *vodu*. |
+| Pire od krumpira (`mashed_potatoes`) | comment | Mekani pire može ostati na zubima, pa nakon ručka popij vode. | Mekani pire može malo ostati na zubima, pa nakon ručka popij vodu. | *malo* matches *Malo se lijepi*. |
+| Špageti s umakom bolonjez (`spaghetti_bolognese`) | comment | Tjestenina može ostati na zubima, pa nakon obroka popij vode. | Špageti mogu ostati na zubima, pa nakon ručka popij vodu. | Was identical to Tjestenina. |
+| Okruglice u umaku od rajčice (`meatballs_tomato`) | comment | Umak od rajčice daje okruglicama blagu kiselost, pa uz ručak popij vode. | Okruglice u umaku imaju vrlo malo šećera i fine su uz ručak. | "blagu kiselost" is abstract, and there is no acid pill (ACID 0.23). |
+| Juneći gulaš (`beef_stew`) | comment | Gulaš je blago kiseo, pa nakon ručka možeš popiti vode. | Gulaš nema šećera i ne lijepi se za zube. | Matches the pills; there is no acid pill (ACID 0.23). |
+| Musaka od krumpira i mesa (`potato_moussaka`) | comment | Mekani krumpir iz musake može ostati na zubima, pa poslije popij vode. | Musaka od krumpira nema šećera i fina je uz ručak. | All pills are green (score 9); the retention warning had no pill. |
+| Mesna štruca (`meatloaf`) | comment | Mesna štruca ima malo šećera, a uz nju možeš pojesti povrće. | Mesna štruca ima vrlo malo šećera i fina je uz povrće. | "a uz nju možeš" was a non sequitur. |
+| Piletina s mlincima (`chicken_mlinci`) | comment | Mlinci mogu ostati na zubima, pa nakon ručka popij vode. | Piletina s mlincima nema šećera i fina je za nedjeljni ručak. | All pills are green (score 9); the retention warning had no pill. |
+| Mini rajčice (`cherry_tomatoes`) | comment | Male rajčice su sočne i malo kisele, pa poslije popij vode. | Mini rajčice potiču slinu, a nakon njih popij vodu jer su malo kisele. | Same word as the name; leads with the green first pill. |
+| Kiseli krastavci (`sour_pickles`) | comment | Krastavci iz octa su kiseli, pa nakon njih popij vode. | Kiseli krastavci nemaju šećera, a nakon njih popij vodu zbog octa. | Green first pill first; *ocat* is concrete. |
+| Kiseli kupus (`sauerkraut_side`) | comment | Kiseli kupus je blago kiseo za zube, pa uz obrok popij vode. | Kiseli kupus je malo kiseo, pa uz obrok popij vodu. | "blago kiseo za zube" read oddly; same words as the pill. |
+| Voćna salata (`fruit_salad`) | comment | Voćna salata je sočna i malo kisela, pa poslije popij vode. | Voćna salata je sočna i malo kisela, pa poslije popij vodu. | *vodu*. |
+| Voćni kompot (`fruit_compote`) | comment | U kompotu ima šećera i u sirupu, pa nakon njega popij vode. | Kompot ima dodani šećer u sirupu, pa nakon njega popij vodu. | "šećera i u sirupu" was unclear; matches *Dodani šećer*. |
+| Kašica od jabuke (`apple_puree`) | comment | U kašici se oslobađa šećer iz jabuke, pa je pojedi uz obrok i popij vode. | Kad se jabuka zgnječi, šećer izlazi iz vlakana, pa kašicu jedi uz obrok. | "oslobađa se šećer" is abstract; the child can picture squashing. |
+| Savijača od jabuka (`apple_strudel`) | comment | Savijača ima puno šećera, pa je povremeno pojedi uz obrok i popij vode. | Savijača ima puno šećera i lijepi se, pa je jedi ponekad uz obrok i popij vodu. | Names both red pills. |
+| Medenjak (`spice_cookie`) | comment | Medenjak ima puno šećera, pa ga povremeno pojedi uz obrok i popij vode. | Medenjak je pun šećera i lijepi se, pa ga jedi ponekad uz obrok i popij vodu. | Names both red pills. |
+| Keks s vanilijom (`vanilla_biscuit`) | comment | Keks s vanilijom ima puno šećera, pa ga povremeno pojedi uz obrok i popij vode. | Keks s vanilijom ima puno šećera, pa ga jedi ponekad uz obrok i popij vodu. | *ponekad*, *vodu*. |
+| Kukuruzni flips sa sirom (`cheese_corn_puffs`) | comment | Flips može ostati na zubima, pa nakon grickanja popij vode. | Flips lako ostaje na zubima, pa nakon grickanja popij vodu. | *vodu*. |
+| Rižini krekeri (`rice_cakes`) | comment | Rižini krekeri mogu ostati na zubima, pa poslije popij vode. | Rižini krekeri mogu ostati na zubima, pa poslije popij vodu. | *vodu*. |
+| Pereci s čokoladom (`choc_pretzels`) | comment | Čokoladni preljev ima puno šećera, pa perece pojedi povremeno uz obrok i popij vode. | Čokoladni preljev ima puno šećera, pa perece jedi ponekad uz obrok i popij vodu. | *ponekad*, *vodu*. |
+| Nektar od breskve (`nectar_peach`) | comment | Nektar od breskve ima puno šećera, pa ga povremeno popij uz obrok i popij vode. | Nektar od breskve ima puno šećera i kiseline, pa ga pij samo ponekad uz obrok. | Acid was missing; "popij … popij" removed. |
+| Nektar od marelice (`nectar_apricot`) | comment | Nektar od marelice ima puno šećera, pa ga povremeno popij uz obrok i popij vode. | U nektaru od marelice je puno šećera bez vlakana, pa ga pij samo ponekad uz obrok. | Same words as the pill; varies the two nectars. |
+| Sok od grožđa (`grape_juice`) | comment | Sok od grožđa ima puno šećera, pa ga povremeno popij uz obrok i popij vode. | I sok od grožđa bez dodanog šećera pun je šećera, pa uz obrok uzmi samo jednu čašu. | Answers the 100 % juice myth; one glass is concrete. |
+| Sok od mandarine (`tangerine_juice`) | comment | Sok od mandarine ima puno šećera, pa ga povremeno popij uz obrok i popij vode. | Sok od mandarine je kiseo i pun šećera, pa uz obrok uzmi samo jednu čašu. | Acid was missing; "popij … popij" removed. |
+| Gazirani napitak od limuna i limete (`lemon_lime_soda`) | comment | U gaziranom napitku ima puno šećera, pa ga povremeno popij uz obrok i popij vode. | Ovaj gazirani napitak je sladak i jako kiseo, pa ga pij samo ponekad uz obrok. | Acid was missing; avoids repeating the long name. |
+| Gazirani napitak od naranče (`orange_soda`) | comment | Gazirani napitak od naranče je kiseo za caklinu, pa poslije popij vode. | Gazirani napitak od naranče je kiseo za caklinu, pa ga ne pijuckaj dugo. | CONTACT is a pill; its action replaces the generic tip. |
+| Kola bez šećera (`diet_cola`) | comment | Kola bez šećera je jako kisela za caklinu, pa poslije popij vode. | Kola nema šećera, ali je jako kisela, pa je ne pijuckaj dugo. | Score 5 is green: the *Bez šećera* pill comes first; CONTACT action. |
+| Voćni čaj s medom (`fruit_tea_honey`) | comment | Med u čaju donosi šećer, pa čaj popij uz obrok. | Med u čaju je isto šećer, pa čaj popij uz obrok i ne pijuckaj ga dugo. | "donosi šećer" is odd; names CONTACT. |
+| Kefir s jagodom (`flavored_kefir`) | comment | Kefir s jagodom ima dodani šećer, pa ga popij uz obrok. | Kefir s jagodom ima dodani šećer, pa ga popij odjednom uz obrok. | CONTACT action (*Pijuckanje šteti*). |
+| Tekući obični jogurt (`drink_yogurt`) | comment | Tekući jogurt ima malo prirodnog mliječnog šećera i fino pristaje uz obrok. | Tekući jogurt ima puno kalcija i nema dodanog šećera. | Matches the pills; "prirodnog mliječnog šećera" was a long minor point. |
+
+## 3. Open questions for the owner
+
+1. **Food names don't fit the result pill.** `LabResultContent` shows the name in capitals at 21 sp,
+   on one line (`maxLines = 1`) and with no ellipsis. On a 360 dp phone at font scale 1.35 only about
+   12–13 capital letters fit, so 66 of 168 names are cut off. Old names are affected too (*ŽITARICE ZA
+   DORUČAK*). The choice chips (`ChoicesCard`) are one line as well. Copy can't fix 66 names.
+   Proposal for the developer: `maxLines = 2` on the result pill, or step the size down for long
+   names. I shortened two new names only (*Bijela kifla*, *Pereci s čokoladom*).
+2. **Longest name.** *Gazirani napitak od limuna i limete* has 35 characters. A shorter name such as
+   *Gazirani limunov napitak* would need a new diacritic-free alias, and aliases were out of scope.
+   Do you want it?
+3. **Pills outside the §7 trigger table.** I didn't change these, because they come from the scoring
+   work:
+   - *Dodani šećer* on four foods that don't cross the red line: `crackers` (1.3 g, estimate),
+     `pretzel_sticks` (2.2 g, upper bound), `plain_kifla` (2.1 g) and `corn_roll` (4.7 g). On a red
+     food the pill reads as the reason, but the score comes from starch.
+   - *Ima žitarica* is the only green pill on two red foods, `muesli` (3) and `cheese_corn_puffs`
+     (4). §7 allows non-dental pills only in the third slot.
+   - *Dobro uz obrok* appears on foods with less than 15 g of starch (meat, fish, egg, cottage cheese,
+     milk, drinking yoghurt, stews).
+   - *Malo se lijepi* (`semolina_cocoa`, `boiled_gnocchi`, `mashed_potatoes`) is new and isn't in the
+     table. I suggest adding it with the trigger 0.5 ≤ STARCH + RETENTION < 1.
+4. **Kifla and Kiflica** are two foods with scores 4 and 3. A child may not see the difference.
+   Should *Kiflica* become *Mliječna kiflica*? That needs an alias.
+5. **Source data.** `name_hr` in `nutrients/new_foods_candidates.csv` and `SCORES_REVIEW.md` still
+   show the old names of `plain_kifla` and `choc_pretzels`. `--write-foods` writes scores only, so
+   nothing breaks. Sync them when you next regenerate.
+6. **Energetsko piće** now mentions *kofeina* again, as the comment did before v2. It is not a dental
+   reason. Keep it, or drop it to stay strictly dental?
+
+## Hand-over (phase 4)
+
+Next: `hr-lektor` checks every phase 4 comment row. Focus:
+
+- *Za bakterije je med isto što i šećer* (word order, *isto što i*);
+- *I sok od grožđa bez dodanog šećera pun je šećera* (repetition of *šećer*, clitic order);
+- *Kad se jabuka zgnječi, šećer izlazi iz vlakana* (*zgnječi* vs *zgnječiš*);
+- *Pohani odrezak nema šećera, a gutljaj vode spere mrvice sa zuba* (*spere … sa zuba*);
+- *Ovaj gazirani napitak je sladak i jako kiseo* (the deictic *ovaj* on its own screen);
+- *Sir je dobar za zube, a tijesto bureka ostaje na njima* (*na njima* referring to *zube*);
+- *pa ga pij uz obrok, a ne prije spavanja* (Mlijeko), and *Šećer u dinji skriven je u vlaknima, pa
+  je dinja fina užina*;
+- the plural agreement in *Štrukli sa sirom nemaju … i fini su*, *Mahune s piletinom imaju … i fine
+  su*, *Okruglice u umaku imaju … i fine su*;
+- the two new names *Bijela kifla* and *Pereci s čokoladom*;
+- one form across the file: *popij vodu*, *jedi ponekad uz obrok*, *ne pijuckaj (ga/je) dugo*.

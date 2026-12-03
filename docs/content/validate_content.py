@@ -4,6 +4,7 @@
 Run from the repo root:  python3 -I docs/content/validate_content.py [--online]
 --online re-checks every emoji key with a HEAD request against the Noto Emoji repo.
 """
+import importlib.util
 import json
 import os
 import re
@@ -167,6 +168,18 @@ def check_quiz(used):
 
 
 def check_foods(used):
+    # Isolated Python (-I) does not add this script's directory to sys.path.
+    path = os.path.join(ROOT, "docs", "content", "nutrients", "zubi_score.py")
+    spec = importlib.util.spec_from_file_location("zubi_score", path)
+    scorer = importlib.util.module_from_spec(spec)
+    sys.dont_write_bytecode = True
+    spec.loader.exec_module(scorer)
+    try:
+        scores = scorer.expected_scores()
+    except scorer.InputError as error:
+        err("nutrients", str(error))
+        return 0
+
     data = load("foods.json")
     keys("foods", data, ["foods"])
     foods = data["foods"]
@@ -190,9 +203,14 @@ def check_foods(used):
         s = f.get("score")
         if not isinstance(s, int) or isinstance(s, bool) or not 0 <= s <= 10:
             err(w, f"score must be an int 0..10, got {s!r}")
+        expected = scores.get(f.get("id"))
+        if expected is None:
+            err(w, "no nutrient row for this ID")
+        elif s != expected:
+            err(w, f"Zubi Score v2 is {expected}, got {s!r}")
         props = f.get("properties", [])
-        if not 2 <= len(props) <= 4:
-            err(w, f"expected 2-4 properties, got {len(props)}")
+        if not 2 <= len(props) <= 3:
+            err(w, f"expected 2-3 properties, got {len(props)}")
         for p in props:
             keys(w, p, ["text", "good"])
             text(w, p, "text")
@@ -216,6 +234,8 @@ def check_foods(used):
                     err(w, f"name '{name}' collides with a term of food '{other}'")
         if f.get("comment", "").count(". ") + f.get("comment", "").count("! ") > 0:
             err(w, "comment should be one sentence")
+    for fid in sorted(scores.keys() - ids):
+        err("foods", f"missing catalog entry for nutrient ID {fid}")
     for c in FOOD_CATEGORIES:
         if not any(f.get("category") == c for f in foods):
             err("foods", f"Lab picture category '{c}' has no foods")

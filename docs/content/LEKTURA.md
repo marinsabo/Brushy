@@ -228,3 +228,63 @@ Izmjene: strings_parent.xml 5, strings_mojbrushy.xml 3, strings_tutorial.xml 2, 
 strings_timer.xml 1 (ukupno 12 nizova). JSON, PRIVACY_POLICY_HR.md i izmjene copy editora u fazi 3 su u
 skladu s normom i nisu dirani. Nijedan test ne provjerava izmijenjene nizove. `validate_content.py`
 ispisuje OK, a `testDebugUnitTest` prolazi.
+
+# Lektura – faza 4 (foods.json, Zubi Score v2)
+
+Norma: *Hrvatski pravopis* IHJJ, HJP, Babić/Brozović/Težak. Pregledana su sva polja `name` i `comment`
+za svih 168 namirnica i svi nazivi svojstava (pillovi), uz prioritet na popis iz COPY_REVIEW „Hand-over
+(phase 4)”. Id-ovi, ocjene, pseudonimi i struktura JSON-a nisu mijenjani. `validate_content.py` ispisuje OK
+(svi komentari ostaju jedna rečenica i do 86 znakova). Gradle nije pokretan.
+
+## Izmjene
+
+| Datoteka | Ključ / id | Prije | Poslije | Pravilo i izvor |
+|---|---|---|---|---|
+| foods.json | `apple` comment | …a nakon nje popij vodu jer je malo kisela. | …a nakon nje popij vodu, jer je malo kisela. | Zarez ispred zavisne uzročne rečenice s *jer* (IHJJ pravopis, „Zarez”, zavisnosložene rečenice) |
+| foods.json | `pear` comment | …a poslije popij vodu jer je malo kisela. | …a poslije popij vodu, jer je malo kisela. | isto |
+| foods.json | `strawberry` comment | …a nakon njih popij vodu jer su malo kisele. | …a nakon njih popij vodu, jer su malo kisele. | isto |
+| foods.json | `olives` comment | …a nakon njih popij vodu jer su malo kisele. | …a nakon njih popij vodu, jer su malo kisele. | isto |
+| foods.json | `cherry_tomatoes` comment | …a nakon njih popij vodu jer su malo kisele. | …a nakon njih popij vodu, jer su malo kisele. | isto |
+| foods.json | `gummies` comment | Gumeni bomboni puni su šećera i lijepe se… | Gumeni bomboni su puni šećera i lijepe se… | Enklitika *su* ide iza prve sastavnice (subjekta *Gumeni bomboni*), ne iza imenskoga dijela predikata (Babić/Brozović/Težak, red enklitika); kao u `cookies`, `donut` |
+| foods.json | `melon` comment | Šećer u dinji skriven je u vlaknima, pa je dinja fina užina. | Šećer u dinji je skriven u vlaknima, pa je dinja fina užina. | isto: *je* iza *Šećer u dinji* |
+| foods.json | `grape_juice` comment | I sok od grožđa bez dodanog šećera pun je šećera, pa uz obrok uzmi samo jednu čašu. | I sok od grožđa bez dodanog šećera je pun šećera, pa uz obrok uzmi samo jednu čašu. | isto; ponavljanje *šećera* ostavljeno jer je poanta rečenice (opovrgava mit o soku „bez šećera”) |
+| foods.json | `fruit_tea_honey` comment | Med u čaju je isto šećer, pa… | Med u čaju je isto što i šećer, pa… | *isto* u značenju „također” razgovorno je; *isto što i* standardno i usklađeno s `honey` (HJP *isti*, *isto*) |
+| foods.json | `crackers` comment | …pa poslije popij vode. | …pa poslije popij vodu. | Jedan oblik u cijeloj datoteci (*popij vodu*, glosar faze 4); partitiv je gramatičan, ali ostali komentari imaju akuzativ |
+| foods.json | `popcorn` comment | …pa nakon grickanja popij vode. | …pa nakon grickanja popij vodu. | isto |
+
+Ukupno 11 izmjena u 11 komentara. Imena i nazivi svojstava nisu mijenjani.
+
+## Provjereno i ispravno (bez izmjene)
+
+- *Za bakterije je med isto što i šećer* (`honey`): *isto što i* je standardna usporedba, a *je* stoji iza
+  prve sastavnice *Za bakterije*.
+- *Kad se jabuka zgnječi, šećer izlazi iz vlakana* (`apple_puree`): bezlično-opće 3. lice (*zgnječi*)
+  ispravno je; *zgnječiš* bi dodalo oslovljavanje bez potrebe.
+- *gutljaj vode spere mrvice sa zuba* (`chicken_schnitzel`): *sa* ispred *z* je ispravno (IHJJ pravopis,
+  „Prijedlozi s i sa”); *spere* je svršeni glagol *sprati*, ispravno uz jednokratni *gutljaj*.
+- *Sir je dobar za zube, a tijesto bureka ostaje na njima* (`burek_cheese`): *njima* se jednoznačno odnosi
+  na *zube*; sir je jednina.
+- *pa ga pij uz obrok, a ne prije spavanja* (`milk`): red enklitika i imperativ ispravni.
+- Slaganje u množini (*Štrukli … nemaju … i fini su*, *Mahune … imaju … i fine su*, *Okruglice … imaju … i
+  fine su*): *štrukli* je m. mn., *mahune* i *okruglice* ž. mn.; oblici su ispravni.
+- Nazivi *Bijela kifla* i *Pereci s čokoladom*: ispravni; *pereci* je mn. od *perec*.
+- Prijedlozi *s/sa* u svim imenima (*sa sirom*, *sa šunkom*, *sa sjemenkama*, *s čokoladom*, *s mlincima*…).
+- Nazivi svojstava (27 različitih): bez pogrešaka.
+- *Ovaj gazirani napitak* (`lemon_lime_soda`): zaslon prikazuje i ime, pa je *ovaj* razumljiv; stilski izbor.
+
+## Pitanja za vlasnika
+
+1. **`diet_cola` „Kola nema šećera”.** *Kola* za piće je u govoru jd., a po HJP-u *kola* je prvenstveno
+   množinska imenica (vozilo). Ostavljeno u jednini kao u *Kola bez šećera*; alternativa je *Cola* /
+   *Kola* s množinom (*Kola nemaju šećera, ali su jako kisela*). Treba odluka.
+2. **`smoothie` „U smoothieju”.** Pravopis dopušta *smoothieju* (izvorno pisanje, nastavak) ili
+   prilagođeno *smutiju*; nije mijenjano jer je naziv u upotrebi od ranijih faza.
+3. **Zarez ispred *jer***. Pravopisna literatura nije posve jedinstvena (zarez se katkad izostavlja kad je
+   uzročna rečenica kratka). Primijenjeno je strože, uobičajeno pravilo; ako vlasnik želi bez zareza,
+   vratiti u svih pet komentara.
+
+## Kratko izvješće
+
+11 izmjena (5 zareza, 3 raspored enklitika, 1 leksička, 2 usklađivanja oblika *vodu*; svi u `comment`).
+Sve stavke popisa copy editora provjereno; od njih su izmijenjene dvije (*grape_juice*, *melon*), ostale su
+ispravne. `validate_content.py` ispisuje OK.
