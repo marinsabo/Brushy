@@ -28,7 +28,7 @@ Hitno i pasta lives behind the parent PIN.
 - [x] Codex: Brushy ide zubaru (after the parent wave).
 - [x] Codex: "Ispljuni, ne ispiri" card after the last zone (top-10 feature #1). Art and voice clips still needed.
 - [x] Zubi Scores for all 168 foods → owner approval → into foods.json, then a copy and lektor check.
-- [ ] Open questions from the copy review: check that long food names and pills fit at 1.35, and that "Ispod noktiju" fits the 2×2 answer grid. (S, during the phone test)
+- [ ] Open questions from the copy review (long names now have a Robolectric test; the rest is in `docs/PHONE_TEST.md`): check that long food names and pills fit at 1.35, and that "Ispod noktiju" fits the 2×2 answer grid. (S, during the phone test)
 
 ## From the owner's phone test (2026-12-03)
 
@@ -79,6 +79,8 @@ Hitno i pasta lives behind the parent PIN.
   insights → at least 4 independent concept teams → the hard filter → 3 finalists for the owner →
   brand book → deck briefs → decks with the critic gate. Use real screenshots, which need the current build on the phone or Roborazzi. Cost: L–XL
   in Claude usage, so run it after the current build work, or split it into one deck per session.
+  Status 2026-12-03: brief, 36 insights and 12 concepts from 4 teams are in `docs/branding/redo/`; the hard filter
+  and 3 finalists are in `docs/branding/redo/FINALISTS.md`. **Owner: pick one.** Then the brand book, deck briefs and decks.
 
 - [x] **Welcome screen:** on the owner's phone (font 1.15) the "Ja sam roditelj / Ja sam dijete" buttons sit
   under the navigation bar until the child scrolls. Make the first screen fit without scrolling, or make
@@ -121,6 +123,13 @@ Hitno i pasta lives behind the parent PIN.
   `docs/design/shop/FINALISTS.md`** (judge recommends C "Put do mora"). Then the art brief, the economy rebalance and the build.
 
 - [ ] **Owner rule (2026-12-03): no new ideas until this list is done.** Finish what is here first.
+- [ ] **Codex leftovers (next session first).** Codex hit its usage limit at ~19:00 on 2026-12-03; three jobs
+  stopped halfway, their partial work is uncommitted in the worktrees `Brushy-lab-back`, `Brushy-quiz-react` and
+  `Brushy-haptics`. Rerun: `bash .claude/codex/queue.sh labback2:lab-back quizreact2:quiz-react haptics2:haptics`
+  (the `*2.md` prompts tell Codex to review the partial work and finish). Then review, merge, run the tests. (S–M)
+- [ ] **Verification left from the overnight plan:** run the instrumented journeys on the `brushy_test` emulator
+  (never run since the spit card, terms and food merges; they only compile), a medium code review of the
+  2026-12-03 merges, and Roborazzi screenshots of every screen (the brand decks need them). (M)
 - [ ] **Bug: back from a food goes to Dom.** In Laboratorij, the system back from a food result jumps to Dom,
   so the child has to open Lab and the category again. Back must return to the list or search the food was
   opened from, keeping the category, the search text and the scroll position. Add a navigation test. (S)
