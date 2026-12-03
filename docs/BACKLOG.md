@@ -87,9 +87,14 @@ Hitno i pasta lives behind the parent PIN.
 - [ ] **Bug: broken shop item art** (owner, phone): belts look bad in the preview, and an equipped toothbrush
   shows half the default brush and half the new one. Codex is auditing all 21 items × 9 forms × every
   place they are drawn. (M)
-- [ ] **Legal (owner):** terms of use, the legal basis and the postal address in the privacy policy;
-  written consent to name mentors or use faculty logos; whether "free / no ads / no IAP" is a permanent
-  claim. See docs/COMPLIANCE.md. (S–M)
+- [ ] **Terms of use (HR + EN):** providers Kiara Lemac and Marin Sabo (31000 Osijek); free, offline, no
+  ads and no in-app purchases (permanent, owner 2026-12-03); no warranty; does not replace a dentist;
+  Croatian law. Draft, then hr-lektor. (S)
+- [ ] **Publish the privacy policy (and later the terms)** at a public HTTPS URL for Play. Where: owner
+  decides later. (S)
+- [ ] Owner decisions recorded 2026-12-03: no mentors and no faculty logos anywhere in the app, the decks or
+  the store listing (they get credit in the thesis only). The thesis may still be cited as a source. The
+  "free, no ads, no in-app purchases" promise is permanent and may be used in the listing and decks.
 - [ ] Owner recordings for Brushy govori: `docs/content/audio/VOICE_SCRIPT.md` (16 lines incl. Pro pranje).
 - [ ] Art for journey stops Pula, Split and Dubrovnik (`journey_<id>`), and better art for the first three.
 

@@ -78,7 +78,7 @@
     <string name="privacy_h_who">Za koga je Brushy</string>
     <string name="privacy_p_who">Brushy je aplikacija koja djeci od 7 do 11 godina pomaže steći naviku pranja zuba. Aplikaciju postavlja roditelj ili skrbnik, koji je zaštićuje PIN-om. Prema Zakonu o provedbi Opće uredbe o zaštiti podataka dijete mlađe od 16 godina ne može samostalno pristati na obradu podataka, zato to u aplikaciji potvrđuje roditelj ili skrbnik.</string>
     <string name="privacy_h_controller">Tko je odgovoran za podatke</string>
-    <string name="privacy_p_controller">Razvija i objavljuje: Marin Sabo. Kontakt za pitanja o privatnosti: marin.sabo.development@gmail.com. Podaci ostaju na Vašem uređaju i razvijatelj im ne može pristupiti; ipak, ovu politiku objavljujemo kako biste točno znali što aplikacija sprema i zašto.</string>
+    <string name="privacy_p_controller">Razvijaju i objavljuju: Kiara Lemac i Marin Sabo, 31000 Osijek, Hrvatska. Kontakt za pitanja o privatnosti: marin.sabo.development@gmail.com. Aplikacija je besplatna, bez oglasa i bez kupnje unutar aplikacije i takva će ostati. Podaci ostaju na Vašem uređaju i razvijatelji im ne mogu pristupiti; ipak, ovu politiku objavljujemo kako biste točno znali što aplikacija sprema i zašto.</string>
     <string name="privacy_h_offline">Sve ostaje na uređaju</string>
     <string name="privacy_p_offline">Brushy radi potpuno bez interneta. Aplikacija nema dopuštenje za pristup internetu, nema korisničkih računa na poslužitelju, ne koristi analitiku, oglase ni usluge trećih strana, ne čita oglasni ni drugi identifikator uređaja i ne traži lokaciju, kameru, mikrofon ni kontakte. Nikome ne šaljemo niti prodajemo nikakve podatke.</string>
     <string name="privacy_h_what">Koje podatke spremamo i zašto</string>

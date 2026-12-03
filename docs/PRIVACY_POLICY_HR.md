@@ -9,15 +9,17 @@ Brushy pamti tvoje ime, koliko puta pereš zube i tvoje Zubiće. Sve to ostaje s
 ## Ukratko (za roditelje)
 
 - Brushy radi 100 % na uređaju. Nema dopuštenja za internet, računa, analitike, oglasa ni usluga trećih strana.
-- Spremamo ime i godinu rođenja djeteta, napredak u aplikaciji i podatke o pregledima koje unesete. Ništa se ne šalje razvijatelju niti bilo kome drugome.
+- Spremamo ime i godinu rođenja djeteta, napredak u aplikaciji i podatke o pregledima koje unesete. Ništa se ne šalje razvijateljima niti bilo kome drugome.
 - Sve podatke možete vidjeti i trajno obrisati u Roditeljskom panelu. Brisanjem aplikacije podaci nestaju.
 
 ## 1. Tko je odgovoran
 
-Aplikaciju razvija i objavljuje: **Marin Sabo**
+Aplikaciju razvijaju i objavljuju: **Kiara Lemac i Marin Sabo**, 31000 Osijek, Hrvatska
 Kontakt za pitanja o privatnosti: **marin.sabo.development@gmail.com**
 
-Svi podaci ostaju na Vašem uređaju, a razvijatelj im ne može pristupiti. Neovisno o tome, ovu politiku objavljujemo kako biste znali što aplikacija sprema i zašto.
+Aplikacija je besplatna, bez oglasa i bez kupnje unutar aplikacije i takva će ostati.
+
+Svi podaci ostaju na Vašem uređaju, a razvijatelji im ne mogu pristupiti. Neovisno o tome, ovu politiku objavljujemo kako biste znali što aplikacija sprema i zašto.
 
 ## 2. Za koga je aplikacija
 

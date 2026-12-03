@@ -9,15 +9,17 @@ Brushy remembers your name, how many times you brushed and your Zubići. All of 
 ## In short (for parents)
 
 - Brushy works 100% on the device. No internet permission, accounts, analytics, ads or third-party services.
-- We store the child's name and birth year, in-app progress, and dentist visit information you enter. Nothing is sent to the developer or anyone else.
+- We store the child's name and birth year, in-app progress, and dentist visit information you enter. Nothing is sent to the developers or anyone else.
 - You can view and permanently delete all data in the Parent panel. Uninstalling the app removes it.
 
 ## 1. Who is responsible
 
-The app is developed and published by: **Marin Sabo**
+The app is developed and published by: **Kiara Lemac and Marin Sabo**, 31000 Osijek, Croatia
 Privacy contact: **marin.sabo.development@gmail.com**
 
-All data stays on your device and the developer cannot access it. We still publish this policy so you know what the app stores and why.
+The app is free, with no ads and no in-app purchases, and it will stay that way.
+
+All data stays on your device and the developers cannot access it. We still publish this policy so you know what the app stores and why.
 
 ## 2. Who the app is for
 
