@@ -13,8 +13,8 @@
     <string name="tutorial_2_body">Svaki krug ima jutro i večer. Munja na vrhu pokazuje tvoj niz.</string>
     <string name="tutorial_3_body">Završi misije. Za svaku dobivaš +40 🦷!</string>
     <string name="tutorial_brush_body">Operimo zube sada!</string>
-    <string name="tutorial_quiz_tonight">Vidimo se večeras! Do tada istraži Kviz. 🧠</string>
-    <string name="tutorial_quiz_morning">Vidimo se ujutro! Do tada istraži Kviz. 🧠</string>
+    <string name="tutorial_quiz_tonight">Vidimo se večeras! Dotad istraži Kviz. 🧠</string>
+    <string name="tutorial_quiz_morning">Vidimo se ujutro! Dotad istraži Kviz. 🧠</string>
     <string name="tutorial_open_quiz">OTVORI KVIZ</string>
     <string name="tutorial_gift_title">Plašt za prvi dan!</string>
     <string name="tutorial_gift_body">Odaberi jedan besplatan plašt za svog Brushyja.</string>

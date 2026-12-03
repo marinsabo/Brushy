@@ -141,3 +141,90 @@ Izmjene: strings_parent.xml 12, strings_quiz.xml 1, strings_dashboard.xml 1, str
 (stavke `few`), PRIVACY_POLICY_HR.md 5, PRIVACY_POLICY_EN.md 1, PRODUCT_SPEC.md 9 navoda,
 QuizScoring.kt 1 komentar. Izmjene `hr-copy-editor`a u fazi 2 su u skladu s normom. Jedina prava
 pogreška sa slaganjem broja i imenice je `streak_days` (*1 DANA*), za koju je potrebna izmjena koda.
+
+---
+
+# Lektura – faza 3 (uklanjanje AI stila i nove značajke)
+
+Pregledani su svi retci iz COPY_REVIEW „Faza 3” (strings, quiz.json, foods.json, facts.json, oba
+pravila privatnosti) i svi nizovi dodani nakon faze 2 (`git diff e1d69ce`): Moj Brushy, Put od 66 dana
+i diploma, Pitanje dana, priča o zubaru i sažetak Za stomatologa, Hitno i pasta, Kako pomoći, Pro
+pranje, zaslon za laku noć, podsjetnici, Čuvar osmijeha, uvodni vodič i predaja uređaja djetetu.
+Ključevi, rezervirana mjesta i XML nisu mijenjani.
+
+## Provjereno i ispravno (bez izmjene)
+
+- **Točke iz predaje copy editora:** *Dopušteni su slova, razmaci i spojnice* – subjekti različitih rodova
+  traže predikat u muškom rodu množine (Babić/Brozović/Težak, sročnost s više subjekata); slaganje s
+  najbližim (*Dopuštena su*) također je moguće, ali nije potrebno. *Prednost dajte pasti* (D jd.),
+  *s 1450* (čita se *s tisuću…*, pa *s*, ne *sa*), *na mjesto, bez sile*, *Malim ogledalom pogleda mu zube*
+  (enklitika iza prve sastavnice), *Isprobaj to na Brushyju* (IHJJ pravopis, strana imena na -y:
+  *Brushyja, Brushyju*), *Svaki točan odgovor: +%1$d 🦷* i ispravak putanje *Privatnost → …* u §6 su ispravni.
+- **Množine (`one`/`few`/`other`):** `dashboard_slot_done` (*Osvojen je 1 Zubić / Osvojena su 2 Zubića /
+  Osvojeno je 5 Zubića*, sročnost predikata s brojem), `dashboard_repair_missing` (uz 2–4 predikat u
+  množini ili srednjem rodu jednine, oboje normativno), `dashboard_streak_stopped` (*nakon 1 / 21 dana*,
+  G jd.), `journey_starts_in`, `journey_next_stop`, `timer_new_streak`, `parent_week_more/less`,
+  `parent_week_abandoned`, `dentist_rewarded`, `dentist_brushings`, `cd_shop_buy`, `cd_streak_repair`
+  (*za 21 Zubić*, A = N za neživo) i `streak_days` (*1 DAN*, zatvorena pogreška iz faze 2) su točne.
+  Oblici iza *od* (*%1$d od %2$d dana*, *od %3$d Zubića*) uvijek su u genitivu, pa su točni za svaki broj.
+- **Broj + imenica u običnom nizu:** `cd_brushy_milestone_done/open` (*%1$d dana: …*) dobivaju samo 7,
+  14, 30 i 66 (`GOLDEN_MILESTONES`), pa je *dana* točno. Ako se doda prag 21 ili 31, treba `<plurals>`.
+- **Ostalo:** *Brushy ide zubaru* i *Odmah krenite stomatologu* (dativ smjera uz glagol kretanja prema
+  osobi; uz *k zubaru* standardno, IHJJ Jezični savjeti), *Ako niste sigurni je li zub trajni,*, *(2020.)*,
+  *3. prosinca 2026.*, *u 1. i 6. razredu*, *1000–1450* bez razmaka, navodnici „…”, *Jutarnje se pranje*
+  (enklitika unutar imenske skupine), *Vi* velikim slovom u `privacy_p_what`. Tekst za djecu
+  dosljedno koristi *ti*; tekst za roditelje *Vi* (osim gumba, vidi pitanje 5).
+
+## Izmjene
+
+| Datoteka | Ključ / mjesto | Prije | Poslije | Pravilo i izvor |
+|---|---|---|---|---|
+| strings_mojbrushy.xml | `journey_arrived` | Nova razglednica čeka te na zaslonu Moj Brushy. | Nova razglednica te čeka na zaslonu Moj Brushy. | Enklitika stoji na drugom mjestu, iza prve sastavnice (*Nova razglednica*), a ne iza glagola (Babić/Brozović/Težak, red riječi – enklitike) |
+| strings_mojbrushy.xml | `diploma_message` | Pranje zuba sada je tvoja navika. | Pranje zuba je sada tvoja navika. | isto: *je* iza prve sastavnice *Pranje zuba* |
+| strings_mojbrushy.xml | `brushy_wardrobe_empty` | Još nemaš odjeću. | Još nemaš odjeće. | Dijelni genitiv uz zanijekani *nemati* kod gradivne/zbirne imenice (usp. *nemam vremena*; isto pravilo kao *nema interneta* u fazi 2) |
+| strings_tutorial.xml | `tutorial_quiz_tonight`, `tutorial_quiz_morning` | Do tada istraži Kviz. | Dotad istraži Kviz. | Prilozi od prijedloga i priloga pišu se sastavljeno: *dosad, dotad, otad, odsad* (IHJJ pravopis, „Sastavljeno i rastavljeno pisanje”; HJP *dotad*) |
+| strings_quiz.xml | `quiz_daily_text` | 3 pitanja iz riješenih razina. | Tri pitanja iz riješenih razina. | Rečenica ne počinje brojkom (IHJJ pravopis, „Pisanje brojeva”); isto kao `task_savrsen_dan_desc` u fazi 2 |
+| strings_timer.xml | `timer_ready_title` | Imaš četkicu i pastu? | Imaš li četkicu i pastu? | Upitna rečenica bez upitne riječi tvori se česticom *li*; samo intonacijsko pitanje je razgovorno (Babić/Brozović/Težak, upitne rečenice) |
+| strings_parent.xml | `parent_forgot_pin` | Zaboravili ste PIN? | Jeste li zaboravili PIN? | isto |
+| strings_parent.xml | `parent_forgot_body` | U postavkama telefona otvorite… | U postavkama uređaja otvorite… | Pojmovnik (COPY_REVIEW faza 3, §1: *uređaj*); aplikacija radi i na tabletu, usp. *postavkama uređaja* u `privacy_p_notifications` |
+| strings_parent.xml | `parent_urgent_signs_body` | …odmah nazovite hitnu. | …odmah nazovite hitnu pomoć. | *hitna* u značenju „hitna pomoć” je razgovorna elipsa (HJP *hitan*: *hitna* razg.); u hitnim uputama puni naziv |
+| strings_parent.xml | `parent_urgent_call` | Kod znakova hitnog stanja nazovite hitnu. | …nazovite hitnu pomoć. | isto |
+| strings_parent.xml | `privacy_p_what` | …i postavke. Ako unesete termin pregleda kod stomatologa, spremamo datum i Vašu potvrdu dolaska. Služe za praćenje… Godina rođenja služi za prilagodbu redoslijeda kvizova i savjeta za roditelje dobi djeteta. | …i postavke. Služe za praćenje… podsjetnike. Ako unesete termin pregleda kod stomatologa, spremamo datum i Vašu potvrdu dolaska. Godina rođenja služi za to da se redoslijed kvizova i savjeti za roditelje prilagode dobi djeteta. | (1) *Služe* nema izrečen subjekt i odnosi se na popis podataka; umetnuta rečenica ga je odvajala od popisa. (2) Niz genitiva *savjeta za roditelje dobi djeteta* čita se kao „roditelje dobi djeteta”; dopuna *dobi djeteta* sad stoji uz glagol *prilagode*. Sadržaj nije mijenjan |
+
+## Mišljenje o otvorenim pitanjima copy editora
+
+- **P1 „Pitanje dana” / „Pitanja dana”:** oba su oblika gramatički ispravna. *Pitanje dana* je ustaljen
+  nazivni obrazac (*riječ dana, vijest dana*) i kao naziv ne mora brojčano odgovarati sadržaju. Ali
+  tekst odmah ispod kaže *Tri pitanja*, a `quiz_daily_done` *Pitanja za danas*, pa je *Pitanja dana*
+  precizniji i djetetu nema proturječja. Lektorski: prednost množini. Ako se preimenuje, promijeniti i
+  `quiz_daily_locked` (*otključaj Pitanja dana*). Veliko je slovo samo na prvoj riječi (IHJJ pravopis,
+  višerječni nazivi).
+- **P5 gumbi za roditelje u 2. licu jednine:** norma ne propisuje oblik natpisa gumba. Kratki imperativ
+  u 2. l. jd. (*Spremi, Odustani, Obriši sve podatke, Odaberi datum*) ustaljena je konvencija hrvatskih
+  sučelja i ne čita se kao oslovljavanje, a infinitiv (*Spremiti*) nije idiomatičan. Usklađivanje je
+  prihvatljivo uz uvjet da **rečenice, upute i pitanja** ostanu u *Vi* obliku (to je sada tako). Iznimka
+  je `parent_bedtime_ending` *Nakon večernjeg pranja zatvori aplikaciju*: to je rečenica-opis postavke i
+  čita se kao *ti*. Prijedlog: *Zatvaranje aplikacije nakon večernjeg pranja* (imenička sintagma, kao
+  *Zvuk pri pranju*, *Podsjetnik za pregled*). Nisam mijenjao jer je to izbor stila.
+- **P6 „BRAVO!!!”:** nije pravopisna pogreška. IHJJ pravopis dopušta ponavljanje uskličnika za izricanje
+  jačega osjećaja. U udžbeničkom stilu preporučuje se jedan, ali za slavljenički natpis velikim slovima
+  tri su prihvatljiva. Odluka je stilska.
+
+## Pitanja za vlasnika
+
+1. **`parent_help_brushing_body`** *pastu s fluorom veličine zrna graška*: dopuna *veličine zrna graška*
+   gramatički se veže uz najbližu imenicu (*fluorom*). Roditelj će razumjeti, ali jednoznačnije je npr.
+   *Na četkicu stavite pastu s fluorom, količinu veličine zrna graška.* Prepuštam copy editoru.
+2. **`lab_dairy` „Mliječno”:** poimeničen pridjev kao naziv skupine je razgovoran; standardno je
+   *Mliječni proizvodi* (dulje za gumb). Ostavljeno.
+3. **„Pro pranje”:** *pro* je anglizam (*pro* = profesionalno). Ako je to namjerni naziv značajke, ostaje;
+   inače *Temeljito pranje*. Nije mijenjano.
+4. **`tutorial_gift_body`** *za svog Brushyja*: IHJJ u pisanom standardu daje prednost oblicima *svojega /
+   svoga*, ali *svog* je normativan. Ostavljeno.
+
+## Kratko izvješće
+
+Izmjene: strings_parent.xml 5, strings_mojbrushy.xml 3, strings_tutorial.xml 2, strings_quiz.xml 1,
+strings_timer.xml 1 (ukupno 12 nizova). JSON, PRIVACY_POLICY_HR.md i izmjene copy editora u fazi 3 su u
+skladu s normom i nisu dirani. Nijedan test ne provjerava izmijenjene nizove. `validate_content.py`
+ispisuje OK, a `testDebugUnitTest` prolazi.

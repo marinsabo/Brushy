@@ -26,13 +26,13 @@
     <string name="brushy_savings_progress">%1$d / %2$d</string>
     <string name="cd_brushy_savings">Štediš za %1$s: %2$d od %3$d Zubića</string>
     <string name="brushy_wardrobe_title">Moja odjeća</string>
-    <string name="brushy_wardrobe_empty">Još nemaš odjeću. Kupi je u Trgovini.</string>
+    <string name="brushy_wardrobe_empty">Još nemaš odjeće. Kupi je u Trgovini.</string>
     <string name="cd_brushy_wear">%1$s. Dodirni da obučeš.</string>
     <string name="cd_brushy_take_off">%1$s, obučeno. Dodirni da skineš.</string>
     <string name="brushy_shop">TRGOVINA</string>
     <string name="shop_set_goal">ŽELIM OVO</string>
     <string name="shop_remove_goal">Ne štedim više za ovo</string>
-    <string name="shop_wear_in_brushy">Obuci ga u Moj Brushy.</string>
+    <string name="shop_wear_in_brushy">Isprobaj to na Brushyju!</string>
     <string name="shop_open_brushy">MOJ BRUSHY</string>
 
     <!-- Put od 66 dana (PRODUCT_SPEC §9a). -->
@@ -56,15 +56,15 @@
     <string name="journey_trip_done">Brushy je obišao cijelu Hrvatsku!</string>
     <string name="cd_journey_stop_reached">Razglednica: %1$s</string>
     <string name="cd_journey_stop_locked">%1$s: još zaključano</string>
-    <string name="journey_arrived">Brushy je stigao: %1$s! Nova razglednica čeka te u Moj Brushy.</string>
+    <string name="journey_arrived">Brushy je stigao: %1$s! Nova razglednica te čeka na zaslonu Moj Brushy.</string>
     <string name="journey_see_diploma">POGLEDAJ DIPLOMU</string>
 
     <string name="diploma_title">DIPLOMA!</string>
     <string name="diploma_heading">Diploma</string>
     <string name="diploma_for">dodjeljuje se</string>
-    <string name="diploma_reason">za 66 dana pranja zubi</string>
+    <string name="diploma_reason">za 66 dana pranja zuba</string>
     <string name="diploma_signed">Brushy</string>
-    <string name="diploma_message">Pranje zubi sada je tvoja navika. Pokaži diplomu roditelju!</string>
+    <string name="diploma_message">Pranje zuba je sada tvoja navika. Pokaži diplomu roditelju!</string>
     <string name="diploma_continue">NASTAVI</string>
 
     <string name="maintenance_title">Čuvar osmijeha 🛡️</string>

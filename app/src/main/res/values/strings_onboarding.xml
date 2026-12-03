@@ -25,14 +25,14 @@
     <string name="add_child_terms_prefix">"Roditelj sam ili skrbnik djeteta, pristajem na spremanje podataka na ovom uređaju i prihvaćam "</string>
     <string name="add_child_terms_link">uvjete korištenja i politiku privatnosti</string>
     <string name="add_child_save">Spremi profil</string>
-    <string name="add_child_name_error">Samo slova, razmaci i spojnica (do 20 znakova).</string>
-    <string name="add_child_year_error">Unesite godinu između 2010. i %1$d.</string>
+    <string name="add_child_name_error">Unesite do 20 znakova. Dopušteni su slova, razmaci i spojnice.</string>
+    <string name="add_child_year_error">Unesite godinu od 2010. do %1$d.</string>
     <string name="cd_name_field">Ime djeteta</string>
     <string name="cd_year_field">Godina rođenja</string>
 
     <!-- Notification permission step (PRODUCT_SPEC §2.3, parent-facing) -->
     <string name="notifications_title">Podsjetnici za pranje zuba</string>
-    <string name="notifications_body">Brushy može ujutro u 08:00 i navečer u 20:00 podsjetiti dijete na pranje zuba. Vrijeme možete promijeniti u Roditeljskom panelu.\n\nObavijesti se stvaraju samo na ovom uređaju – ništa se ne šalje na internet.</string>
+    <string name="notifications_body">Brushy može ujutro u 08:00 i navečer u 20:00 podsjetiti dijete na pranje zuba. Vrijeme možete promijeniti u Roditeljskom panelu.\n\nObavijesti se stvaraju samo na ovom uređaju. Ništa se ne šalje na internet.</string>
     <string name="notifications_allow">Uključi podsjetnike</string>
     <string name="notifications_continue">Dalje</string>
     <string name="notifications_skip">Ne sada</string>
@@ -41,6 +41,6 @@
     <string name="privacy_policy_title">Politika privatnosti</string>
     <string name="privacy_policy_close">Zatvori</string>
     <string name="onboarding_handoff_title">Sve je spremno!</string>
-    <string name="onboarding_handoff_body">Dajte mobitel djetetu. Na redu je %s! 👋</string>
+    <string name="onboarding_handoff_body">Dajte uređaj djetetu. Na redu je %s! 👋</string>
     <string name="onboarding_handoff_ready">%s je tu</string>
 </resources>

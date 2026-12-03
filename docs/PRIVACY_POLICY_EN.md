@@ -35,7 +35,7 @@ Children aged 7 to 11, with a parent or guardian who sets up the app and protect
 | Settings: brushing duration, reminder times and switches, protected PIN digest | App operation and parental protection |
 | Next dentist check-up date and attendance confirmations | Reminder, story and reward for attending |
 
-The PIN is never stored as such, only as a protected digest (PBKDF2 with a random salt and a key held in the device's secure hardware).
+The PIN is stored only as a protected digest (PBKDF2 with a random salt and a key held in the device's secure hardware).
 
 We do not collect location, contacts, camera, microphone, advertising or other device identifiers, or payment data. There is no profiling or automated decision-making. Zubići are in-app points with no monetary value; the app has no real-money purchases.
 
@@ -49,7 +49,7 @@ If you allow it, the app shows a local brushing reminder at the chosen times (de
 
 ## 6. Retention
 
-Until you delete the data in the Parent panel ("Sigurnost → Obriši sve podatke" – Security → Delete all data, with double confirmation and PIN) or uninstall the app. Uninstalling permanently destroys the data; it cannot be recovered.
+Until you delete the data in the Parent panel ("Privatnost → Obriši sve podatke", that is Privacy → Delete all data, with double confirmation and PIN) or uninstall the app. Uninstalling permanently destroys the data; it cannot be recovered.
 
 ## 7. Your rights
 

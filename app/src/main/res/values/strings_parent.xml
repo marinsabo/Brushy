@@ -7,7 +7,7 @@
     <string name="parent_pin_locked">Previše pogrešnih pokušaja. Pokušajte ponovno za %1$d s.</string>
 
     <string name="parent_analytics">Kalendar pranja</string>
-    <string name="parent_repair_text">Dijete je propustilo dan (bolest, put)? Možete ga oprostiti.</string>
+    <string name="parent_repair_text">Ako je dijete propustilo dan zbog bolesti ili puta, niz možete popraviti.</string>
     <string name="parent_repair_button">Popravi niz</string>
     <string name="parent_repair_hint">Odaberite crveni dan u kalendaru.</string>
     <string name="parent_repair_done">Dan %1$s je popravljen. Niz je vraćen.</string>
@@ -65,7 +65,7 @@
     <string name="stored_settings">Postavke: roditeljski PIN (samo kao zaštićeni sažetak, nikad sam PIN), trajanje pranja, vrijeme i stanje podsjetnika, jesu li upute već prikazane</string>
     <string name="stored_nothing_leaves">Svi podaci ostaju samo na ovom uređaju. Aplikacija nema pristup internetu, ne koristi analitiku ni oglase i ništa ne šalje izvan uređaja. Podaci se ne uključuju u sigurnosne kopije u oblaku.</string>
     <string name="stored_delete_hint">Sve podatke možete obrisati u Roditeljskom panelu: Privatnost → Obriši sve podatke.</string>
-    <string name="stored_empty">—</string>
+    <string name="stored_empty">–</string>
 
     <!-- Politika privatnosti -->
     <string name="privacy_title">Politika privatnosti</string>
@@ -79,11 +79,11 @@
     <string name="privacy_h_offline">Sve ostaje na uređaju</string>
     <string name="privacy_p_offline">Brushy radi potpuno bez interneta. Aplikacija nema dopuštenje za pristup internetu, nema korisničkih računa na poslužitelju, ne koristi analitiku, oglase ni usluge trećih strana, ne čita oglasni ni drugi identifikator uređaja i ne traži lokaciju, kameru, mikrofon ni kontakte. Nikome ne šaljemo niti prodajemo nikakve podatke.</string>
     <string name="privacy_h_what">Koje podatke spremamo i zašto</string>
-    <string name="privacy_p_what">Samo ono što je potrebno za rad aplikacije: ime i godinu rođenja djeteta, povijest pranja zuba, niz, Zubiće, kupljene predmete, napredak u kvizovima, pregledane namirnice u Laboratoriju i postavke. Ako unesete termin pregleda kod stomatologa, spremamo datum i Vašu potvrdu dolaska. Služe za praćenje niza pranja, dodjelu nagrada, tjedne misije i podsjetnike. Godina rođenja služi za prilagodbu redoslijeda kvizova i savjeta za roditelje dobi djeteta. Ne radimo profiliranje niti automatizirane odluke. Točan popis nalazi se u Roditeljskom panelu pod „Spremljeni podaci”.</string>
+    <string name="privacy_p_what">Samo ono što je potrebno za rad aplikacije: ime i godinu rođenja djeteta, povijest pranja zuba, niz, Zubiće, kupljene predmete, napredak u kvizovima, pregledane namirnice u Laboratoriju i postavke. Služe za praćenje niza pranja, dodjelu nagrada, tjedne misije i podsjetnike. Ako unesete termin pregleda kod stomatologa, spremamo datum i Vašu potvrdu dolaska. Godina rođenja služi za to da se redoslijed kvizova i savjeti za roditelje prilagode dobi djeteta. Ne radimo profiliranje niti automatizirane odluke. Točan popis nalazi se u Roditeljskom panelu pod „Spremljeni podaci”.</string>
     <string name="privacy_h_retention">Koliko dugo čuvamo podatke</string>
     <string name="privacy_p_retention">Podaci se čuvaju na uređaju dok ih ne obrišete u Roditeljskom panelu ili dok ne obrišete aplikaciju. Brisanjem aplikacije podaci se trajno gube i ne mogu se vratiti jer se ne spremaju nigdje drugdje.</string>
     <string name="privacy_h_pin">Roditeljski PIN</string>
-    <string name="privacy_p_pin">PIN se ne sprema kao takav, nego samo kao zaštićeni sažetak (PBKDF2 sa slučajnom „soli” i ključem pohranjenim u sigurnosnom modulu uređaja). Bez PIN-a dijete ne može mijenjati postavke ni brisati podatke.</string>
+    <string name="privacy_p_pin">PIN se sprema samo kao zaštićeni sažetak (PBKDF2 sa slučajnom „soli” i ključem pohranjenim u sigurnosnom modulu uređaja). Bez PIN-a dijete ne može mijenjati postavke ni brisati podatke.</string>
     <string name="privacy_h_notifications">Podsjetnici</string>
     <string name="privacy_p_notifications">Ako to dopustite, aplikacija u odabrano vrijeme prikazuje lokalni podsjetnik za pranje zuba. Možete uključiti i podsjetnik za pregled kod stomatologa. Podsjetnike stvara sam uređaj; ne šalju se putem interneta. Dopuštenje možete u svakom trenutku isključiti u postavkama uređaja.</string>
     <string name="privacy_h_rights">Vaša prava (GDPR)</string>
@@ -108,10 +108,10 @@
     <string name="parent_panel_title">Roditeljski panel</string>
     <string name="parent_overview">Pregled</string>
     <string name="parent_privacy_tab">Privatnost</string>
-    <string name="parent_forgot_pin">Zaboravili ste PIN?</string>
-    <string name="parent_forgot_body">U postavkama telefona otvorite podatke o aplikaciji Brushy i obrišite podatke aplikacije. Time trajno brišete i sav napredak. Nakon toga možete postaviti novi PIN.</string>
+    <string name="parent_forgot_pin">Jeste li zaboravili PIN?</string>
+    <string name="parent_forgot_body">U postavkama uređaja otvorite podatke o aplikaciji Brushy i obrišite podatke aplikacije. Time trajno brišete i sav napredak. Nakon toga možete postaviti novi PIN.</string>
     <string name="parent_close">Zatvori</string>
-    <string name="parent_edit_child">Uredite profil djeteta</string>
+    <string name="parent_edit_child">Uredi profil djeteta</string>
     <string name="parent_child_name">Ime djeteta</string>
     <string name="parent_child_year">Godina rođenja</string>
     <string name="parent_invalid_name">Unesite do 20 znakova. Dopušteni su slova, razmaci i spojnice.</string>
@@ -119,7 +119,7 @@
     <string name="parent_save">Spremi</string>
     <string name="parent_reminder_time">%1$s, vrijeme %2$s</string>
     <string name="parent_notifications_blocked">Obavijesti za podsjetnike su isključene.</string>
-    <string name="parent_notification_settings">Otvorite postavke obavijesti</string>
+    <string name="parent_notification_settings">Otvori postavke obavijesti</string>
     <string name="parent_week">Ovaj tjedan</string>
     <string name="parent_week_total">Pranja: %1$d od 14</string>
     <string name="parent_week_slots">Jutro: %1$d/7 · Večer: %2$d/7</string>
@@ -140,8 +140,8 @@
         <item quantity="other">Prekinuta pranja: %d</item>
     </plurals>
     <string name="parent_week_average">Prosječno trajanje završenih pranja: %1$s</string>
-    <string name="parent_week_tip_morning">Jutarnje se pranje češće preskače. Pokušajte namjestiti podsjetnik na vrijeme doručka.</string>
-    <string name="parent_week_tip_evening">Večernje se pranje češće preskače. Pokušajte namjestiti podsjetnik prije odlaska na spavanje.</string>
+    <string name="parent_week_tip_morning">Jutarnje se pranje češće preskače. Postavite podsjetnik u vrijeme doručka.</string>
+    <string name="parent_week_tip_evening">Večernje se pranje češće preskače. Postavite podsjetnik malo prije spavanja.</string>
     <string name="parent_day_empty">Za ovaj dan nema zabilježenih pranja.</string>
     <string name="parent_day_morning">jutro</string>
     <string name="parent_day_evening">večer</string>
@@ -154,29 +154,29 @@
     <string name="parent_help_evening_older">Neka dijete pere zube samostalno. Povremeno zajedno provjerite unutarnje plohe i stražnje zube.</string>
     <string name="parent_help_evening_general">Provjerite večernje pranje. Pomozite djetetu na mjestima koja teško doseže.</string>
     <string name="parent_help_brushing">Pasta i pranje</string>
-    <string name="parent_help_brushing_body">Stavite fluoridnu pastu u količini zrna graška. Neka dijete nakon pranja ispljune pastu i ne ispire usta vodom.</string>
+    <string name="parent_help_brushing_body">Na četkicu stavite pastu s fluorom, količinu veličine zrna graška. Neka dijete nakon pranja ispljune pastu i ne ispire usta vodom.</string>
     <string name="parent_help_checkup">Redoviti pregledi</string>
-    <string name="parent_help_checkup_body">Dogovorite kontrolu za šest mjeseci ili prema preporuci stomatologa.</string>
+    <string name="parent_help_checkup_body">Dogovorite pregled za šest mjeseci ili prema preporuci stomatologa.</string>
     <string name="parent_help_praise">Pohvalite trud</string>
-    <string name="parent_help_praise_body">Pohvalite konkretan trud, primjerice što je dijete opralo i stražnje zube. Ako niz stane, zajedno nastavite s idućim pranjem.</string>
-    <string name="parent_help_sources">Izvori: HZJZ, Zubna putovnica i standardi nadziranog četkanja. NHS, upute o pranju i pregledima.</string>
+    <string name="parent_help_praise_body">Pohvalite ono što je dijete napravilo, primjerice što je opralo i stražnje zube. Ako niz stane, zajedno nastavite s idućim pranjem.</string>
+    <string name="parent_help_sources">Izvori: HZJZ (Zubna putovnica, standardi nadziranog četkanja) i NHS (upute o pranju zuba i pregledima).</string>
     <string name="parent_urgent">Hitno i pasta</string>
     <string name="parent_urgent_intro">Informacije za roditelje. Za dijagnozu je potreban pregled.</string>
     <string name="parent_urgent_tooth">Izbijen trajni zub</string>
     <string name="parent_urgent_tooth_intro">Odmah potražite stomatologa. Mliječni zub nikada ne vraćajte. Ako niste sigurni je li zub trajni, nemojte ga vraćati.</string>
     <string name="parent_urgent_step_hold">Primite zub za krunu. Ne dirajte korijen.</string>
     <string name="parent_urgent_step_rinse">Ako je zub prljav, nježno ga isperite mlijekom ili fiziološkom otopinom. Ne trljajte ga.</string>
-    <string name="parent_urgent_step_store">Ako je dijete pri svijesti i može surađivati, nježno vratite trajni zub na mjesto bez forsiranja. Ako to ne možete sigurno učiniti, stavite zub u posudicu s mlijekom ili fiziološkom otopinom.</string>
+    <string name="parent_urgent_step_store">Ako je dijete pri svijesti i može surađivati, nježno vratite trajni zub na mjesto, bez sile. Ako to ne možete sigurno učiniti, stavite zub u posudicu s mlijekom ili fiziološkom otopinom.</string>
     <string name="parent_urgent_step_dentist">Odmah krenite stomatologu. Ako zub niste vratili, ponesite ga u posudici.</string>
     <string name="parent_urgent_tooth_source">Izvor: IADT, smjernice za izbijene trajne zube (2020.).</string>
     <string name="parent_urgent_signs">Kada potražiti pomoć</string>
-    <string name="parent_urgent_signs_body">Dogovorite pregled ako desni i dalje krvare nakon tjedan dana nježnog četkanja, ako vidite bijele ili smeđe mrlje na zubu ili ako zub boli na hladno ili slatko. Kod otekline, jake boli ili vrućice uz zubobolju odmah nazovite stomatologa. Kod otežanog disanja ili gutanja, jakog krvarenja koje ne prestaje ili teške ozljede lica odmah zovite hitnu.</string>
+    <string name="parent_urgent_signs_body">Dogovorite pregled ako desni i dalje krvare nakon tjedan dana nježnog četkanja, ako vidite bijele ili smeđe mrlje na zubu ili ako zub boli na hladno ili slatko. Kod otekline, jake boli ili vrućice uz zubobolju odmah nazovite stomatologa. Kod otežanog disanja ili gutanja, jakog krvarenja koje ne prestaje ili teške ozljede lica odmah nazovite hitnu pomoć.</string>
     <string name="parent_urgent_signs_source">Izvori: NHS, upute o karijesu, bolestima desni i hitnim stomatološkim pregledima.</string>
     <string name="parent_urgent_paste">Provjerite pastu</string>
-    <string name="parent_urgent_paste_body">Na tubi potražite oznaku „ppm F”. Za djecu od navršene sedme godine birajte pastu s oko 1000–1450 ppm F. Ciljajte na 1450 ppm F. Ako pasta ima manje od 1000 ppm F, pitajte stomatologa za prikladnu pastu. Stavite količinu veličine zrna graška.</string>
+    <string name="parent_urgent_paste_body">Na tubi potražite oznaku „ppm F”. Za djecu od navršene sedme godine birajte pastu s oko 1000–1450 ppm F. Prednost dajte pasti s 1450 ppm F. Ako pasta ima manje od 1000 ppm F, pitajte stomatologa koju pastu uzeti. Stavite pastu veličine zrna graška.</string>
     <string name="parent_urgent_paste_source">Izvori: EAPD, preporuke o fluoridima (2019.) i HZJZ, nadzirano četkanje zuba.</string>
     <string name="parent_urgent_reviewed">Izvori provjereni 3. prosinca 2026.</string>
-    <string name="parent_urgent_call">Ako ste zabrinuti, nazovite stomatologa. Kod znakova hitnog stanja nazovite hitnu.</string>
+    <string name="parent_urgent_call">Ako ste zabrinuti, nazovite stomatologa. Kod znakova hitnog stanja nazovite hitnu pomoć.</string>
     <string name="parent_brushing_sound">Zvuk pri pranju</string>
     <string name="parent_brushing_voice">Brushyjev glas</string>
     <string name="parent_gate_child_note">Ovo je za roditelje. Vrati se na 🏠</string>
@@ -185,13 +185,13 @@
     <string name="dentist_next_visit">Sljedeći pregled kod stomatologa</string>
     <string name="dentist_date_empty">Termin nije unesen.</string>
     <string name="dentist_putovnica_hint">Zubna putovnica predviđa preventivni pregled u 1. i 6. razredu.</string>
-    <string name="dentist_select_date">Odaberite datum</string>
-    <string name="dentist_remove_date">Uklonite termin</string>
+    <string name="dentist_select_date">Odaberi datum</string>
+    <string name="dentist_remove_date">Ukloni termin</string>
     <string name="dentist_reminder_switch">Podsjetnik za pregled</string>
-    <string name="dentist_reminder_hint">Podsjetnik stiže tri dana prije pregleda u 18:00.</string>
+    <string name="dentist_reminder_hint">Podsjetnik stiže u 18:00, tri dana prije pregleda.</string>
     <string name="dentist_confirm">Bili smo kod stomatologa</string>
     <string name="dentist_confirm_hint">Potvrdite da je dijete bilo na pregledu.</string>
-    <string name="dentist_confirm_action">Potvrdite dolazak</string>
+    <string name="dentist_confirm_action">Potvrdi dolazak</string>
     <string name="dentist_confirmed">Dolazak je potvrđen.</string>
     <plurals name="dentist_rewarded">
         <item quantity="one">Dolazak je potvrđen. Nagrada: %d Zubić.</item>
@@ -201,16 +201,16 @@
     <string name="dentist_summary_title">Za stomatologa</string>
     <string name="dentist_summary_period">Posljednja četiri tjedna</string>
     <plurals name="dentist_brushings">
-        <item quantity="one">%d dovršeno pranje</item>
-        <item quantity="few">%d dovršena pranja</item>
-        <item quantity="other">%d dovršenih pranja</item>
+        <item quantity="one">%d završeno pranje</item>
+        <item quantity="few">%d završena pranja</item>
+        <item quantity="other">%d završenih pranja</item>
     </plurals>
     <string name="dentist_summary_split">Jutro: %1$d · Večer: %2$d</string>
-    <string name="dentist_summary_scope">Brushy mjeri trajanje pranja, ne čistoću zuba.</string>
+    <string name="dentist_summary_scope">Brushy bilježi samo trajanje pranja. Čistoću zuba ne može provjeriti.</string>
     <string name="parent_pro_brushing">Pro pranje</string>
     <string name="parent_pro_suggested">Preporučujemo Pro pranje. Možete ga uključiti ovdje.</string>
     <string name="parent_pro_details">Vodi dijete kroz vanjske i unutarnje plohe, pa kroz žvačne plohe i jezik.</string>
-    <string name="parent_bedtime_ending">Nakon večernjeg pranja zatvori aplikaciju</string>
+    <string name="parent_bedtime_ending">Zatvaranje aplikacije nakon večernjeg pranja</string>
     <string name="parent_maintenance_mode">Čuvar osmijeha (nakon diplome)</string>
-    <string name="parent_maintenance_note">Stiže samo večernji podsjetnik ako je uključen. Na Domu i u Pregledu možete vidjeti večernja pranja.</string>
+    <string name="parent_maintenance_note">Stiže samo večernji podsjetnik, ako je uključen. Večernja pranja vidite na Domu i u Pregledu.</string>
 </resources>
