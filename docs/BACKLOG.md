@@ -29,6 +29,32 @@ Hitno i pasta lives behind the parent PIN.
 - [ ] Zubi Scores for all 168 foods → owner approval → into foods.json, then a copy and lektor check.
 - [ ] Open questions from the copy review: check that long food names and pills fit at 1.35, and that "Ispod noktiju" fits the 2×2 answer grid. (S, during the phone test)
 
+## From the owner's phone test (2026-12-03)
+
+- [ ] **Bug: equipping an item does nothing.** Bought "Iskrice"; applying it changed nothing and it is
+  not shown anywhere. Find out why equipped cosmetics don't render on Brushy (dashboard avatar,
+  celebration, level-up), fix it, and add a test that equipping changes the rendered avatar. (S–M)
+- [ ] **Tap Brushy on Dom → "Moj Brushy".** The big avatar circle is not clickable. Proposal for the
+  owner (builds on S5, which is in progress): tapping the avatar opens Moj Brushy. It shows the
+  current Brushy form for the child's level with everything equipped, the level and the next form,
+  the wardrobe (owned items, tap to put on or take off, with a live preview) and a savings goal for the
+  next item. A small "tap me" bounce on Dom the first time hints that the avatar is tappable. (M)
+- [ ] **Remove AI-style copy.** Go through all strings, quiz, foods, facts and the parent texts, and
+  remove em dashes (—), "not X, but Y" constructions, stacked colons, filler like "simply" or "just",
+  and other tells of machine-written text. Spaced en dashes (–) that the IHJJ norm requires in
+  Croatian stay. Run by hr-copy-editor, then hr-lektor. (M)
+- [ ] **Bigger rewards for real achievements.** When the child finishes brushing (and at milestones:
+  streak days, level-up, 66-day diploma, a finished quiz level), make it feel great: a short
+  celebration animation (confetti or stars, Brushy reacting), a success sound, and a haptic pattern.
+  Scale it to the moment: brushing done is the biggest every time, milestones bigger still, and small
+  things (a correct answer) get a light tick. Rules: reward the behaviour (brushing) consistently, no
+  random loot-box rewards, respect the sound/silent settings, keep the evening version calmer so it
+  doesn't wake the child up before bed, and keep the whole thing under ~3 s with a tap to skip. (M)
+- [ ] **Quiz fits on one screen.** The question and all answers must be visible without scrolling, on
+  a 360 dp phone at font scale 1.35. The hint is hidden until the child taps the hint button, then it
+  shows over or in place of the space it needs. Shrink spacing and the answer layout as needed, and
+  keep 48 dp touch targets. (S–M)
+
 ## Next
 
 ### 1. Full UX audit of the whole app, including structure (not only screens)
