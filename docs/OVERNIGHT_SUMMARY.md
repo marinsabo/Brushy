@@ -30,7 +30,6 @@ Main is green: unit tests, lint, androidTest compile and the content validator p
 1. **Shop: pick A "Štab", B "Zbirka" or C "Put do mora"** — `docs/design/shop/FINALISTS.md`. Judge: C (the only
    reason to keep brushing after day 66 that can't be bought); B if art capacity is tight. Whichever you pick,
    today's prices must drop: the 21 items cost 80 500 Zubići, which no child can earn.
-2. **Thesis chart 16** reports "[25]" with no unit: what is it? Until then nobody quotes it.
-3. **Plug in the phone** and run `docs/PHONE_TEST.md`.
-4. Still open from before: voice recordings (`VOICE_SCRIPT.md`, now incl. the spit line), journey art, a
+2. **Plug in the phone** and run `docs/PHONE_TEST.md`.
+3. Still open from before: voice recordings (`VOICE_SCRIPT.md`, now incl. the spit line), journey art, a
    spitting pose for the spit card, where to host the privacy policy and terms, the lawyer's review of the terms.
