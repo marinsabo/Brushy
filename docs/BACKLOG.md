@@ -26,7 +26,7 @@ Hitno i pasta lives behind the parent PIN.
 - [x] Codex: Brushy govori (audio timer, chimes, voice-clip slots, `VOICE_SCRIPT.md` for the owner to record).
 - [x] Codex wave 2, child: S2, S5, S8, S10, S11, S12. Then Put od 66 dana (needs S5).
 - [x] Codex: Brushy ide zubaru (after the parent wave).
-- [ ] Zubi Scores for all 168 foods → owner approval → into foods.json, then a copy and lektor check.
+- [x] Zubi Scores for all 168 foods → owner approval → into foods.json, then a copy and lektor check.
 - [ ] Open questions from the copy review: check that long food names and pills fit at 1.35, and that "Ispod noktiju" fits the 2×2 answer grid. (S, during the phone test)
 
 ## From the owner's phone test (2026-12-03)
@@ -79,17 +79,19 @@ Hitno i pasta lives behind the parent PIN.
   brand book → deck briefs → decks with the critic gate. Use real screenshots, which need the current build on the phone or Roborazzi. Cost: L–XL
   in Claude usage, so run it after the current build work, or split it into one deck per session.
 
-- [ ] **Welcome screen:** on the owner's phone (font 1.15) the "Ja sam roditelj / Ja sam dijete" buttons sit
+- [x] **Welcome screen:** on the owner's phone (font 1.15) the "Ja sam roditelj / Ja sam dijete" buttons sit
   under the navigation bar until the child scrolls. Make the first screen fit without scrolling, or make
   the buttons the first thing visible. (S)
-- [ ] Copy pass 3 follow-ups: "Pitanje dana" stays (owner). Renames proposed for "Savršen dan" and
+- [x] Copy pass 3 follow-ups: "Pitanje dana" stays (owner). Renames proposed for "Savršen dan" and
   "Hitno i pasta", plus "BRAVO!!!" vs "BRAVO!", waiting for the owner. (S)
-- [ ] **Bug: broken shop item art** (owner, phone): belts look bad in the preview, and an equipped toothbrush
+- [x] **Bug: broken shop item art** (owner, phone): belts look bad in the preview, and an equipped toothbrush
   shows half the default brush and half the new one. Codex is auditing all 21 items × 9 forms × every
   place they are drawn. (M)
-- [ ] **Terms of use (HR + EN):** providers Kiara Lemac and Marin Sabo (31000 Osijek); free, offline, no
+- [x] **Terms of use (HR + EN):** providers Kiara Lemac and Marin Sabo (31000 Osijek); free, offline, no
   ads and no in-app purchases (permanent, owner 2026-12-03); no warranty; does not replace a dentist;
-  Croatian law. Draft, then hr-lektor. (S)
+  Croatian law. Draft, then hr-lektor. (S) Done: `docs/TERMS_OF_USE_*.md`. Codex is adding them to the app.
+- [ ] **A lawyer reviews the terms before the app is published** (owner, 2026-12-03), especially §13 (court and
+  consumer jurisdiction).
 - [ ] **Publish the privacy policy (and later the terms)** at a public HTTPS URL for Play. Where: owner
   decides later. (S)
 - [ ] Owner decisions recorded 2026-12-03: no mentors and no faculty logos anywhere in the app, the decks or
