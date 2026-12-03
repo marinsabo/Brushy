@@ -2,6 +2,7 @@ package hr.brushy.app.data.repo
 
 import androidx.room.withTransaction
 import hr.brushy.app.core.time.Clock
+import hr.brushy.app.core.time.DayRules
 import hr.brushy.app.core.time.Slot
 import hr.brushy.app.core.time.today
 import hr.brushy.app.data.db.BrushingSessionEntity
@@ -11,6 +12,7 @@ import hr.brushy.app.data.db.StreakBreakAckEntity
 import hr.brushy.app.domain.activity.BrushingLog
 import hr.brushy.app.domain.economy.LedgerReason
 import hr.brushy.app.domain.economy.RefKeys
+import hr.brushy.app.domain.economy.RewardRules
 import hr.brushy.app.domain.model.BrushingRecord
 import hr.brushy.app.domain.parent.CalendarDay
 import hr.brushy.app.domain.parent.ParentCalendar
@@ -29,6 +31,16 @@ import java.time.ZoneId
 
 /** Current streak + this week's strip, recomputed whenever history changes. */
 data class StreakInfo(val current: Int, val week: List<DayMark>)
+
+/** A slot is present when completed, with the amount earned (including zero). */
+data class BrushingSlots(
+    val current: Slot,
+    val today: Map<Slot, Int>,
+    val week: List<Set<Slot>>,
+    val overnight: Boolean = false,
+) {
+    val canBrushNow: Boolean get() = current !in today
+}
 
 /**
  * Brushing sessions and streak history (sessions + repaired days + dismissed breaks).
@@ -55,6 +67,30 @@ class BrushingRepository(
     }
 
     val completedSessionCount: Flow<Int> = dao.observeCompletedCount()
+
+    fun observeSlots(): Flow<BrushingSlots> {
+        val now = clock.now()
+        val zone = clock.zone()
+        val date = DayRules.localDate(now, zone)
+        val slotDate = DayRules.slotDate(now, zone)
+        val week = DayRules.weekDays(date)
+        return dao.observeBetween(minOf(week.first(), slotDate).toString(), week.last().plusDays(1).toString())
+            .map { rows ->
+                val byDay = rows.filter { it.completed }.map { it.toRecord() }.groupBy { it.slotDate }
+                BrushingSlots(
+                    current = DayRules.slot(now, zone),
+                    today = buildMap {
+                        Slot.entries.forEach { slot ->
+                            val day = if (slot == Slot.MORNING) date else slotDate
+                            val sessions = byDay[day].orEmpty().filter { it.slot == slot }
+                            if (sessions.isNotEmpty()) put(slot, if (sessions.any { it.rewarded }) RewardRules.PER_SESSION else 0)
+                        }
+                    },
+                    overnight = slotDate < date,
+                    week = week.map { day -> byDay[day].orEmpty().mapTo(mutableSetOf()) { it.slot } },
+                )
+            }
+    }
 
     override suspend fun sessionsBetween(from: LocalDate, to: LocalDate): List<BrushingRecord> =
         dao.between(from.toString(), to.toString()).map { it.toRecord() }

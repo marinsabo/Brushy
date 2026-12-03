@@ -39,12 +39,12 @@ class ParentScreenshotTest {
 
     @Config(qualifiers = "w390dp-h844dp-xhdpi")
     @Test fun pinGate() = shoot("pin_gate") {
-        PinScreen(R.string.parent_gate_title, R.string.parent_gate_subtitle, PinEntryState(), {}, {}, {})
+        PinScreen(R.string.parent_gate_title, R.string.parent_gate_subtitle, PinEntryState(), {}, {}, {}, showChildHome = true)
     }
 
     @Config(qualifiers = "w390dp-h844dp-xhdpi")
     @Test fun pinGateLockedOut() = shoot("pin_gate_locked") {
-        PinScreen(R.string.parent_gate_title, R.string.parent_gate_subtitle, PinEntryState(lockSeconds = 27), {}, {}, {})
+        PinScreen(R.string.parent_gate_title, R.string.parent_gate_subtitle, PinEntryState(lockSeconds = 27), {}, {}, {}, showChildHome = true)
     }
 
     /** April 2026 exactly as the design: yellow 3, 5, 11, 28; red 13, 14, 18, 23; the rest green. */

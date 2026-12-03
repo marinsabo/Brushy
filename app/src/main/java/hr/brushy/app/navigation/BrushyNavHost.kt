@@ -1,6 +1,23 @@
 package hr.brushy.app.navigation
 
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.dp
+import hr.brushy.app.R
+import hr.brushy.app.core.time.today
+import hr.brushy.app.core.ui.components.DashboardHeader
+import hr.brushy.app.core.ui.components.WeekStrip
+import hr.brushy.app.domain.mascot.CosmeticItem
+import hr.brushy.app.feature.dashboard.dashboardViewModel
+import hr.brushy.app.feature.tutorial.FirstDayGiftScreen
+import hr.brushy.app.feature.tutorial.HandoffScreen
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -19,9 +36,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -55,7 +71,6 @@ import hr.brushy.app.feature.quiz.QuizEndScreen
 import hr.brushy.app.feature.quiz.QuizMapScreen
 import hr.brushy.app.feature.quiz.QuizSessionScreen
 import hr.brushy.app.feature.shop.ShopScreen
-import hr.brushy.app.feature.streak.StreakBrokenScreen
 import hr.brushy.app.feature.streak.StreakExtendedScreen
 import hr.brushy.app.feature.timer.TimerEndScreen
 import hr.brushy.app.feature.timer.TimerScreen
@@ -66,11 +81,10 @@ import hr.brushy.app.feature.tutorial.TutorialOverlay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
-import java.time.LocalDate
 
 /**
  * The app's navigation graph (PRODUCT_SPEC §1). Feature screens are called with plain callbacks;
- * all routing decisions (bottom nav, X → Dashboard, reward chain, parent session) live here.
+ * all routing decisions (bottom nav, reward chain, parent session) live here.
  *
  * @param onboardingDone decides the start destination (Welcome vs Dashboard).
  * @param openTimerRequests emits when a reminder notification asks to open the Timer.
@@ -85,28 +99,8 @@ fun BrushyNavHost(
     val scope = rememberCoroutineScope()
 
     val settings by container.settingsRepository.settings.collectAsState(initial = null)
-    var shownBreak by remember { mutableStateOf<LocalDate?>(null) }
-
-    val lifecycleOwner = LocalLifecycleOwner.current
-    LifecycleResumeEffect(navController, settings?.onboardingDone) {
-        val job = lifecycleOwner.lifecycleScope.launch {
-            if (settings?.onboardingDone != true) return@launch
-            val entry = navController.currentBackStackEntry ?: return@launch
-            if (entry.destination.hasRoute<Route.StreakBroken>()) return@launch
-            val pending = container.streakRepair.pendingBreak() ?: return@launch
-            if (navController.currentBackStackEntry == entry && pending.firstMissedDay != shownBreak) {
-                shownBreak = pending.firstMissedDay
-                navController.navigate(Route.StreakBroken)
-            }
-        }
-        onPauseOrDispose {
-            job.cancel()
-            shownBreak = null
-        }
-    }
-
-    LaunchedEffect(navController, settings?.onboardingDone, openTimerRequests) {
-        if (settings?.onboardingDone == true) {
+    LaunchedEffect(navController, settings?.onboardingDone, settings?.handoffPending, openTimerRequests) {
+        if (settings?.onboardingDone == true && settings?.handoffPending == false) {
             openTimerRequests.collect {
                 if (navController.currentDestination?.hasRoute<Route.Timer>() != true) {
                     navController.navigateTab(Route.Timer)
@@ -158,7 +152,7 @@ fun BrushyNavHost(
             composable<Route.NotificationPermission> { entry ->
                 NotificationPermissionScreen(onboardingViewModel(navController, entry), onDone = {
                     scope.launch {
-                        container.settingsRepository.setOnboardingDone()
+                        container.settingsRepository.setOnboardingDone(handoffPending = true)
                         navController.navigate(Route.Dashboard) { popUpTo(Route.Onboarding) { inclusive = true } }
                     }
                 })
@@ -166,20 +160,77 @@ fun BrushyNavHost(
         }
 
         composable<Route.Dashboard> {
+            val child by container.profileRepository.profile.collectAsState(initial = null)
+            if (settings?.handoffPending == true) {
+                child?.let { profile ->
+                    HandoffScreen(profile.name) { scope.launch { container.settingsRepository.finishHandoff() } }
+                }
+                return@composable
+            }
+
+            val tutorial = settings?.tutorialDone == false
+            var gifts by remember { mutableStateOf<List<CosmeticItem>?>(null) }
+            var claiming by remember { mutableStateOf(false) }
+            LifecycleResumeEffect(tutorial) {
+                val job = scope.launch {
+                    gifts = if (tutorial) container.shopRepository.firstDayGiftChoices() else emptyList()
+                }
+                onPauseOrDispose { job.cancel() }
+            }
+            if (tutorial && gifts == null) return@composable
+            if (tutorial && !gifts.isNullOrEmpty()) {
+                FirstDayGiftScreen(gifts.orEmpty(), claiming) { itemId ->
+                    if (!claiming) {
+                        claiming = true
+                        scope.launch {
+                            try {
+                                container.shopRepository.claimFirstDayGift(itemId)
+                                gifts = container.shopRepository.firstDayGiftChoices()
+                            } finally {
+                                claiming = false
+                            }
+                        }
+                    }
+                }
+                return@composable
+            }
+
             val anchors = remember { TutorialAnchors() }
+            val dashboard = dashboardViewModel()
+            val state by dashboard.state.collectAsState()
             ChildArea(
-                selected = null,
+                selected = BottomTab.Home,
                 navController,
+                container,
                 timerButtonModifier = Modifier.tutorialAnchor(anchors, TutorialAnchor.TIMER_BUTTON),
-            ) {
-                DashboardScreen(onOpenShop = { navController.navigateTab(Route.Shop) }, anchors = anchors)
+                quizTabModifier = Modifier.tutorialAnchor(anchors, TutorialAnchor.QUIZ_TAB),
+                tutorialActive = tutorial,
+            ) { onOpenStreak, onOpenShop ->
+                DashboardScreen(
+                    onOpenShop = onOpenShop,
+                    onOpenStreak = onOpenStreak,
+                    onOpenParent = { navController.navigate(Route.ParentPinGate) { launchSingleTop = true } },
+                    onBrush = { navController.navigate(Route.Timer) { launchSingleTop = true } },
+                    anchors = anchors,
+                )
             }
-            if (settings?.tutorialDone == false) {
-                TutorialOverlay(anchors, onFinish = { scope.launch { container.settingsRepository.setTutorialDone() } })
+            if (tutorial) {
+                state.slots?.let { slots ->
+                    TutorialOverlay(
+                        anchors,
+                        onFinish = { scope.launch { container.settingsRepository.setTutorialDone() } },
+                        childName = child?.name,
+                        canBrushNow = slots.canBrushNow,
+                        slot = slots.current,
+                        onFirstAction = {
+                            scope.launch {
+                                container.settingsRepository.setTutorialDone()
+                                navController.navigateTab(if (slots.canBrushNow) Route.Timer else Route.QuizMap)
+                            }
+                        },
+                    )
+                }
             }
-        }
-        composable<Route.StreakBroken> {
-            StreakBrokenScreen(onDone = navController::popBackStack)
         }
         composable<Route.StreakExtended> { entry ->
             StreakExtendedScreen(
@@ -201,15 +252,15 @@ fun BrushyNavHost(
 
         composable<Route.Timer> {
             TimerScreen(
-                onFinished = { coins, first ->
-                    navController.navigate(Route.TimerEnd(coins, first)) { popUpTo(Route.Timer) { inclusive = true } }
+                onFinished = { coins, first, newStreak ->
+                    navController.navigate(Route.TimerEnd(coins, first, newStreak)) { popUpTo(Route.Timer) { inclusive = true } }
                 },
                 onAbandoned = { navController.backTo(Route.Dashboard) },
             )
         }
         composable<Route.TimerEnd> { entry ->
             val route = entry.toRoute<Route.TimerEnd>()
-            TimerEndScreen(route.coinsEarned, onContinue = {
+            TimerEndScreen(route.coinsEarned, newStreak = route.newStreak, onContinue = {
                 if (route.firstCompletedToday) {
                     navController.navigate(Route.StreakExtended(route.coinsEarned)) { popUpTo(Route.Dashboard) }
                 } else {
@@ -219,14 +270,15 @@ fun BrushyNavHost(
         }
 
         composable<Route.Lab> {
-            ChildArea(BottomTab.Lab, navController) { LabScreen(onClose = { navController.backTo(Route.Dashboard) }) }
+            ChildArea(BottomTab.Lab, navController, container) { onOpenStreak, onOpenShop ->
+                LabScreen(header = { ChildTabHeader(container, onOpenStreak, onOpenShop) })
+            }
         }
         composable<Route.QuizMap> {
-            ChildArea(BottomTab.Quiz, navController) {
+            ChildArea(BottomTab.Quiz, navController, container) { onOpenStreak, onOpenShop ->
                 QuizMapScreen(
-                    onClose = { navController.backTo(Route.Dashboard) },
+                    header = { ChildTabHeader(container, onOpenStreak, onOpenShop) },
                     onStartLevel = { navController.navigate(Route.QuizSession(it)) },
-                    onOpenShop = { navController.navigateTab(Route.Shop) },
                 )
             }
         }
@@ -245,7 +297,9 @@ fun BrushyNavHost(
             QuizEndScreen(r.levelId, r.correct, r.total, r.coinsEarned, onContinue = { continueAfterRewards(Route.QuizMap) })
         }
         composable<Route.Shop> {
-            ChildArea(BottomTab.Shop, navController) { ShopScreen(onClose = { navController.backTo(Route.Dashboard) }) }
+            ChildArea(BottomTab.Shop, navController, container) { onOpenStreak, onOpenShop ->
+                ShopScreen(header = { ChildTabHeader(container, onOpenStreak, onOpenShop) })
+            }
         }
 
         composable<Route.ParentPinGate> {
@@ -282,28 +336,85 @@ fun BrushyNavHost(
 /** Child-area screens with the bottom nav overlaid at the bottom (Dashboard, Lab, Quiz map, Shop). */
 @Composable
 private fun ChildArea(
-    selected: BottomTab?,
+    selected: BottomTab,
     navController: NavHostController,
+    container: AppContainer,
     timerButtonModifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
+    quizTabModifier: Modifier = Modifier,
+    tutorialActive: Boolean = false,
+    content: @Composable (onOpenStreak: () -> Unit, onOpenShop: () -> Unit) -> Unit,
 ) {
-    Box(Modifier.fillMaxSize()) {
-        content()
+    var showStreak by rememberSaveable { mutableStateOf(false) }
+    var showSavings by rememberSaveable { mutableStateOf(false) }
+    Box(Modifier.fillMaxSize().then(if (tutorialActive) Modifier.clearAndSetSemantics {} else Modifier)) {
+        content(
+            { showStreak = true },
+            { if (selected == BottomTab.Shop) showSavings = true else navController.navigateTab(Route.Shop) },
+        )
         BottomNavBar(
             selected = selected,
             onSelect = { tab ->
-                when (tab) {
+                if (tab != selected) when (tab) {
                     BottomTab.Lab -> navController.navigateTab(Route.Lab)
                     BottomTab.Quiz -> navController.navigateTab(Route.QuizMap)
                     BottomTab.Timer -> navController.navigate(Route.Timer) { launchSingleTop = true }
                     BottomTab.Shop -> navController.navigateTab(Route.Shop)
-                    BottomTab.Parent -> navController.navigate(Route.ParentPinGate) { launchSingleTop = true }
+                    BottomTab.Home -> navController.backTo(Route.Dashboard)
                 }
             },
             modifier = Modifier.align(Alignment.BottomCenter),
             timerButtonModifier = timerButtonModifier,
+            quizTabModifier = quizTabModifier,
         )
     }
+    if (showStreak) {
+        val streak by container.brushingRepository.streak.collectAsStateWithLifecycle(initialValue = null)
+        val current = streak?.current ?: 0
+        ChildInfoDialog(
+            title = pluralStringResource(R.plurals.cd_streak_length, current, current),
+            onClose = { showStreak = false },
+        ) {
+            streak?.let { WeekStrip(it.week, circle = 27.dp, today = container.clock.today().dayOfWeek) }
+        }
+    }
+    if (showSavings) {
+        val owned by container.shopRepository.owned.collectAsState(initial = emptySet())
+        val balance by container.economyRepository.balance.collectAsState(initial = 0)
+        val lowestPrice = container.shopRepository.catalog.filterNot { it.id in owned }.minOfOrNull { it.price }
+        ChildInfoDialog(stringResource(R.string.shop_savings_title), { showSavings = false }) {
+            Text(
+                when {
+                    lowestPrice == null -> stringResource(R.string.shop_savings_complete)
+                    balance >= lowestPrice -> stringResource(R.string.shop_savings_ready)
+                    else -> {
+                        val missing = lowestPrice - balance
+                        pluralStringResource(R.plurals.dashboard_repair_missing, missing, missing)
+                    }
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun ChildTabHeader(container: AppContainer, onOpenStreak: () -> Unit, onOpenShop: () -> Unit) {
+    val streak by container.brushingRepository.streak.collectAsStateWithLifecycle(initialValue = null)
+    val balance by container.economyRepository.balance.collectAsState(initial = 0)
+    DashboardHeader(streak?.current ?: 0, balance, onStreakClick = onOpenStreak, onBalanceClick = onOpenShop)
+}
+
+@Composable
+private fun ChildInfoDialog(title: String, onClose: () -> Unit, content: @Composable () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(title) },
+        text = content,
+        confirmButton = {
+            TextButton(onClick = onClose, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.child_info_close))
+            }
+        },
+    )
 }
 
 /**
@@ -327,7 +438,7 @@ private fun ParentSession(entry: NavBackStackEntry, container: AppContainer) {
     }
 }
 
-/** Lab/Quiz/Shop sit directly above the Dashboard, so X and system back both return there. */
+/** Lab/Quiz/Shop sit directly above the Dashboard, so system back returns there. */
 private fun NavHostController.navigateTab(route: Route) = navigate(route) {
     popUpTo(Route.Dashboard)
     launchSingleTop = true

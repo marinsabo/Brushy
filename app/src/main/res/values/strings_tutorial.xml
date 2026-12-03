@@ -3,14 +3,21 @@
     <!-- Tutorial overlay (DESIGN_SPEC §3.5) -->
     <string name="tutorial_next">DALJE</string>
     <string name="tutorial_finish">ZAVRŠI</string>
-    <string name="tutorial_1_body">Bok! Ja sam Brushy, tvoj zubni prijatelj! Pokazat ću ti kako sve radi.</string>
-    <string name="tutorial_2_title">Tvoj tjedni niz! 🔥</string>
-    <string name="tutorial_2_body">Ovo je tvoj tjedni niz. Munja na vrhu pokazuje koliko dana zaredom pereš zube. Peri zube svaki dan i gledaj kako niz raste!</string>
     <string name="tutorial_3_title">Tjedne misije 📋</string>
-    <string name="tutorial_3_body">Ovo su tvoje tjedne misije! Završi misiju i preuzmi nagradu!</string>
     <string name="tutorial_4_title">Skupljaj Zubiće! 🦷</string>
     <string name="tutorial_4_body">Zubiće dobivaš za pranje zuba, kvizove i misije. Njima kupuješ nove stvari u Trgovini!</string>
-    <string name="tutorial_6_title">Sve znaš!</string>
-    <string name="tutorial_6_body">Sad je red na tebe – pokažimo karijesu i bakterijama tko je šef!</string>
-    <string name="tutorial_brush_body">Pritisni četkicu i peri zube sa mnom!</string>
+    <string name="tutorial_1_body">Bok! Ja sam Brushy. Kad skupljaš Zubiće, rastem s tobom!</string>
+    <string name="tutorial_named_body">Bok, %s! Ja sam Brushy. Kad skupljaš Zubiće, rastem s tobom!</string>
+    <string name="tutorial_today_body">Svaki dan operi zube ujutro i navečer.</string>
+    <string name="tutorial_2_title">Ovaj tjedan</string>
+    <string name="tutorial_2_body">Svaki krug ima jutro i večer. Munja na vrhu pokazuje tvoj niz.</string>
+    <string name="tutorial_3_body">Završi misije. Za svaku dobivaš +40 🦷!</string>
+    <string name="tutorial_brush_body">Operimo zube sada!</string>
+    <string name="tutorial_quiz_tonight">Vidimo se večeras! Do tada istraži Kviz. 🧠</string>
+    <string name="tutorial_quiz_morning">Vidimo se ujutro! Do tada istraži Kviz. 🧠</string>
+    <string name="tutorial_open_quiz">OTVORI KVIZ</string>
+    <string name="tutorial_gift_title">Plašt za prvi dan!</string>
+    <string name="tutorial_gift_body">Odaberi jedan besplatan plašt za svog Brushyja.</string>
+    <string name="tutorial_gift_blue">PLAVI PLAŠT</string>
+    <string name="tutorial_gift_green">ZELENI PLAŠT</string>
 </resources>

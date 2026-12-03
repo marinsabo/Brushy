@@ -4,6 +4,10 @@ import java.time.DayOfWeek
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import hr.brushy.app.core.time.Clock
+import hr.brushy.app.core.time.DayRules
+import hr.brushy.app.data.repo.BrushingSlots
+import hr.brushy.app.domain.streak.StreakBreak
+import hr.brushy.app.domain.streak.StreakRepairService
 import hr.brushy.app.core.time.today
 import hr.brushy.app.data.repo.MascotLook
 import hr.brushy.app.data.repo.StreakInfo
@@ -41,6 +45,8 @@ data class DashboardUiState(
     val tasks: List<WeeklyTaskState>,
     val ringPercent: Int,
     val today: DayOfWeek? = null,
+    val slots: BrushingSlots? = null,
+    val streakBreak: StreakBreak? = null,
 ) {
     companion object {
         /** Before the first emission: today's tasks at zero progress (the tasks card always renders). */
@@ -75,30 +81,50 @@ class DashboardViewModel(
     tasks: Flow<WeeklyTasksState>,
     private val weeklyTaskActivity: WeeklyTaskActivity,
     private val clock: Clock,
+    private val observeSlots: (() -> Flow<BrushingSlots>)? = null,
+    private val streakRepair: StreakRepairService? = null,
 ) : ViewModel() {
     private val resumes = MutableStateFlow(0)
-    private var midnightRefresh: Job? = null
+    private var boundaryRefresh: Job? = null
 
     val state: StateFlow<DashboardUiState> = resumes
-        .flatMapLatest { combine(streak, balance, look, tasks) { s, b, l, t -> DashboardUiState.from(s, b, l, t).copy(today = clock.today().dayOfWeek) } }
+        .flatMapLatest {
+            val dashboard = combine(streak, balance, look, tasks) { s, b, l, t ->
+                DashboardUiState.from(s, b, l, t).copy(
+                    today = clock.today().dayOfWeek,
+                    streakBreak = streakRepair?.pendingDashboardBreak(),
+                )
+            }
+            observeSlots?.let { combine(dashboard, it()) { state, slots -> state.copy(slots = slots) } } ?: dashboard
+        }
         .stateIn(viewModelScope, SharingStarted.Eagerly, DashboardUiState.initial(clock.today()))
 
     fun onResume() {
         resumes.value++
-        midnightRefresh?.cancel()
-        midnightRefresh = viewModelScope.launch {
+        boundaryRefresh?.cancel()
+        boundaryRefresh = viewModelScope.launch {
             while (true) {
                 val now = clock.now()
                 val zone = clock.zone()
-                val midnight = now.atZone(zone).toLocalDate().plusDays(1).atStartOfDay(zone).toInstant()
-                delay(Duration.between(now, midnight).toMillis().coerceAtLeast(1))
+                val date = now.atZone(zone).toLocalDate()
+                val nextBoundary = listOf(
+                    date.atTime(DayRules.MORNING_START).atZone(zone).toInstant(),
+                    date.atTime(DayRules.EVENING_START).atZone(zone).toInstant(),
+                    date.plusDays(1).atStartOfDay(zone).toInstant(),
+                ).first { it > now }
+                delay(Duration.between(now, nextBoundary).toMillis().coerceAtLeast(1))
                 resumes.value++
             }
         }
     }
 
     fun onPause() {
-        midnightRefresh?.cancel()
+        boundaryRefresh?.cancel()
+    }
+
+    fun repairBreak() {
+        val day = state.value.streakBreak?.firstMissedDay ?: return
+        viewModelScope.launch { streakRepair?.repairPaid(day) }
     }
 
     /** "Preuzmi": credits +40 through the Template Method activity (refused unless completed & unclaimed). */

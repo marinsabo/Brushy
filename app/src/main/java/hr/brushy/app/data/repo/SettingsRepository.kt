@@ -38,6 +38,7 @@ class SettingsRepository(
             onboardingDone = p[SettingsKeys.ONBOARDING_DONE] ?: false,
             goldenUnlocked = p[SettingsKeys.GOLDEN_UNLOCKED] ?: false,
             celebratedLevel = p[SettingsKeys.CELEBRATED_LEVEL] ?: 1,
+            handoffPending = p[SettingsKeys.HANDOFF_PENDING] ?: false,
             hasPin = p[SettingsKeys.PIN_HASH] != null,
         )
     }
@@ -114,7 +115,12 @@ class SettingsRepository(
 
     suspend fun setMorningReminder(time: LocalTime) = store.edit { it[SettingsKeys.MORNING_REMINDER] = time.toSecondOfDay() / 60 }
     suspend fun setEveningReminder(time: LocalTime) = store.edit { it[SettingsKeys.EVENING_REMINDER] = time.toSecondOfDay() / 60 }
-    suspend fun setOnboardingDone() = store.edit { it[SettingsKeys.ONBOARDING_DONE] = true }
+    suspend fun setOnboardingDone(handoffPending: Boolean = false) = store.edit {
+        it[SettingsKeys.ONBOARDING_DONE] = true
+        it[SettingsKeys.HANDOFF_PENDING] = handoffPending
+    }
+
+    suspend fun finishHandoff() = store.edit { it[SettingsKeys.HANDOFF_PENDING] = false }
     suspend fun setTutorialDone() = store.edit { it[SettingsKeys.TUTORIAL_DONE] = true }
 
     /** Returns true once per profile, including when two timer starts race. */

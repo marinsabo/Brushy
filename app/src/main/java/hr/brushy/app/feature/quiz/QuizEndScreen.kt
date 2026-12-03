@@ -23,6 +23,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -65,7 +67,7 @@ fun QuizEndScreen(levelId: String, correct: Int, total: Int, coinsEarned: Int, o
 fun QuizEndContent(correct: Int, total: Int, coinsEarned: Int, streak: Int, balance: Int, onContinue: () -> Unit, animate: Boolean = true) {
     val bravo = QuizScoring.isBravo(correct, total)
     val verdict = QuizScoring.verdict(correct, total)
-    BoxWithConstraints(Modifier.fillMaxSize().background(BrushyColors.White)) {
+    BoxWithConstraints(Modifier.fillMaxSize().pointerInput(onContinue) { detectTapGestures { onContinue() } }.background(BrushyColors.White)) {
         Column(Modifier.verticalScroll(rememberScrollState()).heightIn(min = maxHeight), horizontalAlignment = Alignment.CenterHorizontally) {
             DashboardHeader(streak = streak, balance = balance)
             Box(Modifier.fillMaxWidth().height(270.dp), contentAlignment = Alignment.Center) {

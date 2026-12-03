@@ -64,7 +64,6 @@ import hr.brushy.app.core.ui.components.BrushyIcon
 import hr.brushy.app.core.ui.components.BubbleTail
 import hr.brushy.app.core.ui.components.ButtonSize
 import hr.brushy.app.core.ui.components.ButtonVariant
-import hr.brushy.app.core.ui.components.ChildTopBar
 import hr.brushy.app.core.ui.components.SpeechBubble
 import hr.brushy.app.core.ui.components.bottomBarContentPadding
 import hr.brushy.app.core.ui.theme.BrushyColors
@@ -90,27 +89,24 @@ private val QuickSearches = listOf(
  * every food shown is published as `FoodViewed` by [LabViewModel].
  */
 @Composable
-fun LabScreen(onClose: () -> Unit, onOpenShop: (() -> Unit)? = null) {
+fun LabScreen(header: @Composable () -> Unit) {
     val container = LocalAppContainer.current
     val vm: LabViewModel = viewModel(factory = container.vmFactory { LabViewModel(foodRepository, eventBus, clock) })
     val state by vm.state.collectAsState()
-    val balance by container.economyRepository.balance.collectAsState(initial = 0)
     val keyboard = LocalSoftwareKeyboardController.current
 
     val food = state.result
     if (food != null) {
-        LabResultContent(food, balance, onClose, onBackToSearch = vm::backToSearch, onOpenShop = onOpenShop)
+        LabResultContent(food, header, onBackToSearch = vm::backToSearch)
     } else {
         LabSearchContent(
             state = state,
-            balance = balance,
-            onClose = onClose,
+            header = header,
             onQueryChange = vm::onQueryChange,
             onSearch = { keyboard?.hide(); vm.search() },
             onQuickSearch = { keyboard?.hide(); vm.quickSearch(it) },
             onChoose = vm::choose,
             onFactTap = vm::nextFact,
-            onOpenShop = onOpenShop,
         )
     }
 }
@@ -130,14 +126,12 @@ private fun Doctor(pose: DoctorPose, modifier: Modifier = Modifier) {
 @Composable
 fun LabSearchContent(
     state: LabUiState,
-    balance: Int,
-    onClose: () -> Unit,
+    header: @Composable () -> Unit,
     onQueryChange: (String) -> Unit,
     onSearch: () -> Unit,
     onQuickSearch: (String) -> Unit,
     onChoose: (Food) -> Unit,
     onFactTap: () -> Unit,
-    onOpenShop: (() -> Unit)? = null,
 ) {
     val scroll = rememberScrollState()
     LaunchedEffect(state.outcome) {
@@ -147,7 +141,7 @@ fun LabSearchContent(
         }
     }
     Column(Modifier.fillMaxSize().background(BrushyColors.White)) {
-        ChildTopBar(balance, onClose, onBalanceClick = onOpenShop)
+        header()
         Column(
             Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 17.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -273,10 +267,10 @@ private fun ChoicesCard(foods: List<Food>, onChoose: (Food) -> Unit) {
 
 /** Stateless result screen (also used by screenshot tests). */
 @Composable
-fun LabResultContent(food: Food, balance: Int, onClose: () -> Unit, onBackToSearch: () -> Unit, onOpenShop: (() -> Unit)? = null) {
+fun LabResultContent(food: Food, header: @Composable () -> Unit, onBackToSearch: () -> Unit) {
     val scoreColor = if (food.isGood) BrushyColors.Green else BrushyColors.Red
     Column(Modifier.fillMaxSize().background(BrushyColors.White)) {
-        ChildTopBar(balance, onClose, onBalanceClick = onOpenShop)
+        header()
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.height(53.dp))
             val back = stringResource(R.string.cd_lab_back_to_search)

@@ -56,7 +56,6 @@ import hr.brushy.app.core.ui.components.BubbleShape
 import hr.brushy.app.core.ui.components.BubbleTail
 import hr.brushy.app.core.ui.components.Brushy3DSurface
 import hr.brushy.app.core.ui.components.BrushyIcon
-import hr.brushy.app.core.ui.components.ChildTopBar
 import hr.brushy.app.core.ui.components.TailEdge
 import hr.brushy.app.core.ui.components.bottomBarContentPadding
 import hr.brushy.app.core.ui.mascot.MascotRenderer
@@ -83,27 +82,24 @@ fun QuizTree.nodeState(level: LevelNode): NodeState = when {
 
 /** Quiz map + level preview (DESIGN_SPEC §3.12–3.13). Data: `quizRepository.tree`. */
 @Composable
-fun QuizMapScreen(onClose: () -> Unit, onStartLevel: (levelId: String) -> Unit, onOpenShop: () -> Unit) {
+fun QuizMapScreen(header: @Composable () -> Unit, onStartLevel: (levelId: String) -> Unit) {
     val container = LocalAppContainer.current
     val tree by container.quizRepository.tree.collectAsState(initial = null)
-    val balance by container.economyRepository.balance.collectAsState(initial = 0)
     var chapterId by rememberSaveable { mutableStateOf<String?>(null) }
     var previewId by rememberSaveable { mutableStateOf<String?>(null) }
     var picker by rememberSaveable { mutableStateOf(false) }
     val t = tree
     if (t == null) {
-        Column(Modifier.fillMaxSize().background(BrushyColors.White)) { ChildTopBar(balance, onClose, onBalanceClick = onOpenShop) }
+        Column(Modifier.fillMaxSize().background(BrushyColors.White)) { header() }
         return
     }
     val chapter = t.chapters.firstOrNull { it.id == chapterId && t.isUnlocked(it) } ?: t.defaultChapter()
     QuizMapContent(
         tree = t,
         chapter = chapter,
-        balance = balance,
         previewLevelId = previewId,
         pickerOpen = picker,
-        onClose = onClose,
-        onOpenShop = onOpenShop,
+        header = header,
         onNodeClick = { previewId = if (previewId == it) null else it },
         onDismissPreview = { previewId = null },
         onStart = { previewId = null; onStartLevel(it) },
@@ -126,11 +122,9 @@ private val PopoverWidth = 234.dp
 fun QuizMapContent(
     tree: QuizTree,
     chapter: ChapterNode?,
-    balance: Int,
     previewLevelId: String?,
     pickerOpen: Boolean,
-    onClose: () -> Unit,
-    onOpenShop: () -> Unit,
+    header: @Composable () -> Unit,
     onNodeClick: (String) -> Unit,
     onDismissPreview: () -> Unit,
     onStart: (String) -> Unit,
@@ -140,7 +134,7 @@ fun QuizMapContent(
 ) {
     Box(Modifier.fillMaxSize().background(BrushyColors.White)) {
         Column(Modifier.fillMaxSize()) {
-            ChildTopBar(balance, onClose, onBalanceClick = onOpenShop)
+            header()
             Box(
                 Modifier
                     .fillMaxSize()

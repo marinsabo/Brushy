@@ -25,7 +25,7 @@ object RewardRules {
 }
 
 /** Ledger reason codes (PRODUCT_SPEC §5). Stored by [name]. */
-enum class LedgerReason { BRUSHING, QUIZ, QUIZ_PERFECT, WEEKLY_TASK, STREAK_BONUS, PURCHASE, STREAK_REPAIR }
+enum class LedgerReason { BRUSHING, QUIZ, QUIZ_PERFECT, WEEKLY_TASK, STREAK_BONUS, PURCHASE, STREAK_REPAIR, FIRST_DAY_GIFT }
 
 /** Idempotency keys: a ledger row with an existing refKey is never written twice. */
 object RefKeys {
@@ -35,6 +35,7 @@ object RefKeys {
     fun task(weekId: String, taskId: String) = "task:$weekId:$taskId"
     fun quiz(levelId: String, newBest: Int) = "quiz:$levelId:$newBest"
     fun quizPerfect(levelId: String) = "quiz-perfect:$levelId"
+    const val FIRST_DAY_GIFT = "first-day-gift"
     fun purchase(itemId: String) = "purchase:$itemId"
 }
 

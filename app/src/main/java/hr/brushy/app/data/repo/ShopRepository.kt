@@ -2,6 +2,8 @@ package hr.brushy.app.data.repo
 
 import androidx.room.withTransaction
 import hr.brushy.app.core.time.Clock
+import hr.brushy.app.core.time.DayRules
+import hr.brushy.app.core.time.today
 import hr.brushy.app.data.db.BrushyDatabase
 import hr.brushy.app.data.db.EquippedItemEntity
 import hr.brushy.app.data.db.OwnedItemEntity
@@ -10,9 +12,11 @@ import hr.brushy.app.domain.economy.RefKeys
 import hr.brushy.app.domain.mascot.CosmeticCategory
 import hr.brushy.app.domain.mascot.CosmeticItem
 import hr.brushy.app.domain.mascot.Loadout
+import hr.brushy.app.domain.mascot.Rarity
 import hr.brushy.app.domain.mascot.ShopCatalog
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import java.time.Instant
 
 sealed interface PurchaseResult {
     data object Purchased : PurchaseResult
@@ -46,6 +50,28 @@ class ShopRepository(
                 PurchaseResult.Purchased
             }
         }
+    }
+
+    suspend fun firstDayGiftChoices(): List<CosmeticItem> = db.withTransaction {
+        if (!isFirstDay() || db.ledgerDao().hasRefKey(RefKeys.FIRST_DAY_GIFT)) return@withTransaction emptyList()
+        catalog.filter { it.category == CosmeticCategory.CAPE && it.rarity == Rarity.COMMON && !dao.owns(it.id) }
+    }
+
+    /** Claims and equips one cape in the same transaction as the zero-value ledger record. */
+    suspend fun claimFirstDayGift(itemId: String): Boolean = db.withTransaction {
+        val item = catalog.firstOrNull { it.id == itemId } ?: return@withTransaction false
+        if (item.category != CosmeticCategory.CAPE || item.rarity != Rarity.COMMON ||
+            !isFirstDay() || dao.owns(itemId)
+        ) return@withTransaction false
+        if (!economy.postInTransaction(0, LedgerReason.FIRST_DAY_GIFT, RefKeys.FIRST_DAY_GIFT)) return@withTransaction false
+        check(dao.insertOwned(OwnedItemEntity(itemId, clock.now().toEpochMilli())) != -1L)
+        dao.equip(EquippedItemEntity(item.category.name, itemId))
+        true
+    }
+
+    private suspend fun isFirstDay(): Boolean {
+        val createdAt = db.profileDao().get()?.createdAt ?: return false
+        return DayRules.localDate(Instant.ofEpochMilli(createdAt), clock.zone()) == clock.today()
     }
 
     /** Equips an owned item (replacing the category's current one). Returns false if not owned. */

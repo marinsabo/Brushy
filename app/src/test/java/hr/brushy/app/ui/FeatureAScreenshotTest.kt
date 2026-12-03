@@ -20,6 +20,9 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hr.brushy.app.R
 import com.github.takahirom.roborazzi.captureRoboImage
+import hr.brushy.app.core.time.Slot
+import hr.brushy.app.data.repo.BrushingSlots
+import hr.brushy.app.core.ui.components.BottomTab
 import hr.brushy.app.core.ui.components.BottomNavBar
 import hr.brushy.app.core.ui.theme.BrushyTheme
 import hr.brushy.app.domain.mascot.MascotForm
@@ -161,6 +164,26 @@ class FeatureAScreenshotTest {
         compose.onRoot().captureRoboImage()
     }
 
+    @Test
+    @Config(qualifiers = "w360dp-h806dp-xhdpi")
+    fun tutorialOffersAQuizWhenTheCurrentSlotIsDone() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        var opened = false
+        compose.setContent {
+            BrushyTheme {
+                CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 1.35f)) {
+                    TutorialOverlay(
+                        remember { TutorialAnchors() }, onFinish = {}, initialStep = 5,
+                        canBrushNow = false, slot = Slot.EVENING, onFirstAction = { opened = true },
+                    )
+                }
+            }
+        }
+        compose.onNodeWithText(context.getString(R.string.tutorial_quiz_morning)).assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.tutorial_open_quiz)).assertIsDisplayed().performClick()
+        assertTrue(opened)
+    }
+
     /** The dashboard as the nav host draws it: content + bottom nav (+ tutorial overlay). */
     @Composable
     private fun DashboardWithNav(
@@ -172,7 +195,7 @@ class FeatureAScreenshotTest {
         Box(Modifier.fillMaxSize()) {
             DashboardContent(state, onOpenShop = {}, onClaim = {}, anchors = anchors, initiallyExpanded = expanded)
             BottomNavBar(
-                selected = null,
+                selected = BottomTab.Home,
                 onSelect = {},
                 modifier = Modifier.align(Alignment.BottomCenter),
                 timerButtonModifier = Modifier.tutorialAnchor(anchors, TutorialAnchor.TIMER_BUTTON),
@@ -188,6 +211,11 @@ class FeatureAScreenshotTest {
             streak = 3,
             balance = 350,
             week = listOf(DayMark.DONE, DayMark.DONE, DayMark.MISSED, DayMark.DONE, DayMark.DONE, DayMark.DONE, DayMark.CHEST),
+            slots = BrushingSlots(
+                Slot.EVENING,
+                mapOf(Slot.MORNING to 100),
+                listOf(setOf(Slot.MORNING, Slot.EVENING), setOf(Slot.MORNING)) + List(5) { emptySet() },
+            ),
             avatar = MascotForm.Level(3),
             tasks = listOf(
                 WeeklyTaskState(WeeklyTaskType.MAJSTOR_KVIZOVA, 1, TaskStatus.IN_PROGRESS),

@@ -16,4 +16,15 @@
     <string name="cd_timer_quit">Prekini pranje</string>
     <string name="cd_timer_teeth">Zubi</string>
     <string name="timer_paused">Pauza</string>
+    <string name="timer_ready_title">Imaš četkicu i pastu?</string>
+    <string name="timer_ready_brush">✓ Četkica</string>
+    <string name="timer_ready_paste">✓ Pasta (veličine zrna graška)</string>
+    <string name="timer_ready_start">KRENI!</string>
+    <plurals name="timer_new_streak">
+        <item quantity="one">Novi niz: %d dan!</item>
+        <item quantity="few">Novi niz: %d dana!</item>
+        <item quantity="other">Novi niz: %d dana!</item>
+    </plurals>
+    <string name="timer_ready_exit">Želiš li se vratiti na Dom?</string>
+    <string name="timer_ready_stay">OSTANI</string>
 </resources>

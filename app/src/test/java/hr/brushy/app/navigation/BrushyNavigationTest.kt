@@ -4,6 +4,9 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -130,12 +133,12 @@ class BrushyNavigationTest {
         brush()
         clock.setLocal(LocalDateTime.parse("2026-12-03T08:00"))
         launch()
-        awaitRoute<Route.StreakBroken>()
-        val previous = compose.activity.resources.getQuantityString(R.plurals.streak_previous_length, 1, 1)
+        awaitRoute<Route.Dashboard>()
+        val previous = compose.activity.resources.getQuantityString(R.plurals.dashboard_streak_stopped, 1, 1)
         compose.waitUntil(5_000) { compose.onNodeWithText(previous).isDisplayed() }
     }
 
-    @Test fun resumeFromLabChecksForNewBreak() {
+    @Test fun resumeFromLabStaysOnLabUntilChildReturnsHome() {
         brush()
         launch()
         compose.runOnIdle { nav.navigate(Route.Lab) }
@@ -143,14 +146,21 @@ class BrushyNavigationTest {
         compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
         clock.setLocal(LocalDateTime.parse("2026-12-03T08:00"))
         compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
-        awaitRoute<Route.StreakBroken>()
+        awaitRoute<Route.Lab>()
+        compose.onNodeWithContentDescription(compose.activity.getString(R.string.nav_home)).performClick()
+        awaitRoute<Route.Dashboard>()
+        val previous = compose.activity.resources.getQuantityString(R.plurals.dashboard_streak_stopped, 1, 1)
+        compose.waitUntil(5_000) { compose.onNodeWithText(previous).isDisplayed() }
     }
 
     @Test fun reminderOpensTimerAndBackStackReturnsToDashboard() {
+        brush()
+        clock.setLocal(LocalDateTime.parse("2026-12-03T08:00"))
         launch()
         compose.runOnIdle { nav.navigate(Route.Lab) }
         assertTrue(requests.trySend(Unit).isSuccess)
         awaitRoute<Route.Timer>()
+        compose.onNodeWithText(compose.activity.getString(R.string.timer_ready_start)).performScrollTo().assertIsDisplayed()
         fun View.keepsDisplayOn(): Boolean =
             keepScreenOn || (this is ViewGroup && children.any { it.keepsDisplayOn() })
         compose.runOnIdle {
@@ -159,7 +169,25 @@ class BrushyNavigationTest {
         }
         awaitRoute<Route.Dashboard>()
     }
-    @Test fun labResultCloseAndSystemBackBothReturnToDashboard() {
+    @Test fun childTabsShowSelectionAndShareTheCoinAndStreakActions() {
+        launch()
+        fun control(id: Int) = compose.onNodeWithContentDescription(compose.activity.getString(id))
+        control(R.string.nav_home).assertIsSelected()
+        control(R.string.cd_nav_lab).performClick()
+        awaitRoute<Route.Lab>()
+        control(R.string.cd_nav_lab).assertIsSelected()
+        control(R.string.nav_home).assertIsNotSelected()
+        control(R.string.cd_close).assertDoesNotExist()
+        control(R.string.cd_streak).performClick()
+        compose.onNodeWithText(compose.activity.getString(R.string.child_info_close)).performClick()
+        control(R.string.cd_zubici).performClick()
+        awaitRoute<Route.Shop>()
+        control(R.string.cd_nav_shop).assertIsSelected()
+        control(R.string.cd_zubici).performClick()
+        compose.onNodeWithText(compose.activity.getString(R.string.shop_savings_title)).assertIsDisplayed()
+    }
+
+    @Test fun labResultHomeAndSystemBackBothReturnToDashboard() {
         launch()
         fun openResult() {
             compose.runOnIdle { nav.navigate(Route.Lab) }
@@ -170,7 +198,7 @@ class BrushyNavigationTest {
         compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
         awaitRoute<Route.Dashboard>()
         openResult()
-        compose.onNodeWithContentDescription(compose.activity.getString(R.string.cd_close)).performClick()
+        compose.onNodeWithContentDescription(compose.activity.getString(R.string.nav_home)).performClick()
         awaitRoute<Route.Dashboard>()
     }
 

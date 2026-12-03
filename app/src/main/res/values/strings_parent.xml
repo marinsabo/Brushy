@@ -106,4 +106,6 @@
         <item quantity="few">%d pranja</item>
         <item quantity="other">%d pranja</item>
     </plurals>
+    <string name="parent_gate_child_note">Ovo je za roditelje. Vrati se na 🏠</string>
+    <string name="parent_gate_home">DOM</string>
 </resources>

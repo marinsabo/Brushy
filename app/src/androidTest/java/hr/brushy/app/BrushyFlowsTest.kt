@@ -85,19 +85,25 @@ class BrushyFlowsTest {
         awaitText(R.string.notifications_title)
         val next = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) R.string.notifications_skip else R.string.notifications_continue
         compose.onNodeWithText(string(next)).performScrollTo().performClick()
-        awaitText(R.string.dashboard_week_title)
+        awaitText(R.string.onboarding_handoff_title)
+        click(R.string.onboarding_handoff_ready, CHILD_NAME)
+        awaitText(R.string.tutorial_gift_title)
+        click(R.string.tutorial_gift_blue)
+        awaitText(R.string.tutorial_named_body, CHILD_NAME)
+        click(R.string.tutorial_next)
         for (body in listOf(
-            R.string.tutorial_1_body,
+            R.string.tutorial_today_body,
             R.string.tutorial_2_body,
             R.string.tutorial_3_body,
             R.string.tutorial_4_body,
-            R.string.tutorial_6_body,
         )) {
             awaitText(body)
             click(R.string.tutorial_next)
         }
         awaitText(R.string.tutorial_brush_body)
-        click(R.string.tutorial_finish)
+        click(R.string.dashboard_brush_now)
+        awaitReadyTimer()
+        assertTrue(runBlocking { "cape_plavi" in container.shopRepository.owned.first() })
         compose.waitUntil(5_000) { runBlocking { container.settingsRepository.current().tutorialDone } }
         val profile = runBlocking { container.profileRepository.get() }
         assertEquals(CHILD_NAME, profile?.name)
@@ -108,6 +114,7 @@ class BrushyFlowsTest {
     fun brushingCompletesFourQuadrantsAndCreditsBalance() {
         launch()
         compose.onNodeWithContentDescription(string(R.string.cd_nav_timer)).performClick()
+        startReadyTimer()
         awaitText(R.string.timer_upper_right)
         val nextQuadrants = listOf(R.string.timer_upper_left, R.string.timer_lower_right, R.string.timer_lower_left)
         nextQuadrants.forEachIndexed { index, quadrant ->
@@ -121,6 +128,7 @@ class BrushyFlowsTest {
         awaitNode(hasText(string(R.string.timer_bravo)), unmerged = true)
         awaitNode(hasText("+100"), unmerged = true)
         assertEquals(100, runBlocking { container.economyRepository.balance() })
+        click(R.string.timer_end_continue)
         awaitText(R.string.streak_extended_title)
     }
 
@@ -153,7 +161,7 @@ class BrushyFlowsTest {
     @Test
     fun parentGateLocksAfterFiveWrongPinsAndAcceptsCorrectPinAfterExpiry() {
         launch()
-        compose.onNodeWithContentDescription(string(R.string.cd_nav_parent)).performClick()
+        textNode(R.string.dashboard_for_parents).performScrollTo().performClick()
         awaitText(R.string.parent_gate_title)
         repeat(5) { attempt ->
             enterDigits("0000")
@@ -262,7 +270,7 @@ class BrushyFlowsTest {
         compose.waitUntil(5_000) { compose.onAllNodes(panel).fetchSemanticsNodes().size == 1 }
         textNode(R.string.back_label).performScrollTo().performClick()
 
-        openTab(R.string.cd_nav_parent)
+        textNode(R.string.dashboard_for_parents).performScrollTo().performClick()
         awaitText(R.string.parent_gate_title)
         enterDigits(PIN)
         awaitText(R.string.parent_pin_wrong, 4)
@@ -279,6 +287,7 @@ class BrushyFlowsTest {
         textNode(R.string.back_label).performScrollTo().performClick()
 
         openTab(R.string.cd_nav_timer)
+        startReadyTimer()
         awaitNode(hasText("3:00"))
         advance(44.seconds)
         awaitNode(hasText("2:16"))
@@ -308,16 +317,14 @@ class BrushyFlowsTest {
         launch()
         // MainActivity receives a notification intent on the UI thread.
         compose.runOnIdle { assertTrue(openTimer.trySend(Unit).isSuccess) }
-        awaitText(R.string.timer_upper_right)
-        awaitNode(hasText("2:00"))
+        awaitReadyTimer()
     }
 
     @Test
     fun reminderRequestQueuedBeforeNavHostOpensTheTimer() {
         compose.runOnUiThread { assertTrue(openTimer.trySend(Unit).isSuccess) }
         launch(waitForDashboard = false)
-        awaitText(R.string.timer_upper_right)
-        awaitNode(hasText("2:00"))
+        awaitReadyTimer()
     }
 
     @Test
@@ -329,10 +336,9 @@ class BrushyFlowsTest {
             container.economyRepository.post(100, LedgerReason.QUIZ, "test-repair-seed")
         }
         launch(waitForDashboard = false)
-        awaitText(R.string.streak_broken_title)
-        awaitNode(hasContentDescription(plural(R.plurals.cd_streak_repair, 200, "utorak", 200)))
-        compose.onNodeWithContentDescription(plural(R.plurals.cd_streak_repair, 200, "utorak", 200)).performClick()
-        awaitText(R.string.dashboard_week_title)
+        awaitText(R.string.dashboard_streak_fresh_start)
+        click(R.string.dashboard_repair, "utorak", 200)
+        compose.waitUntil(5_000) { runBlocking { container.brushingRepository.repairs().isNotEmpty() } }
         assertEquals(0, runBlocking { container.economyRepository.balance() })
         assertEquals(2, runBlocking { container.brushingRepository.streak.first().current })
         assertEquals(LocalDate.parse("2026-12-01"), runBlocking { container.brushingRepository.repairs().single().date })
@@ -353,10 +359,21 @@ class BrushyFlowsTest {
     private val openTimer = Channel<Unit>(Channel.CONFLATED)
     private val openTimerRequests = openTimer.receiveAsFlow()
 
+    private fun awaitReadyTimer() {
+        val start = hasText(string(R.string.timer_ready_start))
+        compose.waitUntil(5_000) { compose.onAllNodes(start).fetchSemanticsNodes().size == 1 }
+        textNode(R.string.timer_ready_start).performScrollTo().assertIsDisplayed()
+    }
+
+    private fun startReadyTimer() {
+        awaitReadyTimer()
+        click(R.string.timer_ready_start)
+    }
+
     private fun openTab(@StringRes res: Int) = description(res).performClick()
 
     private fun openParent() {
-        openTab(R.string.cd_nav_parent)
+        textNode(R.string.dashboard_for_parents).performScrollTo().performClick()
         awaitText(R.string.parent_gate_title)
         enterDigits(PIN)
         awaitText(R.string.parent_analytics)

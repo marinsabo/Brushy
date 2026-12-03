@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
+import hr.brushy.app.core.ui.components.DashboardHeader
 import hr.brushy.app.core.ui.components.BottomNavBar
 import hr.brushy.app.core.ui.components.BottomTab
 import hr.brushy.app.core.ui.theme.BrushyTheme
@@ -78,7 +79,7 @@ class QuizLabScreenshotTest {
 
     @Composable
     private fun Map(preview: String? = null, picker: Boolean = false) = WithNav(BottomTab.Quiz) {
-        QuizMapContent(tree, tree.chapters.first(), 350, preview, picker, {}, {}, {}, {}, {}, {}, {}, {})
+        QuizMapContent(tree, tree.chapters.first(), preview, picker, { DashboardHeader(3, 350) }, {}, {}, {}, {}, {}, {})
     }
 
     @Test fun quizMap() = shot { Map() }
@@ -107,7 +108,7 @@ class QuizLabScreenshotTest {
     @Test fun quizEndTryAgain() = shot { QuizEndContent(2, 5, 0, streak = 3, balance = 360, onContinue = {}, animate = false) }
 
     private fun lab(state: LabUiState) = shot(settle = state.outcome != LabOutcome.None) {
-        WithNav(BottomTab.Lab) { LabSearchContent(state, 360, {}, {}, {}, {}, {}, {}) }
+        WithNav(BottomTab.Lab) { LabSearchContent(state, { DashboardHeader(3, 360) }, {}, {}, {}, {}, {}) }
     }
 
     @Test fun labSearch() = lab(LabUiState(fact = foods.facts.first { it.text.startsWith("Sir ") }))
@@ -116,7 +117,7 @@ class QuizLabScreenshotTest {
 
     @Test fun labNotFound() = lab(LabUiState(query = "kamen", outcome = LabOutcome.NotFound))
 
-    @Test fun labResultApple() = shot { WithNav(BottomTab.Lab) { LabResultContent(foods.food("apple")!!, 360, {}, {}) } }
+    @Test fun labResultApple() = shot { WithNav(BottomTab.Lab) { LabResultContent(foods.food("apple")!!, { DashboardHeader(3, 360) }, {}) } }
 
-    @Test fun labResultChocolate() = shot { WithNav(BottomTab.Lab) { LabResultContent(foods.food("chocolate")!!, 360, {}, {}) } }
+    @Test fun labResultChocolate() = shot { WithNav(BottomTab.Lab) { LabResultContent(foods.food("chocolate")!!, { DashboardHeader(3, 360) }, {}) } }
 }

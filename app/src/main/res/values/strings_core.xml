@@ -11,12 +11,10 @@
     <string name="nav_quiz">Kviz</string>
     <string name="nav_timer">PERI!</string>
     <string name="nav_shop">Trgovina</string>
-    <string name="nav_parent">Roditelj</string>
     <string name="cd_nav_lab">Laboratorij</string>
     <string name="cd_nav_quiz">Kvizovi</string>
     <string name="cd_nav_timer">Operi zube</string>
     <string name="cd_nav_shop">Trgovina</string>
-    <string name="cd_nav_parent">Roditeljski panel</string>
     <string name="cd_day_done">Zubi oprani</string>
     <string name="cd_day_missed">Propušten</string>
     <string name="cd_day_empty">Još nije</string>
@@ -32,4 +30,6 @@
         <item>Subota</item>
         <item>Nedjelja</item>
     </string-array>
+    <string name="nav_home">Dom</string>
+    <string name="child_info_close">Zatvori</string>
 </resources>

@@ -19,6 +19,7 @@ import hr.brushy.app.domain.mascot.CosmeticCategory
 import hr.brushy.app.domain.mascot.Loadout
 import hr.brushy.app.domain.mascot.MascotForm
 import hr.brushy.app.domain.mascot.ShopCatalog
+import hr.brushy.app.core.ui.components.DashboardHeader
 import hr.brushy.app.feature.shop.ShopContent
 import hr.brushy.app.feature.shop.ShopUiState
 import org.junit.Rule
@@ -43,7 +44,7 @@ class ShopScreenshotTest {
             BrushyTheme {
                 CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
                     Box(Modifier.fillMaxSize()) {
-                        ShopContent(state, onClose = {}, onSelect = {}, onDismiss = {}, onAct = {}, animateEffects = false)
+                        ShopContent(state, header = { DashboardHeader(3, state.balance) }, onSelect = {}, onDismiss = {}, onAct = {}, animateEffects = false)
                         BottomNavBar(BottomTab.Shop, onSelect = {}, modifier = Modifier.align(Alignment.BottomCenter))
                     }
                 }
