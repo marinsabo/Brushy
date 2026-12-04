@@ -112,7 +112,7 @@ Hitno i pasta lives behind the parent PIN.
 - [x] **Bug: back from a food goes to Dom.** In Laboratorij, the system back from a food result jumps to Dom,
   so the child has to open Lab and the category again. Back must return to the list or search the food was
   opened from, keeping the category, the search text and the scroll position. Add a navigation test. (S)
-- [ ] **Haptics: a full haptic design language** (owner: "make it or break it"; every button must feel like a
+- [x] **Haptics: a full haptic design language** (built 2026-12-04; tuning on the owner's phone still to do) (owner: "make it or break it"; every button must feel like a
   real physical button). Run it as a serious, research-first job:
   - **Research:** how Duolingo designs haptics (talks, posts, teardown of the app: distinct patterns per
     event, haptics that follow what is on screen, e.g. rising strength as a bar fills); Android's
