@@ -1,7 +1,6 @@
 package hr.brushy.app.feature.timer
 
 import android.os.Build
-import android.provider.Settings
 import android.view.HapticFeedbackConstants
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -16,6 +15,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import hr.brushy.app.LocalAppContainer
+import hr.brushy.app.core.ui.mascot.systemRemovesAnimations
 import hr.brushy.app.core.ui.theme.tick
 import hr.brushy.app.domain.reward.RewardFeedback
 import hr.brushy.app.domain.reward.RewardIntensity
@@ -37,7 +37,7 @@ internal fun rememberRewardAnimation(
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var started by rememberSaveable { mutableStateOf(false) }
     var finished by rememberSaveable { mutableStateOf(false) }
-    val removeAnimations = Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+    val removeAnimations = systemRemovesAnimations()
     LaunchedEffect(enabled, skipped, lifecycle) {
         if (!enabled || skipped || started) return@LaunchedEffect
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {

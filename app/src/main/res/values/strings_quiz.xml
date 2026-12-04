@@ -33,4 +33,14 @@
     <string name="quiz_daily_done">Pitanja za danas su gotova. Vrati se sutra!</string>
     <string name="quiz_daily_locked">Riješi prvu razinu i otključaj Pitanje dana. Svaki točan odgovor: +%1$d 🦷</string>
     <string name="quiz_daily_start">KRENI</string>
+    <string name="quiz_brushy_correct">Točno!</string>
+    <string name="quiz_brushy_correct_great">Odlično ti ide!</string>
+    <string name="quiz_brushy_correct_nice">Bravo za dobar izbor!</string>
+    <string name="quiz_brushy_wrong">U redu je pogriješiti.</string>
+    <string name="quiz_brushy_hint">Pogledaj savjet.</string>
+    <plurals name="quiz_brushy_streak">
+        <item quantity="one">%d točan odgovor zaredom!</item>
+        <item quantity="few">%d točna odgovora zaredom!</item>
+        <item quantity="other">%d točnih odgovora zaredom!</item>
+    </plurals>
 </resources>

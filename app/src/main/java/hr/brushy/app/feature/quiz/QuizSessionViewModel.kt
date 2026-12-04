@@ -35,6 +35,7 @@ data class QuizSessionUiState(
     val rewardPill: Boolean = false,
     val paused: Boolean = false,
     val finished: QuizFinished? = null,
+    val consecutiveCorrect: Int = 0,
 ) {
     val question: QuizQuestion? get() = questions.getOrNull(index)
     val total: Int get() = questions.size
@@ -72,14 +73,22 @@ class QuizSessionViewModel(
         if (answerId == q.correct) {
             // `previous` is loaded long before a child can tap; if not, assume no history (pill only).
             val pays = QuizScoring.answerPays(s.correctCount, previous)
-            _state.update { it.copy(phase = AnswerPhase.CORRECT, chosen = answerId, correctCount = it.correctCount + 1, rewardPill = pays) }
+            _state.update {
+                it.copy(
+                    phase = AnswerPhase.CORRECT,
+                    chosen = answerId,
+                    correctCount = it.correctCount + 1,
+                    rewardPill = pays,
+                    consecutiveCorrect = it.consecutiveCorrect + 1,
+                )
+            }
             advanceJob = viewModelScope.launch {
                 delay(autoAdvanceMs)
                 _state.first { !it.paused }
                 next()
             }
         } else {
-            _state.update { it.copy(phase = AnswerPhase.WRONG, chosen = answerId, rewardPill = false) }
+            _state.update { it.copy(phase = AnswerPhase.WRONG, chosen = answerId, rewardPill = false, consecutiveCorrect = 0) }
         }
     }
 

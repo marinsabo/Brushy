@@ -111,6 +111,22 @@ class QuizSessionViewModelTest {
         assertEquals(1, vm.state.value.index)
     }
 
+    @Test fun consecutiveCorrectAnswersResetOnWrongAnswerAndCarryAcrossQuestions() = runTest(dispatcher) {
+        val vm = vm()
+        runCurrent()
+        vm.answer("a")
+        assertEquals(1, vm.state.value.consecutiveCorrect)
+        advanceTimeBy(1_501)
+        vm.answer("b")
+        assertEquals(0, vm.state.value.consecutiveCorrect)
+        vm.continueAfterWrong()
+        repeat(3) { index ->
+            vm.answer("a")
+            assertEquals(index + 1, vm.state.value.consecutiveCorrect)
+            advanceTimeBy(1_501)
+        }
+    }
+
     @Test fun perfectFirstRunPaysThirtyFive() = runTest(dispatcher) {
         val done = play(vm(), List(5) { true })
         assertEquals(QuizFinished(5, 5, 35), done)
