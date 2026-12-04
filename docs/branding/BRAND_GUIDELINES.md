@@ -1,5 +1,7 @@
 # Brushy: brand and marketing guidelines
 
+> **Superseded (2026-12-04) by `docs/branding/BRAND_FOUNDATION.md`.** Kept as history only; do not build from this file.
+
 Version 1.0, December 2026. Binding for anyone who writes, designs or presents for Brushy,
 including the deck team. When this file and a deck disagree, this file wins. When this file and
 `docs/PRODUCT_SPEC.md` or `docs/COMPLIANCE.md` disagree about what the app does, those files

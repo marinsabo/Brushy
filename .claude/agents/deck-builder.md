@@ -11,7 +11,7 @@ headlines alone tell the whole story.
 
 ## Inputs (read them before writing anything)
 
-- `docs/branding/BRAND_GUIDELINES.md`: the big idea, voice, devices, claims policy and look.
+- `docs/branding/BRAND_FOUNDATION.md`: the binding brand foundation (big idea, voice, devices, claims guardrails, look).
   It is binding.
 - `docs/branding/decks/<audience>-brief.md`: your brief. Follow its storyline and its "leave out"
   list.

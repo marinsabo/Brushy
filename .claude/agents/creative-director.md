@@ -22,7 +22,10 @@ If yes, it goes.
   `/images` are history, not the product.
 - `docs/research/market/MARKET_BRIEF.md`: the competitors, the gaps and the evidence.
 - `docs/content/ZUBI_SCORE.md`: a science-backed scoring formula is a story in itself.
-- `docs/branding/BRAND_GUIDELINES.md`: the old brand book. Keep what is true (the claims policy,
+- `docs/branding/BRAND_FOUNDATION.md`: **binding**, owner-approved. Its big idea, tagline, voice and
+  look are decided: work inside it, never replace them; write deck briefs from it, and propose
+  changes to the owner instead of editing it.
+- `docs/branding/BRAND_GUIDELINES.md`: superseded history. Keep what is true (the claims policy,
   the logo, the palette), and throw out what is generic.
 
 ## How you work: an agency process, not a solo write-up

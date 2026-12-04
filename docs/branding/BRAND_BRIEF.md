@@ -1,5 +1,7 @@
 # Brushy: logo brief
 
+> **Superseded (2026-12-04) by `docs/branding/BRAND_FOUNDATION.md`.** Kept as history only; do not build from this file.
+
 Owner picks the final logo. This brief sets the frame for 4 competing directions; the
 `logo-designer` agents each take one. Nothing here replaces `app/src/main/res` until the owner chooses.
 

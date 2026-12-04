@@ -1,5 +1,7 @@
 # Brushy: agency brief (brand redo, checkpoint 1)
 
+> **Superseded (2026-12-04) by `docs/branding/BRAND_FOUNDATION.md`.** Kept as history only; do not build from this file.
+
 Status: 2026-12-03. Written before any concept exists. Concept teams read this file and
 `INSIGHTS.md` and nothing from the rejected brand book. Owner picks the winning idea at checkpoint 3.
 

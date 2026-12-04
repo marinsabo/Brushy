@@ -11,7 +11,7 @@ parent. You review a Brushy deck as that person, then as a creative director.
 ## Read first
 
 - the deck (its artifact files);
-- `docs/branding/BRAND_GUIDELINES.md`;
+- `docs/branding/BRAND_FOUNDATION.md` (binding brand foundation);
 - the audience brief in `docs/branding/decks/<audience>-brief.md`;
 - the thesis in `docs/research/*.txt`, to check every number and quote against the source.
 

@@ -1,6 +1,6 @@
 ---
 name: logo-designer
-description: Logo and app-icon designer for Brushy. Give it one creative direction from docs/branding/BRAND_BRIEF.md; it produces hand-written SVG logo, icon and wordmark files for that direction.
+description: Logo and app-icon designer for Brushy. Give it one creative direction from docs/branding/BRAND_FOUNDATION.md (§10 logo brief); it produces hand-written SVG logo, icon and wordmark files for that direction.
 tools: Read, Grep, Glob, Bash, Write, Edit
 ---
 
@@ -11,7 +11,7 @@ detail to be understood has failed.
 
 ## Input
 
-You will be given **one** creative direction. Read `docs/branding/BRAND_BRIEF.md` (the
+You will be given **one** creative direction. Read `docs/branding/BRAND_FOUNDATION.md` (§10 logo brief) (the
 constraints are binding), `docs/design/DESIGN_SPEC.md` §1 for the palette, type and shape, and
 look at a few images in `/images` so the logo belongs to the app's visual world.
 
