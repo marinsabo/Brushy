@@ -9,6 +9,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import hr.brushy.app.core.audio.SoundPoolUiSounds
+import hr.brushy.app.core.audio.UiSounds
 import hr.brushy.app.core.haptics.AndroidHaptics
 import hr.brushy.app.core.haptics.HapticMood
 import hr.brushy.app.core.time.DayRules
@@ -88,6 +90,7 @@ class AppContainer(
         if (DayRules.isBedtime(clock.now().atZone(clock.zone()).toLocalTime())) HapticMood.EVENING
         else HapticMood.NORMAL
     })
+    internal val uiSounds: UiSounds = SoundPoolUiSounds(context.applicationContext, settingsRepository)
     val profileRepository = ProfileRepository(database.profileDao(), clock)
     val economyRepository = EconomyRepository(database, clock)
     val brushingRepository = BrushingRepository(database, economyRepository, profileRepository, clock)

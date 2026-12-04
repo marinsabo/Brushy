@@ -85,8 +85,8 @@ Quiz map ─► level preview ─► QuizSession ─► QuizEnd ─► [LevelUp]
   Bundled Croatian recordings can guide each zone, halfway, the last ten seconds and the finish.
   The first zone is named in the start line. Missing recordings are skipped. From 21:00 to local
   midnight, timer guidance uses calmer recordings and lower volume. BRAVO uses the bedtime rules
-  below. Audio respects silent, vibrate,
-  Do Not Disturb and muted media. Pausing stops playback.
+  below. Audio plays on media volume like a game: it respects Do Not Disturb and muted media, not
+  the ringer's silent or vibrate mode (owner, 2026-12-04). Pausing stops playback.
 - **Reward slots**: morning = 04:00–13:59, evening = 14:00–03:59 (local). The first completed
   session in each slot per day earns 4 × 25 = 100. Further sessions in the same slot are
   recorded (count for calendar) but earn 0 and the end chip shows "+0" with Brushy message
@@ -110,8 +110,9 @@ Quiz map ─► level preview ─► QuizSession ─► QuizEnd ─► [LevelUp]
   stop, a level or form unlock, the diploma, and a completed quiz level or Pitanje dana get
   stronger feedback. A correct answer, purchase or equip gets a small sparkle and light tick.
 - Feedback is deterministic and does not change Zubići awards. The BEDTIME ending uses shorter,
-  softer feedback even if automatic closing is off. Audio follows the parent’s sound switch,
-  ringer mode, Do Not Disturb and media volume. Haptics follow the device touch-feedback setting and the
+  softer feedback even if automatic closing is off. Audio follows the parent’s sound switch (Zvukovi,
+  which covers every app sound), Do Not Disturb and media volume. Quiz answers, purchase and equip have
+  short sounds of their own; taps and tabs are felt, never heard. Haptics follow the device touch-feedback setting and the
   parent’s vibration switch. At bedtime, vibrations are softer and count-up ticks are silent.
   Reduced motion removes haptic ramps and keeps the final reward beat.
 - Feedback ends within three seconds. A tap skips it and the continue button is always available.

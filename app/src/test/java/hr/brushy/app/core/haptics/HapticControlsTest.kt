@@ -87,14 +87,29 @@ class HapticControlsTest {
 
     @Test fun barFillUsesIncreasingValuesAndFinishesOnce() = checkFill(bar = true)
 
-    private fun checkFill(bar: Boolean) {
+    @Test fun barOpensAtItsValueWithoutHaptics() {
         compose.mainClock.autoAdvance = false
         compose.setContent {
+            CompositionLocalProvider(LocalHaptics provides recorder) { Text(rememberProgressFill(0.6f).toString()) }
+        }
+        compose.mainClock.advanceTimeBy(1_200)
+        compose.onNodeWithText("0.6").assertExists()
+        compose.runOnIdle { assertEquals(emptyList<Any>(), recorder.patterns) }
+    }
+
+    private fun checkFill(bar: Boolean) {
+        compose.mainClock.autoAdvance = false
+        var target by mutableStateOf(0f)
+        compose.setContent {
             CompositionLocalProvider(LocalHaptics provides recorder) {
-                if (bar) Text(rememberProgressFill(0.9f).toString())
+                if (bar) Text(rememberProgressFill(target).toString())
                 else Text(rememberCountUp(40, delayMillis = 0).toString())
             }
         }
+        compose.mainClock.advanceTimeBy(100)
+        // A bar only fills (and ticks) when its value grows on screen.
+        compose.runOnIdle { target = 0.9f }
+        compose.waitForIdle()
         compose.mainClock.advanceTimeBy(1_200)
         compose.runOnIdle {
             val ticks = recorder.plays.filter { it.pattern == COUNT_TICK }

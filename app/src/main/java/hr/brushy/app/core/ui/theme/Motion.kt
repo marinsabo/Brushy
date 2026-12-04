@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -61,7 +62,9 @@ fun rememberProgressFill(target: Float, mood: HapticMood? = null): Float =
 @Composable
 private fun rememberHapticFill(target: Float, durationMillis: Int, delayMillis: Int, mood: HapticMood?, bar: Boolean): Float {
     val haptics = LocalHaptics.current
-    var fill by remember { mutableStateOf(0f) }
+    // A bar shows where it already is when a screen opens (and after coming back to it); it only fills,
+    // with ticks, when the value grows while the child watches. Count-ups always start from zero.
+    var fill by rememberSaveable { mutableStateOf(if (bar) target else 0f) }
     LaunchedEffect(target, mood, haptics) {
         val start = fill
         if (target <= start) {

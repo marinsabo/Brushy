@@ -15,7 +15,7 @@ import org.robolectric.Shadows.shadowOf
 
 @RunWith(AndroidJUnit4::class)
 class RewardAudioTest {
-    @Test fun audioRequiresNormalRingerMediaVolumeAndDndOff() {
+    @Test fun audioRequiresMediaVolumeAndDndOff() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val container = AppContainer(context, reminderScheduler = NoOpReminderScheduler)
         val player = AudioCuePlayer(context, container.clock, container.settingsRepository)
@@ -27,10 +27,11 @@ class RewardAudioTest {
         audio.setStreamVolume(AudioManager.STREAM_MUSIC, 4, 0)
         assertTrue(player.deviceAllowsAudio())
 
+        // Silent and vibrate are ringtone modes; app sounds play on media volume, like games (owner, 2026-12-04).
         audio.ringerMode = AudioManager.RINGER_MODE_SILENT
-        assertFalse(player.deviceAllowsAudio())
+        assertTrue(player.deviceAllowsAudio())
         audio.ringerMode = AudioManager.RINGER_MODE_VIBRATE
-        assertFalse(player.deviceAllowsAudio())
+        assertTrue(player.deviceAllowsAudio())
         audio.ringerMode = AudioManager.RINGER_MODE_NORMAL
 
         notifications.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)

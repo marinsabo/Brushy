@@ -18,7 +18,7 @@ import android.view.HapticFeedbackConstants
 import android.view.View
 import hr.brushy.app.core.haptics.HapticPattern.*
 
-internal enum class HapticTier { COMPOSITION, AMPLITUDE, ON_OFF, VIEW, SILENT }
+internal enum class HapticTier { COMPOSITION, PRESET, AMPLITUDE, ON_OFF, VIEW, SILENT }
 
 internal class HapticCapabilities(
     val sdk: Int,
@@ -26,11 +26,18 @@ internal class HapticCapabilities(
     val amplitude: Boolean,
     val primitives: Set<Primitive>,
     val permission: Boolean = true,
+    /** Predefined effects the vibrator reports as supported (API 29+). */
+    val presets: Set<Preset> = emptySet(),
 ) {
     fun tier(spec: PatternSpec): HapticTier = when {
         !vibrator -> HapticTier.SILENT
         permission && sdk >= 30 && spec.beats.isNotEmpty() &&
             spec.beats.all { sdk >= it.primitive.minSdk && it.primitive in primitives } -> HapticTier.COMPOSITION
+        // A pattern with no preset steps (KEY_UP) stays silent here rather than falling to a buzzy waveform.
+        permission && sdk >= 29 && presets.isNotEmpty() ->
+            if (spec.presets.all { it.preset == Preset.TEXTURE || it.preset in presets } && spec.presets.isNotEmpty()) {
+                HapticTier.PRESET
+            } else HapticTier.SILENT
         permission && amplitude && spec.pulses.isNotEmpty() -> HapticTier.AMPLITUDE
         permission && spec.onOff.isNotEmpty() -> HapticTier.ON_OFF
         spec.feedback.isNotEmpty() -> HapticTier.VIEW
@@ -55,6 +62,12 @@ internal class AndroidHaptics(
                 vibrator?.areAllPrimitivesSupported(it.id) == true
         }.toSet(),
         context.checkSelfPermission(Manifest.permission.VIBRATE) == PackageManager.PERMISSION_GRANTED,
+        if (Build.VERSION.SDK_INT >= 30 && vibrator != null) {
+            Preset.entries.filter {
+                it != Preset.TEXTURE &&
+                    vibrator.areAllEffectsSupported(it.effectId) == Vibrator.VIBRATION_EFFECT_SUPPORT_YES
+            }.toSet()
+        } else emptySet(),
     ),
     private val defaultMood: () -> HapticMood = { HapticMood.NORMAL },
     private val uptime: () -> Long = SystemClock::uptimeMillis,
@@ -109,6 +122,7 @@ internal class AndroidHaptics(
         appendLine("hasVibrator = ${capabilities.vibrator}")
         appendLine("hasAmplitudeControl = ${capabilities.amplitude}")
         Primitive.entries.forEach { appendLine("${it.name} = ${it in capabilities.primitives}") }
+        appendLine("presets = ${capabilities.presets.joinToString()}")
     }
 
     fun tier(pattern: HapticPattern, mood: HapticMood) = tiers.getValue(Variant(pattern, mood, false, false))
@@ -139,6 +153,14 @@ internal class AndroidHaptics(
                     spec.beats.forEach { composition.addPrimitive(it.primitive.id, it.scale, it.gap) }
                     vibrate(composition.compose())
                 }
+                HapticTier.PRESET -> {
+                    var at = 0L
+                    spec.presets.forEachIndexed { index, step ->
+                        at += step.gap
+                        if (index == 0) playPreset(step.preset)
+                        else handler.postDelayed({ runCatching { if (allowed()) playPreset(step.preset) } }, at)
+                    }
+                }
                 HapticTier.AMPLITUDE -> {
                     val timings = spec.pulses.flatMap { listOf(it.gap.toLong(), it.length.toLong()) }.toLongArray()
                     val amplitudes = spec.pulses.flatMap { listOf(0, it.amplitude) }.toIntArray()
@@ -166,6 +188,11 @@ internal class AndroidHaptics(
             vibrator?.vibrate(effect, AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION).build())
         }
+    }
+
+    private fun playPreset(preset: Preset) {
+        if (preset == Preset.TEXTURE) view?.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        else if (Build.VERSION.SDK_INT >= 29) vibrate(VibrationEffect.createPredefined(preset.effectId))
     }
 
     private fun perform(feedback: Feedback) {

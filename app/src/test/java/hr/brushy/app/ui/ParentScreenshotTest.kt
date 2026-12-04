@@ -108,7 +108,7 @@ class ParentScreenshotTest {
                 }
             }
         }
-        val sound = compose.onNodeWithText("Zvuk pri pranju")
+        val sound = compose.onNodeWithText("Zvukovi")
         val voice = compose.onNodeWithText("Brushyjev glas")
         voice.performScrollTo().assertIsDisplayed().assertIsOn().performClick()
         voice.assertIsOff()

@@ -115,6 +115,8 @@ fun MojBrushyContent(
 ) {
     Column(Modifier.fillMaxSize().background(BrushyColors.White)) {
         header()
+        // Wait for the stored progress (one frame) so the bars open at their value instead of filling from 0.
+        if (state.look == null) return@Column
         Column(
             Modifier.fillMaxSize().padding(bottom = bottomBarContentPadding).verticalScroll(rememberScrollState())
                 .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 24.dp),

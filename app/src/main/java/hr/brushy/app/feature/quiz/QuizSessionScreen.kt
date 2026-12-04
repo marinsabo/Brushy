@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import hr.brushy.app.LocalAppContainer
+import hr.brushy.app.core.audio.UiSound
 import hr.brushy.app.R
 import hr.brushy.app.data.repo.QuizRepository
 import hr.brushy.app.data.content.QuizLevel
@@ -127,6 +128,7 @@ fun QuizSessionScreen(levelId: String, onQuit: () -> Unit, onFinished: (correct:
         if (state.phase == AnswerPhase.WRONG && !wrongPlayed) {
             wrongPlayed = true
             haptics.play(HapticPattern.WRONG)
+            container.uiSounds.play(UiSound.QUIZ_WRONG)
         }
     }
     val sparkle = if (state.phase == AnswerPhase.CORRECT) {

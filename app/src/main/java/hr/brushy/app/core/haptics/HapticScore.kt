@@ -18,6 +18,15 @@ internal enum class Primitive(val id: Int, val minSdk: Int = 30) {
 
 internal enum class Feedback { DOWN, UP, CONTEXT, ON, OFF, CONFIRM, ZONE, TICK, SEGMENT, LONG }
 
+/**
+ * The phone maker's own tuned effects (API 29+). Phones without primitives (the owner's OPPO) play these
+ * instead of raw on/off waveforms, which feel buzzy and can be heard. TEXTURE is the lightest the system has
+ * (reached through the CLOCK_TICK view constant), for taps that should be felt, not noticed.
+ */
+internal enum class Preset(val effectId: Int) { TEXTURE(-1), TICK(2), CLICK(0), DOUBLE(1), HEAVY(5) }
+
+internal data class Step(val preset: Preset, val gap: Int = 0)
+
 internal data class Beat(val primitive: Primitive, val scale: Float, val gap: Int = 0)
 internal data class Pulse(val length: Int, val amplitude: Int, val gap: Int = 0)
 internal data class PatternSpec(
@@ -25,6 +34,8 @@ internal data class PatternSpec(
     val pulses: List<Pulse>,
     val onOff: List<Int>,
     val feedback: List<Feedback>,
+    /** Empty means this pattern stays silent on preset-only phones. */
+    val presets: List<Step> = emptyList(),
 )
 
 internal object HapticScore {
@@ -35,7 +46,7 @@ internal object HapticScore {
         val p = value.coerceIn(0f, 1f)
         fun score(beats: List<Beat>, pulses: List<Pulse>, onOff: List<Int>, vararg feedback: Feedback) =
             PatternSpec(beats, pulses, onOff, feedback.toList())
-        return when (pattern) {
+        return presets(pattern).let { steps -> when (pattern) {
             KEY_DOWN -> score(listOf(beat(TICK, .6)),
                 listOf(pulse(10, 90)), listOf(10), Feedback.DOWN)
             KEY_UP -> score(listOf(beat(LOW_TICK, .4)),
@@ -78,6 +89,26 @@ internal object HapticScore {
             COUNTDOWN_TICK -> score(
                 listOf(Beat(LOW_TICK, if (p == 0f) 0.35f else if (p < 1f) 0.5f else 0.7f)),
                 listOf(pulse(8, (50 + 60 * p).toInt())), emptyList(), Feedback.TICK)
+        }.copy(presets = steps) }
+    }
+
+    private fun presets(pattern: HapticPattern): List<Step> {
+        fun s(vararg steps: Pair<Preset, Int>) = steps.map { (preset, gap) -> Step(preset, gap) }
+        return when (pattern) {
+            KEY_DOWN, TAB, HINT, COUNT_TICK -> s(Preset.TEXTURE to 0)
+            KEY_UP -> emptyList()
+            TOGGLE_ON, TOGGLE_OFF, COUNT_DONE, COUNTDOWN_TICK -> s(Preset.TICK to 0)
+            CORRECT -> s(Preset.DOUBLE to 0)
+            WRONG -> s(Preset.TEXTURE to 0, Preset.TEXTURE to 120)
+            ZONE_CHANGE -> s(Preset.HEAVY to 0)
+            COUNTDOWN_GO -> s(Preset.CLICK to 0)
+            PURCHASE -> s(Preset.TICK to 0, Preset.HEAVY to 90)
+            EQUIP -> s(Preset.TICK to 0, Preset.CLICK to 80)
+            BRUSHING_DONE -> s(Preset.DOUBLE to 0, Preset.HEAVY to 220)
+            STREAK -> s(Preset.TICK to 0, Preset.TICK to 110, Preset.TICK to 110, Preset.HEAVY to 120)
+            JOURNEY_STOP, QUIZ_LEVEL_DONE, DAILY_QUIZ -> s(Preset.CLICK to 0, Preset.HEAVY to 200)
+            LEVEL_UP -> s(Preset.CLICK to 0, Preset.CLICK to 140, Preset.HEAVY to 180, Preset.DOUBLE to 200)
+            DIPLOMA -> s(Preset.TICK to 0, Preset.CLICK to 140, Preset.CLICK to 140, Preset.HEAVY to 180, Preset.DOUBLE to 220)
         }
     }
 }
@@ -108,6 +139,13 @@ internal fun PatternSpec.evening(pattern: HapticPattern): PatternSpec {
         beats = quietBeats.firstAndLast(),
         pulses = pulses.firstAndLast().map { it.copy(amplitude = (it.amplitude * 0.6f).toInt()) },
         onOff = if (interaction) onOff else onOff.take(1),
+        presets = presets.firstAndLast().map {
+            it.copy(preset = when (it.preset) {
+                Preset.HEAVY, Preset.DOUBLE -> Preset.CLICK
+                Preset.CLICK -> Preset.TICK
+                else -> it.preset
+            })
+        },
         feedback = if (interaction) feedback else feedback.take(1),
     )
 }
@@ -117,6 +155,7 @@ internal fun PatternSpec.reduced(): PatternSpec = copy(
     pulses = pulses.takeLast(1).map { it.copy(gap = 0) },
     onOff = onOff.takeLast(1),
     feedback = feedback.takeLast(1),
+    presets = presets.takeLast(1).map { it.copy(gap = 0) },
 )
 
 private fun <T> List<T>.firstAndLast() = if (size > 2) listOf(first(), last()) else this

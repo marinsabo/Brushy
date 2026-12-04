@@ -16,6 +16,8 @@ import hr.brushy.app.core.haptics.HapticMood
 import hr.brushy.app.core.haptics.LocalHaptics
 import hr.brushy.app.core.haptics.toPattern
 import hr.brushy.app.core.ui.mascot.systemRemovesAnimations
+import hr.brushy.app.core.audio.UiSound
+import hr.brushy.app.domain.reward.RewardEvent
 import hr.brushy.app.domain.reward.RewardFeedback
 import hr.brushy.app.domain.reward.RewardIntensity
 import kotlinx.coroutines.isActive
@@ -47,7 +49,9 @@ internal fun rememberRewardAnimation(
             try {
                 withTimeoutOrNull(feedback.durationMillis.toLong()) {
                     if (playSound) {
-                        launch { AudioCuePlayer(context, container.clock, container.settingsRepository).playReward(feedback) }
+                        val moment = feedback.event.uiSound()
+                        if (moment != null) container.uiSounds.play(moment, feedback.bedtime)
+                        else launch { AudioCuePlayer(context, container.clock, container.settingsRepository).playReward(feedback) }
                     }
                     haptics.play(feedback.event.toPattern(),
                         mood = HapticMood.EVENING.takeIf { feedback.bedtime }, withCountUp = withCountUp)
@@ -60,4 +64,12 @@ internal fun rememberRewardAnimation(
         }
     }
     return enabled && !skipped && !finished && feedback.animate(removeAnimations)
+}
+
+/** Small moments get a short pooled sound; brushing and milestones keep the longer jingles. */
+private fun RewardEvent.uiSound() = when (this) {
+    RewardEvent.CORRECT_ANSWER -> UiSound.QUIZ_CORRECT
+    RewardEvent.PURCHASE -> UiSound.PURCHASE
+    RewardEvent.EQUIP -> UiSound.EQUIP
+    else -> null
 }

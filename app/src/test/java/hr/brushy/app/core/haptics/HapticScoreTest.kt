@@ -47,6 +47,11 @@ class HapticScoreTest {
         assertEquals(HapticTier.SILENT, HapticCapabilities(26, true, false, emptySet()).tier(wrong))
         assertEquals(HapticTier.SILENT, HapticCapabilities(35, false, true, all).tier(correct))
         assertEquals(HapticTier.AMPLITUDE, HapticCapabilities(30, true, true, all).tier(wrong))
+        // The owner's OPPO: no primitives, no amplitude control, only the maker's preset effects.
+        val oppo = HapticCapabilities(34, true, false, emptySet(), presets = setOf(Preset.TICK, Preset.CLICK, Preset.DOUBLE, Preset.HEAVY))
+        assertEquals(HapticTier.PRESET, oppo.tier(correct))
+        assertEquals(HapticTier.PRESET, oppo.tier(HapticScore.spec(HapticPattern.KEY_DOWN)))
+        assertEquals(HapticTier.SILENT, oppo.tier(HapticScore.spec(HapticPattern.KEY_UP)))
     }
 
     @Test fun rewardEventsUseTheirNamedPatterns() {

@@ -1,12 +1,12 @@
 package hr.brushy.app.feature.timer
 
 import android.annotation.SuppressLint
-import android.app.NotificationManager
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.MediaPlayer
 import hr.brushy.app.R
+import hr.brushy.app.core.audio.deviceAllowsAppAudio
 import hr.brushy.app.core.time.Clock
 import hr.brushy.app.data.repo.SettingsRepository
 import hr.brushy.app.domain.reward.RewardFeedback
@@ -34,8 +34,6 @@ internal class AudioCuePlayer(
     private val settings: SettingsRepository,
 ) {
     private val app = context.applicationContext
-    private val audio = app.getSystemService(AudioManager::class.java)
-    private val notifications = app.getSystemService(NotificationManager::class.java)
 
     suspend fun play(cues: List<AudioCue>) {
         val prefs = settings.current()
@@ -61,11 +59,7 @@ internal class AudioCuePlayer(
         playClip(resource, feedback.volume, AudioAttributes.CONTENT_TYPE_SONIFICATION)
     }
 
-    internal fun deviceAllowsAudio(): Boolean =
-        audio.ringerMode == AudioManager.RINGER_MODE_NORMAL &&
-            !audio.isStreamMute(AudioManager.STREAM_MUSIC) &&
-            audio.getStreamVolume(AudioManager.STREAM_MUSIC) > 0 &&
-            notifications.currentInterruptionFilter == NotificationManager.INTERRUPTION_FILTER_ALL
+    internal fun deviceAllowsAudio(): Boolean = app.deviceAllowsAppAudio()
 
     @SuppressLint("DiscouragedApi") // Recordings can be added to res/raw without a code change.
     private fun voiceResource(cue: AudioCue, evening: Boolean): Int {
