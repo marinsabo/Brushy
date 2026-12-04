@@ -9,6 +9,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -54,7 +57,13 @@ private val cheers = listOf(R.string.quiz_brushy_correct, R.string.quiz_brushy_c
 private val reactionBubble = BubbleShape(BubbleTail.BottomStart, 12.dp, 14.dp, 6.dp)
 
 @Composable
-internal fun QuizBrushy(state: QuizSessionUiState, hintAvailable: Boolean, hintOpen: Boolean, animate: Boolean) {
+internal fun QuizBrushy(
+    state: QuizSessionUiState,
+    hintAvailable: Boolean,
+    hintOpen: Boolean,
+    animate: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val questionId = state.question?.id ?: return
     var hinted by rememberSaveable(questionId, state.index) { mutableStateOf(false) }
     var nudge by remember(questionId, state.index) { mutableStateOf(false) }
@@ -103,27 +112,32 @@ internal fun QuizBrushy(state: QuizSessionUiState, hintAvailable: Boolean, hintO
     } else {
         Modifier.mascotGesture(gesture, questionId, canMove && showAnswerReaction)
     }
-    Row(
-        Modifier.fillMaxWidth().height(72.dp).padding(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        MascotRenderer(
-            modifier = Modifier.size(64.dp).then(motion).testTag("quizBrushy").clearAndSetSemantics {},
-            mood = mood,
-            animateEffects = false,
-        )
-        // Reserve the bubble’s width so Brushy stays in place when the line appears.
-        Box(
-            Modifier.width(232.dp).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+    // Brushy grows into whatever height the question leaves free, so short questions get a big Brushy.
+    BoxWithConstraints(modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
+        val mascotSize = minOf(maxHeight, maxWidth * 0.45f, 200.dp).coerceAtLeast(64.dp)
+        Row(
+            Modifier.fillMaxSize(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (bubble != null) {
-                Text(
-                    bubble,
-                    Modifier.background(BrushyColors.White, reactionBubble)
-                        .padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 12.dp),
-                    style = BrushyType.Body.copy(fontSize = 15.sp, lineHeight = 19.sp),
-                )
+            MascotRenderer(
+                modifier = Modifier.size(mascotSize).then(motion).testTag("quizBrushy").clearAndSetSemantics {},
+                mood = mood,
+                animateEffects = false,
+            )
+            // Reserve the bubble’s width so Brushy stays in place when the line appears.
+            Box(
+                Modifier.weight(1f, fill = false).widthIn(max = 232.dp).fillMaxWidth()
+                    .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+            ) {
+                if (bubble != null) {
+                    Text(
+                        bubble,
+                        Modifier.background(BrushyColors.White, reactionBubble)
+                            .padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 12.dp),
+                        style = BrushyType.Body.copy(fontSize = 15.sp, lineHeight = 19.sp),
+                    )
+                }
             }
         }
     }

@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.layout.Layout
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -159,15 +160,19 @@ fun QuizSessionContent(
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars)) {
             DashboardHeader(streak = streak, balance = balance, bandHeight = 56.dp)
             QuizProgressBar(state.progress, Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
-            QuizBrushy(state, canShowHint, hintOpen, animateBrushy)
+            BrushyOverQuestion(
+                Modifier.weight(1f),
+                brushy = { QuizBrushy(state, canShowHint, hintOpen, animateBrushy, Modifier.fillMaxSize()) },
+            ) {
             // The viewport only scrolls when the wrapped content exceeds the available height.
             key(question?.id, state.phase) {
                 Column(
-                    Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(12.dp),
+                    Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
                 ) {
-                    if (state.phase == AnswerPhase.ANSWERING) {
+                    // The question stays while Brushy cheers, so the answers don't jump; the wrong-answer sheet needs the room.
+                    if (state.phase != AnswerPhase.WRONG) {
                         Text(
                             question?.text.orEmpty(),
                             modifier = Modifier.fillMaxWidth(),
@@ -196,6 +201,7 @@ fun QuizSessionContent(
                     if (state.phase == AnswerPhase.CORRECT && state.rewardPill) RewardPill(5)
                 }
             }
+            }
             if (state.phase == AnswerPhase.WRONG && question != null) {
                 WrongSheet(question.explanationFor(state.chosenAnswer ?: question.answers.first()), onNext)
             } else {
@@ -223,6 +229,27 @@ fun QuizSessionContent(
             )
         }
         if (state.paused) PauseOverlay(onResume, onQuit, confirmExit)
+    }
+}
+
+/**
+ * Measures the question and answers first, then gives Brushy the height that is left (at least 72 dp),
+ * and centres the pair. The question scrolls only when even the smallest Brushy leaves too little room.
+ */
+@Composable
+private fun BrushyOverQuestion(modifier: Modifier, brushy: @Composable () -> Unit, content: @Composable () -> Unit) {
+    Layout(contents = listOf(brushy, content), modifier = modifier) { (brushyM, contentM), constraints ->
+        val minBrushy = 72.dp.roundToPx()
+        val maxBrushy = 216.dp.roundToPx()
+        val loose = constraints.copy(minHeight = 0)
+        val body = contentM.first().measure(loose.copy(maxHeight = (constraints.maxHeight - minBrushy).coerceAtLeast(0)))
+        val brushyHeight = (constraints.maxHeight - body.height).coerceIn(minBrushy, maxBrushy)
+        val top = brushyM.first().measure(loose.copy(minHeight = brushyHeight, maxHeight = brushyHeight))
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            val y = (constraints.maxHeight - top.height - body.height) / 2
+            top.place(0, y)
+            body.place(0, y + top.height)
+        }
     }
 }
 
