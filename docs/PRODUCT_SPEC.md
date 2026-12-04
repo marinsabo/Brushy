@@ -196,9 +196,10 @@ profile and does not change the balance or lifetime earnings.
 - ≥ 80 foods (`foods.json`), each: name, aliases, Zubi Score 0–10, properties (good/bad),
   short Brushy comment, icon and a picture category.
 - Browsing: 7 picture tiles (Voće, Povrće, Slatkiši, Pića, Mliječno, Grickalice, Obroci) → a grid
-  of that category's foods → result. The on-screen back pills return to the grid, then to the
-  tiles; system back still returns to Dom (§1). Typed search sits below the tiles from age 9
-  (younger children browse by picture only).
+  of that category's foods → result. System back and the result’s back pill return to the
+  previous grid or search, keeping the category, search text and scroll position. In the grid,
+  the back pill returns to the tiles and system back returns to Dom (§1). Typed search sits
+  below the tiles from age 9 (younger children browse by picture only).
 - Search: case- and diacritic-insensitive ("cokolada" finds "Čokolada"), matches name and
   aliases; exact match → result; several matches → a list of pills to choose; none → doctor
   Brushy "Hmm, tu hranu još ne poznajem. Probaj nešto drugo!".

@@ -1,5 +1,6 @@
 package hr.brushy.app.feature.lab
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -37,6 +38,8 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,7 +56,10 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import hr.brushy.app.BrushyLocale
 import hr.brushy.app.LocalAppContainer
 import hr.brushy.app.R
@@ -76,6 +82,7 @@ import hr.brushy.app.core.time.today
 import hr.brushy.app.domain.model.ProfileRules
 import hr.brushy.app.domain.mascot.MascotMood
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 
 /** Doctor Brushy pose: holding a test tube (search), thumbs-up (good score) or worried (bad score / unknown food). */
 enum class DoctorPose { PLAIN, THUMBS_UP, WORRIED }
@@ -100,35 +107,72 @@ private val FoodCategory.icon: String get() = when (this) {
     FoodCategory.MEALS -> "u1f35d"
 }
 
-/**
- * Laboratorij search + result (DESIGN_SPEC §3.10–3.11). The bottom nav is drawn by the nav host;
- * every food shown is published as `FoodViewed` by [LabViewModel].
- */
+/** Laboratorij browsing and search (PRODUCT_SPEC §8). */
 @Composable
-fun LabScreen(header: @Composable () -> Unit) {
+fun LabScreen(header: @Composable () -> Unit, onOpenFood: (String) -> Unit) {
     val container = LocalAppContainer.current
-    val vm: LabViewModel = viewModel(factory = container.vmFactory { LabViewModel(foodRepository, eventBus, clock) })
+    val vm: LabViewModel = viewModel(
+        factory = viewModelFactory {
+            initializer {
+                LabViewModel(container.foodRepository, container.eventBus, container.clock, createSavedStateHandle())
+            }
+        },
+    )
     val state by vm.state.collectAsState()
-    val profile by container.profileRepository.profile.collectAsState(initial = null)
-    val showSearch = profile?.let { !ProfileRules.isYoung(it.birthYear, container.clock.today()) } == true
+    val searchAllowed by remember(container) {
+        container.profileRepository.profile.map { profile ->
+            profile?.let { !ProfileRules.isYoung(it.birthYear, container.clock.today()) } == true
+        }
+    }.collectAsState(initial = null)
     val keyboard = LocalSoftwareKeyboardController.current
-
-    val food = state.result
-    if (food != null) {
-        LabResultContent(food, header, onBackToSearch = vm::backToSearch)
-    } else {
-        LabSearchContent(
-            state = state,
-            header = header,
-            onQueryChange = vm::onQueryChange,
-            onSearch = { keyboard?.hide(); vm.search() },
-            onCategory = { keyboard?.hide(); vm.browse(it) },
-            onCloseCategory = vm::closeCategory,
-            showSearch = showSearch,
-            onChoose = vm::choose,
-            onFactTap = vm::nextFact,
-        )
+    val category = state.category
+    // Keep the saved search offset until the age gate is known and the full list can be measured.
+    val canRestoreScroll = category != null || searchAllowed != null
+    val scroll = remember(category, canRestoreScroll) {
+        ScrollState(if (canRestoreScroll) vm.scrollOffset else 0)
     }
+    var revealOutcome by remember { mutableStateOf(false) }
+
+    LaunchedEffect(scroll) {
+        if (canRestoreScroll) {
+            snapshotFlow { scroll.value }.collect { offset ->
+                if (vm.state.value.category == category) vm.scrollOffset = offset
+            }
+        }
+    }
+
+    fun openFood(food: Food) {
+        revealOutcome = false
+        if (canRestoreScroll) vm.scrollOffset = scroll.value
+        vm.recordView(food)
+        onOpenFood(food.id)
+    }
+
+    LabSearchContent(
+        state = state,
+        header = header,
+        onQueryChange = vm::onQueryChange,
+        onSearch = {
+            keyboard?.hide()
+            val food = vm.search()
+            if (food != null) openFood(food)
+            else revealOutcome = vm.state.value.outcome != LabOutcome.None
+        },
+        onCategory = {
+            keyboard?.hide()
+            revealOutcome = false
+            vm.browse(it)
+        },
+        onCloseCategory = {
+            vm.closeCategory()
+            revealOutcome = state.outcome != LabOutcome.None
+        },
+        showSearch = searchAllowed == true,
+        onChoose = ::openFood,
+        onFactTap = vm::nextFact,
+        scroll = scroll,
+        revealOutcome = revealOutcome,
+    )
 }
 
 @Composable
@@ -156,10 +200,11 @@ fun LabSearchContent(
     onFactTap: () -> Unit,
     onCloseCategory: () -> Unit = {},
     showSearch: Boolean = true,
+    scroll: ScrollState = key(state.category) { rememberScrollState() },
+    revealOutcome: Boolean = true,
 ) {
-    val scroll = key(state.category) { rememberScrollState() }
-    LaunchedEffect(state.outcome, state.category) {
-        if (state.category == null && state.outcome != LabOutcome.None) {
+    LaunchedEffect(revealOutcome, state.outcome, state.category, scroll) {
+        if (revealOutcome && state.category == null && state.outcome != LabOutcome.None) {
             val end = snapshotFlow { scroll.maxValue }.first { it != Int.MAX_VALUE }
             scroll.animateScrollTo(end)
         }
@@ -324,13 +369,13 @@ private fun ChoicesCard(foods: List<Food>, onChoose: (Food) -> Unit) {
 
 /** Stateless result screen (also used by screenshot tests). */
 @Composable
-fun LabResultContent(food: Food, header: @Composable () -> Unit, onBackToSearch: () -> Unit) {
+fun LabResultContent(food: Food, header: @Composable () -> Unit, onBack: () -> Unit) {
     val scoreColor = if (food.isGood) BrushyColors.Green else BrushyColors.Red
     Column(Modifier.fillMaxSize().background(BrushyColors.White)) {
         header()
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.height(53.dp))
-            val back = stringResource(R.string.cd_lab_back_to_search)
+            val back = stringResource(R.string.cd_lab_back)
             Row(
                 Modifier
                     .padding(horizontal = 18.dp)
@@ -338,7 +383,7 @@ fun LabResultContent(food: Food, header: @Composable () -> Unit, onBackToSearch:
                     .heightIn(min = 48.dp)
                     .background(BrushyColors.White, BrushyShapes.Pill)
                     .border(2.dp, Color(0xFF111111), BrushyShapes.Pill)
-                    .clickable(role = Role.Button, onClick = onBackToSearch)
+                    .clickable(role = Role.Button, onClick = onBack)
                     .semantics { contentDescription = back }
                     .padding(horizontal = 20.dp),
                 verticalAlignment = Alignment.CenterVertically,

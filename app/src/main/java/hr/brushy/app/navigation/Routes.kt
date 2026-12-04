@@ -40,6 +40,7 @@ sealed interface Route {
     ) : Route
 
     @Serializable data object Lab : Route
+    @Serializable data class LabFood(val foodId: String) : Route
     @Serializable data object QuizMap : Route
     @Serializable data class QuizSession(val levelId: String) : Route
     @Serializable data class QuizEnd(val levelId: String, val correct: Int, val total: Int, val coinsEarned: Int) : Route
