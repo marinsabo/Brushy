@@ -24,6 +24,22 @@
     <string name="cd_day_selected">odabran</string>
 
     <string name="parent_controls">Postavke</string>
+
+    <string name="parent_group_child">Dijete</string>
+
+    <string name="parent_group_brushing">Pranje zuba</string>
+
+    <string name="parent_group_sound">Zvuk i vibracije</string>
+
+    <string name="parent_group_reminders">Podsjetnici</string>
+
+    <string name="parent_group_dentist">Pregled kod stomatologa</string>
+
+    <string name="parent_group_security">Sigurnost</string>
+
+    <string name="parent_group_guides">Vodiči za roditelje</string>
+
+    <string name="parent_delete_hint">Trajno briše profil djeteta, napredak i postavke s ovog uređaja.</string>
     <string name="parent_duration">Trajanje pranja zuba</string>
     <string name="parent_duration_2">2 min</string>
     <string name="parent_duration_3">3 min</string>
@@ -187,7 +203,7 @@
     <string name="parent_gate_child_note">Ovo je za roditelje. Vrati se na 🏠</string>
     <string name="parent_gate_home">DOM</string>
     <string name="stored_dentist">Datum sljedećeg pregleda kod stomatologa i datumi pregleda koje ste potvrdili</string>
-    <string name="dentist_next_visit">Sljedeći pregled kod stomatologa</string>
+    <string name="dentist_date_label">Datum pregleda</string>
     <string name="dentist_date_empty">Termin nije unesen.</string>
     <string name="dentist_putovnica_hint">Zubna putovnica predviđa preventivni pregled u 1. i 6. razredu.</string>
     <string name="dentist_select_date">Odaberi datum</string>

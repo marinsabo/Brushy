@@ -25,6 +25,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.github.takahirom.roborazzi.captureRoboImage
 import hr.brushy.app.R
+import hr.brushy.app.data.repo.ChildProfile
 import hr.brushy.app.core.ui.theme.BrushyTheme
 import hr.brushy.app.domain.parent.ParentCalendar
 import hr.brushy.app.feature.parent.ParentPanelActions
@@ -43,6 +44,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -92,6 +94,25 @@ class ParentScreenshotTest {
 
     @Config(qualifiers = "w390dp-h885dp-xhdpi")
     @Test fun panelHint() = shoot("panel_hint") { ParentPanelContent(april(message = RepairMessage.PickADay).copy(durationMin = 3), ParentPanelActions()) }
+
+    /** Every settings group, with a profile, a dentist date and the blocked-notification notice. */
+    @Config(qualifiers = "w390dp-h1900dp-xhdpi")
+    @Test fun panelSettings() = shoot("panel_settings") {
+        ParentPanelContent(
+            april().copy(
+                child = ChildProfile("Lea", 2018, Instant.parse("2026-03-01T08:00:00Z")),
+                today = LocalDate.of(2026, 5, 2),
+                dentistDate = LocalDate.of(2026, 6, 12),
+                diplomaEarned = true,
+            ),
+            ParentPanelActions(),
+            tab = ParentTab.SETTINGS,
+            notificationsBlocked = true,
+        )
+    }
+
+    @Config(qualifiers = "w390dp-h885dp-xhdpi")
+    @Test fun panelPrivacy() = shoot("panel_privacy") { ParentPanelContent(april(), ParentPanelActions(), tab = ParentTab.PRIVACY) }
 
     @Config(qualifiers = "w360dp-h806dp-xhdpi")
     @Test fun audioSwitchesAtLargeFontScale() {

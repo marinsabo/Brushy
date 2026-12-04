@@ -44,41 +44,49 @@ internal fun DentistSettings(state: ParentPanelState, actions: ParentPanelAction
         onDispose { dialog?.dismiss() }
     }
 
-    Column(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
-        Text(stringResource(R.string.dentist_next_visit), style = BrushyType.Title)
-        Text(
-            date?.format(DateTimeFormatter.ofPattern("d. MMMM yyyy.", BrushyLocale))
+    SettingsGroup(R.string.parent_group_dentist, footer = R.string.dentist_putovnica_hint) {
+        LinkRow(
+            stringResource(R.string.dentist_date_label),
+            {
+                val initial = maxOf(date ?: state.today, state.today)
+                picker = DatePickerDialog(context, { _, year, month, day ->
+                    actions.onDentistDate(LocalDate.of(year, month + 1, day))
+                }, initial.year, initial.monthValue - 1, initial.dayOfMonth).apply {
+                    datePicker.minDate = state.today.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+                    window?.let(::protectParentWindow)
+                    setOnDismissListener { if (picker === this) picker = null }
+                    show()
+                    val minHeight = (48 * context.resources.displayMetrics.density).toInt()
+                    getButton(DialogInterface.BUTTON_POSITIVE).minimumHeight = minHeight
+                    getButton(DialogInterface.BUTTON_NEGATIVE).minimumHeight = minHeight
+                }
+            },
+            supporting = date?.format(DateTimeFormatter.ofPattern("d. MMMM yyyy.", BrushyLocale))
                 ?: stringResource(R.string.dentist_date_empty),
-            style = BrushyType.Body,
+            onClickLabel = stringResource(R.string.dentist_select_date),
         )
-        Text(stringResource(R.string.dentist_putovnica_hint), style = BrushyType.Body)
-        LinkRow(R.string.dentist_select_date, {
-            val initial = maxOf(date ?: state.today, state.today)
-            picker = DatePickerDialog(context, { _, year, month, day ->
-                actions.onDentistDate(LocalDate.of(year, month + 1, day))
-            }, initial.year, initial.monthValue - 1, initial.dayOfMonth).apply {
-                datePicker.minDate = state.today.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-                window?.let(::protectParentWindow)
-                setOnDismissListener { if (picker === this) picker = null }
-                show()
-                val minHeight = (48 * context.resources.displayMetrics.density).toInt()
-                getButton(DialogInterface.BUTTON_POSITIVE).minimumHeight = minHeight
-                getButton(DialogInterface.BUTTON_NEGATIVE).minimumHeight = minHeight
-            }
-        })
-        ParentSwitch(R.string.dentist_reminder_switch, state.dentistReminderEnabled, actions.onDentistReminder)
-        if (state.dentistReminderEnabled) Text(stringResource(R.string.dentist_reminder_hint), style = BrushyType.Body)
+        RowDivider()
+        ParentSwitch(
+            R.string.dentist_reminder_switch, state.dentistReminderEnabled, actions.onDentistReminder,
+            supporting = if (state.dentistReminderEnabled) stringResource(R.string.dentist_reminder_hint) else null,
+        )
         if (date != null) {
-            if (date <= state.today) LinkRow(R.string.dentist_confirm, { confirming = true })
+            if (date <= state.today) {
+                RowDivider()
+                LinkRow(R.string.dentist_confirm, { confirming = true })
+            }
+            RowDivider()
             LinkRow(R.string.dentist_remove_date, { actions.onDentistDate(null) })
         }
-        when (state.dentistConfirmation) {
-            DentistConfirmation.REWARDED -> Text(
-                pluralStringResource(R.plurals.dentist_rewarded, RewardRules.DENTIST_VISIT, RewardRules.DENTIST_VISIT),
-                style = BrushyType.Body,
-            )
-            DentistConfirmation.CONFIRMED -> Text(stringResource(R.string.dentist_confirmed), style = BrushyType.Body)
-            else -> Unit
+        val confirmation = when (state.dentistConfirmation) {
+            DentistConfirmation.REWARDED ->
+                pluralStringResource(R.plurals.dentist_rewarded, RewardRules.DENTIST_VISIT, RewardRules.DENTIST_VISIT)
+            DentistConfirmation.CONFIRMED -> stringResource(R.string.dentist_confirmed)
+            else -> null
+        }
+        confirmation?.let {
+            RowDivider()
+            Text(it, style = BrushyType.Body, modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp))
         }
     }
 

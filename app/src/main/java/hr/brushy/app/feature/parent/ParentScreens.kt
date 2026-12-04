@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -70,6 +71,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
@@ -108,6 +110,10 @@ import java.time.format.DateTimeFormatter
 private val ParentText = BrushyType.Body.copy(fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF7A7A7A))
 private val DayFill = Color(0xFFD9D9D9)
 private val DividerColor = Color(0xFF5E5E5E)
+private val RowDividerColor = Color(0xFFECECEC)
+private val RowText = BrushyType.Body.copy(fontSize = 16.sp, color = BrushyColors.TextPrimary)
+private val SupportingText = BrushyType.Caption.copy(lineHeight = 18.sp, color = BrushyColors.TextSecondary)
+private val GroupLabelText = BrushyType.Caption.copy(fontWeight = FontWeight.ExtraBold, letterSpacing = 0.8.sp, color = BrushyColors.TextSecondary)
 
 /** "Unesite PIN": `parentSettings.unlock(pin)` → [onUnlocked] on `GateResult.Granted`. */
 @Composable
@@ -417,10 +423,7 @@ fun ParentPanelContent(
                     ParentTab.OVERVIEW -> {
                         state.week?.let { ParentWeekCard(it) }
                         Column(Modifier.padding(horizontal = 12.dp)) {
-                            LinkRow(R.string.dentist_summary_title, actions.onDentistSummary)
-                            LinkRow(R.string.parent_help, actions.onHowToHelp)
-                            LinkRow(R.string.parent_emergency, actions.onEmergency)
-                            SectionHeader(AssetKeys.ANALYTICS, R.string.parent_analytics, Modifier.padding(top = 14.dp))
+                            GroupLabel(R.string.parent_analytics)
                             MonthRow(state, actions)
                         }
                         CalendarCard(state, actions.onDay)
@@ -434,46 +437,80 @@ fun ParentPanelContent(
                             )
                             state.message?.let { RepairMessageText(it) }
                         }
-                    }
-                    ParentTab.SETTINGS -> Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-                        state.child?.let { child ->
-                            Text(stringResource(R.string.stored_child, child.name), style = BrushyType.Body)
-                            Text(stringResource(R.string.stored_birth_year, child.birthYear.toString()), style = BrushyType.Body)
-                            LinkRow(R.string.parent_edit_child, actions.onEdit)
+                        SettingsGroup(R.string.parent_group_guides) {
+                            LinkRow(R.string.dentist_summary_title, actions.onDentistSummary)
+                            RowDivider()
+                            LinkRow(R.string.parent_help, actions.onHowToHelp)
+                            RowDivider()
+                            LinkRow(R.string.parent_emergency, actions.onEmergency)
                         }
-                        ControlRow(R.string.parent_duration) { DurationToggle(state.durationMin, actions.onDuration) }
-                        ParentSwitch(R.string.parent_pro_brushing, state.proBrushing, actions.onProBrushing)
-                        val recommendPro = state.brushyLevel >= 4 ||
-                            state.child?.let { !ProfileRules.isYoung(it.birthYear, state.today) } == true
-                        Text(
-                            stringResource(if (recommendPro && !state.proBrushing) R.string.parent_pro_suggested else R.string.parent_pro_details),
-                            style = BrushyType.Body,
-                        )
-                        ParentSwitch(R.string.parent_brushing_sound, state.brushingSound, actions.onBrushingSound)
-                        ParentSwitch(R.string.parent_haptics, state.hapticsEnabled, actions.onHapticsEnabled)
-                        ParentSwitch(R.string.parent_brushing_voice, state.brushingVoice, actions.onBrushingVoice, enabled = state.brushingSound)
-                        ParentSwitch(R.string.parent_morning, state.morningEnabled, actions.onMorningEnabled)
-                        if (state.morningEnabled) TimePill(state.morning, R.string.parent_morning, actions.onMorning)
-                        ParentSwitch(R.string.parent_evening, state.eveningEnabled, actions.onEveningEnabled)
-                        if (state.eveningEnabled) TimePill(state.evening, R.string.parent_evening, actions.onEvening)
-                        ParentSwitch(R.string.parent_bedtime_ending, state.bedtimeEnding, actions.onBedtimeEnding)
-                        if (notificationsBlocked) {
-                            Text(stringResource(R.string.parent_notifications_blocked), style = BrushyType.Body)
-                            LinkRow(R.string.parent_notification_settings, actions.onNotificationSettings)
+                    }
+                    ParentTab.SETTINGS -> Column {
+                        state.child?.let { child ->
+                            SettingsGroup(R.string.parent_group_child) {
+                                LinkRow(
+                                    child.name, actions.onEdit,
+                                    supporting = stringResource(R.string.stored_birth_year, child.birthYear.toString()),
+                                    onClickLabel = stringResource(R.string.parent_edit_child),
+                                )
+                            }
+                        }
+                        SettingsGroup(R.string.parent_group_brushing) {
+                            SettingRow(stringResource(R.string.parent_duration)) { DurationToggle(state.durationMin, actions.onDuration) }
+                            RowDivider()
+                            val recommendPro = state.brushyLevel >= 4 ||
+                                state.child?.let { !ProfileRules.isYoung(it.birthYear, state.today) } == true
+                            ParentSwitch(
+                                R.string.parent_pro_brushing, state.proBrushing, actions.onProBrushing,
+                                supporting = stringResource(if (recommendPro && !state.proBrushing) R.string.parent_pro_suggested else R.string.parent_pro_details),
+                            )
+                            RowDivider()
+                            ParentSwitch(R.string.parent_bedtime_ending, state.bedtimeEnding, actions.onBedtimeEnding)
+                            if (state.diplomaEarned) {
+                                RowDivider()
+                                ParentSwitch(
+                                    R.string.parent_maintenance_mode, state.maintenanceMode, actions.onMaintenanceMode,
+                                    supporting = stringResource(R.string.parent_maintenance_note),
+                                )
+                            }
+                        }
+                        SettingsGroup(R.string.parent_group_sound) {
+                            ParentSwitch(R.string.parent_brushing_sound, state.brushingSound, actions.onBrushingSound)
+                            RowDivider()
+                            ParentSwitch(R.string.parent_brushing_voice, state.brushingVoice, actions.onBrushingVoice, enabled = state.brushingSound)
+                            RowDivider()
+                            ParentSwitch(R.string.parent_haptics, state.hapticsEnabled, actions.onHapticsEnabled)
+                        }
+                        SettingsGroup(R.string.parent_group_reminders) {
+                            if (notificationsBlocked) NotificationsBlockedNotice(actions.onNotificationSettings)
+                            ParentSwitch(R.string.parent_morning, state.morningEnabled, actions.onMorningEnabled) {
+                                if (state.morningEnabled) TimePill(state.morning, R.string.parent_morning, actions.onMorning)
+                            }
+                            RowDivider()
+                            ParentSwitch(R.string.parent_evening, state.eveningEnabled, actions.onEveningEnabled) {
+                                if (state.eveningEnabled) TimePill(state.evening, R.string.parent_evening, actions.onEvening)
+                            }
                         }
                         DentistSettings(state, actions)
-                        if (state.diplomaEarned) {
-                            ParentSwitch(R.string.parent_maintenance_mode, state.maintenanceMode, actions.onMaintenanceMode)
-                            Text(stringResource(R.string.parent_maintenance_note), style = BrushyType.Caption, color = BrushyColors.TextSecondary)
+                        SettingsGroup(R.string.parent_group_security) {
+                            LinkRow(R.string.parent_change_pin, actions.onChangePin)
                         }
-                        LinkRow(R.string.parent_change_pin, actions.onChangePin)
-                        HapticsLabEntry()
+                        Box(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) { HapticsLabEntry() }
                     }
-                    ParentTab.PRIVACY -> Column(Modifier.padding(horizontal = 12.dp)) {
-                        LinkRow(R.string.parent_stored_data, actions.onStoredData)
-                        LinkRow(R.string.terms_title, actions.onTermsOfUse)
-                        LinkRow(R.string.parent_privacy, actions.onPrivacyPolicy)
-                        LinkRow(R.string.parent_delete, actions.onDelete, color = BrushyColors.Red)
+                    ParentTab.PRIVACY -> Column {
+                        SettingsGroup(null) {
+                            LinkRow(R.string.parent_stored_data, actions.onStoredData)
+                            RowDivider()
+                            LinkRow(R.string.terms_title, actions.onTermsOfUse)
+                            RowDivider()
+                            LinkRow(R.string.parent_privacy, actions.onPrivacyPolicy)
+                        }
+                        SettingsGroup(null, Modifier.padding(top = 20.dp)) {
+                            LinkRow(
+                                R.string.parent_delete, actions.onDelete, color = BrushyColors.Red,
+                                supporting = stringResource(R.string.parent_delete_hint),
+                            )
+                        }
                     }
                 }
                 Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
@@ -538,13 +575,36 @@ internal fun protectParentWindow(window: android.view.Window) {
     }
 }
 
+/** Small caps label above a settings card or panel section. */
 @Composable
-private fun SectionHeader(iconKey: String, @StringRes title: Int, modifier: Modifier = Modifier) {
-    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        BrushyIcon(iconKey, Modifier.size(28.dp), tint = Color.Black)
-        Text(stringResource(title), style = BrushyType.Title.copy(fontSize = 20.sp), modifier = Modifier.padding(start = 12.dp))
+private fun GroupLabel(@StringRes title: Int, modifier: Modifier = Modifier) {
+    Text(
+        stringResource(title).uppercase(),
+        style = GroupLabelText,
+        modifier = modifier.padding(start = 16.dp, top = 22.dp, bottom = 8.dp).semantics { heading() },
+    )
+}
+
+/** One card of related rows; separate the rows with [RowDivider]. */
+@Composable
+internal fun SettingsGroup(
+    @StringRes title: Int?,
+    modifier: Modifier = Modifier,
+    @StringRes footer: Int? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+        if (title != null) GroupLabel(title) else Spacer(Modifier.height(16.dp))
+        BrushyCard(Modifier.fillMaxWidth(), shape = BrushyShapes.Bubble, elevation = 4.dp, contentPadding = PaddingValues(0.dp)) {
+            Column(Modifier.clip(BrushyShapes.Bubble).padding(vertical = 4.dp), content = content)
+        }
+        footer?.let { Text(stringResource(it), style = SupportingText, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) }
     }
 }
+
+@Composable
+internal fun RowDivider(indent: Dp = 16.dp) =
+    Box(Modifier.padding(start = indent).fillMaxWidth().height(1.dp).background(RowDividerColor))
 
 @Composable
 private fun SectionDivider() = Box(Modifier.fillMaxWidth().height(1.dp).background(DividerColor))
@@ -675,37 +735,97 @@ private fun RepairMessageText(message: RepairMessage) {
     Text(text, style = BrushyType.Caption.copy(fontSize = 13.sp), color = color, modifier = Modifier.padding(top = 10.dp))
 }
 
+/** The one settings row: title, optional grey line under it, one control at the end. */
 @Composable
-private fun ControlRow(@StringRes label: Int, control: @Composable () -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 31.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(label), style = ParentText, modifier = Modifier.weight(1f))
-        control()
+internal fun SettingRow(
+    label: String,
+    modifier: Modifier = Modifier,
+    supporting: String? = null,
+    color: Color = BrushyColors.TextPrimary,
+    enabled: Boolean = true,
+    trailing: @Composable RowScope.() -> Unit = {},
+) {
+    Row(
+        modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f).padding(end = 12.dp).alpha(if (enabled) 1f else 0.45f)) {
+            Text(label, style = RowText, color = color)
+            supporting?.let { Text(it, style = SupportingText, modifier = Modifier.padding(top = 2.dp)) }
+        }
+        trailing()
     }
 }
 
 @Composable
-internal fun LinkRow(@StringRes label: Int, onClick: () -> Unit, color: Color = ParentText.color) {
-    Text(
-        stringResource(label),
-        style = ParentText,
+internal fun LinkRow(
+    @StringRes label: Int,
+    onClick: () -> Unit,
+    color: Color = BrushyColors.TextPrimary,
+    supporting: String? = null,
+) = LinkRow(stringResource(label), onClick, color = color, supporting = supporting)
+
+/** A row that opens something: chevron at the end. */
+@Composable
+internal fun LinkRow(
+    label: String,
+    onClick: () -> Unit,
+    color: Color = BrushyColors.TextPrimary,
+    supporting: String? = null,
+    onClickLabel: String? = null,
+) {
+    SettingRow(
+        label,
+        Modifier.hapticClickable(onClickLabel = onClickLabel, role = Role.Button, onClick = onClick),
+        supporting = supporting,
         color = color,
-        modifier = Modifier
-            .fillMaxWidth()
-            .hapticClickable(role = Role.Button, onClick = onClick)
-            .heightIn(min = 48.dp)
-            .padding(vertical = 12.dp),
-    )
+    ) {
+        BrushyIcon(AssetKeys.BACK, Modifier.size(14.dp).rotate(180f), tint = BrushyColors.TextSecondary)
+    }
 }
 
+/** A switch row; [extra] sits between the text and the switch (the reminder time). */
 @Composable
-internal fun ParentSwitch(@StringRes label: Int, checked: Boolean, onChange: (Boolean) -> Unit, enabled: Boolean = true) {
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp)
-            .hapticToggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onChange),
-        verticalAlignment = Alignment.CenterVertically,
+internal fun ParentSwitch(
+    @StringRes label: Int,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit,
+    enabled: Boolean = true,
+    modifier: Modifier = Modifier,
+    supporting: String? = null,
+    extra: @Composable RowScope.() -> Unit = {},
+) {
+    SettingRow(
+        stringResource(label),
+        modifier.hapticToggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onChange),
+        supporting = supporting,
+        enabled = enabled,
     ) {
-        Text(stringResource(label), style = ParentText, modifier = Modifier.weight(1f).padding(end = 12.dp))
+        extra()
         Switch(checked = checked, onCheckedChange = null, enabled = enabled)
+    }
+}
+
+/** Blocked-notification warning at the top of the reminders card. */
+@Composable
+private fun NotificationsBlockedNotice(onOpenSettings: () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
+            .clip(BrushyShapes.ShopCard)
+            .background(BrushyColors.YellowLight.copy(alpha = 0.45f))
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+    ) {
+        Text(stringResource(R.string.parent_notifications_blocked), style = RowText)
+        Text(
+            stringResource(R.string.parent_notification_settings),
+            style = RowText,
+            color = BrushyColors.BrushyBlue,
+            modifier = Modifier
+                .fillMaxWidth()
+                .hapticClickable(role = Role.Button, onClick = onOpenSettings)
+                .heightIn(min = 48.dp)
+                .padding(vertical = 12.dp),
+        )
     }
 }
 
@@ -737,7 +857,8 @@ private fun TimePill(time: LocalTime, @StringRes label: Int, onClick: () -> Unit
     Box(
         Modifier
             .semantics { contentDescription = description }
-            .width(109.dp).minimumInteractiveComponentSize().heightIn(min = 48.dp)
+            .padding(end = 12.dp)
+            .width(80.dp).minimumInteractiveComponentSize().heightIn(min = 48.dp)
             .clip(BrushyShapes.Pill)
             .border(1.dp, Color(0xFFA5A5A5), BrushyShapes.Pill)
             .hapticClickable(role = Role.Button, onClick = onClick),
