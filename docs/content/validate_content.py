@@ -175,7 +175,7 @@ def check_foods(used):
     sys.dont_write_bytecode = True
     spec.loader.exec_module(scorer)
     try:
-        scores = scorer.expected_scores()
+        expected_foods = scorer.expected_foods()
     except scorer.InputError as error:
         err("nutrients", str(error))
         return 0
@@ -203,12 +203,14 @@ def check_foods(used):
         s = f.get("score")
         if not isinstance(s, int) or isinstance(s, bool) or not 0 <= s <= 10:
             err(w, f"score must be an int 0..10, got {s!r}")
-        expected = scores.get(f.get("id"))
+        expected = expected_foods.get(f.get("id"))
         if expected is None:
             err(w, "no nutrient row for this ID")
-        elif s != expected:
-            err(w, f"Zubi Score v2 is {expected}, got {s!r}")
+        elif s != expected[0]:
+            err(w, f"Zubi Score v2 is {expected[0]}, got {s!r}")
         props = f.get("properties", [])
+        if expected is not None and props != expected[1]:
+            err(w, f"properties differ from ZUBI_SCORE.md §7: expected {expected[1]!r}")
         if not 2 <= len(props) <= 3:
             err(w, f"expected 2-3 properties, got {len(props)}")
         for p in props:
@@ -234,7 +236,7 @@ def check_foods(used):
                     err(w, f"name '{name}' collides with a term of food '{other}'")
         if f.get("comment", "").count(". ") + f.get("comment", "").count("! ") > 0:
             err(w, "comment should be one sentence")
-    for fid in sorted(scores.keys() - ids):
+    for fid in sorted(expected_foods.keys() - ids):
         err("foods", f"missing catalog entry for nutrient ID {fid}")
     for c in FOOD_CATEGORIES:
         if not any(f.get("category") == c for f in foods):

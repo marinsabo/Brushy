@@ -93,7 +93,7 @@ class ParentPanelTest {
         morning.assertIsOff()
     }
 
-    @Test fun guideChangesWithAgeAndUrgentPageReachesEscalationAtLargeFontScale() {
+    @Test fun guideChangesWithAgeAndEmergencyPageReachesEscalationAtLargeFontScale() {
         val today = LocalDate.of(2026, 12, 3)
         var birthYear by mutableStateOf(2018)
         var page by mutableStateOf(ParentGuide.HELP)
@@ -105,9 +105,14 @@ class ParentPanelTest {
         text(R.string.parent_help_evening_young).assertIsDisplayed()
         compose.runOnIdle { birthYear = 2017 }
         text(R.string.parent_help_evening_older).assertIsDisplayed()
-        compose.runOnIdle { page = ParentGuide.URGENT }
-        text(R.string.parent_urgent_tooth).assertIsDisplayed()
-        text(R.string.parent_urgent_paste).performScrollTo().assertIsDisplayed()
-        text(R.string.parent_urgent_call).performScrollTo().assertIsDisplayed()
+        text(R.string.parent_help_paste).performScrollTo().assertIsDisplayed()
+        text(R.string.parent_help_paste_source).performScrollTo().assertIsDisplayed()
+        text(R.string.parent_guide_reviewed).performScrollTo().assertIsDisplayed()
+        compose.runOnIdle { page = ParentGuide.EMERGENCY }
+        text(R.string.parent_emergency_tooth).performScrollTo().assertIsDisplayed()
+        text(R.string.parent_help_paste).assertDoesNotExist()
+        text(R.string.parent_emergency_signs_source).performScrollTo().assertIsDisplayed()
+        text(R.string.parent_guide_reviewed).performScrollTo().assertIsDisplayed()
+        text(R.string.parent_emergency_call).performScrollTo().assertIsDisplayed()
     }
 }

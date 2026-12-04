@@ -5,7 +5,7 @@
     <string name="timer_upper_left">GORNJI LIJEVI</string>
     <string name="timer_lower_right">DONJI DESNI</string>
     <string name="timer_lower_left">DONJI LIJEVI</string>
-    <string name="timer_bravo">BRAVO!!!</string>
+    <string name="timer_bravo">BRAVO!</string>
     <string name="timer_already_earned">Super! Zubiće za ovo pranje već imaš.</string>
     <string name="timer_quit_question">Sigurno želiš stati? Još malo i zubi su čisti!</string>
     <string name="timer_end_continue">NASTAVI</string>
@@ -40,4 +40,7 @@
     <string name="timer_morning_return">Vidimo se ujutro ☀️</string>
     <string name="timer_tap_to_close">Dodirni zaslon za izlaz.</string>
     <string name="timer_close_app">Zatvori aplikaciju</string>
+    <string name="timer_spit_reminder">Ispljuni pjenu, ne ispiri vodom!</string>
+    <string name="timer_spit_skip">Preskoči uputu</string>
+    <string name="timer_bedtime_water">Do jutra samo voda.</string>
 </resources>

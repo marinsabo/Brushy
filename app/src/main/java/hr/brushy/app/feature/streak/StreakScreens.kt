@@ -119,6 +119,7 @@ fun BravoContent(
     animate: Boolean = true,
     feedback: RewardFeedback = RewardFeedback(RewardEvent.FINISHED_BRUSHING),
     onSkip: (() -> Unit)? = null,
+    closingNote: String? = null,
 ) {
     Column(
         Modifier.fillMaxSize()
@@ -181,6 +182,10 @@ fun BravoContent(
         }
         Spacer(Modifier.height(16.dp))
         Text(message, style = BrushyType.Title, color = BrushyColors.OnCyan, textAlign = TextAlign.Center)
+        if (closingNote != null) {
+            Spacer(Modifier.height(8.dp))
+            Text(closingNote, style = BrushyType.Body, color = BrushyColors.OnCyan, textAlign = TextAlign.Center)
+        }
         Spacer(Modifier.height(18.dp))
         CelebrationButton(button, onContinue)
         Spacer(Modifier.height(24.dp))

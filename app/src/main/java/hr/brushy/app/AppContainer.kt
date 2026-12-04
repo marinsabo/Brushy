@@ -56,7 +56,7 @@ import kotlin.time.TimeSource
  * [vmFactory] inside a composable:
  * ```
  * val container = LocalAppContainer.current
- * val vm: LabViewModel = viewModel(factory = container.vmFactory { LabViewModel(foodRepository, eventBus, clock) })
+ * val vm: StreakBrokenViewModel = viewModel(factory = container.vmFactory { StreakBrokenViewModel(streakRepair, brushingRepository.streak) })
  * ```
  */
 class AppContainer(

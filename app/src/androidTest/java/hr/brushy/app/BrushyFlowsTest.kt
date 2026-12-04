@@ -21,6 +21,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -131,6 +133,8 @@ class BrushyFlowsTest {
         }
 
         advance(30.seconds)
+        awaitText(R.string.timer_spit_reminder)
+        textNode(R.string.timer_spit_reminder).performTouchInput { click() }
         awaitNode(hasText(string(R.string.timer_bravo)), unmerged = true)
         compose.onNodeWithContentDescription(string(R.string.cd_streak_earned, 100)).performScrollTo().assertIsDisplayed()
         assertEquals(100, runBlocking { container.economyRepository.balance() })
@@ -245,11 +249,21 @@ class BrushyFlowsTest {
     fun childSearchesTheLabByTypingAndByPictureCategories() {
         launch()
         openTab(R.string.cd_nav_lab)
-        val field = compose.onNodeWithContentDescription(string(R.string.cd_lab_food_field), useUnmergedTree = true)
+        val fieldLabel = string(R.string.cd_lab_food_field)
+        val field = compose.onNodeWithContentDescription(fieldLabel, useUnmergedTree = true)
+        fun awaitField() {
+            compose.waitUntil(5_000) {
+                compose.onAllNodes(hasContentDescription(fieldLabel), useUnmergedTree = true).fetchSemanticsNodes().size == 1
+            }
+        }
+        awaitField()
         field.performScrollTo().performTextInput("cokolada")
         textNode(R.string.lab_search).performScrollTo().performClick()
         awaitFood("Čokolada", 4)
-        description(R.string.cd_lab_back_to_search).performClick()
+        description(R.string.cd_lab_back).performClick()
+
+        awaitField()
+        field.assert(hasText("cokolada"))
 
         for ((category, result, score) in listOf(
             Triple(R.string.lab_fruit, "Jabuka", 8),
@@ -259,7 +273,7 @@ class BrushyFlowsTest {
             textNode(category).performScrollTo().performClick()
             compose.onNodeWithText(result).performScrollTo().performClick()
             awaitFood(result, score)
-            description(R.string.cd_lab_back_to_search).performClick()
+            description(R.string.cd_lab_back).performClick()
             textNode(R.string.lab_back_categories).performScrollTo().performClick()
         }
 
@@ -272,7 +286,7 @@ class BrushyFlowsTest {
     fun parentGuidesRequirePinAndForgotPinOnlyShowsResetInfo() {
         launch()
         openParentGate()
-        compose.onNodeWithText(string(R.string.parent_urgent)).assertDoesNotExist()
+        compose.onNodeWithText(string(R.string.parent_emergency)).assertDoesNotExist()
         click(R.string.parent_forgot_pin)
         awaitText(R.string.parent_forgot_body)
         click(R.string.parent_close)
@@ -281,9 +295,10 @@ class BrushyFlowsTest {
         awaitText(R.string.parent_panel_title)
         textNode(R.string.parent_help).performScrollTo().performClick()
         awaitText(R.string.parent_help_evening)
+        textNode(R.string.parent_help_paste).performScrollTo().assertIsDisplayed()
         click(R.string.back_label)
-        textNode(R.string.parent_urgent).performScrollTo().performClick()
-        awaitText(R.string.parent_urgent_tooth)
+        textNode(R.string.parent_emergency).performScrollTo().performClick()
+        awaitText(R.string.parent_emergency_tooth)
     }
 
     @Test
@@ -434,7 +449,7 @@ class BrushyFlowsTest {
     private fun click(@StringRes res: Int, vararg args: Any) = textNode(res, *args).performClick()
 
     private fun awaitFood(name: String, score: Int) {
-        awaitNode(hasText(name.uppercase()) and hasContentDescription(string(R.string.cd_lab_back_to_search)))
+        awaitNode(hasText(name.uppercase()) and hasContentDescription(string(R.string.cd_lab_back)))
         awaitText(R.string.lab_score_value, score)
     }
 

@@ -717,7 +717,7 @@ in PPTX and PDF exports. If a venue machine lacks it, present from the PDF, not 
 | Numbers | Black 900 | as needed | Every statistic shown big |
 
 Rules:
-- Use sentence case. ALL CAPS only for the app's celebration words (BRAVO!!!, BLISTAVO!,
+- Use sentence case. ALL CAPS only for the app's celebration words (BRAVO!, BLISTAVO!,
   NOVA RAZINA!) and short button labels.
 - Left-align body text. Centre only titles of three words or fewer and the big numbers.
 - Keep line length to about 60 characters or less, and put no more than about 30 words on a slide

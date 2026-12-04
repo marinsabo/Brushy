@@ -78,6 +78,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
@@ -87,7 +89,9 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import hr.brushy.app.domain.reward.RewardEvent
 import hr.brushy.app.domain.reward.RewardFeedback
 import hr.brushy.app.domain.streak.StreakCalculator
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import hr.brushy.app.LocalAppContainer
 import hr.brushy.app.BrushyLocale
 import hr.brushy.app.R
@@ -114,10 +118,14 @@ import hr.brushy.app.core.ui.theme.BrushyType
 import hr.brushy.app.core.ui.theme.LargeTextAsIs
 import hr.brushy.app.domain.timer.BrushingSurface
 import hr.brushy.app.domain.timer.Quadrant
+import hr.brushy.app.core.ui.mascot.MascotGesture
 import hr.brushy.app.core.ui.mascot.MascotRenderer
+import hr.brushy.app.core.ui.mascot.mascotGesture
+import hr.brushy.app.core.ui.mascot.systemRemovesAnimations
 import hr.brushy.app.data.repo.MascotLook
 import hr.brushy.app.domain.mascot.Loadout
 import hr.brushy.app.domain.mascot.MascotForm
+import hr.brushy.app.domain.mascot.MascotMood
 
 /**
  * Brushing timer (DESIGN_SPEC §3.6, PRODUCT_SPEC §3). Starts after the ready countdown; [onFinished] gets the
@@ -217,7 +225,7 @@ fun TimerScreen(
     if (ui.confirmQuit) QuitDialog(onContinue = vm::dismissQuit, onQuit = vm::confirmQuit)
 }
 
-/** BRAVO remains visible until the child continues. */
+/** The finishing reminder leads to BRAVO, which waits for the child to continue. */
 @Composable
 fun TimerEndScreen(
     coinsEarned: Int,
@@ -231,7 +239,33 @@ fun TimerEndScreen(
     val haptics = LocalHaptics.current
     var skipped by rememberSaveable { mutableStateOf(false) }
     val feedback = RewardFeedback(rewardEvent, ending == BrushingEnding.BEDTIME)
-    val animate = rememberRewardAnimation(feedback, skipped = skipped, withCountUp = coinsEarned > 0)
+    var showSpitCard by rememberSaveable { mutableStateOf(true) }
+    if (showSpitCard) {
+        val context = LocalContext.current
+        val lifecycle = LocalLifecycleOwner.current.lifecycle
+        var cueStarted by rememberSaveable { mutableStateOf(false) }
+        val advance = { showSpitCard = false }
+        KeepScreenOn()
+        BackHandler(onBack = advance)
+        LaunchedEffect(lifecycle) {
+            lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                if (!cueStarted) {
+                    cueStarted = true
+                    launch {
+                        val player = AudioCuePlayer(context, container.clock, container.settingsRepository)
+                        player.playReward(feedback)
+                        player.play(listOf(AudioCue.SPIT))
+                    }
+                }
+                delay(3_000)
+                advance()
+            }
+        }
+        SpitCard(advance)
+        return
+    }
+
+    val animate = rememberRewardAnimation(feedback, skipped = skipped, playSound = false, withCountUp = coinsEarned > 0)
     var done by remember { mutableStateOf(false) }
     val proceed = {
         if (!done) {
@@ -261,10 +295,49 @@ fun TimerEndScreen(
         today = { TodayCard(slots, onBrush = null) },
         newStreak = newStreak,
         note = arrived?.let { stringResource(R.string.journey_arrived, it.name) },
+        closingNote = if (ending == BrushingEnding.BEDTIME) stringResource(R.string.timer_bedtime_water) else null,
         animate = animate,
         feedback = feedback,
         onSkip = { haptics.cancel(); skipped = true },
     )
+}
+
+@Composable
+private fun SpitCard(onSkip: () -> Unit) {
+    val skipLabel = stringResource(R.string.timer_spit_skip)
+    Box(
+        Modifier.fillMaxSize().background(BrushyColors.Cyan)
+            .hapticClickable(interactionSource = null, indication = null, onClickLabel = skipLabel, onClick = onSkip)
+            .statusBarsPadding().navigationBarsPadding().padding(24.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        BrushyCard(
+            Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(Modifier.size(176.dp), contentAlignment = Alignment.Center) {
+                MascotRenderer(
+                    modifier = Modifier.fillMaxSize(),
+                    mood = MascotMood.ENCOURAGING,
+                    animateEffects = false,
+                )
+                Canvas(Modifier.align(Alignment.BottomEnd).size(48.dp)) {
+                    drawCircle(BrushyColors.Cyan, size.width * 0.21f, Offset(size.width * 0.28f, size.height * 0.40f))
+                    drawCircle(BrushyColors.Cyan, size.width * 0.14f, Offset(size.width * 0.68f, size.height * 0.25f))
+                    drawCircle(BrushyColors.Cyan, size.width * 0.17f, Offset(size.width * 0.64f, size.height * 0.70f))
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            Text(
+                stringResource(R.string.timer_spit_reminder),
+                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                style = BrushyType.Title,
+                color = BrushyColors.TextPrimary,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
 }
 
 /**
@@ -346,10 +419,14 @@ private fun TimerReadyContent(countdown: Int?, look: MascotLook?, onStart: () ->
                 style = BrushyType.Headline, textAlign = TextAlign.Center,
             )
         }
+        val animate = !systemRemovesAnimations()
+        val gesture = MascotGesture.Jump.takeIf { countdown != null }
         MascotRenderer(
             look?.form ?: MascotForm.Level(1),
-            Modifier.size(width = 198.dp, height = 156.dp),
+            Modifier.size(width = 198.dp, height = 156.dp).mascotGesture(gesture, countdown, animate),
             look?.loadout ?: Loadout(),
+            mood = MascotMood.ENCOURAGING.takeIf { countdown != null },
+            animateEffects = animate,
         )
         Text(stringResource(R.string.timer_ready_brush), style = BrushyType.Label)
         Text(stringResource(R.string.timer_ready_paste), style = BrushyType.Label, textAlign = TextAlign.Center)

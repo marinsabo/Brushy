@@ -55,7 +55,7 @@ fun Modifier.hapticClickable(
         if (role != Role.Tab) haptics.pressUp()
         else if (!selected) haptics.play(HapticPattern.TAB)
         onClick()
-    }.pressFeedback(haptics, enabled)
+    }.pressFeedback(haptics, enabled && role != Role.Tab)
 }
 
 fun Modifier.hapticSelectable(selected: Boolean, role: Role, onClick: () -> Unit) = composed {
@@ -65,7 +65,7 @@ fun Modifier.hapticSelectable(selected: Boolean, role: Role, onClick: () -> Unit
         if (role != Role.Tab) haptics.pressUp()
         else if (!selected) haptics.play(HapticPattern.TAB)
         onClick()
-    }.pressFeedback(haptics, enabled = true)
+    }.pressFeedback(haptics, enabled = role != Role.Tab)
 }
 
 fun Modifier.hapticToggleable(
@@ -77,7 +77,7 @@ fun Modifier.hapticToggleable(
     val haptics = LocalHaptics.current
     val source = remember { MutableInteractionSource() }
     toggleable(value, source, LocalIndication.current, enabled, role) {
-        haptics.pressUp()
+        // The toggle pattern is the release; a KEY_UP right before it would be cut off by it.
         haptics.play(if (it) HapticPattern.TOGGLE_ON else HapticPattern.TOGGLE_OFF)
         onValueChange(it)
     }.pressFeedback(haptics, enabled)

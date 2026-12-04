@@ -1,5 +1,6 @@
 package hr.brushy.app.feature
 
+import androidx.lifecycle.SavedStateHandle
 import hr.brushy.app.data.content.ContentLoader
 import hr.brushy.app.data.content.FoodCategory
 import hr.brushy.app.data.repo.FoodRepository
@@ -82,54 +83,62 @@ class LabSearchTest {
         assertEquals(FoodSearchResult.NotFound, foods.search("  "))
     }
 
-    @Test fun viewModelShowsResultAndPublishesFoodViewed() {
-        val vm = LabViewModel(foods, bus, clock)
+    @Test fun exactSearchKeepsQueryAndRecordsTheFoodView() {
+        val vm = LabViewModel(foods, bus, clock, SavedStateHandle())
         vm.onQueryChange("Jabuke")
-        vm.search()
-        assertEquals("apple", vm.state.value.result?.id)
+        val food = requireNotNull(vm.search())
+        assertEquals("apple", food.id)
+        assertEquals("Jabuke", vm.state.value.query)
+
+        vm.recordView(food)
         val event = events.single() as ActivityEvent.FoodViewed
         assertEquals("apple", event.foodId)
         assertEquals(LocalDate.parse("2026-12-01"), event.localDate)
-
-        vm.backToSearch()
-        assertNull(vm.state.value.result)
-        assertEquals("", vm.state.value.query)
     }
 
-    @Test fun viewModelChoicesThenChoose() {
-        val vm = LabViewModel(foods, bus, clock)
+    @Test fun savedSearchRestoresTheQueryAndChoices() {
+        val saved = SavedStateHandle()
+        val vm = LabViewModel(foods, bus, clock, saved)
         vm.onQueryChange("cokol")
-        vm.search()
+        assertNull(vm.search())
         val choices = vm.state.value.outcome as LabOutcome.Choices
-        assertTrue(events.isEmpty())
-        vm.choose(choices.foods.first())
-        assertEquals(choices.foods.first(), vm.state.value.result)
+        vm.scrollOffset = 240
+        vm.recordView(choices.foods.first())
+
+        val restored = LabViewModel(foods, bus, clock, restoredHandle(saved))
+        assertEquals("cokol", restored.state.value.query)
+        assertEquals(choices, restored.state.value.outcome)
+        assertEquals(240, restored.scrollOffset)
         assertEquals(1, events.size)
     }
 
     @Test fun viewModelNotFound() {
-        val vm = LabViewModel(foods, bus, clock)
+        val vm = LabViewModel(foods, bus, clock, SavedStateHandle())
         vm.onQueryChange("kamen")
         vm.search()
         assertEquals(LabOutcome.NotFound, vm.state.value.outcome)
     }
 
-    @Test fun browsingAPictureCategoryOpensItsFoodsAndBackReturnsToTheGrid() {
-        val vm = LabViewModel(foods, bus, clock)
+    @Test fun savedCategoryRestoresTheGridAndScroll() {
+        val saved = SavedStateHandle()
+        val vm = LabViewModel(foods, bus, clock, saved)
         vm.browse(FoodCategory.DRINKS)
-        val drinks = vm.state.value.categoryFoods
+        vm.scrollOffset = 320
+
+        val restored = LabViewModel(foods, bus, clock, restoredHandle(saved))
+        assertEquals(FoodCategory.DRINKS, restored.state.value.category)
+        val drinks = restored.state.value.categoryFoods
         assertTrue(drinks.isNotEmpty())
         assertTrue(drinks.all { it.category == FoodCategory.DRINKS })
-        val juice = drinks.first { it.id == "juice" }
-        vm.choose(juice)
-        assertEquals(juice, vm.state.value.result)
-        assertEquals(1, events.size)
-        vm.backToSearch()
-        assertEquals(FoodCategory.DRINKS, vm.state.value.category)
-        vm.closeCategory()
-        assertEquals(null, vm.state.value.category)
-        assertTrue(vm.state.value.categoryFoods.isEmpty())
+        assertEquals(320, restored.scrollOffset)
+        restored.closeCategory()
+        assertNull(restored.state.value.category)
+        assertTrue(restored.state.value.categoryFoods.isEmpty())
+        assertEquals(0, restored.scrollOffset)
     }
+
+    private fun restoredHandle(saved: SavedStateHandle) =
+        SavedStateHandle(saved.keys().associateWith { saved.get<Any?>(it) })
 
     @Test fun everyBundledFoodHasAPictureCategoryAndEveryCategoryHasFoods() {
         val all = foods.foods
@@ -138,11 +147,15 @@ class LabSearchTest {
         assertEquals(FoodCategory.MEALS, all.first { it.id == "pizza" }.category)
     }
 
-    @Test fun factIsPickedOnEntryAndChangesOnTap() {
-        val vm = LabViewModel(foods, bus, clock)
+    @Test fun factChangesOnTapAndSurvivesRestoration() {
+        val saved = SavedStateHandle()
+        val vm = LabViewModel(foods, bus, clock, saved)
         val first = vm.state.value.fact
         assertNotNull(first)
         vm.nextFact()
         assertNotEquals(first, vm.state.value.fact)
+
+        val restored = LabViewModel(foods, bus, clock, restoredHandle(saved))
+        assertEquals(vm.state.value.fact, restored.state.value.fact)
     }
 }

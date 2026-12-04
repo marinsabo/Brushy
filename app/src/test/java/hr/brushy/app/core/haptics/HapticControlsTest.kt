@@ -9,6 +9,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -74,37 +76,33 @@ class HapticControlsTest {
         }
         val switch = compose.onNodeWithText(compose.activity.getString(R.string.parent_haptics))
         switch.assertIsOn()
-        switch.performClick()
+        switch.performSemanticsAction(SemanticsActions.OnClick)
         switch.assertIsOff()
-        switch.performClick()
+        switch.performSemanticsAction(SemanticsActions.OnClick)
         switch.assertIsOn()
-        compose.runOnIdle { assertEquals(listOf(KEY_UP, TOGGLE_OFF, KEY_UP, TOGGLE_ON), recorder.patterns) }
+        compose.runOnIdle { assertEquals(listOf(TOGGLE_OFF, TOGGLE_ON), recorder.patterns) }
     }
 
-    @Test fun countUpAndBarUseIncreasingValuesAndFinishOnce() {
+    @Test fun countUpUsesIncreasingValuesAndFinishesOnce() = checkFill(bar = false)
+
+    @Test fun barFillUsesIncreasingValuesAndFinishesOnce() = checkFill(bar = true)
+
+    private fun checkFill(bar: Boolean) {
         compose.mainClock.autoAdvance = false
-        var bar by mutableStateOf(false)
         compose.setContent {
             CompositionLocalProvider(LocalHaptics provides recorder) {
                 if (bar) Text(rememberProgressFill(0.9f).toString())
                 else Text(rememberCountUp(40, delayMillis = 0).toString())
             }
         }
-        fun checkFill(expectBar: Boolean) {
-            compose.mainClock.advanceTimeBy(1_200)
-            compose.runOnIdle {
-                val ticks = recorder.plays.filter { it.pattern == COUNT_TICK }
-                assertTrue(ticks.size in 2..12)
-                assertTrue(ticks.zipWithNext().all { (first, next) -> first.value < next.value })
-                assertEquals(1, recorder.patterns.count { it == COUNT_DONE })
-                assertEquals(COUNT_DONE, recorder.patterns.last())
-                assertEquals(expectBar, recorder.plays.last().bar)
-                recorder.plays.clear()
-            }
+        compose.mainClock.advanceTimeBy(1_200)
+        compose.runOnIdle {
+            val ticks = recorder.plays.filter { it.pattern == COUNT_TICK }
+            assertTrue(ticks.size in 2..12)
+            assertTrue(ticks.zipWithNext().all { (first, next) -> first.value < next.value })
+            assertEquals(1, recorder.patterns.count { it == COUNT_DONE })
+            assertEquals(COUNT_DONE, recorder.patterns.last())
+            assertEquals(bar, recorder.plays.last().bar)
         }
-        checkFill(false)
-        compose.runOnIdle { bar = true }
-        checkFill(true)
     }
-
 }

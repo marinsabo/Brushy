@@ -1,5 +1,6 @@
 package hr.brushy.app.feature.lab
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import hr.brushy.app.core.time.Clock
@@ -29,8 +30,6 @@ data class LabUiState(
     val categoryFoods: List<Food> = emptyList(),
     val fact: Fact? = null,
     val outcome: LabOutcome = LabOutcome.None,
-    /** Non-null → the result screen. */
-    val result: Food? = null,
 )
 
 /**
@@ -42,38 +41,73 @@ class LabViewModel(
     private val foods: FoodRepository,
     private val bus: ActivityEventBus,
     private val clock: Clock,
+    private val saved: SavedStateHandle,
 ) : ViewModel() {
-    private val _state = MutableStateFlow(LabUiState(fact = foods.randomFact()))
+    private val query = saved.get<String>("query").orEmpty()
+    private val category = saved.get<String>("category")?.let(FoodCategory::valueOf)
+    private val _state = MutableStateFlow(
+        LabUiState(
+            query = query,
+            category = category,
+            categoryFoods = category?.let(::categoryFoods).orEmpty(),
+            fact = saved.get<Int>("factIndex")?.let(foods.facts::getOrNull) ?: pickFact(),
+            outcome = if (saved.get<Boolean>("searched") == true) foods.search(query).toOutcome() else LabOutcome.None,
+        ),
+    )
     val state: StateFlow<LabUiState> = _state.asStateFlow()
 
-    fun onQueryChange(query: String) = _state.update { it.copy(query = query, outcome = LabOutcome.None) }
+    var scrollOffset: Int
+        get() = saved["scrollOffset"] ?: 0
+        set(value) { saved["scrollOffset"] = value }
 
-    fun search() = searchFor(_state.value.query)
-
-    fun browse(category: FoodCategory) = _state.update {
-        it.copy(category = category, categoryFoods = foods.foods.filter { food -> food.category == category })
+    fun onQueryChange(query: String) {
+        saved["query"] = query
+        saved["searched"] = false
+        _state.update { it.copy(query = query, outcome = LabOutcome.None) }
     }
 
-    fun closeCategory() = _state.update { it.copy(category = null, categoryFoods = emptyList()) }
-
-    fun choose(food: Food) = show(food)
-
-    /** Name pill on the result: back to the search screen. */
-    fun backToSearch() = _state.update { it.copy(query = "", result = null, outcome = LabOutcome.None) }
-
-    fun nextFact() = _state.update { it.copy(fact = foods.randomFact(it.fact)) }
-
-    private fun searchFor(query: String) {
-        if (query.isBlank()) return
-        when (val r = foods.search(query)) {
-            is FoodSearchResult.Found -> show(r.food)
-            is FoodSearchResult.Choices -> _state.update { it.copy(outcome = LabOutcome.Choices(r.foods)) }
-            FoodSearchResult.NotFound -> _state.update { it.copy(outcome = LabOutcome.NotFound) }
-        }
+    fun search(): Food? {
+        val query = _state.value.query
+        if (query.isBlank()) return null
+        val result = foods.search(query)
+        val outcome = result.toOutcome()
+        saved["searched"] = outcome != LabOutcome.None
+        _state.update { it.copy(outcome = outcome) }
+        return (result as? FoodSearchResult.Found)?.food
     }
 
-    private fun show(food: Food) {
-        _state.update { it.copy(result = food, outcome = LabOutcome.None) }
+    fun browse(category: FoodCategory) {
+        saved["category"] = category.name
+        scrollOffset = 0
+        _state.update { it.copy(category = category, categoryFoods = categoryFoods(category)) }
+    }
+
+    fun closeCategory() {
+        saved["category"] = null
+        scrollOffset = 0
+        _state.update { it.copy(category = null, categoryFoods = emptyList()) }
+    }
+
+    fun recordView(food: Food) {
         viewModelScope.launch { bus.publish(foodViewed(food.id, clock.now(), clock.zone())) }
+    }
+
+    fun nextFact() {
+        val fact = pickFact(_state.value.fact)
+        _state.update { it.copy(fact = fact) }
+    }
+
+    private fun pickFact(current: Fact? = null): Fact? {
+        val fact = foods.randomFact(current)
+        saved["factIndex"] = fact?.let { foods.facts.indexOf(it) }
+        return fact
+    }
+
+    private fun categoryFoods(category: FoodCategory) = foods.foods.filter { it.category == category }
+
+    private fun FoodSearchResult.toOutcome() = when (this) {
+        is FoodSearchResult.Found -> LabOutcome.None
+        is FoodSearchResult.Choices -> LabOutcome.Choices(foods)
+        FoodSearchResult.NotFound -> LabOutcome.NotFound
     }
 }

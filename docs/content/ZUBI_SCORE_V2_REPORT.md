@@ -106,3 +106,90 @@
 | Dinja | Dinja je puna vode i dobra je ljetna užina. | Dinja ima prirodni šećer u vlaknima i fino pristaje uz obrok. |
 | Kobasica | Kobasica nema šećera, ali je slana, pa je jedi samo ponekad. | Kobasica ima vrlo malo šećera, pa je možeš pojesti uz povrće. |
 | Žitna pločica | Žitna pločica često je skriveni slatkiš, pa s roditeljima provjeri koliko ima šećera. | Žitna pločica ima puno šećera, pa je povremeno pojedi uz obrok i popij vode. |
+
+## Copy pass 4 property pill changes
+
+80 of 168 foods changed pills, including changes to order or colour.
+
+| Food | Previous pills | Generated pills |
+|---|---|---|
+| Banana | Šećer u vlaknima (green), Lijepi se za zube (red) | Šećer u vlaknima (green), Lijepi se za zube (red), Malo kiselo (red) |
+| Mrkva | Potiče slinu (green), Hrskavo (green) | Potiče slinu (green), Malo šećera (green) |
+| Krastavac | Potiče slinu (green), Hrskavo (green) | Potiče slinu (green), Malo šećera (green) |
+| Brokula | Bez dodanog šećera (green), Bogato vitaminima (green) | Malo šećera (green), Bez dodanog šećera (green) |
+| Paprika | Potiče slinu (green), Hrskavo (green) | Potiče slinu (green), Malo šećera (green) |
+| Zelena salata | Potiče slinu (green), Hrskavo (green), Bez šećera (green) | Potiče slinu (green), Bez šećera (green) |
+| Miješana salata | Potiče slinu (green), Hrskavo (green) | Potiče slinu (green), Malo šećera (green) |
+| Kukuruz | Bez dodanog šećera (green), Ne lijepi se (green), Dobro uz obrok (green) | Malo šećera (green), Bez dodanog šećera (green) |
+| Grah | Bez šećera (green), Ne lijepi se (green), Dobro uz obrok (green) | Bez šećera (green), Ne lijepi se (green) |
+| Svježi sir | Bez dodanog šećera (green), Ne lijepi se (green), Dobro uz obrok (green) | Malo šećera (green), Bez dodanog šećera (green) |
+| Mlijeko | Puno kalcija (green), Bez dodanog šećera (green), Dobro uz obrok (green) | Šećer u vlaknima (green), Puno kalcija (green) |
+| Voćni jogurt | Dodani šećer (red), Malo kiselo (red), Puno kalcija (green) | Dodani šećer (red), Puno kalcija (green) |
+| Kakao | Puno šećera (red), Pijuckanje šteti (red) | Puno šećera (red), Pijuckanje šteti (red), Puno kalcija (green) |
+| Puding | Dodani šećer (red), Lijepi se za zube (red), Ima kalcija (green) | Dodani šećer (red), Lijepi se za zube (red) |
+| Sladoled | Puno šećera (red), Dodani šećer (red) | Puno šećera (red), Puno kalcija (green) |
+| Maslac | Bez šećera (green), Ne lijepi se (green), Dobro uz obrok (green) | Bez šećera (green), Ne lijepi se (green) |
+| Jaje | Bez dodanog šećera (green), Ne lijepi se (green), Dobro uz obrok (green) | Malo šećera (green), Bez dodanog šećera (green) |
+| Šunka | Ne lijepi se (green), Dobro uz obrok (green), Izvor bjelančevina (green) | Malo šećera (green), Ne lijepi se (green) |
+| Piletina | Bez šećera (green), Ne lijepi se (green), Dobro uz obrok (green) | Bez šećera (green), Ne lijepi se (green) |
+| Riba | Bez šećera (green), Ne lijepi se (green), Dobro uz obrok (green) | Bez šećera (green), Ne lijepi se (green) |
+| Tuna | Bez šećera (green), Ne lijepi se (green), Dobro uz obrok (green) | Bez šećera (green), Ne lijepi se (green) |
+| Pašteta | Bez šećera (green), Ne lijepi se (green), Dobro uz obrok (green) | Bez šećera (green), Ne lijepi se (green) |
+| Hrenovka | Puno kalcija (green), Ne lijepi se (green), Dobro uz obrok (green) | Puno kalcija (green), Malo šećera (green) |
+| Ćevapi | Bez šećera (green), Ne lijepi se (green), Dobro uz obrok (green) | Bez šećera (green), Ne lijepi se (green) |
+| Burek | Bez dodanog šećera (green), Škrob se lijepi (red), Ima kalcija (green) | Malo šećera (green), Škrob se lijepi (red) |
+| Zobene pahuljice | Dobro uz obrok (green), Škrob se lijepi (red), Bez šećera (green) | Ne stvara kiselinu (green), Škrob se lijepi (red), Dobro uz obrok (green) |
+| Žitarice za doručak | Puno šećera (red), Lijepi se za zube (red) | Puno šećera (red), Lijepi se za zube (red), Dobro uz obrok (green) |
+| Musli | Škrob se lijepi (red), Ima žitarica (green) | Škrob se lijepi (red), Dobro uz obrok (green) |
+| Palačinke | Dodani šećer (red), Lijepi se za zube (red) | Dodani šećer (red), Lijepi se za zube (red), Malo kiselo (red) |
+| Sendvič | Dobro uz obrok (green), Škrob se lijepi (red) | Dobro uz obrok (green), Škrob se lijepi (red), Puno kalcija (green) |
+| Slani štapići | Škrob se lijepi (red), Dodani šećer (red) | Škrob se lijepi (red), Malo šećera (green) |
+| Krekeri | Škrob se lijepi (red), Dodani šećer (red) | Škrob se lijepi (red), Malo šećera (green) |
+| Orašasti plodovi | Potiče slinu (green), Hrskavo (green), Šećer u vlaknima (green) | Potiče slinu (green), Šećer u vlaknima (green) |
+| Kikiriki | Potiče slinu (green), Hrskavo (green) | Potiče slinu (green), Malo šećera (green) |
+| Sjemenke | Potiče slinu (green), Škrob se lijepi (red), Hrskavo (green) | Potiče slinu (green), Malo šećera (green) |
+| Čokolada | Puno šećera (red), Dodani šećer (red) | Puno šećera (red), Puno kalcija (green) |
+| Čokoladni namaz | Puno šećera (red), Lijepi se za zube (red) | Puno šećera (red), Lijepi se za zube (red), Puno kalcija (green) |
+| Marmelada | Puno šećera (red), Lijepi se za zube (red) | Puno šećera (red), Lijepi se za zube (red), Malo kiselo (red) |
+| Med | Puno šećera (red), Lijepi se za zube (red) | Puno šećera (red), Lijepi se za zube (red), Malo kiselo (red) |
+| Gumeni bomboni | Puno šećera (red), Lijepi se za zube (red) | Puno šećera (red), Lijepi se za zube (red), Malo kiselo (red) |
+| Karamele | Puno šećera (red), Dodani šećer (red) | Puno šećera (red), Puno kalcija (green) |
+| Voda | Ispire zube (green), Gasi žeđ (green), Bez šećera (green) | Bez šećera (green), Gasi žeđ (green) |
+| Mineralna voda | Ispire zube (green), Gasi žeđ (green), Bez šećera (green) | Bez šećera (green), Gasi žeđ (green) |
+| Čaj bez šećera | Bez šećera (green), Dobro uz obrok (green) | Bez šećera (green), Gasi žeđ (green) |
+| Čaj sa šećerom | Dodani šećer (red), Pijuckanje šteti (red), Dobro uz obrok (green) | Dodani šećer (red), Pijuckanje šteti (red) |
+| Juha | Bez šećera (green), Ne lijepi se (green), Dobro uz obrok (green) | Bez šećera (green), Ne lijepi se (green) |
+| Kobasica | Bez dodanog šećera (green), Ne lijepi se (green), Dobro uz obrok (green) | Malo šećera (green), Bez dodanog šećera (green) |
+| Pita sa špinatom i sirom | Ima kalcija (green), Škrob se lijepi (red) | Malo šećera (green), Škrob se lijepi (red) |
+| Bijela kifla | Škrob se lijepi (red), Dodani šećer (red) | Škrob se lijepi (red), Malo šećera (green) |
+| Slanac | Bez dodanog šećera (green), Škrob se lijepi (red), Ima kalcija (green) | Malo šećera (green), Škrob se lijepi (red) |
+| Kukuruzno pecivo | Škrob se lijepi (red), Dodani šećer (red), Puno kalcija (green) | Škrob se lijepi (red), Puno kalcija (green) |
+| Lisnato sa sirom | Puno kalcija (green), Škrob se lijepi (red) | Puno kalcija (green), Škrob se lijepi (red), Bez šećera (green) |
+| Pecivo s namazom od tune | Ima kalcija (green), Škrob se lijepi (red) | Malo šećera (green), Škrob se lijepi (red) |
+| Kruh s maslacem i marmeladom | Dodani šećer (red), Škrob se lijepi (red) | Dodani šećer (red), Škrob se lijepi (red), Dobro uz obrok (green) |
+| Palenta s mlijekom | Bez dodanog šećera (green), Dobro uz obrok (green), Ima kalcija (green) | Malo šećera (green), Malo se lijepi (red) |
+| Štrukli sa sirom | Bez dodanog šećera (green), Dobro uz obrok (green), Ima kalcija (green) | Malo šećera (green), Malo se lijepi (red) |
+| Sarma | Dobro uz obrok (green), Malo kiselo (red), Izvor bjelančevina (green) | Malo šećera (green), Malo se lijepi (red) |
+| Punjena paprika | Dobro uz obrok (green), Ima kalcija (green) | Malo šećera (green), Malo se lijepi (red) |
+| Varivo od graha sa slaninom | Ne lijepi se (green), Dobro uz obrok (green) | Malo šećera (green), Ne lijepi se (green) |
+| Varivo od leće | Bez dodanog šećera (green), Ne lijepi se (green), Dobro uz obrok (green) | Malo šećera (green), Bez dodanog šećera (green) |
+| Varivo od mahuna s piletinom | Bez dodanog šećera (green), Ne lijepi se (green), Dobro uz obrok (green) | Malo šećera (green), Bez dodanog šećera (green) |
+| Pileći rižoto | Dobro uz obrok (green), Škrob se lijepi (red) | Dobro uz obrok (green), Škrob se lijepi (red), Bez šećera (green) |
+| Pohani pileći odrezak | Bez šećera (green), Dobro uz obrok (green), Izvor bjelančevina (green) | Bez šećera (green), Malo se lijepi (red) |
+| Pileći medaljoni | Dobro uz obrok (green), Škrob se lijepi (red) | Dobro uz obrok (green), Škrob se lijepi (red), Bez šećera (green) |
+| Pire od krumpira | Bez dodanog šećera (green), Malo se lijepi (red), Dobro uz obrok (green) | Malo šećera (green), Malo se lijepi (red) |
+| Špageti s umakom bolonjez | Dobro uz obrok (green), Škrob se lijepi (red) | Dobro uz obrok (green), Škrob se lijepi (red), Bez šećera (green) |
+| Okruglice u umaku od rajčice | Dobro uz obrok (green), Izvor bjelančevina (green) | Malo šećera (green), Malo se lijepi (red) |
+| Juneći gulaš | Bez šećera (green), Ne lijepi se (green), Dobro uz obrok (green) | Bez šećera (green), Ne lijepi se (green) |
+| Musaka od krumpira i mesa | Bez šećera (green), Dobro uz obrok (green), Izvor bjelančevina (green) | Bez šećera (green), Malo se lijepi (red) |
+| Mesna štruca | Dobro uz obrok (green), Ima kalcija (green), Izvor bjelančevina (green) | Malo šećera (green), Malo se lijepi (red) |
+| Piletina s mlincima | Bez šećera (green), Dobro uz obrok (green), Izvor bjelančevina (green) | Bez šećera (green), Malo se lijepi (red) |
+| Kiseli krastavci | Bez dodanog šećera (green), Malo kiselo (red) | Malo šećera (green), Malo kiselo (red) |
+| Kiseli kupus | Bez dodanog šećera (green), Malo kiselo (red) | Malo šećera (green), Malo kiselo (red) |
+| Kašica od jabuke | Šećer bez vlakana (red), Malo kiselo (red) | Dodani šećer (red), Malo kiselo (red) |
+| Savijača od jabuka | Puno šećera (red), Lijepi se za zube (red) | Puno šećera (red), Lijepi se za zube (red), Malo kiselo (red) |
+| Kukuruzni flips sa sirom | Škrob se lijepi (red), Ima žitarica (green) | Škrob se lijepi (red), Malo šećera (green) |
+| Pereci s čokoladom | Puno šećera (red), Lijepi se za zube (red) | Puno šećera (red), Lijepi se za zube (red), Puno kalcija (green) |
+| Voćni čaj s medom | Dodani šećer (red), Pijuckanje šteti (red) | Dodani šećer (red), Pijuckanje šteti (red), Malo kiselo (red) |
+| Kefir s jagodom | Dodani šećer (red), Pijuckanje šteti (red) | Dodani šećer (red), Pijuckanje šteti (red), Puno kalcija (green) |
+| Tekući obični jogurt | Puno kalcija (green), Bez dodanog šećera (green), Dobro uz obrok (green) | Puno kalcija (green), Malo šećera (green) |

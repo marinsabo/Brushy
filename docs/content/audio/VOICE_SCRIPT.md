@@ -16,7 +16,7 @@ naziv i zamijenite nastavak s `.wav`. Za svaki naziv dodajte samo jednu datoteku
 | `brushy_voice_day_last_ten.ogg` | Deset sekundi do kraja | Još deset sekundi! | 1,2–1,6 s |
 | `brushy_voice_day_pro_inner.ogg` | Pro pranje: unutarnja strana iste zone | Sad s unutarnje strane! | 1,2–1,6 s |
 | `brushy_voice_day_pro_finish.ogg` | Pro pranje: zadnjih deset sekundi | Sad žvačne plohe i jezik! | 1,4–1,8 s |
-| `brushy_voice_day_finish.ogg` | Nakon završnog zvuka | Ispljuni pjenu. Ne ispiraj vodom. | 1,7–1,9 s |
+| `brushy_voice_day_spit.ogg` | Na kartici nakon završnog zvuka | Ispljuni pjenu, ne ispiri vodom! | 1,7–1,9 s |
 
 ## Večernje snimke
 
@@ -30,7 +30,7 @@ naziv i zamijenite nastavak s `.wav`. Za svaki naziv dodajte samo jednu datoteku
 | `brushy_voice_evening_last_ten.ogg` | Deset sekundi do kraja | Još malo, deset sekundi. | 1,6–2,0 s |
 | `brushy_voice_evening_pro_inner.ogg` | Pro pranje: unutarnja strana iste zone | Polako s unutarnje strane. | 1,6–2,0 s |
 | `brushy_voice_evening_pro_finish.ogg` | Pro pranje: zadnjih deset sekundi | Još žvačne plohe i jezik. | 1,6–2,0 s |
-| `brushy_voice_evening_finish.ogg` | Nakon završnog zvuka | Ispljuni pjenu. Bez ispiranja. | 1,7–1,9 s |
+| `brushy_voice_evening_spit.ogg` | Na kartici nakon završnog zvuka | Ispljuni pjenu, ne ispiri vodom! | 1,7–1,9 s |
 
 U Pro pranju vanjska strana svake zone koristi iste snimke kao obično pranje
 („Kreni gore desno!”, „Sad četkaj gore lijevo!” …). Snimka „Još deset sekundi!” tada se ne
@@ -43,8 +43,8 @@ U Pro pranju vanjska strana svake zone koristi iste snimke kao obično pranje
 - Snimajte u tihoj prostoriji, s mikrofonom 15–20 cm od usta. Ujednačite glasnoću snimaka
   i skratite tišinu na početku i kraju. Ciljajte na vrhove oko −6 dBFS.
 - Provjerite upute na zvučniku mobitela. Posebno poslušajte čuju li se jasno riječi
-  „gore”, „dolje”, „lijevo” i „desno”. Završna uputa stane u dvije sekunde na redovnom
-  završnom zaslonu, nakon kratkog zvuka.
+  „gore”, „dolje”, „lijevo” i „desno”. Na kartici nakon pranja prvo se čuje kratki zvuk,
+  a zatim završna uputa koja traje do dvije sekunde.
 - Aplikacija od 21:00 do ponoći bira večernje snimke i smanjuje glasnoću svih znakova.
   Kad pojedina snimka nedostaje, čuju se dostupni zvučni znakovi. Upute na pola pranja
   i deset sekundi prije kraja imaju samo govor.

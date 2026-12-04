@@ -1,5 +1,6 @@
 package hr.brushy.app.navigation
 
+import android.os.Looper
 import hr.brushy.app.core.haptics.HapticMood
 import hr.brushy.app.core.haptics.HapticPattern
 import hr.brushy.app.core.haptics.LocalHaptics
@@ -15,13 +16,20 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.core.view.children
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
@@ -49,6 +57,9 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.robolectric.Shadows.shadowOf
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -119,10 +130,12 @@ class BrushyNavigationTest {
         launch()
         compose.runOnIdle { nav.navigate(Route.TimerEnd(0, false, ending = BrushingEnding.BEDTIME)) }
         awaitRoute<Route.TimerEnd>()
+        // The spit card comes first and moves on by itself after 3 s.
+        compose.waitUntil(6_000) { haptics.patterns.contains(HapticPattern.BRUSHING_DONE) }
         compose.runOnIdle {
             assertEquals(
                 listOf(RecordingHaptics.Play(HapticPattern.BRUSHING_DONE, 0f, HapticMood.EVENING, false)),
-                haptics.plays,
+                haptics.plays.filter { it.pattern == HapticPattern.BRUSHING_DONE },
             )
         }
     }
@@ -248,6 +261,7 @@ class BrushyNavigationTest {
         brush()
         compose.runOnIdle { nav.navigate(Route.TimerEnd(100, true, ending = BrushingEnding.BEDTIME)) }
         awaitRoute<Route.TimerEnd>()
+        compose.onNodeWithText(compose.activity.getString(R.string.timer_spit_reminder)).performTouchInput { click() }
         compose.onNodeWithText(compose.activity.getString(R.string.timer_goodnight)).performScrollTo().performClick()
         awaitRoute<Route.Bedtime>()
         compose.onNodeWithText(compose.activity.getString(R.string.timer_morning_return)).assertIsDisplayed()
@@ -255,22 +269,87 @@ class BrushyNavigationTest {
         runBlocking { container.settingsRepository.setBedtimeEnding(false) }
         compose.runOnIdle { nav.navigate(Route.TimerEnd(0, false, ending = BrushingEnding.BEDTIME)) }
         awaitRoute<Route.TimerEnd>()
+        compose.onNodeWithText(compose.activity.getString(R.string.timer_spit_reminder)).performTouchInput { click() }
         compose.onNodeWithText(compose.activity.getString(R.string.timer_goodnight)).performScrollTo().performClick()
         awaitRoute<Route.Dashboard>()
     }
 
-    @Test fun labResultHomeAndSystemBackBothReturnToDashboard() {
+    @Test fun labResultSystemBackRestoresTheCategoryAndScroll() {
         launch()
-        fun openResult() {
-            compose.runOnIdle { nav.navigate(Route.Lab) }
-            awaitRoute<Route.Lab>()
-            compose.onNodeWithText(compose.activity.getString(R.string.lab_fruit)).performClick()
-            compose.onNodeWithText("Jabuka").performClick()
-        }
-        openResult()
+        compose.onNodeWithContentDescription(compose.activity.getString(R.string.cd_nav_lab)).performClick()
+        awaitRoute<Route.Lab>()
+        compose.onNodeWithText(compose.activity.getString(R.string.lab_meals))
+            .performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        val food = compose.onNodeWithText("Piletina s mlincima")
+        val atTop = food.getUnclippedBoundsInRoot()
+        food.performScrollTo()
+        val before = food.getUnclippedBoundsInRoot()
+        assertNotEquals(atTop.top, before.top)
+        food.performSemanticsAction(SemanticsActions.OnClick)
+        awaitRoute<Route.LabFood>()
+
+        compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        awaitRoute<Route.Lab>()
+        compose.onNodeWithText(compose.activity.getString(R.string.lab_back_categories)).assertExists()
+        compose.onNodeWithText(compose.activity.getString(R.string.lab_meals)).assertExists()
+        food.assertIsDisplayed()
+        assertEquals(before, food.getUnclippedBoundsInRoot())
+
+        food.performSemanticsAction(SemanticsActions.OnClick)
+        awaitRoute<Route.LabFood>()
+        compose.onNodeWithContentDescription(compose.activity.getString(R.string.cd_lab_back)).performClick()
+        awaitRoute<Route.Lab>()
+        assertEquals(before, food.getUnclippedBoundsInRoot())
+
         compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
         awaitRoute<Route.Dashboard>()
-        openResult()
+    }
+
+    @Test fun labResultSystemBackRestoresTheSearchQuery() {
+        runBlocking { container.profileRepository.save("Ana", 2016) }
+        launch()
+        compose.onNodeWithContentDescription(compose.activity.getString(R.string.cd_nav_lab)).performClick()
+        awaitRoute<Route.Lab>()
+        val fieldLabel = compose.activity.getString(R.string.cd_lab_food_field)
+        val field = compose.onNodeWithContentDescription(fieldLabel, useUnmergedTree = true)
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithContentDescription(fieldLabel, useUnmergedTree = true).fetchSemanticsNodes().size == 1
+        }
+        field.performScrollTo().performTextInput("cokolada")
+        compose.onNodeWithText(compose.activity.getString(R.string.lab_search))
+            .performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        awaitRoute<Route.LabFood>()
+
+        compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        awaitRoute<Route.Lab>()
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithContentDescription(fieldLabel, useUnmergedTree = true).fetchSemanticsNodes().size == 1
+        }
+        field.assert(hasText("cokolada"))
+    }
+
+    @Test fun labTabOnAFoodReturnsToTheCategory() {
+        launch()
+        compose.onNodeWithContentDescription(compose.activity.getString(R.string.cd_nav_lab)).performClick()
+        awaitRoute<Route.Lab>()
+        compose.onNodeWithText(compose.activity.getString(R.string.lab_fruit)).performClick()
+        compose.onNodeWithText("Jabuka").performClick()
+        awaitRoute<Route.LabFood>()
+
+        compose.onNodeWithContentDescription(compose.activity.getString(R.string.cd_nav_lab)).performClick()
+        awaitRoute<Route.Lab>()
+        compose.onNodeWithText(compose.activity.getString(R.string.lab_back_categories)).assertExists()
+        compose.onNodeWithText("Jabuka").assertExists()
+    }
+
+    @Test fun labResultHomeReturnsToDashboard() {
+        launch()
+        compose.onNodeWithContentDescription(compose.activity.getString(R.string.cd_nav_lab)).performClick()
+        awaitRoute<Route.Lab>()
+        compose.onNodeWithText(compose.activity.getString(R.string.lab_fruit)).performClick()
+        compose.onNodeWithText("Jabuka").performClick()
+        awaitRoute<Route.LabFood>()
+
         compose.onNodeWithContentDescription(compose.activity.getString(R.string.nav_home)).performClick()
         awaitRoute<Route.Dashboard>()
     }
@@ -344,8 +423,12 @@ class BrushyNavigationTest {
         text(R.string.parent_pro_brushing).performScrollTo().assertIsDisplayed()
         text(R.string.parent_brushing_sound).performScrollTo().assertIsDisplayed()
         text(R.string.parent_brushing_voice).performScrollTo().assertIsDisplayed()
-        text(R.string.parent_haptics).performScrollTo().performClick()
-        compose.waitUntil(5_000) { runBlocking { !container.settingsRepository.current().hapticsEnabled } }
+        text(R.string.parent_haptics).performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        // The save starts on the main looper and finishes on DataStore's own thread, so wait in real time.
+        compose.waitUntil(5_000) {
+            shadowOf(Looper.getMainLooper()).idle()
+            runBlocking { !container.settingsRepository.current().hapticsEnabled }
+        }
         compose.runOnIdle { assertEquals(HapticPattern.TOGGLE_OFF, haptics.patterns.last()) }
         text(R.string.back_label).performClick()
         awaitRoute<Route.Dashboard>()

@@ -33,7 +33,7 @@ import java.time.LocalDate
 
 internal enum class ParentGuide(@StringRes val title: Int) {
     HELP(R.string.parent_help),
-    URGENT(R.string.parent_urgent),
+    EMERGENCY(R.string.parent_emergency),
 }
 
 @Composable
@@ -50,7 +50,7 @@ internal fun ParentGuideScreen(guide: ParentGuide, birthYear: Int?, today: Local
             Text(stringResource(guide.title), Modifier.semantics { heading() }, style = BrushyType.Headline)
             when (guide) {
                 ParentGuide.HELP -> HelpSections(birthYear, today)
-                ParentGuide.URGENT -> UrgentSections()
+                ParentGuide.EMERGENCY -> EmergencySections()
             }
             Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
         }
@@ -68,29 +68,30 @@ internal fun eveningAdvice(birthYear: Int?, today: LocalDate): Int = when {
 private fun HelpSections(birthYear: Int?, today: LocalDate) {
     GuideSection(R.string.parent_help_evening, eveningAdvice(birthYear, today))
     GuideSection(R.string.parent_help_brushing, R.string.parent_help_brushing_body)
+    GuideSection(R.string.parent_help_paste, R.string.parent_help_paste_body, R.string.parent_help_paste_source)
     GuideSection(R.string.parent_help_checkup, R.string.parent_help_checkup_body)
     GuideSection(R.string.parent_help_praise, R.string.parent_help_praise_body)
     Text(stringResource(R.string.parent_help_sources), style = BrushyType.Caption)
+    Text(stringResource(R.string.parent_guide_reviewed), style = BrushyType.Caption)
 }
 
 @Composable
-private fun UrgentSections() {
-    Text(stringResource(R.string.parent_urgent_intro), style = BrushyType.Body)
+private fun EmergencySections() {
+    Text(stringResource(R.string.parent_emergency_intro), style = BrushyType.Body)
     BrushyCard(Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(stringResource(R.string.parent_urgent_tooth), Modifier.semantics { heading() }, style = BrushyType.Title)
-            Text(stringResource(R.string.parent_urgent_tooth_intro), style = BrushyType.Body)
-            ToothStep("🦷", R.string.parent_urgent_step_hold)
-            ToothStep("💧", R.string.parent_urgent_step_rinse)
-            ToothStep("🥛", R.string.parent_urgent_step_store)
-            ToothStep("🏥", R.string.parent_urgent_step_dentist)
-            Text(stringResource(R.string.parent_urgent_tooth_source), style = BrushyType.Caption)
+            Text(stringResource(R.string.parent_emergency_tooth), Modifier.semantics { heading() }, style = BrushyType.Title)
+            Text(stringResource(R.string.parent_emergency_tooth_intro), style = BrushyType.Body)
+            ToothStep("🦷", R.string.parent_emergency_step_hold)
+            ToothStep("💧", R.string.parent_emergency_step_rinse)
+            ToothStep("🥛", R.string.parent_emergency_step_store)
+            ToothStep("🏥", R.string.parent_emergency_step_dentist)
+            Text(stringResource(R.string.parent_emergency_tooth_source), style = BrushyType.Caption)
         }
     }
-    GuideSection(R.string.parent_urgent_signs, R.string.parent_urgent_signs_body, R.string.parent_urgent_signs_source)
-    GuideSection(R.string.parent_urgent_paste, R.string.parent_urgent_paste_body, R.string.parent_urgent_paste_source)
-    Text(stringResource(R.string.parent_urgent_reviewed), style = BrushyType.Caption)
-    Text(stringResource(R.string.parent_urgent_call), style = BrushyType.Label)
+    GuideSection(R.string.parent_emergency_signs, R.string.parent_emergency_signs_body, R.string.parent_emergency_signs_source)
+    Text(stringResource(R.string.parent_guide_reviewed), style = BrushyType.Caption)
+    Text(stringResource(R.string.parent_emergency_call), style = BrushyType.Label)
 }
 
 @Composable

@@ -15,6 +15,7 @@ import hr.brushy.app.LocalAppContainer
 import hr.brushy.app.core.haptics.HapticMood
 import hr.brushy.app.core.haptics.LocalHaptics
 import hr.brushy.app.core.haptics.toPattern
+import hr.brushy.app.core.ui.mascot.systemRemovesAnimations
 import hr.brushy.app.domain.reward.RewardFeedback
 import hr.brushy.app.domain.reward.RewardIntensity
 import kotlinx.coroutines.isActive
@@ -24,14 +25,20 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 @Composable
-internal fun rememberRewardAnimation(feedback: RewardFeedback, enabled: Boolean = true, skipped: Boolean = false, withCountUp: Boolean = false): Boolean {
+internal fun rememberRewardAnimation(
+    feedback: RewardFeedback,
+    enabled: Boolean = true,
+    skipped: Boolean = false,
+    playSound: Boolean = true,
+    withCountUp: Boolean = false,
+): Boolean {
     val container = LocalAppContainer.current
     val context = LocalContext.current
     val haptics = LocalHaptics.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var started by rememberSaveable { mutableStateOf(false) }
     var finished by rememberSaveable { mutableStateOf(false) }
-    val removeAnimations = Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+    val removeAnimations = systemRemovesAnimations()
     LaunchedEffect(enabled, skipped, lifecycle) {
         if (!enabled || skipped || started) return@LaunchedEffect
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -39,7 +46,9 @@ internal fun rememberRewardAnimation(feedback: RewardFeedback, enabled: Boolean 
             started = true
             try {
                 withTimeoutOrNull(feedback.durationMillis.toLong()) {
-                    launch { AudioCuePlayer(context, container.clock, container.settingsRepository).playReward(feedback) }
+                    if (playSound) {
+                        launch { AudioCuePlayer(context, container.clock, container.settingsRepository).playReward(feedback) }
+                    }
                     haptics.play(feedback.event.toPattern(),
                         mood = HapticMood.EVENING.takeIf { feedback.bedtime }, withCountUp = withCountUp)
                     delay(feedback.durationMillis.toLong())

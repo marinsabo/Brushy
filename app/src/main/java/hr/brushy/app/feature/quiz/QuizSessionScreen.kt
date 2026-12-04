@@ -3,7 +3,6 @@ package hr.brushy.app.feature.quiz
 import hr.brushy.app.core.ui.theme.rememberProgressFill
 import hr.brushy.app.core.haptics.LocalHaptics
 import hr.brushy.app.core.haptics.HapticPattern
-import androidx.compose.runtime.key
 import hr.brushy.app.core.ui.components.Confetti
 import hr.brushy.app.domain.reward.RewardEvent
 import hr.brushy.app.domain.reward.RewardFeedback
@@ -25,6 +24,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.layout.Layout
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -72,14 +72,13 @@ import hr.brushy.app.core.ui.components.BrushyRoundButton
 import hr.brushy.app.core.ui.components.ButtonSize
 import hr.brushy.app.core.ui.components.ButtonVariant
 import hr.brushy.app.core.ui.components.DashboardHeader
-import hr.brushy.app.core.ui.mascot.MascotRenderer
+import hr.brushy.app.core.ui.mascot.systemRemovesAnimations
 import hr.brushy.app.core.ui.theme.BrushyColors
 import hr.brushy.app.core.ui.theme.BrushyMotion
 import hr.brushy.app.core.ui.theme.BrushyShapes
 import hr.brushy.app.core.ui.theme.BrushyType
 import hr.brushy.app.core.ui.theme.pressScale
 import hr.brushy.app.data.content.QuizAnswer
-import hr.brushy.app.domain.mascot.MascotMood
 
 /** Soft blue-white quiz background (DESIGN_SPEC §1.1 "quiz question"). */
 internal val QuizBackground = Brush.verticalGradient(listOf(Color(0xFFE1EDFA), Color(0xFFEEF9FF), Color(0xFFE6F6FE)))
@@ -169,26 +168,30 @@ fun QuizSessionContent(
     val hint = question?.hint.orEmpty()
     val canShowHint = state.phase == AnswerPhase.ANSWERING && hint.isNotBlank()
     var hintOpen by rememberSaveable(question?.id, state.index) { mutableStateOf(false) }
+    val animateBrushy = !systemRemovesAnimations()
     Box(Modifier.fillMaxSize().background(QuizBackground)) {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars)) {
             DashboardHeader(streak = streak, balance = balance, bandHeight = 56.dp)
             QuizProgressBar(state.progress, Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
+            BrushyOverQuestion(
+                Modifier.weight(1f),
+                brushy = { QuizBrushy(state, canShowHint, hintOpen, animateBrushy, Modifier.fillMaxSize()) },
+            ) {
             // The viewport only scrolls when the wrapped content exceeds the available height.
             key(question?.id, state.phase) {
                 Column(
-                    Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(12.dp),
+                    Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
                 ) {
-                    when (state.phase) {
-                        AnswerPhase.ANSWERING -> Text(
+                    // The question stays while Brushy cheers, so the answers don't jump; the wrong-answer sheet needs the room.
+                    if (state.phase != AnswerPhase.WRONG) {
+                        Text(
                             question?.text.orEmpty(),
                             modifier = Modifier.fillMaxWidth(),
                             style = BrushyType.QuizQuestion.copy(fontSize = 21.sp, lineHeight = 27.sp),
                             textAlign = TextAlign.Center,
                         )
-                        AnswerPhase.CORRECT -> MascotRenderer(modifier = Modifier.size(112.dp), mood = MascotMood.ENCOURAGING)
-                        AnswerPhase.WRONG -> MascotRenderer(modifier = Modifier.size(88.dp), mood = MascotMood.HAPPY)
                     }
                     if (question != null) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -211,6 +214,7 @@ fun QuizSessionContent(
                     }
                     if (state.phase == AnswerPhase.CORRECT && state.rewardPill) RewardPill(5)
                 }
+            }
             }
             if (state.phase == AnswerPhase.WRONG && question != null) {
                 WrongSheet(question.explanationFor(state.chosenAnswer ?: question.answers.first()), onNext)
@@ -239,6 +243,27 @@ fun QuizSessionContent(
             )
         }
         if (state.paused) PauseOverlay(onResume, onQuit, confirmExit)
+    }
+}
+
+/**
+ * Measures the question and answers first, then gives Brushy the height that is left (at least 72 dp),
+ * and centres the pair. The question scrolls only when even the smallest Brushy leaves too little room.
+ */
+@Composable
+private fun BrushyOverQuestion(modifier: Modifier, brushy: @Composable () -> Unit, content: @Composable () -> Unit) {
+    Layout(contents = listOf(brushy, content), modifier = modifier) { (brushyM, contentM), constraints ->
+        val minBrushy = 72.dp.roundToPx()
+        val maxBrushy = 216.dp.roundToPx()
+        val loose = constraints.copy(minHeight = 0)
+        val body = contentM.first().measure(loose.copy(maxHeight = (constraints.maxHeight - minBrushy).coerceAtLeast(0)))
+        val brushyHeight = (constraints.maxHeight - body.height).coerceIn(minBrushy, maxBrushy)
+        val top = brushyM.first().measure(loose.copy(minHeight = brushyHeight, maxHeight = brushyHeight))
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            val y = (constraints.maxHeight - top.height - body.height) / 2
+            top.place(0, y)
+            body.place(0, y + top.height)
+        }
     }
 }
 

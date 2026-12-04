@@ -308,7 +308,7 @@ fun ParentPanelScreen(
             onDelete = vm::startDelete,
             onEdit = { editing = true },
             onHowToHelp = { guidance = ParentGuide.HELP },
-            onUrgentCare = { guidance = ParentGuide.URGENT },
+            onEmergency = { guidance = ParentGuide.EMERGENCY },
             onNotificationSettings = {
                 context.startActivity(
                     Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
@@ -367,7 +367,7 @@ class ParentPanelActions(
     val onDelete: () -> Unit = {},
     val onEdit: () -> Unit = {},
     val onHowToHelp: () -> Unit = {},
-    val onUrgentCare: () -> Unit = {},
+    val onEmergency: () -> Unit = {},
     val onNotificationSettings: () -> Unit = {},
     val onHapticsEnabled: (Boolean) -> Unit = {},
     val onBrushingSound: (Boolean) -> Unit = {},
@@ -419,7 +419,7 @@ fun ParentPanelContent(
                         Column(Modifier.padding(horizontal = 12.dp)) {
                             LinkRow(R.string.dentist_summary_title, actions.onDentistSummary)
                             LinkRow(R.string.parent_help, actions.onHowToHelp)
-                            LinkRow(R.string.parent_urgent, actions.onUrgentCare)
+                            LinkRow(R.string.parent_emergency, actions.onEmergency)
                             SectionHeader(AssetKeys.ANALYTICS, R.string.parent_analytics, Modifier.padding(top = 14.dp))
                             MonthRow(state, actions)
                         }

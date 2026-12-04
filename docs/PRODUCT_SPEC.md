@@ -26,13 +26,14 @@ later launches ─► Dom
 Child bar ─► Dom | Kviz | Peri! | Lab | Brushy (Moj Brushy)
 Dom ─► Za roditelje ─► ParentPinGate ─► ParentPanel
 Dom avatar ─► Moj Brushy ─► Trgovina
-Peri! / reminder ─► Ready ─► Timer ─► BRAVO ─► [Diploma] ─► [LevelUp] ─► Dom | Bedtime (closes the app)
+Peri! / reminder ─► Ready ─► Timer ─► Spit card ─► BRAVO ─► [Diploma] ─► [LevelUp] ─► Dom | Bedtime (closes the app)
 Quiz map ─► level preview ─► QuizSession ─► QuizEnd ─► [LevelUp] ─► Quiz map
 ```
 
 - Child tabs show the selected destination and share streak and Zubići chips. The streak chip opens
   streak progress. The Zubići chip opens the shop, or shows the savings goal when in the shop.
-- The Dom avatar opens Moj Brushy. After the tutorial it bounces once to show that it can be tapped.
+- The Dom avatar opens Moj Brushy. After the tutorial it hops once to show that it can be tapped
+  when system animations are enabled.
 - System back from a child tab returns to Dom. Back on Dom exits. Activity exits ask for
   confirmation. Celebrations wait for a tap or their single continue button.
 
@@ -67,7 +68,8 @@ Quiz map ─► level preview ─► QuizSession ─► QuizEnd ─► [LevelUp]
 ## 3. Brushing timer
 
 - Ready screen prompts for a toothbrush and pea-sized toothpaste. The child taps “KRENI!”
-  for a 3–2–1 countdown before brushing time starts. Leaving during setup records no session.
+  for a 3–2–1 countdown before brushing time starts. Brushy hops with each count when animations
+  are enabled. Leaving during setup records no session.
 - Duration 2 min (default) or 3 min (parent setting). 4 quadrants, equal length (30 s / 45 s),
   order: **GORNJI DESNI → GORNJI LIJEVI → DONJI DESNI → DONJI LIJEVI** (research order).
 - Each finished quadrant: +25 shown in the top chip (pending), sparkle animation, haptic tick.
@@ -90,19 +92,21 @@ Quiz map ─► level preview ─► QuizSession ─► QuizEnd ─► [LevelUp]
   recorded (count for calendar) but earn 0 and the end chip shows "+0" with Brushy message
   "Super! Zubiće za ovo pranje već imaš." (Keeps ≈ 200/day max from brushing, research
   Table 3.)
+- After the last zone in either mode, play the finish cue and show one card with “Ispljuni pjenu,
+  ne ispiri vodom!”. It adds no brushing time and opens BRAVO after 3 s or a tap anywhere.
 - Every completed session ends on one BRAVO screen: today's Danas slots, the streak, the Zubići
   earned and what comes next, with one button. Before 14:00: "Super jutro! Vidimo se večeras 🌙"
   → NASTAVI → Dom. 14:00–17:59: "Vidimo se sutra ujutro" → NASTAVI → Dom. From 18:00 to 03:59:
-  "Laku noć, <ime>! Zubi blistaju ✨" → LAKU NOĆ → a dark sleep screen without navigation; any tap
-  or back closes the app. If the parent turns off "Zatvaranje aplikacije nakon večernjeg pranja",
+  "Laku noć, <ime>! Zubi blistaju ✨" and “Do jutra samo voda.” → LAKU NOĆ → a dark sleep screen
+  without navigation. Any tap or back closes the app. If the parent turns off "Zatvaranje aplikacije nakon večernjeg pranja",
   the evening BRAVO leads back to Dom. The switch is on by default. Diploma, golden Brushy and
   LevelUp come between BRAVO and the ending.
 
 ### Reward feedback
 
 - Every completed brushing celebrates on BRAVO, including repeat sessions that earn no Zubići.
-  Brushy cheers, brand-colour confetti bursts, the earned amount counts up, and a short success
-  cue and haptic pattern play. A new personal streak record, streak day 7/14/30/66, a journey
+  Brushy cheers, brand-colour confetti bursts, the earned amount counts up, and a short haptic
+  pattern plays. A new personal streak record, streak day 7/14/30/66, a journey
   stop, a level or form unlock, the diploma, and a completed quiz level or Pitanje dana get
   stronger feedback. A correct answer, purchase or equip gets a small sparkle and light tick.
 - Feedback is deterministic and does not change Zubići awards. The BEDTIME ending uses shorter,
@@ -165,7 +169,7 @@ profile and does not change the balance or lifetime earnings.
   4. Četkač — Operi zube 10 puta. Broji se jednom ujutro i jednom navečer. — 10 rewarded brushing slots (morning/evening; at most 2 per day, repeats in the same slot don't count, so it can't be farmed)
   5. Ranoranilac — Operi zube ujutro 5 puta. — 5 morning sessions
   6. Noćna straža — Operi zube navečer 5 puta. — 5 evening sessions
-  7. Savršen dan — Tri dana operi zube i ujutro i navečer. — 3 days with both slots
+  7. Jutro i večer — Tri dana operi zube i ujutro i navečer. — 3 days with both slots
 - Row states: in progress (shows +40), completed → green border + "PREUZMI" (tap credits),
   claimed → grey + ✓. Tapping a row shows its description in a small bubble.
 - Ring % = mean of min(progress/target, 1) over the 3 tasks, rounded.
@@ -184,8 +188,13 @@ profile and does not change the balance or lifetime earnings.
   previous result** of that level (replays are allowed for practice and never pay twice).
 - Feedback: correct → green card, small sparkle, "+5" pill, auto-advance 1.5 s. Wrong → correct card
   green, chosen red, red bottom sheet with explanation, "DALJE".
+- Brushy idles during questions and nudges once after five seconds when an unopened hint is
+  available. Brushy cheers on a correct answer, encourages after a wrong answer and gives a
+  bigger cheer on the third consecutive correct answer in the session. Reactions are brief and
+  preserve answer and advance timing. With system animations removed, poses and bubbles show
+  without motion.
 - End screen header text by score: 5 "Genijalno!", 3–4 "Odlično!", 0–2 "Probaj opet!";
-  title "BRAVO!!!" for ≥ 3, "DOBAR POKUŠAJ!" for < 3.
+  title "BRAVO!" for ≥ 3, "DOBAR POKUŠAJ!" for < 3.
 - Pause shows “Pauza”. X asks before exiting. Confirming exit discards the current attempt.
 - **Pitanje dana** card at the top of the quiz map: 3 questions drawn from completed levels, fixed
   for the day, +5 per correct answer, playable once a day (quitting early can be retried). Locked
@@ -199,14 +208,16 @@ profile and does not change the balance or lifetime earnings.
 - ≥ 80 foods (`foods.json`), each: name, aliases, Zubi Score 0–10, properties (good/bad),
   short Brushy comment, icon and a picture category.
 - Browsing: 7 picture tiles (Voće, Povrće, Slatkiši, Pića, Mliječno, Grickalice, Obroci) → a grid
-  of that category's foods → result. The on-screen back pills return to the grid, then to the
-  tiles; system back still returns to Dom (§1). Typed search sits below the tiles from age 9
-  (younger children browse by picture only).
+  of that category's foods → result. System back and the result’s back pill return to the
+  previous grid or search, keeping the category, search text and scroll position. In the grid,
+  the back pill returns to the tiles and system back returns to Dom (§1). Typed search sits
+  below the tiles from age 9 (younger children browse by picture only).
 - Search: case- and diacritic-insensitive ("cokolada" finds "Čokolada"), matches name and
   aliases; exact match → result; several matches → a list of pills to choose; none → doctor
   Brushy "Hmm, tu hranu još ne poznajem. Probaj nešto drugo!".
-- Zubi Score uses the approved [v2 nutrient formula](content/ZUBI_SCORE.md). Property pills and
-  Brushy's comment reflect the score components.
+- Zubi Score uses the approved [v2 nutrient formula](content/ZUBI_SCORE.md). Property pills are generated
+  from the score components using §7 of that method. Brushy's comment reflects the score components.
+- The result name and search match pills can wrap to two lines and step down in size before ellipsis.
 - Score colour: ≥ 5 green, ≤ 4 red. Property chip border: green = good, red = bad.
 - Doctor Brushy: thumbs-up for score ≥ 5, worried/neutral pose for ≤ 4.
 - "Jeste li znali?" — ≥ 30 facts (`facts.json`), random, changes on entry and on tap.
@@ -293,9 +304,10 @@ profile and does not change the balance or lifetime earnings.
   the PIN) → wipe Room + DataStore + cancel alarms → restart at Welcome.
 - Access via PIN gate every time the panel is opened (session ends when leaving the panel).
   Forgot-PIN help explains that clearing app data in Android settings also irreversibly erases progress.
-- **Kako pomoći** and **Hitno i pasta** are offline pages within the unlocked panel. The former
-  adapts advice to age based on birth year. The latter covers a knocked-out permanent tooth,
-  warning signs and the fluoride label check, with escalation to a dentist or emergency services.
+- **Kako pomoći** and **Hitni slučajevi** are offline pages within the unlocked panel, each with
+  its sources and review date. Kako pomoći adapts advice to age based on birth year and includes the
+  fluoride label check ("Koja pasta?"). Hitni slučajevi covers a knocked-out permanent tooth and
+  warning signs, with escalation to a dentist or emergency services.
 
 ## 12. Reminders
 
