@@ -1,0 +1,66 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-04T16:09:42.104794Z"
+  },
+  "title": "Brushy logo – završni znak",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 950,
+      "title": "Namig"
+    },
+    "prije-poslije.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 1440,
+      "title": "Prije i poslije"
+    },
+    "ikona.dc.html": {
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 1160,
+      "title": "Prilagodljiva ikona"
+    },
+    "natpis.dc.html": {
+      "x": 4560,
+      "y": 0,
+      "w": 1440,
+      "h": 1570,
+      "title": "Natpis i potpisi"
+    },
+    "primjena.dc.html": {
+      "x": 6080,
+      "y": 0,
+      "w": 1440,
+      "h": 1270,
+      "title": "Znak u primjeni"
+    },
+    "pravila.dc.html": {
+      "x": 7600,
+      "y": 0,
+      "w": 1440,
+      "h": 1640,
+      "title": "Pravila uporabe"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "prije-poslije.dc.html",
+    "ikona.dc.html",
+    "natpis.dc.html",
+    "primjena.dc.html",
+    "pravila.dc.html"
+  ],
+  "notes": {},
+  "designSystems": []
+}
