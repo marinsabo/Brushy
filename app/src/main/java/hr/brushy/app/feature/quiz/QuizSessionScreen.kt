@@ -132,7 +132,15 @@ fun QuizSessionScreen(levelId: String, onQuit: () -> Unit, onFinished: (correct:
         }
     }
     val sparkle = if (state.phase == AnswerPhase.CORRECT) {
-        key(state.question?.id) { rememberRewardAnimation(RewardFeedback(RewardEvent.CORRECT_ANSWER)) }
+        key(state.question?.id) {
+            // The quiz plays its own sound so it can climb the scale with a run of right answers.
+            var played by rememberSaveable { mutableStateOf(false) }
+            LaunchedEffect(Unit) {
+                if (!played) container.uiSounds.play(UiSound.QUIZ_CORRECT, step = state.consecutiveCorrect - 1)
+                played = true
+            }
+            rememberRewardAnimation(RewardFeedback(RewardEvent.CORRECT_ANSWER), playSound = false)
+        }
     } else false
 
     QuizSessionContent(

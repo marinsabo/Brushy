@@ -33,11 +33,19 @@ internal fun Context.deviceAllowsAppAudio(): Boolean {
 }
 
 interface UiSounds {
-    fun play(sound: UiSound, bedtime: Boolean = false)
+    /** [step] transposes up the pentatonic scale (0 = as recorded), used for a run of right answers. */
+    fun play(sound: UiSound, bedtime: Boolean = false, step: Int = 0)
 }
 
 object NoUiSounds : UiSounds {
-    override fun play(sound: UiSound, bedtime: Boolean) = Unit
+    override fun play(sound: UiSound, bedtime: Boolean, step: Int) = Unit
+}
+
+/** C → D → E: whole tone, then major third, so a run of right answers climbs and stays in key. */
+internal fun pentatonicRate(step: Int): Float = when (step.coerceIn(0, 2)) {
+    0 -> 1f
+    1 -> 1.1225f
+    else -> 1.2599f
 }
 
 internal class SoundPoolUiSounds(context: Context, private val settings: SettingsRepository) : UiSounds {
@@ -54,11 +62,11 @@ internal class SoundPoolUiSounds(context: Context, private val settings: Setting
         .build()
     private val ids = UiSound.entries.associateWith { pool.load(app, it.resource, 1) }
 
-    override fun play(sound: UiSound, bedtime: Boolean) {
+    override fun play(sound: UiSound, bedtime: Boolean, step: Int) {
         scope.launch {
             if (!settings.current().brushingSound || !app.deviceAllowsAppAudio()) return@launch
             val volume = if (bedtime) 0.14f else 0.4f
-            pool.play(ids.getValue(sound), volume, volume, 1, 0, 1f)
+            pool.play(ids.getValue(sound), volume, volume, 1, 0, pentatonicRate(step))
         }
     }
 }
