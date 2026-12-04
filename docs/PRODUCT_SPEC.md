@@ -73,6 +73,12 @@ Quiz map ─► level preview ─► QuizSession ─► QuizEnd ─► [LevelUp]
 - Duration 2 min (default) or 3 min (parent setting). 4 quadrants, equal length (30 s / 45 s),
   order: **GORNJI DESNI → GORNJI LIJEVI → DONJI DESNI → DONJI LIJEVI** (research order).
 - Each finished quadrant: +25 shown in the top chip (pending), sparkle animation, haptic tick.
+- The running timer feels alive (owner, 2026-12-04): a finished zone flashes gold, its +25 flies
+  into the chip, which counts it on landing, the next zone's name slides in and the teeth lean
+  toward it; clean quadrants shine now and then. The ring's arc warms from blue through violet to
+  pink with a light running along it and a glowing head, the halo breathes (faster in the last
+  10 s), changed digits drop in, and passing halfway lights a star on the ring with "Pola puta!".
+  Pausing freezes all of it; with system animations off the screen stays still.
 - **Pro pranje** (parent setting, off by default): the same 2/3 min split into 8 equal zones (outer,
   then inner surface of each quadrant in the order above) and a final 10 s "ŽVAČNE PLOHE + JEZIK".
   Each zone change gives a chime and a haptic tick; the pending chip grows in eighths of 100. The

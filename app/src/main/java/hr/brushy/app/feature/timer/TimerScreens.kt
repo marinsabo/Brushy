@@ -47,7 +47,6 @@ import hr.brushy.app.core.haptics.HapticMood
 import hr.brushy.app.core.time.DayRules
 import hr.brushy.app.domain.economy.RewardRules
 import hr.brushy.app.domain.timer.TimerEvent
-import androidx.compose.foundation.border
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -974,7 +973,7 @@ private fun starPath(centre: Offset, radius: Float) = Path().apply {
 
 /**
  * The teeth: `teeth_clean` with one `teeth_dirt_q<n>` overlay per quadrant at alpha [dirt],
- * `fx_sparkle` stars on [sparkling] quadrants and a soft frame on the [highlight]ed one.
+ * `fx_sparkle` stars on [sparkling] quadrants and a tooth-shaped overlay on the [highlight]ed one.
  * Quadrants are mirror view: "desni" is the right half of the image.
  */
 @Composable
@@ -987,15 +986,12 @@ private fun Teeth(
     surface: BrushingSurface? = null,
 ) {
     val catalog = rememberAssetCatalog()
-    val twinkle = if (animate) {
-        rememberInfiniteTransition(label = "twinkle")
-            .animateFloat(0.75f, 1f, infiniteRepeatable(tween(700, easing = LinearEasing), RepeatMode.Reverse), label = "s").value
-    } else 1f
     val sparkled = Quadrant.entries.filter(sparkling)
 
     // A finished zone flashes gold.
     val zone = highlight to surface
     var shownZone by remember { mutableStateOf(zone) }
+    var flashZone by remember { mutableStateOf<Quadrant?>(null) }
     var flashRect by remember { mutableStateOf<FRect?>(null) }
     val flash = remember { Animatable(0f) }
     LaunchedEffect(zone) {
@@ -1003,6 +999,7 @@ private fun Teeth(
         shownZone = zone
         val quadrant = finished.first
         if (!animate || finished == zone || quadrant == null) return@LaunchedEffect
+        flashZone = quadrant
         flashRect = quadrant.zoneRect(finished.second)
         flash.snapTo(1f)
         flash.animateTo(0f, tween(900))
@@ -1020,12 +1017,8 @@ private fun Teeth(
         pop.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = Spring.StiffnessLow))
         popping = null
     }
-    // A band of light sweeps over each clean quadrant in turn.
-    val shine = if (animate && sparkled.isNotEmpty()) {
-        rememberInfiniteTransition(label = "shine")
-            .animateFloat(0f, 1f, infiniteRepeatable(tween(ShineMs, easing = LinearEasing)), label = "sweep").value
-    } else null
-    fun shinePhase(q: Quadrant): Float? = shine?.let { ((it + q.ordinal * 0.25f) % 1f).takeIf { p -> p < ShineShare }?.div(ShineShare) }
+    val reflectionClock = rememberMotionClock(animate && sparkled.isNotEmpty()) { 1f }
+    val enamel = Quadrant.entries.map { ImageBitmap.imageResource(catalog.teeth("focus_enamel_q${it.ordinal + 1}")) }
 
     BoxWithConstraints(modifier.aspectRatio(TEETH_ASPECT)) {
         val w = maxWidth
@@ -1037,48 +1030,50 @@ private fun Teeth(
                 Image(painterResource(catalog.teeth("dirt_q${q.ordinal + 1}")), null, Modifier.fillMaxSize().alpha(a), contentScale = ContentScale.Fit)
             }
         }
-        if (shine != null || flash.value > 0f) {
-            // Light is painted only where the teeth art is opaque.
-            val mask = ImageBitmap.imageResource(catalog.teeth("clean"))
-            Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
-                sparkled.forEach { q ->
-                    val t = shinePhase(q) ?: return@forEach
-                    val r = q.rect()
-                    val from = Offset(size.width * r.left, size.height * r.top)
-                    val to = Offset(size.width * r.right, size.height * r.bottom)
-                    val band = (to - from) * 0.18f
-                    val middle = lerp(from - band * 2f, to + band * 2f, t)
-                    drawRect(
-                        Brush.linearGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.85f), Color.Transparent), middle - band, middle + band),
-                        from, Size(to.x - from.x, to.y - from.y),
-                    )
-                }
-                flashRect?.let { r ->
-                    drawRect(
-                        BrushyColors.YellowLight.copy(alpha = 0.85f * flash.value),
-                        Offset(size.width * r.left, size.height * r.top),
-                        Size(size.width * (r.right - r.left), size.height * (r.bottom - r.top)),
-                    )
-                }
-                drawImage(mask, dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()), blendMode = BlendMode.DstIn)
-            }
-        }
         if (highlight != null) {
-            val pulse = if (animate) {
-                rememberInfiniteTransition(label = "quadrant")
-                    .animateFloat(0.7f, 1f, infiniteRepeatable(tween(1000), RepeatMode.Reverse), label = "alpha").value
-            } else 1f
-            val rect = highlight.zoneRect(surface)
-            Box(
-                Modifier.offset(w * rect.left, h * rect.top)
-                    .size(w * (rect.right - rect.left), h * (rect.bottom - rect.top))
-                    .border(3.dp, BrushyColors.BrushyBlue.copy(alpha = pulse), RoundedCornerShape(8.dp)),
+            val quadrant = "q${highlight.ordinal + 1}"
+            val focus = when (surface) {
+                BrushingSurface.OUTER -> "outer_$quadrant"
+                BrushingSurface.INNER -> "inner_$quadrant"
+                BrushingSurface.FINISH -> "finish"
+                null -> quadrant
+            }
+            Image(
+                painterResource(catalog.teeth("focus_$focus")),
+                null,
+                Modifier.fillMaxSize(),
+                contentScale = ContentScale.Fit,
             )
         }
+        if (sparkled.isNotEmpty()) {
+            Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+                val phase = (reflectionClock.value % 5.8f) / 2.8f
+                if (phase > 0f && phase < 1f) {
+                    val bounds = IntSize(size.width.roundToInt(), size.height.roundToInt())
+                    sparkled.forEach { drawImage(enamel[it.ordinal], dstSize = bounds) }
+                    val centre = Offset(size.width * (-0.4f + 1.8f * phase), size.height * 0.5f)
+                    val spread = Offset(size.width * 0.13f, size.width * 0.034f)
+                    drawRect(Brush.linearGradient(
+                        listOf(Color.Transparent, Color.White.copy(alpha = 0.58f), Color.Transparent),
+                        centre - spread, centre + spread,
+                    ), blendMode = BlendMode.SrcIn)
+                }
+            }
+        }
+        flashZone?.let { q ->
+            val rect = flashRect
+            if (rect != null && flash.value > 0f) {
+                Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+                    drawRect(BrushyColors.YellowLight.copy(alpha = 0.65f * flash.value),
+                        Offset(size.width * rect.left, size.height * rect.top),
+                        Size(size.width * (rect.right - rect.left), size.height * (rect.bottom - rect.top)))
+                    drawImage(enamel[q.ordinal], dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()), blendMode = BlendMode.DstIn)
+                }
+            }
+        }
         sparkled.forEach { q ->
-            val grow = (if (q == popping) pop.value else 1f) *
-                (shinePhase(q)?.let { 1f + 0.4f * sin(it * PI.toFloat()) } ?: 1f)
-            q.sparkles().forEachIndexed { i, s ->
+            val grow = if (q == popping) pop.value else 1f
+            q.sparkles().forEach { s ->
                 val size = s.size.dp
                 Image(
                     painterResource(catalog.drawableOrZero("fx_sparkle").takeIf { it != 0 } ?: R.drawable.fallback_unknown),
@@ -1086,7 +1081,7 @@ private fun Teeth(
                     Modifier
                         .offset(w * s.x - size / 2, h * s.y - size / 2)
                         .size(size)
-                        .scale((if (i % 2 == 0) twinkle else 1.75f - twinkle) * grow),
+                        .scale(grow),
                 )
             }
         }
@@ -1109,9 +1104,6 @@ private fun Quadrant.zoneRect(surface: BrushingSurface?): FRect {
     }
 }
 
-private const val ShineMs = 4000
-/** Part of each cycle a quadrant's light band takes to cross it. */
-private const val ShineShare = 0.3f
 private const val TeethTilt = 5f
 
 private data class FRect(val left: Float, val top: Float, val right: Float, val bottom: Float)

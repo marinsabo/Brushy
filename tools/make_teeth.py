@@ -161,6 +161,51 @@ def sparkle(size=256):
     return out.convert("RGBa").resize((size, size), Image.LANCZOS).convert("RGBA")
 
 
+def focus_layers(teeth, shape):
+    # The uppermost back molars in the lower arch sit above the mouth centroid.
+    # Keep the original segmentation assignments for the dirt assets.
+    rows = np.arange(shape[0])[:, None]
+    masks = {q: np.zeros(shape, bool) for q in (1, 2, 3, 4)}
+    for tooth in teeth:
+        q = tooth["q"]
+        if q <= 2 and tooth["cy"] > shape[0] * 0.44:
+            q += 2
+        masks[q] |= tooth["mask"]
+    blue = np.array([43, 114, 201]) / 255
+    sky = np.array([87, 181, 250]) / 255
+    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))
+
+    def layer(active, edge, inactive):
+        overlay = np.zeros((*shape, 4), np.float32)
+        over(overlay, blue, soft(inactive) * 0.09)
+        over(overlay, sky, soft(active) * 0.31)
+        over(overlay, blue, soft(edge, 1.4) * 0.88)
+        return overlay
+
+    bite_edges = np.zeros(shape, bool)
+    all_teeth = np.logical_or.reduce(list(masks.values()))
+    for q, mask in masks.items():
+        enamel = np.ones((*shape, 4), np.float32)
+        enamel[..., 3] = soft(mask)
+        yield f"enamel_q{q}", enamel
+        contour = mask & ~cv2.erode(mask.astype(np.uint8), kernel).astype(bool)
+        inactive = all_teeth & ~mask
+        yield f"q{q}", layer(mask, contour, inactive)
+
+        # Follow each column's actual tooth edge, including the curved lower row.
+        upper_edge = np.argmax(mask, axis=0)
+        lower_edge = shape[0] - 1 - np.argmax(mask[::-1], axis=0)
+        near_top = rows - upper_edge
+        near_bottom = lower_edge - rows
+        inner = near_bottom if q <= 2 else near_top
+        outer = near_top if q <= 2 else near_bottom
+        for surface, distance in (("inner", inner), ("outer", outer)):
+            edge = mask & (distance < 9)
+            yield f"{surface}_q{q}", layer(mask & (distance < 24), edge, inactive)
+        bite_edges |= mask & (inner < 9)
+    yield "finish", layer(all_teeth, bite_edges, np.zeros(shape, bool))
+
+
 def to_img(f):
     return Image.fromarray((np.clip(f, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA")
 
@@ -170,6 +215,8 @@ def main():
     clean.save(DRAW / "teeth_clean.webp", "WEBP", lossless=True, method=6, exact=False)
     rgba = np.asarray(clean).astype(np.float32)
     teeth, gum = segment(rgba)
+    for name, layer in focus_layers(teeth, gum.shape):
+        to_img(layer).save(DRAW / f"teeth_focus_{name}.webp", "WEBP", lossless=True, method=6)
     rng = np.random.default_rng(7)
     info = {"canvas": list(clean.size), "teeth": []}
     for q in (1, 2, 3, 4):
