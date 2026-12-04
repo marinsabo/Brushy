@@ -99,10 +99,9 @@ class AssetCatalog(private val resources: Resources, private val packageName: St
     @DrawableRes
     fun mascotParent(): Int = mascot("mascot_parent")
 
-    /** Head-and-shoulders crop for the dashboard avatar; falls back to the full form. */
+    /** Head-and-shoulders crop for the dashboard avatar (level 1's is cut from the standing pose); falls back to the full form. */
     @DrawableRes
     fun mascotAvatar(form: MascotForm): Int {
-        if (form == MascotForm.Level(1)) return mascot(MascotMood.HAPPY)
         val name = when (form) {
             is MascotForm.Level -> "mascot_avatar_level_${form.level}"
             MascotForm.Golden -> "mascot_avatar_golden"

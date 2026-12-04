@@ -186,19 +186,24 @@ def build_forms():
 
 
 def build_avatars(meta):
-    """Square head-and-shoulders crop: centred on the head, from just above the tooth top
-    (or the crown) to below the shoulders. Same box for all forms → consistent framing."""
+    """Square head-and-shoulders crop for the Dom bubble: the same size for every form, centred on
+    the head and starting a fixed margin above each form's own tooth top, so the whole head (and
+    the crown of the top forms) sits inside the round frame and the shoulders run off the bottom."""
     fdir = PROC / "forms"
-    W, H = meta["work_canvas"]
     f = meta["forms"]
-    cx = np.mean([f[n]["head_cx"] for n in FORMS])
-    top = np.mean([f[n]["tooth_top"] for n in FORMS])
-    side = 900  # working px; head is ~680 px wide
-    x0, y0 = int(cx - side / 2), int(top - 70)
+    side = 1200  # working px; head is ~680 px wide
     for n in FORMS:
+        x0, y0 = int(f[n]["head_cx"] - side / 2), int(f[n]["tooth_top"] - 150)
         im = Image.open(fdir / f"{n}.png").crop((x0, y0, x0 + side, y0 + side))
         save_webp(im.resize((512, 512), Image.LANCZOS), DRAW / f"mascot_avatar_{n}.webp")
         print("avatar", n, flush=True)
+    # Level 1's form holds a pacifier, which 7–11 year olds read as "baby" (UX audit C7): its
+    # avatar comes from the standing pose, framed the same way (head ~560 px wide, centred at 608).
+    head, cx, top = 560, 608, 26
+    side = int(head * 1200 / 680)
+    y0 = int(top - head * 150 / 680)
+    im = Image.open(DRAW / "mascot_standing.webp").convert("RGBA").crop((cx - side // 2, y0, cx - side // 2 + side, y0 + side))
+    save_webp(im.resize((512, 512), Image.LANCZOS), DRAW / "mascot_avatar_level_1.webp")
 
 
 def build_poses():
@@ -221,5 +226,7 @@ if __name__ == "__main__":
     what = sys.argv[1:] or ["forms", "poses"]
     if "forms" in what:
         build_avatars(build_forms())
+    elif "avatars" in what:  # re-crop only, from the forms already built
+        build_avatars(json.loads((PROC / "forms" / "canvas.json").read_text()))
     if "poses" in what:
         build_poses()
