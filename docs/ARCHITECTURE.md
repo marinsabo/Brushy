@@ -122,7 +122,8 @@ generic icon (never crash). The asset department publishes the list of available
   max 1024 px on the long edge (mascot) / 256 px (icons). Names: `mascot_level_1..8`,
   `mascot_golden`, `mascot_standing`, `mascot_sad`, `mascot_celebrating`, `mascot_winking`,
   `mascot_parent`, `mascot_doctor`, `mascot_doctor_thumbs`, `mascot_avatar_*`, `teeth_*`,
-  `ic_<key>`, `item_<itemId>`, overlay layers `layer_<itemId>`.
+  `ic_<key>`, `item_<itemId>`, overlay layers `layer_<itemId>`, trip postcards `journey_<stopId>`
+  (lossy WebP, 1024 px wide).
 - Fonts → `app/src/main/res/font/nunito_*.ttf`.
 - Source/working files stay in `assets-source/`.
 

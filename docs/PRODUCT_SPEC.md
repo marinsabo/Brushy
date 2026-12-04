@@ -252,13 +252,15 @@ profile and does not change the balance or lifetime earnings.
 - **Moj Brushy** (5th tab, also the Dom avatar): Brushy as he is now with everything worn, the
   level and Zubići to the next form with its silhouette, the streak path to the golden Brushy
   (7/14/30 bonuses, 66), Put od 66 dana, the savings goal, the wardrobe and a button to the store.
+  Order: Brushy and level, then the wardrobe with the savings goal and the store as the last tile
+  of the item row (so a tap visibly dresses Brushy), then the streak path, then Put od 66 dana.
+  Each 66-day card's rule sits behind a "?" (owner 2026-12-04).
 - **Brushed day** = a calendar day with at least one completed session. Repaired days don't count.
   The total never goes down; missed days don't reset it (owner 2026-12-03).
 - **Second act**: at 28 brushed days Brushy starts a trip across Croatia, one stop about every
   11 brushed days (Vukovar 28, Zagreb 39, Plitvička jezera 50, Pula 61, Split 72, Dubrovnik 83).
   Each stop is a postcard; BRAVO names a stop reached by today's first brushing. Stops award no
-  Zubići. Art is `journey_<id>` when bundled; until then the first three are drawn and the rest
-  show a placeholder.
+  Zubići. Each stop's postcard is bundled art `journey_<id>`; a stop without art shows a placeholder.
 - **Diploma** at 66 brushed days: shown once after that BRAVO, then from Moj Brushy at any time.
   The golden Brushy stays tied to the 66-day streak (§9).
 - **Čuvar osmijeha** (maintenance mode): after the diploma the parent can turn it on behind the
