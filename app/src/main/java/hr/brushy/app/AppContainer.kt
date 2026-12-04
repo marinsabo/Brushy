@@ -50,6 +50,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.MutableStateFlow
 import java.io.FileNotFoundException
 import kotlin.time.TimeSource
 
@@ -91,6 +92,8 @@ class AppContainer(
         else HapticMood.NORMAL
     })
     internal val uiSounds: UiSounds = SoundPoolUiSounds(context.applicationContext, settingsRepository)
+    /** Zubići already credited on a reward screen that the next screen's Zubići chip still counts in (quiz end). */
+    val arrivingCoins = MutableStateFlow(0)
     val profileRepository = ProfileRepository(database.profileDao(), clock)
     val economyRepository = EconomyRepository(database, clock)
     val brushingRepository = BrushingRepository(database, economyRepository, profileRepository, clock)

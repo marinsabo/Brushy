@@ -18,6 +18,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.Lifecycle
 import hr.brushy.app.core.haptics.LocalHaptics
+import hr.brushy.app.core.audio.LocalUiSounds
 import kotlinx.coroutines.launch
 import hr.brushy.app.core.ui.mascot.LocalMascotLook
 import hr.brushy.app.core.ui.theme.BrushyColors
@@ -61,7 +62,7 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             BrushyTheme {
-                CompositionLocalProvider(LocalAppContainer provides container, LocalHaptics provides container.haptics) {
+                CompositionLocalProvider(LocalAppContainer provides container, LocalHaptics provides container.haptics, LocalUiSounds provides container.uiSounds) {
                     // Start destination is decided once per launch; later changes (e.g. data wipe) navigate explicitly.
                     val onboardingDone by produceState<Boolean?>(null) {
                         value = container.settingsRepository.settings.first().onboardingDone

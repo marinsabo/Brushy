@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import hr.brushy.app.core.haptics.hapticClickable
+import hr.brushy.app.core.audio.UiSound
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -132,8 +133,11 @@ fun DashboardScreen(
     // One gentle bounce after the tutorial shows that the avatar opens Moj Brushy.
     val avatarHint = onOpenBrushy != null && settings?.let { it.tutorialDone && !it.avatarHintShown } == true
     DashboardContent(
-        state, onOpenShop, vm::claim, anchors,
-        onOpenBrushy = onOpenBrushy?.let { open -> { scope.launch { container.settingsRepository.setAvatarHintShown() }; open() } },
+        state, onOpenShop, { task -> container.uiSounds.play(UiSound.TASK_CLAIM); vm.claim(task) }, anchors,
+        // Poking Brushy is play, not navigation, so it is heard (the one tap with a sound, PRODUCT_SPEC §3).
+        onOpenBrushy = onOpenBrushy?.let { open ->
+            { container.uiSounds.play(UiSound.BRUSHY_BOOP); scope.launch { container.settingsRepository.setAvatarHintShown() }; open() }
+        },
         avatarHint = avatarHint,
         maintenance = settings?.maintenanceMode == true,
         onAvatarHintShown = { scope.launch { container.settingsRepository.setAvatarHintShown() } },

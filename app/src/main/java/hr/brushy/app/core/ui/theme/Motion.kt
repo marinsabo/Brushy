@@ -11,6 +11,13 @@ import androidx.compose.animation.core.AnimationState
 import androidx.compose.animation.core.animateTo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.animation.core.Animatable
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -18,6 +25,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import hr.brushy.app.core.audio.LocalUiSounds
+import hr.brushy.app.core.audio.UiSound
 import hr.brushy.app.core.haptics.HapticMood
 import hr.brushy.app.core.haptics.HapticPattern
 import hr.brushy.app.core.haptics.LocalHaptics
@@ -42,7 +51,10 @@ fun Modifier.pressScale(interaction: InteractionSource, pressedScale: Float = 0.
     return graphicsLayer { scaleX = scale; scaleY = scale }
 }
 
-/** Counts up from zero on reward screens. */
+/**
+ * Counts Zubići up from zero on reward screens. With [sound], a coin tick climbs the scale and a clink
+ * lands; without it (a screen whose jingle already fills the moment) only the vibration counts.
+ */
 @Composable
 fun rememberCountUp(
     target: Int,
@@ -50,9 +62,53 @@ fun rememberCountUp(
     durationMillis: Int = 800,
     delayMillis: Int = 250,
     mood: HapticMood? = null,
+    sound: Boolean = true,
 ): Int {
     if (!animate || target <= 0) return target
-    return rememberHapticFill(target.toFloat(), durationMillis, delayMillis, mood, bar = false).roundToInt()
+    return rememberHapticFill(target.toFloat(), durationMillis, delayMillis, mood, bar = false, sound = sound).roundToInt()
+}
+
+/**
+ * Coins earned on a reward screen land in the Zubići chip of the next screen: the chip shows the old
+ * balance, then pops and counts up to the new one with the coin ticks and clink. [arriving] holds the
+ * amount still to land and is cleared only once it has landed: a header that is recomposed elsewhere
+ * mid-count (the quiz map moves it when its content loads) starts the count again instead of losing it. Returns the balance to show and the chip's scale.
+ */
+@Composable
+fun rememberCoinArrival(balance: Int, arriving: MutableStateFlow<Int>): Pair<Int, Float> {
+    val haptics = LocalHaptics.current
+    val sounds = LocalUiSounds.current
+    val pending by arriving.collectAsState()
+    val currentBalance by rememberUpdatedState(balance)
+    var shown by remember { mutableStateOf<Int?>(null) }
+    val scale = remember { Animatable(1f) }
+    LaunchedEffect(arriving) {
+        val amount = arriving.value
+        if (amount <= 0) return@LaunchedEffect
+        // The balance flow starts at 0 until it loads; wait for the credited value.
+        val to = snapshotFlow { currentBalance }.first { it >= amount }
+        val from = to - amount
+        shown = from
+        try {
+            delay(450) // let the screen settle first
+            launch { scale.animateTo(1.18f, tween(120)); scale.animateTo(1f, BrushyMotion.pop()) }
+            val ticks = amount.coerceAtMost(12)
+            for (i in 1..ticks) {
+                val progress = i / ticks.toFloat()
+                shown = from + (amount * progress).roundToInt()
+                haptics.play(HapticPattern.COUNT_TICK, progress)
+                if (i < ticks) sounds.play(UiSound.COIN_TICK, pitch = coinPitch(progress))
+                delay(65)
+            }
+            haptics.play(HapticPattern.COUNT_DONE)
+            sounds.play(UiSound.COIN_DONE)
+            arriving.value = 0
+        } finally {
+            shown = null
+        }
+    }
+    val displayed = shown ?: if (pending > 0 && balance >= pending) balance - pending else balance
+    return displayed to scale.value
 }
 
 @Composable
@@ -60,12 +116,13 @@ fun rememberProgressFill(target: Float, mood: HapticMood? = null): Float =
     rememberHapticFill(target.coerceIn(0f, 1f), 400, 0, mood, bar = true)
 
 @Composable
-private fun rememberHapticFill(target: Float, durationMillis: Int, delayMillis: Int, mood: HapticMood?, bar: Boolean): Float {
+private fun rememberHapticFill(target: Float, durationMillis: Int, delayMillis: Int, mood: HapticMood?, bar: Boolean, sound: Boolean = false): Float {
     val haptics = LocalHaptics.current
+    val sounds = LocalUiSounds.current
     // A bar shows where it already is when a screen opens (and after coming back to it); it only fills,
     // with ticks, when the value grows while the child watches. Count-ups always start from zero.
     var fill by rememberSaveable { mutableStateOf(if (bar) target else 0f) }
-    LaunchedEffect(target, mood, haptics) {
+    LaunchedEffect(target, mood, haptics, sounds) {
         val start = fill
         if (target <= start) {
             fill = target
@@ -86,14 +143,21 @@ private fun rememberHapticFill(target: Float, durationMillis: Int, delayMillis: 
                 ticks++
                 lastTick = lastFrame
                 haptics.play(HapticPattern.COUNT_TICK, (value - start) / (target - start), mood)
+                // Ticks are silent at bedtime, like their vibration.
+                if (sound && mood != HapticMood.EVENING) sounds.play(UiSound.COIN_TICK, pitch = coinPitch((value - start) / (target - start)))
             }
             lastStep = step
         }
         lastTick?.let { delay((60 - (lastFrame - it)).coerceAtLeast(0)) }
         haptics.play(HapticPattern.COUNT_DONE, mood = mood, bar = bar)
+        if (sound) sounds.play(UiSound.COIN_DONE, bedtime = mood == HapticMood.EVENING)
     }
     return fill
 }
+
+/** C D E G A C: the coin tick climbs the pentatonic scale over the count, so it fits any app sound. */
+private val coinScale = floatArrayOf(1f, 1.1225f, 1.2599f, 1.4983f, 1.6818f, 2f)
+private fun coinPitch(progress: Float) = coinScale[(progress.coerceIn(0f, 1f) * (coinScale.size - 1)).roundToInt()]
 
 /** 0 → 1 with a bouncy overshoot once, for reward entrances; stays 1 when [animate] is false. */
 @Composable

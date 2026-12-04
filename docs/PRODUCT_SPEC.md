@@ -112,7 +112,11 @@ Quiz map ─► level preview ─► QuizSession ─► QuizEnd ─► [LevelUp]
 - Feedback is deterministic and does not change Zubići awards. The BEDTIME ending uses shorter,
   softer feedback even if automatic closing is off. Audio follows the parent’s sound switch (Zvukovi,
   which covers every app sound), Do Not Disturb and media volume. Quiz answers, purchase and equip have
-  short sounds of their own; taps and tabs are felt, never heard. Haptics follow the device touch-feedback setting and the
+  short sounds of their own, and so do coins counting up (a tick climbing the scale, a clink on landing;
+  at bedtime only the clink; after a quiz the jingle plays alone and the coins are heard landing in the
+  Zubići chip of the next screen, which pops and counts up), a Laboratorij result (a bright chord for a good score, a soft "hmm" for a
+  bad one) and claiming a weekly task. Taps and tabs are felt, never heard, except poking Brushy's
+  avatar on the home screen, which boops. Haptics follow the device touch-feedback setting and the
   parent’s vibration switch. At bedtime, vibrations are softer and count-up ticks are silent.
   Reduced motion removes haptic ramps and keeps the final reward beat.
 - Feedback ends within three seconds. A tap skips it and the continue button is always available.

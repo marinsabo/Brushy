@@ -64,13 +64,15 @@ fun QuizEndScreen(levelId: String, correct: Int, total: Int, coinsEarned: Int, o
     val balance by container.economyRepository.balance.collectAsState(initial = 0)
     val streak by container.brushingRepository.streak.collectAsState(initial = null)
     val haptics = LocalHaptics.current
-    val proceed = { haptics.cancel(); onContinue() }
+    // The coins are heard landing in the Zubići chip of the next screen, after the jingle (rememberCoinArrival).
+    val proceed = { haptics.cancel(); container.arrivingCoins.value = coinsEarned; onContinue() }
     BackHandler(onBack = proceed)
     val feedback = RewardFeedback(
         if (levelId.startsWith(QuizRepository.DAILY_PREFIX)) RewardEvent.DAILY_QUIZ else RewardEvent.QUIZ_LEVEL,
     )
     val animate = rememberRewardAnimation(feedback, withCountUp = coinsEarned > 0)
-    QuizEndContent(correct, total, coinsEarned, streak?.current ?: 0, balance, proceed, animate, feedback)
+    // The header shows the balance before this quiz; the coins land in it on the next screen.
+    QuizEndContent(correct, total, coinsEarned, streak?.current ?: 0, (balance - coinsEarned).coerceAtLeast(0), proceed, animate, feedback)
 }
 
 @Composable
@@ -98,7 +100,8 @@ fun QuizEndContent(correct: Int, total: Int, coinsEarned: Int, streak: Int, bala
                 val earnedDescription = stringResource(R.string.cd_streak_earned, coinsEarned)
                 ResultCard(stringResource(R.string.quiz_end_zubici), BrushyColors.Yellow, earnedDescription, Modifier.weight(1f)) {
                     BrushyIcon(AssetKeys.ZUBICI, Modifier.size(56.dp))
-                    val earned = rememberCountUp(coinsEarned, animate && feedback != null)
+                    // Silent: the jingle is this screen's sound; the coins are heard landing on the next screen.
+                    val earned = rememberCountUp(coinsEarned, animate && feedback != null, sound = false)
                     Text("+$earned", style = BrushyType.Numeric.copy(fontSize = 37.sp, lineHeight = 40.sp), color = BrushyColors.RewardText)
                 }
                 val (label, color) = when (verdict) {

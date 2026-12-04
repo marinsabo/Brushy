@@ -7,6 +7,7 @@ import androidx.compose.material3.Text
 import hr.brushy.app.core.haptics.HapticTextButton
 import hr.brushy.app.core.haptics.HapticPattern
 import hr.brushy.app.core.haptics.LocalHaptics
+import hr.brushy.app.core.audio.UiSound
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -36,6 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -53,6 +55,7 @@ import hr.brushy.app.AppContainer
 import hr.brushy.app.core.ui.components.BottomNavBar
 import hr.brushy.app.core.ui.components.BottomTab
 import hr.brushy.app.core.ui.theme.BrushyMotion
+import hr.brushy.app.core.ui.theme.rememberCoinArrival
 import hr.brushy.app.domain.mascot.LevelRules
 import hr.brushy.app.feature.dashboard.DashboardScreen
 import hr.brushy.app.feature.dentist.DentistStoryScreen
@@ -338,6 +341,12 @@ fun BrushyNavHost(
             if (food == null) {
                 LaunchedEffect(entry) { onBack() }
             } else {
+                // The verdict is heard once when the result opens: a bright chord for tooth-friendly food, a soft "hmm" otherwise.
+                var verdictPlayed by rememberSaveable { mutableStateOf(false) }
+                LaunchedEffect(food.id) {
+                    if (!verdictPlayed) container.uiSounds.play(if (food.isGood) UiSound.LAB_GOOD else UiSound.LAB_BAD)
+                    verdictPlayed = true
+                }
                 ChildArea(
                     BottomTab.Lab, navController, container,
                     // The Lab tab from a food goes back to the list it came from, not a fresh Lab.
@@ -499,7 +508,11 @@ private fun ChildArea(
 private fun ChildTabHeader(container: AppContainer, onOpenStreak: () -> Unit, onOpenShop: () -> Unit) {
     val streak by container.brushingRepository.streak.collectAsStateWithLifecycle(initialValue = null)
     val balance by container.economyRepository.balance.collectAsState(initial = 0)
-    DashboardHeader(streak?.current ?: 0, balance, onStreakClick = onOpenStreak, onBalanceClick = onOpenShop)
+    val (shown, scale) = rememberCoinArrival(balance, container.arrivingCoins)
+    DashboardHeader(
+        streak?.current ?: 0, shown, onStreakClick = onOpenStreak, onBalanceClick = onOpenShop,
+        balanceChipModifier = Modifier.graphicsLayer { scaleX = scale; scaleY = scale },
+    )
 }
 
 @Composable
