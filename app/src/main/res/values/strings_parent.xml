@@ -62,7 +62,8 @@
     <string name="stored_items">Broj kupljenih predmeta iz Trgovine: %1$d. Spremamo popis nabavljenih i opremljenih predmeta, vrijeme nabave, preuzimanje početnog dara i cilj štednje.</string>
     <string name="stored_lab">Laboratorij: koje je namirnice dijete pregledalo i kada (za tjednu misiju)</string>
     <string name="stored_tasks">Tjedne misije: preuzete nagrade</string>
-    <string name="stored_settings">Postavke pranja: trajanje, zvuk, Brushyjev glas, Pro pranje i zatvaranje aplikacije nakon večernjeg pranja. Spremamo vrijeme i uključivanje jutarnjeg i večernjeg podsjetnika, uključivanje podsjetnika za pregled i postavku Čuvar osmijeha.</string>
+    <string name="stored_settings">Postavke pranja: trajanje, zvuk, vibracije, Brushyjev glas, Pro pranje i zatvaranje aplikacije nakon večernjeg pranja. Spremamo vrijeme i uključivanje jutarnjeg i večernjeg podsjetnika, uključivanje podsjetnika za pregled i postavku Čuvar osmijeha.</string>
+    <string name="stored_vibrate">Dopuštenje VIBRATE služi za vibracije u aplikaciji.</string>
     <string name="stored_pin">Roditeljska zaštita: zaštićeni sažetak PIN-a, podaci za provjeru PIN-a, neuspjeli pokušaji i blokade.</string>
     <string name="stored_progress">Iz povijesti pranja računamo broj dana pranja, postaje putovanja i pravo na diplomu. Pamtimo je li diploma prikazana, je li zlatni Brushy otključan i koja je razina posljednja proslavljena.</string>
     <string name="stored_setup">Pamtimo je li postavljanje gotovo, čeka li se predaja uređaja djetetu te jesu li prikazane početne upute i savjeti za pranje i avatar.</string>
@@ -72,7 +73,7 @@
 
     <!-- Politika privatnosti -->
     <string name="privacy_title">Politika privatnosti</string>
-    <string name="privacy_updated">Verzija 1.1, posljednja izmjena: prosinac 2026.</string>
+    <string name="privacy_updated">Verzija 1.2, posljednja izmjena: prosinac 2026.</string>
     <string name="privacy_h_summary">Ukratko, za djecu</string>
     <string name="privacy_p_summary">Brushy pamti tvoje ime, koliko puta pereš zube i tvoje Zubiće. Sve to ostaje samo na ovom telefonu ili tabletu. Brushy ne može ništa poslati nikome jer nema interneta. Roditelj može sve obrisati kad god želi.</string>
     <string name="privacy_h_who">Za koga je Brushy</string>
@@ -82,7 +83,7 @@
     <string name="privacy_h_offline">Sve ostaje na uređaju</string>
     <string name="privacy_p_offline">Brushy radi potpuno bez interneta. Aplikacija nema dopuštenje za pristup internetu, nema korisničkih računa na poslužitelju, ne koristi analitiku, oglase ni usluge trećih strana, ne čita oglasni ni drugi identifikator uređaja i ne traži lokaciju, kameru, mikrofon ni kontakte. Nikome ne šaljemo niti prodajemo nikakve podatke.</string>
     <string name="privacy_h_what">Koje podatke spremamo i zašto</string>
-    <string name="privacy_p_what">Samo ono što je potrebno za rad aplikacije: ime i godinu rođenja djeteta, povijest pranja zuba, niz, Zubiće, kupljene predmete, napredak u kvizovima, pregledane namirnice u Laboratoriju i postavke. Služe za praćenje niza pranja, dodjelu nagrada, tjedne misije i podsjetnike. Ako unesete termin pregleda kod stomatologa, spremamo datum i Vašu potvrdu dolaska. Godina rođenja služi za to da se redoslijed kvizova i savjeti za roditelje prilagode dobi djeteta. Ne radimo profiliranje niti automatizirane odluke. Točan popis nalazi se u Roditeljskom panelu pod „Spremljeni podaci”.</string>
+    <string name="privacy_p_what">Samo ono što je potrebno za rad aplikacije: ime i godinu rođenja djeteta, povijest pranja zuba, niz, Zubiće, kupljene predmete, napredak u kvizovima, pregledane namirnice u Laboratoriju i postavke, uključujući vibracije. Podaci služe za praćenje niza pranja, dodjelu nagrada, tjedne misije i podsjetnike. Dopuštenje VIBRATE služi za vibracije u aplikaciji. Možete ih isključiti u Roditeljskom panelu. Ako unesete termin pregleda kod stomatologa, spremamo datum i Vašu potvrdu dolaska. Godina rođenja služi za to da se redoslijed kvizova i savjeti za roditelje prilagode dobi djeteta. Ne radimo profiliranje niti automatizirane odluke. Točan popis nalazi se u Roditeljskom panelu pod „Spremljeni podaci”.</string>
     <string name="privacy_h_retention">Koliko dugo čuvamo podatke</string>
     <string name="privacy_p_retention">Podaci se čuvaju na uređaju dok ih ne obrišete u Roditeljskom panelu ili dok ne obrišete aplikaciju. Brisanjem aplikacije podaci se trajno gube i ne mogu se vratiti jer se ne spremaju nigdje drugdje.</string>
     <string name="privacy_h_pin">Roditeljski PIN</string>
@@ -180,6 +181,7 @@
     <string name="parent_emergency_signs_source">Izvori: NHS, upute o karijesu, bolestima desni i hitnim stomatološkim pregledima.</string>
     <string name="parent_guide_reviewed">Izvori provjereni 3. prosinca 2026.</string>
     <string name="parent_emergency_call">Ako ste zabrinuti, nazovite stomatologa. Kod znakova hitnog stanja nazovite hitnu pomoć.</string>
+    <string name="parent_haptics">Vibracije</string>
     <string name="parent_brushing_sound">Zvuk pri pranju</string>
     <string name="parent_brushing_voice">Brushyjev glas</string>
     <string name="parent_gate_child_note">Ovo je za roditelje. Vrati se na 🏠</string>

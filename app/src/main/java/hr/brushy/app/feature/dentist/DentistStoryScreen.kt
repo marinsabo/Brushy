@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import hr.brushy.app.core.haptics.HapticTextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -43,7 +43,7 @@ internal fun DentistStoryCard(today: LocalDate, onOpen: () -> Unit) {
 
     BrushyCard(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
         Image(painterResource(R.drawable.ic_calendar), null, Modifier.size(40.dp))
-        TextButton(onClick = onOpen, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+        HapticTextButton(onClick = onOpen, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
             Text(stringResource(R.string.dentist_story_title), style = BrushyType.Label, textAlign = TextAlign.Center)
         }
     }
@@ -76,13 +76,13 @@ internal fun DentistStoryScreen(onClose: () -> Unit) {
         }
         Text(stringResource(R.string.dentist_story_progress, index + 1, pages.size), style = BrushyType.Caption)
         val last = index == pages.lastIndex
-        TextButton(
+        HapticTextButton(
             onClick = { if (last) onClose() else index++ },
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
         ) {
             Text(stringResource(if (last) R.string.dentist_story_done else R.string.dentist_story_next), style = BrushyType.Label)
         }
-        TextButton(
+        HapticTextButton(
             onClick = { if (index == 0) onClose() else index-- },
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
         ) {

@@ -1,5 +1,7 @@
 package hr.brushy.app.feature.quiz
 
+import hr.brushy.app.core.ui.theme.rememberCountUp
+import hr.brushy.app.core.haptics.LocalHaptics
 import hr.brushy.app.domain.reward.RewardEvent
 import hr.brushy.app.domain.reward.RewardFeedback
 import hr.brushy.app.feature.timer.rememberRewardAnimation
@@ -27,8 +29,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.ui.input.pointer.pointerInput
+import hr.brushy.app.core.haptics.hapticTap
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -62,19 +63,21 @@ fun QuizEndScreen(levelId: String, correct: Int, total: Int, coinsEarned: Int, o
     val container = LocalAppContainer.current
     val balance by container.economyRepository.balance.collectAsState(initial = 0)
     val streak by container.brushingRepository.streak.collectAsState(initial = null)
-    BackHandler(onBack = onContinue)
+    val haptics = LocalHaptics.current
+    val proceed = { haptics.cancel(); onContinue() }
+    BackHandler(onBack = proceed)
     val feedback = RewardFeedback(
         if (levelId.startsWith(QuizRepository.DAILY_PREFIX)) RewardEvent.DAILY_QUIZ else RewardEvent.QUIZ_LEVEL,
     )
-    val animate = rememberRewardAnimation(feedback)
-    QuizEndContent(correct, total, coinsEarned, streak?.current ?: 0, balance, onContinue, animate, feedback)
+    val animate = rememberRewardAnimation(feedback, withCountUp = coinsEarned > 0)
+    QuizEndContent(correct, total, coinsEarned, streak?.current ?: 0, balance, proceed, animate, feedback)
 }
 
 @Composable
 fun QuizEndContent(correct: Int, total: Int, coinsEarned: Int, streak: Int, balance: Int, onContinue: () -> Unit, animate: Boolean = true, feedback: RewardFeedback? = null) {
     val bravo = QuizScoring.isBravo(correct, total)
     val verdict = QuizScoring.verdict(correct, total)
-    BoxWithConstraints(Modifier.fillMaxSize().pointerInput(onContinue) { detectTapGestures { onContinue() } }.background(BrushyColors.White)) {
+    BoxWithConstraints(Modifier.fillMaxSize().hapticTap(onContinue).background(BrushyColors.White)) {
         Column(Modifier.verticalScroll(rememberScrollState()).heightIn(min = maxHeight), horizontalAlignment = Alignment.CenterHorizontally) {
             DashboardHeader(streak = streak, balance = balance)
             Box(Modifier.fillMaxWidth().height(270.dp), contentAlignment = Alignment.Center) {
@@ -95,7 +98,8 @@ fun QuizEndContent(correct: Int, total: Int, coinsEarned: Int, streak: Int, bala
                 val earnedDescription = stringResource(R.string.cd_streak_earned, coinsEarned)
                 ResultCard(stringResource(R.string.quiz_end_zubici), BrushyColors.Yellow, earnedDescription, Modifier.weight(1f)) {
                     BrushyIcon(AssetKeys.ZUBICI, Modifier.size(56.dp))
-                    Text("+$coinsEarned", style = BrushyType.Numeric.copy(fontSize = 37.sp, lineHeight = 40.sp), color = BrushyColors.RewardText)
+                    val earned = rememberCountUp(coinsEarned, animate && feedback != null)
+                    Text("+$earned", style = BrushyType.Numeric.copy(fontSize = 37.sp, lineHeight = 40.sp), color = BrushyColors.RewardText)
                 }
                 val (label, color) = when (verdict) {
                     QuizVerdict.GENIUS -> R.string.quiz_end_genius to BrushyColors.Green

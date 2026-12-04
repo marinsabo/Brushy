@@ -9,6 +9,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import hr.brushy.app.core.haptics.AndroidHaptics
+import hr.brushy.app.core.haptics.HapticMood
+import hr.brushy.app.core.time.DayRules
 import hr.brushy.app.core.time.AndroidElapsedClock
 import hr.brushy.app.core.time.Clock
 import hr.brushy.app.core.time.SystemClock
@@ -81,6 +84,10 @@ class AppContainer(
 
     // Repositories (Flows for UI; ViewModels never see DAOs)
     val settingsRepository = SettingsRepository(dataStore, KeystorePinHasher())
+    internal val haptics = AndroidHaptics(context.applicationContext, defaultMood = {
+        if (DayRules.isBedtime(clock.now().atZone(clock.zone()).toLocalTime())) HapticMood.EVENING
+        else HapticMood.NORMAL
+    })
     val profileRepository = ProfileRepository(database.profileDao(), clock)
     val economyRepository = EconomyRepository(database, clock)
     val brushingRepository = BrushingRepository(database, economyRepository, profileRepository, clock)

@@ -3,7 +3,7 @@ package hr.brushy.app.feature.lab
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import hr.brushy.app.core.haptics.hapticClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -287,7 +287,7 @@ private fun PictureTile(label: String, icon: String, modifier: Modifier, onClick
     Column(
         modifier
             .background(BrushyColors.Cyan.copy(alpha = 0.18f), LabCardShape)
-            .clickable(role = Role.Button, onClick = onClick)
+            .hapticClickable(role = Role.Button, onClick = onClick)
             .heightIn(min = 84.dp)
             .padding(horizontal = 4.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -341,7 +341,7 @@ private fun FactCard(fact: Fact, onTap: () -> Unit) {
     Column(
         Modifier
             .labCard()
-            .clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onTap)
+            .hapticClickable(remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onTap)
             .heightIn(min = 156.dp)
             .padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 20.dp),
     ) {
@@ -409,7 +409,7 @@ fun LabResultContent(food: Food, header: @Composable () -> Unit, onBack: () -> U
                     .heightIn(min = 48.dp)
                     .background(BrushyColors.White, BrushyShapes.Pill)
                     .border(2.dp, Color(0xFF111111), BrushyShapes.Pill)
-                    .clickable(role = Role.Button, onClick = onBack)
+                    .hapticClickable(role = Role.Button, onClick = onBack)
                     .semantics { contentDescription = back }
                     .padding(horizontal = 20.dp),
                 verticalAlignment = Alignment.CenterVertically,

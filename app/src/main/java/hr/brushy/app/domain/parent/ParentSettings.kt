@@ -104,6 +104,7 @@ fun interface PinVerifier {
 
 /** Proxy subject (thesis 8.6): everything the parent panel can change. */
 interface ParentSettings {
+    suspend fun setHapticsEnabled(enabled: Boolean)
     suspend fun setBrushingSound(enabled: Boolean)
     suspend fun setProBrushing(enabled: Boolean)
     suspend fun setBedtimeEnding(enabled: Boolean)
@@ -219,6 +220,7 @@ class ParentSettingsProxy(
         if (!authorized) throw ParentAccessDeniedException()
     }
 
+    override suspend fun setHapticsEnabled(enabled: Boolean) { check(); real.setHapticsEnabled(enabled) }
     override suspend fun setBrushingSound(enabled: Boolean) { check(); real.setBrushingSound(enabled) }
     override suspend fun setProBrushing(enabled: Boolean) { check(); real.setProBrushing(enabled) }
     override suspend fun setBedtimeEnding(enabled: Boolean) { check(); real.setBedtimeEnding(enabled) }

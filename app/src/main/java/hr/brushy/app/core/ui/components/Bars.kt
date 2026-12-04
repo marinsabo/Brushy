@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import hr.brushy.app.core.haptics.hapticClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,7 +28,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,7 +51,6 @@ import hr.brushy.app.core.ui.theme.BrushyColors
 import hr.brushy.app.core.ui.theme.BrushyDimens
 import hr.brushy.app.core.ui.theme.BrushyType
 import hr.brushy.app.core.ui.theme.pressScale
-import hr.brushy.app.core.ui.theme.tick
 
 /**
  * Dashboard / quiz-session header (DESIGN_SPEC §2.2): cyan band with the streak chip (left) and
@@ -136,7 +134,6 @@ fun BottomNavBar(
     timerButtonModifier: Modifier = Modifier,
     quizTabModifier: Modifier = Modifier,
 ) {
-    val haptics = LocalHapticFeedback.current
     val descriptions = mapOf(
         BottomTab.Lab to stringResource(R.string.cd_nav_lab),
         BottomTab.Quiz to stringResource(R.string.cd_nav_quiz),
@@ -167,7 +164,7 @@ fun BottomNavBar(
                                 .height(BrushyDimens.BottomBarHeight)
                                 .semantics { this.selected = tab == selected }
                                 .pressScale(tabInteraction, 0.9f)
-                                .clickable(tabInteraction, indication = null, role = Role.Tab) { haptics.tick(); onSelect(tab) },
+                                .hapticClickable(tabInteraction, indication = null, role = Role.Tab, selected = tab == selected) { onSelect(tab) },
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center,
                         ) {
@@ -194,6 +191,7 @@ fun BottomNavBar(
                 modifier = timerButtonModifier.semantics { this.selected = selected == BottomTab.Timer },
                 variant = ButtonVariant.Yellow,
                 diameter = BrushyDimens.CenterButtonSize,
+                tabSelected = selected == BottomTab.Timer,
             ) {
                 Box(Modifier.fillMaxSize().padding(3.dp).border(2.dp, BrushyColors.White, CircleShape), contentAlignment = Alignment.Center) {
                     BrushyIcon(AssetKeys.NAV_TIMER, Modifier.size(76.dp), descriptions[BottomTab.Timer])

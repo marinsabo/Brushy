@@ -3,6 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Reminders (PRODUCT_SPEC §12). Exact alarms are used only when already allowed; no exact-alarm permission. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Lets the PIN and parent screens hide other apps' overlays (anti-tapjacking, Android 12+). -->

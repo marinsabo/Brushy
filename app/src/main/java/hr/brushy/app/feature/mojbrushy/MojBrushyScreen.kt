@@ -1,10 +1,11 @@
 package hr.brushy.app.feature.mojbrushy
 
+import hr.brushy.app.core.ui.theme.rememberProgressFill
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import hr.brushy.app.core.haptics.hapticClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -178,8 +179,9 @@ private fun LevelCard(state: MojBrushyUiState, animateEffects: Boolean) {
 
 @Composable
 private fun ProgressBar(progress: Float, color: Color, modifier: Modifier = Modifier) {
+    val fill = rememberProgressFill(progress)
     Box(modifier.fillMaxWidth().height(14.dp).background(BrushyColors.DayEmpty, BrushyShapes.Pill)) {
-        Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).height(14.dp).background(color, BrushyShapes.Pill))
+        Box(Modifier.fillMaxWidth(fill).height(14.dp).background(color, BrushyShapes.Pill))
     }
 }
 
@@ -331,7 +333,7 @@ private fun WardrobeCard(
                     Modifier.width(88.dp).heightIn(min = 96.dp)
                         .background(if (worn) BrushyColors.CyanLight else BrushyColors.White, BrushyShapes.ShopCard)
                         .border(2.dp, if (worn) BrushyColors.Cyan else BrushyColors.DayEmpty, BrushyShapes.ShopCard)
-                        .clickable(role = Role.Button) { onToggle(item) }
+                        .hapticClickable(role = Role.Button) { onToggle(item) }
                         .clearAndSetSemantics { contentDescription = label }
                         .padding(6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -365,7 +367,7 @@ fun SavingsLine(onClick: (() -> Unit)?, modifier: Modifier = Modifier) {
     goal?.let {
         SavingsBar(
             it,
-            modifier.heightIn(min = 48.dp).then(if (onClick == null) Modifier else Modifier.clickable(role = Role.Button, onClick = onClick)),
+            modifier.heightIn(min = 48.dp).then(if (onClick == null) Modifier else Modifier.hapticClickable(role = Role.Button, onClick = onClick)),
             compact = true,
         )
     }

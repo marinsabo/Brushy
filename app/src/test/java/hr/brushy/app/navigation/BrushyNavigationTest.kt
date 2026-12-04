@@ -1,5 +1,11 @@
 package hr.brushy.app.navigation
 
+import android.os.Looper
+import hr.brushy.app.core.haptics.HapticMood
+import hr.brushy.app.core.haptics.HapticPattern
+import hr.brushy.app.core.haptics.LocalHaptics
+import hr.brushy.app.core.haptics.RecordingHaptics
+import org.junit.Assert.assertEquals
 import hr.brushy.app.feature.timer.BrushingEnding
 import android.view.View
 import android.view.ViewGroup
@@ -51,6 +57,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.robolectric.Shadows.shadowOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -67,6 +74,7 @@ class BrushyNavigationTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
     @get:Rule val tmp = TemporaryFolder()
 
+    private val haptics = RecordingHaptics()
     private val clock = FakeClock.at(LocalDateTime.parse("2026-12-01T08:00"))
     private val storeScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val requests = Channel<Unit>(Channel.CONFLATED)
@@ -98,7 +106,7 @@ class BrushyNavigationTest {
         compose.setContent {
             nav = rememberNavController()
             BrushyTheme {
-                CompositionLocalProvider(LocalAppContainer provides container) {
+                CompositionLocalProvider(LocalAppContainer provides container, LocalHaptics provides haptics) {
                     BrushyNavHost(container, onboardingDone, openTimer, nav)
                 }
             }
@@ -115,6 +123,38 @@ class BrushyNavigationTest {
     private inline fun <reified T : Route> awaitRoute() {
         compose.waitUntil(5_000) {
             compose.runOnIdle { nav.currentDestination?.hasRoute<T>() == true }
+        }
+    }
+
+    @Test fun brushingEndPlaysBedtimePatternOnce() {
+        launch()
+        compose.runOnIdle { nav.navigate(Route.TimerEnd(0, false, ending = BrushingEnding.BEDTIME)) }
+        awaitRoute<Route.TimerEnd>()
+        // The spit card comes first and moves on by itself after 3 s.
+        compose.waitUntil(6_000) { haptics.patterns.contains(HapticPattern.BRUSHING_DONE) }
+        compose.runOnIdle {
+            assertEquals(
+                listOf(RecordingHaptics.Play(HapticPattern.BRUSHING_DONE, 0f, HapticMood.EVENING, false)),
+                haptics.plays.filter { it.pattern == HapticPattern.BRUSHING_DONE },
+            )
+        }
+    }
+
+    @Test fun correctQuizAnswerPlaysCorrect() = assertQuizAnswerFeedback(correct = true)
+
+    @Test fun wrongQuizAnswerPlaysWrongOnce() = assertQuizAnswerFeedback(correct = false)
+
+    private fun assertQuizAnswerFeedback(correct: Boolean) {
+        val level = container.content.quiz.chapters.first().levels.first()
+        val question = level.questions.first()
+        val answer = question.answers.first { (it.id == question.correct) == correct }
+        val expected = if (correct) HapticPattern.CORRECT else HapticPattern.WRONG
+        launch()
+        compose.runOnIdle { nav.navigate(Route.QuizSession(level.id)) }
+        compose.waitUntil(5_000) { compose.onAllNodesWithText(answer.label).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText(answer.label).performClick()
+        compose.runOnIdle {
+            assertEquals(listOf(expected), haptics.patterns.filter { it == HapticPattern.CORRECT || it == HapticPattern.WRONG })
         }
     }
 
@@ -191,6 +231,7 @@ class BrushyNavigationTest {
         control(R.string.cd_nav_lab).performClick()
         awaitRoute<Route.Lab>()
         control(R.string.cd_nav_lab).assertIsSelected()
+        compose.runOnIdle { assertEquals(listOf(HapticPattern.TAB), haptics.patterns) }
         control(R.string.nav_home).assertIsNotSelected()
         control(R.string.cd_close).assertDoesNotExist()
         control(R.string.cd_streak).performClick()
@@ -382,6 +423,13 @@ class BrushyNavigationTest {
         text(R.string.parent_pro_brushing).performScrollTo().assertIsDisplayed()
         text(R.string.parent_brushing_sound).performScrollTo().assertIsDisplayed()
         text(R.string.parent_brushing_voice).performScrollTo().assertIsDisplayed()
+        text(R.string.parent_haptics).performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        // The save starts on the main looper and finishes on DataStore's own thread, so wait in real time.
+        compose.waitUntil(5_000) {
+            shadowOf(Looper.getMainLooper()).idle()
+            runBlocking { !container.settingsRepository.current().hapticsEnabled }
+        }
+        compose.runOnIdle { assertEquals(HapticPattern.TOGGLE_OFF, haptics.patterns.last()) }
         text(R.string.back_label).performClick()
         awaitRoute<Route.Dashboard>()
     }

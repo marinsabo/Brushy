@@ -11,7 +11,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import hr.brushy.app.core.haptics.HapticTextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -111,7 +111,7 @@ internal fun DayDetailSheet(detail: DayDetail, onClose: () -> Unit) {
                 val status = stringResource(if (session.completed) R.string.parent_day_completed else R.string.parent_day_abandoned)
                 Text(stringResource(R.string.parent_day_session, time, slot, durationText(session.durationSec), status), style = BrushyType.Body)
             }
-            TextButton(onClick = onClose, modifier = Modifier.heightIn(min = 48.dp)) {
+            HapticTextButton(onClick = onClose, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.parent_close))
             }
         }

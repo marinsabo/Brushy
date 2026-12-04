@@ -1,6 +1,8 @@
 # Politika privatnosti aplikacije Brushy
 
-Verzija 1.1 · Datum: prosinac 2026. · English version: [PRIVACY_POLICY_EN.md](PRIVACY_POLICY_EN.md)
+Verzija 1.2 · Datum: prosinac 2026. · English version: [PRIVACY_POLICY_EN.md](PRIVACY_POLICY_EN.md)
+
+Dopuštenje `VIBRATE` služi za vibracije u aplikaciji. Možete ih isključiti u Roditeljskom panelu.
 
 ## Ukratko (za djecu)
 
@@ -35,7 +37,7 @@ Za djecu od 7 do 11 godina, uz roditelja ili skrbnika koji aplikaciju postavlja 
 | Zubići (iznos, razlog, vrijeme i oznaka zapisa), nabavljeni i opremljeni predmeti, vrijeme nabave, preuzimanje početnog dara i cilj štednje | Nagrade i trgovina |
 | Pokušaji i najbolji rezultati u kvizovima, nagrade za savršene rezultate, datum završetka i Zubići iz Pitanja dana | Napredak i nagrade |
 | Pregledane namirnice i vrijeme pregleda, preuzete nagrade tjednih misija | Tjedne misije |
-| Trajanje i zvuk pranja, Brushyjev glas, Pro pranje, zatvaranje nakon večernjeg pranja i Čuvar osmijeha | Postavke pranja |
+| Trajanje i zvuk pranja, vibracije, Brushyjev glas, Pro pranje, zatvaranje nakon večernjeg pranja i Čuvar osmijeha | Postavke pranja |
 | Vrijeme i uključivanje jutarnjeg i večernjeg podsjetnika, datum pregleda, uključivanje podsjetnika za pregled i potvrde dolaska | Podsjetnici, priča i nagrada za dolazak |
 | Zaštićeni sažetak PIN-a, sol, način provjere, neuspjeli pokušaji i podaci o blokadi | Roditeljska zaštita |
 | Završetak postavljanja, predaja uređaja djetetu, prikaz uputa i savjeta, prikaz diplome, otključavanje zlatnog Brushyja i posljednja proslavljena razina | Početak korištenja i napredak |

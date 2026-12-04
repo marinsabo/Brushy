@@ -19,6 +19,7 @@ class PermissionsTest {
             .getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS)
             .requestedPermissions.orEmpty().toSet()
         val allowed = setOf(
+            Manifest.permission.VIBRATE,
             Manifest.permission.POST_NOTIFICATIONS,
             Manifest.permission.RECEIVE_BOOT_COMPLETED,
             "hr.brushy.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
@@ -26,6 +27,7 @@ class PermissionsTest {
         )
 
         assertFalse("Brushy requests INTERNET", Manifest.permission.INTERNET in requested)
+        assertTrue("Brushy requests VIBRATE", Manifest.permission.VIBRATE in requested)
         val unexpected = requested - allowed
         assertTrue("Unexpected permissions: $unexpected", unexpected.isEmpty())
     }

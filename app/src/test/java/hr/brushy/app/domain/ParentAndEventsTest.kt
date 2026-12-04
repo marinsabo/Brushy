@@ -37,6 +37,7 @@ class ParentAndEventsTest {
         var pro = false
         override suspend fun setProBrushing(enabled: Boolean) { pro = enabled }
         var bedtime = true
+        override suspend fun setHapticsEnabled(enabled: Boolean) = Unit
         override suspend fun setBrushingSound(enabled: Boolean) { sound = enabled }
         override suspend fun setBedtimeEnding(enabled: Boolean) { bedtime = enabled }
         var maintenance = false

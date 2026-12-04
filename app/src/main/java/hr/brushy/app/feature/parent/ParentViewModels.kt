@@ -129,6 +129,7 @@ data class ParentPanelState(
     val detail: DayDetail? = null,
     val deleteStep: DeleteStep = DeleteStep.NONE,
     val brushingSound: Boolean = true,
+    val hapticsEnabled: Boolean = true,
     val proBrushing: Boolean = false,
     val brushyLevel: Int = 1,
     val bedtimeEnding: Boolean = true,
@@ -198,6 +199,7 @@ class ParentPanelViewModel(
                         durationMin = s.durationMin,
                         morning = s.morningReminder,
                         evening = s.eveningReminder,
+                        hapticsEnabled = s.hapticsEnabled,
                         brushingSound = s.brushingSound,
                         proBrushing = s.proBrushing,
                         bedtimeEnding = s.bedtimeEnding,
@@ -254,6 +256,7 @@ class ParentPanelViewModel(
         profile.save(normalized, year.toInt())
     }
 
+    fun setHapticsEnabled(enabled: Boolean) = guarded { proxy.setHapticsEnabled(enabled) }
     fun setBrushingSound(enabled: Boolean) = guarded { proxy.setBrushingSound(enabled) }
     fun setProBrushing(enabled: Boolean) = guarded { proxy.setProBrushing(enabled) }
     fun setBedtimeEnding(enabled: Boolean) = guarded { proxy.setBedtimeEnding(enabled) }

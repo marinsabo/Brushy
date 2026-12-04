@@ -111,7 +111,9 @@ Quiz map ─► level preview ─► QuizSession ─► QuizEnd ─► [LevelUp]
   stronger feedback. A correct answer, purchase or equip gets a small sparkle and light tick.
 - Feedback is deterministic and does not change Zubići awards. The BEDTIME ending uses shorter,
   softer feedback even if automatic closing is off. Audio follows the parent’s sound switch,
-  ringer mode, Do Not Disturb and media volume. Haptics follow the device setting.
+  ringer mode, Do Not Disturb and media volume. Haptics follow the device touch-feedback setting and the
+  parent’s vibration switch. At bedtime, vibrations are softer and count-up ticks are silent.
+  Reduced motion removes haptic ramps and keeps the final reward beat.
 - Feedback ends within three seconds. A tap skips it and the continue button is always available.
   The system’s remove-animations setting shows the final visuals and amount immediately.
 
@@ -286,8 +288,8 @@ profile and does not change the balance or lifetime earnings.
   date. Duration 2/3 min, 24-hour reminder times, blocked-notification notice with Android notification
   settings, and Promijeni PIN. Brushing sound and Brushy voice are separate settings, both on by
   default. Turning sound off mutes all timer audio and preserves the voice preference. Turning voice
-  off keeps the chimes. Morning and evening reminders have independent switches, both on by
-  default. The Pro pranje switch (§3) sits next to the duration setting. Parents can set or
+  off keeps the chimes. Vibrations are on by default and have a switch next to the sound switch.
+  Morning and evening reminders have independent switches, both on by default. The Pro pranje switch (§3) sits next to the duration setting. Parents can set or
   remove the next dentist check-up date and confirm attendance. The evening closing switch is on by
   default (§3). Čuvar osmijeha is available after the diploma and is off by default (§9a).
 - **Za stomatologa** in Pregled shows completed sessions, the morning/evening split, their average

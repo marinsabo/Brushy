@@ -43,6 +43,7 @@ class SettingsRepository(
             onboardingDone = p[SettingsKeys.ONBOARDING_DONE] ?: false,
             goldenUnlocked = p[SettingsKeys.GOLDEN_UNLOCKED] ?: false,
             celebratedLevel = p[SettingsKeys.CELEBRATED_LEVEL] ?: 1,
+            hapticsEnabled = p[SettingsKeys.HAPTICS_ENABLED] ?: true,
             brushingSound = p[SettingsKeys.BRUSHING_SOUND] ?: true,
             proBrushing = p[SettingsKeys.PRO_BRUSHING] ?: false,
             bedtimeEnding = p[SettingsKeys.BEDTIME_ENDING] ?: true,
@@ -120,6 +121,8 @@ class SettingsRepository(
             it[SettingsKeys.PIN_LOCK_BOOT] = attempts.boot
         }
     }
+
+    suspend fun setHapticsEnabled(enabled: Boolean) { store.edit { it[SettingsKeys.HAPTICS_ENABLED] = enabled } }
 
     suspend fun setBrushingSound(enabled: Boolean) { store.edit { it[SettingsKeys.BRUSHING_SOUND] = enabled } }
     suspend fun setProBrushing(enabled: Boolean) { store.edit { it[SettingsKeys.PRO_BRUSHING] = enabled } }

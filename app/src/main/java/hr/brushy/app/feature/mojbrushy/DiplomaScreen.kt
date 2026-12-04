@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hr.brushy.app.LocalAppContainer
+import hr.brushy.app.core.haptics.LocalHaptics
 import hr.brushy.app.R
 import hr.brushy.app.core.ui.components.BrushyCard
 import hr.brushy.app.core.ui.theme.BrushyColors
@@ -36,10 +37,12 @@ import hr.brushy.app.feature.streak.CelebrationLayout
 fun DiplomaScreen(replay: Boolean = false, calm: Boolean = false, onContinue: () -> Unit) {
     val container = LocalAppContainer.current
     val child by container.profileRepository.profile.collectAsStateWithLifecycle(initialValue = null)
-    BackHandler(onBack = onContinue)
+    val haptics = LocalHaptics.current
+    val proceed = { haptics.cancel(); onContinue() }
+    BackHandler(onBack = proceed)
     val feedback = RewardFeedback(RewardEvent.DIPLOMA, calm)
     val animate = rememberRewardAnimation(feedback, enabled = !replay)
-    DiplomaContent(child?.name.orEmpty(), onContinue, animate, feedback)
+    DiplomaContent(child?.name.orEmpty(), proceed, animate, feedback)
 }
 
 @Composable

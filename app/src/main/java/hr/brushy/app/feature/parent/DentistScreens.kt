@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import hr.brushy.app.core.haptics.HapticTextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -88,13 +88,13 @@ internal fun DentistSettings(state: ParentPanelState, actions: ParentPanelAction
             title = { ProtectParentDialog(); Text(stringResource(R.string.dentist_confirm)) },
             text = { Text(stringResource(R.string.dentist_confirm_hint)) },
             confirmButton = {
-                TextButton(onClick = {
+                HapticTextButton(onClick = {
                     confirming = false
                     actions.onDentistConfirm(date)
                 }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.dentist_confirm_action)) }
             },
             dismissButton = {
-                TextButton(onClick = { confirming = false }, modifier = Modifier.heightIn(min = 48.dp)) {
+                HapticTextButton(onClick = { confirming = false }, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(stringResource(R.string.parent_cancel))
                 }
             },
