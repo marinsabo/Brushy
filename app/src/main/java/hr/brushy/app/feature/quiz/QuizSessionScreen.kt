@@ -1,5 +1,8 @@
 package hr.brushy.app.feature.quiz
 
+import hr.brushy.app.core.ui.theme.rememberProgressFill
+import hr.brushy.app.core.haptics.LocalHaptics
+import hr.brushy.app.core.haptics.HapticPattern
 import androidx.compose.runtime.key
 import hr.brushy.app.core.ui.components.Confetti
 import hr.brushy.app.domain.reward.RewardEvent
@@ -13,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import hr.brushy.app.core.haptics.hapticClickable
 import androidx.compose.foundation.clickable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -118,6 +122,14 @@ fun QuizSessionScreen(levelId: String, onQuit: () -> Unit, onFinished: (correct:
     val resume = { confirmExit = false; vm.resume() }
     BackHandler { if (state.paused) resume() else requestExit() }
 
+    val haptics = LocalHaptics.current
+    var wrongPlayed by rememberSaveable(state.question?.id, state.index) { mutableStateOf(false) }
+    LaunchedEffect(state.question?.id, state.phase) {
+        if (state.phase == AnswerPhase.WRONG && !wrongPlayed) {
+            wrongPlayed = true
+            haptics.play(HapticPattern.WRONG)
+        }
+    }
     val sparkle = if (state.phase == AnswerPhase.CORRECT) {
         key(state.question?.id) { rememberRewardAnimation(RewardFeedback(RewardEvent.CORRECT_ANSWER)) }
     } else false
@@ -153,6 +165,7 @@ fun QuizSessionContent(
     animateSparkle: Boolean = false,
 ) {
     val question = state.question
+    val haptics = LocalHaptics.current
     val hint = question?.hint.orEmpty()
     val canShowHint = state.phase == AnswerPhase.ANSWERING && hint.isNotBlank()
     var hintOpen by rememberSaveable(question?.id, state.index) { mutableStateOf(false) }
@@ -187,6 +200,7 @@ fun QuizSessionContent(
                                             look = cardLook(state, answer.id, question.correct),
                                             celebrate = state.phase == AnswerPhase.CORRECT,
                                             animateSparkle = animateSparkle,
+                                            enabled = state.phase == AnswerPhase.ANSWERING,
                                             onClick = { onAnswer(answer.id) },
                                             modifier = Modifier.weight(1f).fillMaxHeight(),
                                         )
@@ -208,7 +222,7 @@ fun QuizSessionContent(
                 ) {
                     FadedRoundButton(onRequestExit, ButtonVariant.Blue, AssetKeys.CLOSE, stringResource(R.string.cd_close))
                     if (canShowHint) {
-                        BrushyButton(stringResource(R.string.quiz_hint), { hintOpen = true }, Modifier.heightIn(min = 48.dp), size = ButtonSize.Medium)
+                        BrushyButton(stringResource(R.string.quiz_hint), { hintOpen = true; haptics.play(HapticPattern.HINT) }, Modifier.heightIn(min = 48.dp), size = ButtonSize.Medium)
                     }
                     FadedRoundButton(onPause, ButtonVariant.Yellow, AssetKeys.PAUSE, stringResource(R.string.cd_quiz_pause))
                 }
@@ -242,15 +256,16 @@ private fun cardLook(state: QuizSessionUiState, id: String, correct: String) = w
 
 @Composable
 private fun QuizProgressBar(progress: Float, modifier: Modifier = Modifier) {
+    val fill = rememberProgressFill(progress)
     Box(modifier.fillMaxWidth().height(12.dp).clip(BrushyShapes.Pill).background(BrushyColors.YellowLight)) {
-        if (progress > 0f) Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).fillMaxHeight().clip(BrushyShapes.Pill).background(BrushyColors.Yellow))
+        if (fill > 0f) Box(Modifier.fillMaxWidth(fill).fillMaxHeight().clip(BrushyShapes.Pill).background(BrushyColors.Yellow))
     }
 }
 
 private val AnswerShape = RoundedCornerShape(20.dp)
 
 @Composable
-private fun AnswerCard(answer: QuizAnswer, look: CardLook, celebrate: Boolean, animateSparkle: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun AnswerCard(answer: QuizAnswer, look: CardLook, celebrate: Boolean, animateSparkle: Boolean, enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val (fill, border) = when (look) {
         CardLook.Plain -> BrushyColors.White to null
         CardLook.Correct -> BrushyColors.GreenLight to BrushyColors.Green
@@ -268,7 +283,7 @@ private fun AnswerCard(answer: QuizAnswer, look: CardLook, celebrate: Boolean, a
                 .shadow(6.dp, AnswerShape, ambientColor = Color.Black.copy(alpha = 0.18f), spotColor = Color.Black.copy(alpha = 0.18f))
                 .background(fill, AnswerShape)
                 .then(if (border != null) Modifier.border(2.dp, border, AnswerShape) else Modifier)
-                .clickable(interaction, indication = null, role = Role.Button) { onClick() }
+                .hapticClickable(interaction, indication = null, enabled = enabled, role = Role.Button) { onClick() }
                 .padding(horizontal = 6.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
@@ -331,7 +346,7 @@ private fun WrongSheet(explanation: String, onNext: () -> Unit) {
 @Composable
 private fun PauseOverlay(onResume: () -> Unit, onExit: () -> Unit, confirmExit: Boolean) {
     Box(
-        Modifier.fillMaxSize().background(BrushyColors.Scrim).clickable(remember { MutableInteractionSource() }, indication = null, onClick = onResume),
+        Modifier.fillMaxSize().background(BrushyColors.Scrim).hapticClickable(remember { MutableInteractionSource() }, indication = null, onClick = onResume),
         contentAlignment = Alignment.Center,
     ) {
         Column(

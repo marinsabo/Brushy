@@ -1,8 +1,11 @@
 package hr.brushy.app.feature.streak
 
+import hr.brushy.app.core.haptics.LocalHaptics
+import hr.brushy.app.core.haptics.hapticTap
+import hr.brushy.app.core.haptics.HapticPattern
+import hr.brushy.app.core.haptics.HapticMood
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,8 +39,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
@@ -71,7 +72,6 @@ import hr.brushy.app.core.ui.theme.BrushyType
 import hr.brushy.app.core.ui.theme.LargeTextAsIs
 import hr.brushy.app.core.ui.theme.rememberCountUp
 import hr.brushy.app.core.ui.theme.rememberPopIn
-import hr.brushy.app.core.ui.theme.tick
 import hr.brushy.app.domain.economy.RewardRules
 import hr.brushy.app.domain.mascot.MascotContext
 import hr.brushy.app.domain.mascot.MascotMood
@@ -87,9 +87,9 @@ fun StreakBrokenScreen(onDone: () -> Unit) {
     val vm: StreakBrokenViewModel = viewModel(factory = container.vmFactory { StreakBrokenViewModel(streakRepair, brushingRepository.streak) })
     val ui by vm.ui.collectAsStateWithLifecycle()
     LaunchedEffect(vm) { vm.done.collect { onDone() } }
-    val haptics = LocalHapticFeedback.current
+    val haptics = LocalHaptics.current
     val success = ui.repairSuccess
-    LaunchedEffect(success) { if (success != null) haptics.tick() }
+    LaunchedEffect(success) { if (success != null) haptics.play(HapticPattern.STREAK) }
     StreakBrokenContent(
         previousLength = ui.streakBreak?.before?.length,
         week = success?.week ?: ui.week,
@@ -122,7 +122,7 @@ fun BravoContent(
 ) {
     Column(
         Modifier.fillMaxSize()
-            .then(if (onSkip == null) Modifier else Modifier.pointerInput(Unit) { detectTapGestures { onSkip() } })
+            .then(if (onSkip == null) Modifier else Modifier.hapticTap(onSkip))
             .background(BrushyColors.Cyan).statusBarsPadding().navigationBarsPadding()
             .verticalScroll(rememberScrollState()).padding(horizontal = 15.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -163,6 +163,7 @@ fun BravoContent(
                 BrushyIcon(AssetKeys.ZUBICI, Modifier.size(42.dp))
                 val earned = rememberCountUp(
                     coinsEarned, animate,
+                    mood = if (feedback.bedtime) HapticMood.EVENING else HapticMood.NORMAL,
                     durationMillis = if (feedback.bedtime) 450 else 800,
                     delayMillis = if (feedback.bedtime) 100 else 250,
                 )
@@ -270,10 +271,8 @@ fun CelebrationLayout(
     feedback: RewardFeedback? = null,
     bottom: @Composable ColumnScope.() -> Unit,
 ) {
-    val haptics = LocalHapticFeedback.current
-    LaunchedEffect(Unit) { if (animate && feedback == null) haptics.tick() }
     Column(
-        Modifier.fillMaxSize().then(if (onTap == null) Modifier else Modifier.pointerInput(onTap) { detectTapGestures { onTap() } })
+        Modifier.fillMaxSize().then(if (onTap == null) Modifier else Modifier.hapticTap(onTap))
             .background(BrushyColors.Cyan).statusBarsPadding().navigationBarsPadding().padding(horizontal = 15.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

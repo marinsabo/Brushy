@@ -10,7 +10,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import hr.brushy.app.core.haptics.hapticClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,7 +36,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
+import hr.brushy.app.core.haptics.hapticToggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -134,7 +134,7 @@ fun WelcomeScreen(onParent: () -> Unit, onChild: () -> Unit) {
 private fun RoleCard(art: Int, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     // The whole card is the tap target (the pill alone is only 37 dp tall); TalkBack reads it as one button.
     BrushyCard(
-        modifier.height(248.dp).semantics(mergeDescendants = true) {}.clickable(role = Role.Button, onClick = onClick),
+        modifier.height(248.dp).semantics(mergeDescendants = true) {}.hapticClickable(role = Role.Button, onClick = onClick),
         shape = RoundedCornerShape(24.dp),
         elevation = 6.dp,
         contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 10.dp, end = 10.dp, top = 30.dp, bottom = 18.dp),
@@ -334,7 +334,7 @@ fun AddChildContent(
                     stringResource(R.string.add_child_consent_documents),
                     Modifier.fillMaxWidth()
                         .heightIn(min = 48.dp)
-                        .clickable(role = Role.Button, onClick = onOpenConsentDocuments)
+                        .hapticClickable(role = Role.Button, onClick = onOpenConsentDocuments)
                         .padding(start = 48.dp, top = 12.dp, bottom = 12.dp),
                     style = BrushyType.Caption,
                     color = BrushyColors.BrushyBlue,
@@ -374,7 +374,7 @@ private fun PillField(iconKey: String, active: Boolean, onClick: () -> Unit, mod
     Row(
         modifier.fillMaxWidth().height(46.dp).clip(BrushyShapes.Pill).background(BrushyColors.White.copy(alpha = 0.35f))
             .border(if (active) 2.dp else 1.5.dp, BrushyColors.TextPrimary, BrushyShapes.Pill)
-            .clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onClick)
+            .hapticClickable(remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onClick)
             .padding(start = 20.dp, end = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -386,7 +386,7 @@ private fun PillField(iconKey: String, active: Boolean, onClick: () -> Unit, mod
 
 @Composable
 private fun TermsRow(checked: Boolean, onChecked: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(top = 2.dp).toggleable(checked, role = Role.Checkbox, onValueChange = onChecked), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(top = 2.dp).hapticToggleable(checked, role = Role.Checkbox, onValueChange = onChecked), verticalAlignment = Alignment.CenterVertically) {
         Box(
             Modifier.size(48.dp),
             contentAlignment = Alignment.Center,
@@ -460,7 +460,7 @@ fun NotificationPermissionContent(needsRequest: Boolean, onAllow: () -> Unit, on
                     if (needsRequest) {
                         Text(
                             stringResource(R.string.notifications_skip),
-                            Modifier.padding(top = 8.dp).clip(BrushyShapes.Pill).clickable(role = Role.Button, onClick = onSkip).padding(horizontal = 24.dp, vertical = 12.dp),
+                            Modifier.padding(top = 8.dp).clip(BrushyShapes.Pill).hapticClickable(role = Role.Button, onClick = onSkip).padding(horizontal = 24.dp, vertical = 12.dp),
                             style = BrushyType.Label,
                             color = BrushyColors.TextSecondary,
                         )
@@ -500,7 +500,7 @@ fun BackRow(onBack: () -> Unit, modifier: Modifier = Modifier) {
     Row(Modifier.fillMaxWidth()) {
         Row(
             modifier.padding(start = 8.dp, top = 4.dp).height(48.dp).clip(BrushyShapes.Pill)
-                .clickable(role = Role.Button, onClick = onBack).padding(start = 10.dp, end = 12.dp),
+                .hapticClickable(role = Role.Button, onClick = onBack).padding(start = 10.dp, end = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             BrushyIcon(AssetKeys.BACK, Modifier.size(22.dp), tint = androidx.compose.ui.graphics.Color.Black)

@@ -3,7 +3,7 @@ package hr.brushy.app.core.ui.components
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import hr.brushy.app.core.haptics.hapticClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -22,7 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -33,7 +32,6 @@ import hr.brushy.app.core.ui.theme.BrushyDimens
 import hr.brushy.app.core.ui.theme.BrushyShapes
 import hr.brushy.app.core.ui.theme.BrushyType
 import hr.brushy.app.core.ui.theme.pressScale
-import hr.brushy.app.core.ui.theme.tick
 
 /** Face / bottom-edge / content colours of the 3D buttons (DESIGN_SPEC §1.3). */
 enum class ButtonVariant(val face: Color, val edge: Color, val content: Color) {
@@ -71,17 +69,18 @@ fun Brushy3DSurface(
     minHeight: Dp = BrushyDimens.CtaHeight,
     enabled: Boolean = true,
     contentPadding: Dp = 0.dp,
+    tabSelected: Boolean? = null,
     content: @Composable () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val haptics = LocalHapticFeedback.current
     val down = pressed && enabled
     val faceTop = animateDpAsState(if (down) edge else 0.dp, tween(70), label = "face").value.coerceIn(0.dp, edge)
     Box(
         modifier = modifier
             .pressScale(interaction, if (enabled) 0.97f else 1f)
-            .clickable(interaction, indication = null, enabled = enabled, role = Role.Button, onClick = { haptics.tick(); onClick() }),
+            .hapticClickable(interaction, indication = null, enabled = enabled,
+                role = if (tabSelected != null) Role.Tab else Role.Button, selected = tabSelected == true, onClick = onClick),
         propagateMinConstraints = true,
     ) {
         Box(Modifier.matchParentSize().padding(top = edge).background(edgeColor, shape))
@@ -154,6 +153,7 @@ fun BrushyRoundButton(
     variant: ButtonVariant = ButtonVariant.Yellow,
     diameter: Dp = 56.dp,
     enabled: Boolean = true,
+    tabSelected: Boolean? = null,
     content: @Composable () -> Unit,
 ) {
     Brushy3DSurface(
@@ -164,5 +164,6 @@ fun BrushyRoundButton(
         shape = CircleShape,
         minHeight = diameter,
         enabled = enabled,
+        tabSelected = tabSelected,
     ) { content() }
 }

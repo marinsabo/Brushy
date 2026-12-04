@@ -1,5 +1,11 @@
 package hr.brushy.app.feature.timer
 
+import hr.brushy.app.core.haptics.LocalHaptics
+import hr.brushy.app.core.haptics.HapticPattern
+import hr.brushy.app.core.haptics.HapticMood
+import hr.brushy.app.core.time.DayRules
+import hr.brushy.app.domain.economy.RewardRules
+import hr.brushy.app.domain.timer.TimerEvent
 import androidx.compose.foundation.border
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -14,7 +20,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import hr.brushy.app.core.haptics.hapticClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -39,8 +45,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -62,11 +66,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -156,7 +158,7 @@ fun TimerScreen(
     val ui by vm.ui.collectAsStateWithLifecycle()
     val finished by rememberUpdatedState(onFinished)
     val abandoned by rememberUpdatedState(onAbandoned)
-    val haptics = LocalHapticFeedback.current
+    val haptics = LocalHaptics.current
 
     KeepScreenOn()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.onForeground() }
@@ -167,7 +169,34 @@ fun TimerScreen(
         confirmReadyExit = true
     }
     BackHandler { if (ui.ready) requestReadyExit() else vm.requestQuit() }
-    LaunchedEffect(vm) { vm.zoneTicks.collect { haptics.performHapticFeedback(HapticFeedbackType.LongPress) } }
+    fun timerMood() = if (DayRules.isBedtime(container.clock.now().atZone(container.clock.zone()).toLocalTime())) {
+        HapticMood.EVENING
+    } else HapticMood.NORMAL
+    LaunchedEffect(vm, haptics) {
+        vm.zoneTicks.collect { event ->
+            val hasNext = when (event) {
+                is TimerEvent.QuadrantFinished -> event.completedQuadrants < RewardRules.QUADRANTS
+                is TimerEvent.ProZoneFinished -> event.zoneIndex < 2 * RewardRules.QUADRANTS
+            }
+            if (hasNext) haptics.play(HapticPattern.ZONE_CHANGE, mood = timerMood())
+        }
+    }
+    var starting by remember { mutableStateOf(false) }
+    var lastSecond by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(ui.ready, ui.countdown, ui.remainingSec, ui.paused) {
+        val second = if (ui.ready) ui.countdown else ui.remainingSec.takeIf { !ui.paused && it in 1..3 }
+        if (second != null) {
+            if (ui.ready) starting = true
+            if (lastSecond != second) haptics.play(HapticPattern.COUNTDOWN_TICK, (3 - second) / 2f, timerMood())
+            lastSecond = second
+        } else if (!ui.ready && starting) {
+            starting = false
+            haptics.play(HapticPattern.COUNTDOWN_GO, mood = timerMood())
+        } else if (ui.ready) {
+            lastSecond = null
+            starting = false
+        }
+    }
     LaunchedEffect(vm) {
         vm.outcome.collect {
             when (it) {
@@ -199,13 +228,15 @@ fun TimerEndScreen(
     onContinue: () -> Unit,
 ) {
     val container = LocalAppContainer.current
+    val haptics = LocalHaptics.current
     var skipped by rememberSaveable { mutableStateOf(false) }
     val feedback = RewardFeedback(rewardEvent, ending == BrushingEnding.BEDTIME)
-    val animate = rememberRewardAnimation(feedback, skipped = skipped)
+    val animate = rememberRewardAnimation(feedback, skipped = skipped, withCountUp = coinsEarned > 0)
     var done by remember { mutableStateOf(false) }
     val proceed = {
         if (!done) {
             done = true
+            haptics.cancel()
             onContinue()
         }
     }
@@ -232,7 +263,7 @@ fun TimerEndScreen(
         note = arrived?.let { stringResource(R.string.journey_arrived, it.name) },
         animate = animate,
         feedback = feedback,
-        onSkip = { skipped = true },
+        onSkip = { haptics.cancel(); skipped = true },
     )
 }
 
@@ -255,7 +286,7 @@ fun BedtimeContent(name: String, onClose: () -> Unit) {
     val closeLabel = stringResource(R.string.timer_close_app)
     Box(
         Modifier.fillMaxSize().background(BedtimeSky)
-            .clickable(onClickLabel = closeLabel, role = Role.Button, onClick = onClose),
+            .hapticClickable(onClickLabel = closeLabel, role = Role.Button, onClick = onClose),
     ) {
         Canvas(Modifier.fillMaxSize()) {
             listOf(0.12f to 0.10f, 0.78f to 0.08f, 0.88f to 0.30f, 0.20f to 0.34f, 0.55f to 0.16f, 0.08f to 0.62f, 0.92f to 0.70f)

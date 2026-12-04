@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import hr.brushy.app.core.haptics.hapticClickable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -244,7 +245,7 @@ private fun LevelPath(
             .fillMaxWidth()
             .height(height)
             .clipToBounds()
-            .clickable(remember { MutableInteractionSource() }, indication = null, enabled = previewLevelId != null, onClick = onDismissPreview),
+            .hapticClickable(remember { MutableInteractionSource() }, indication = null, enabled = previewLevelId != null, onClick = onDismissPreview),
     ) {
         val width = maxWidth
         fun centerX(i: Int): Dp = width * NodeX[i % NodeX.size]
@@ -355,7 +356,7 @@ private fun LevelPreview(level: LevelNode, tailFraction: Float, onStart: () -> U
 @Composable
 private fun ChapterPicker(tree: QuizTree, selectedId: String?, onPick: (String) -> Unit, onDismiss: () -> Unit) {
     Box(
-        Modifier.fillMaxSize().background(BrushyColors.Scrim).clickable(remember { MutableInteractionSource() }, indication = null, onClick = onDismiss),
+        Modifier.fillMaxSize().background(BrushyColors.Scrim).hapticClickable(remember { MutableInteractionSource() }, indication = null, onClick = onDismiss),
         contentAlignment = Alignment.BottomCenter,
     ) {
         Column(

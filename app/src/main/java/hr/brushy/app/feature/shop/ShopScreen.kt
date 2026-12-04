@@ -8,7 +8,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import hr.brushy.app.core.haptics.hapticClickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -31,7 +31,7 @@ import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import hr.brushy.app.core.haptics.HapticTextButton
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -171,7 +171,7 @@ private fun ShopCard(item: CosmeticItem, state: ShopUiState, selected: Boolean, 
             .background(BrushyColors.White, shape)
             .border(if (outlined) 2.dp else 1.5.dp, if (outlined) BrushyColors.TextPrimary else item.rarity.border, shape)
             .semantics { this.selected = selected; if (owned) contentDescription = ownedText }
-            .clickable(role = Role.Button, onClick = onClick)
+            .hapticClickable(role = Role.Button, onClick = onClick)
             .padding(top = 16.dp, bottom = 14.dp, start = 8.dp, end = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -221,7 +221,7 @@ private fun PreviewSheet(
                 .shadow(18.dp, BrushyShapes.Sheet)
                 .background(BrushyColors.White, BrushyShapes.Sheet)
                 .border(1.5.dp, Color(0xFF8A8A8A), BrushyShapes.Sheet)
-                .clickable(enabled = false, onClick = {})
+                .hapticClickable(enabled = false, onClick = {})
                 .padding(horizontal = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -231,7 +231,7 @@ private fun PreviewSheet(
                     .fillMaxWidth()
                     .height(34.dp)
                     .semantics { contentDescription = handleText }
-                    .clickable(role = Role.Button, onClick = onDismiss)
+                    .hapticClickable(role = Role.Button, onClick = onDismiss)
                     .draggable(
                         rememberDraggableState { drag = (drag + it).coerceAtLeast(0f) },
                         Orientation.Vertical,
@@ -251,7 +251,7 @@ private fun PreviewSheet(
             if (!state.isOwned(item)) {
                 Spacer(Modifier.height(10.dp))
                 if (state.goal == item.id) {
-                    TextButton(onClick = onToggleGoal, modifier = Modifier.heightIn(min = 48.dp)) {
+                    HapticTextButton(onClick = onToggleGoal, modifier = Modifier.heightIn(min = 48.dp)) {
                         Text(stringResource(R.string.shop_remove_goal), style = BrushyType.Body, color = BrushyColors.TextSecondary)
                     }
                 } else {

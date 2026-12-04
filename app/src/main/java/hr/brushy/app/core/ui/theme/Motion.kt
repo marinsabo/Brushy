@@ -7,7 +7,8 @@ import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.animation.core.AnimationState
+import androidx.compose.animation.core.animateTo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
@@ -16,8 +17,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedback
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import hr.brushy.app.core.haptics.HapticMood
+import hr.brushy.app.core.haptics.HapticPattern
+import hr.brushy.app.core.haptics.LocalHaptics
+import kotlinx.coroutines.delay
+import kotlin.math.roundToInt
 
 /** Shared animation specs: gentle, quick, consistent. Compose already honours the system "remove animations" scale. */
 object BrushyMotion {
@@ -29,9 +33,6 @@ object BrushyMotion {
     fun <T> pop() = spring<T>(dampingRatio = Spring.DampingRatioHighBouncy, stiffness = Spring.StiffnessMediumLow)
 }
 
-/** Light tick for key taps and rewards (not for every pixel of progress). */
-fun HapticFeedback.tick() = performHapticFeedback(HapticFeedbackType.TextHandleMove)
-
 /** Slight squash while [interaction] is pressed. */
 @Composable
 fun Modifier.pressScale(interaction: InteractionSource, pressedScale: Float = 0.96f): Modifier {
@@ -40,14 +41,55 @@ fun Modifier.pressScale(interaction: InteractionSource, pressedScale: Float = 0.
     return graphicsLayer { scaleX = scale; scaleY = scale }
 }
 
-/** Counts up from 0 to [target] on first composition (reward amounts); [animate] false shows [target] at once. */
+/** Counts up from zero on reward screens. */
 @Composable
-fun rememberCountUp(target: Int, animate: Boolean = true, durationMillis: Int = 800, delayMillis: Int = 250): Int {
-    if (!animate) return target
-    var started by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { started = true }
-    val value by animateIntAsState(if (started) target else 0, tween(durationMillis, delayMillis = delayMillis, easing = FastOutSlowInEasing), label = "count")
-    return value
+fun rememberCountUp(
+    target: Int,
+    animate: Boolean = true,
+    durationMillis: Int = 800,
+    delayMillis: Int = 250,
+    mood: HapticMood? = null,
+): Int {
+    if (!animate || target <= 0) return target
+    return rememberHapticFill(target.toFloat(), durationMillis, delayMillis, mood, bar = false).roundToInt()
+}
+
+@Composable
+fun rememberProgressFill(target: Float, mood: HapticMood? = null): Float =
+    rememberHapticFill(target.coerceIn(0f, 1f), 400, 0, mood, bar = true)
+
+@Composable
+private fun rememberHapticFill(target: Float, durationMillis: Int, delayMillis: Int, mood: HapticMood?, bar: Boolean): Float {
+    val haptics = LocalHaptics.current
+    var fill by remember { mutableStateOf(0f) }
+    LaunchedEffect(target, mood, haptics) {
+        val start = fill
+        if (target <= start) {
+            fill = target
+            return@LaunchedEffect
+        }
+        delay(delayMillis.toLong())
+        val steps = ((target - start) * if (bar) 100 else 1).roundToInt()
+        var lastStep = 0
+        var ticks = 0
+        var lastTick: Long? = null
+        var lastFrame = 0L
+        AnimationState(start).animateTo(target, tween(durationMillis, easing = FastOutSlowInEasing)) {
+            fill = value
+            lastFrame = (lastFrameTimeNanos - startTimeNanos) / 1_000_000
+            val step = ((value - start) * if (bar) 100 else 1).roundToInt()
+            val interval = if (steps > 12) 80 else 60
+            if (durationMillis >= 300 && step > lastStep && step < steps && ticks < 12 && lastTick?.let { lastFrame - it >= interval } != false) {
+                ticks++
+                lastTick = lastFrame
+                haptics.play(HapticPattern.COUNT_TICK, (value - start) / (target - start), mood)
+            }
+            lastStep = step
+        }
+        lastTick?.let { delay((60 - (lastFrame - it)).coerceAtLeast(0)) }
+        haptics.play(HapticPattern.COUNT_DONE, mood = mood, bar = bar)
+    }
+    return fill
 }
 
 /** 0 → 1 with a bouncy overshoot once, for reward entrances; stays 1 when [animate] is false. */

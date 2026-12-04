@@ -1,7 +1,7 @@
 package hr.brushy.app.feature.parent
 
 import android.app.NotificationManager
-import androidx.compose.foundation.selection.toggleable
+import hr.brushy.app.core.haptics.hapticToggleable
 import android.app.TimePickerDialog
 import android.content.Intent
 import android.provider.Settings
@@ -10,7 +10,7 @@ import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import hr.brushy.app.core.haptics.hapticClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,7 +32,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
+import hr.brushy.app.core.haptics.hapticSelectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -41,7 +41,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import hr.brushy.app.core.haptics.HapticTextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -129,7 +129,7 @@ fun ParentPinGateScreen(onUnlocked: () -> Unit, onBack: () -> Unit) {
             title = { ProtectParentDialog(); Text(stringResource(R.string.parent_forgot_pin)) },
             text = { Text(stringResource(R.string.parent_forgot_body)) },
             confirmButton = {
-                TextButton(onClick = { showHelp = false }, modifier = Modifier.heightIn(min = 48.dp)) {
+                HapticTextButton(onClick = { showHelp = false }, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(stringResource(R.string.parent_close))
                 }
             },
@@ -180,7 +180,7 @@ fun PinScreen(
                 modifier = Modifier.padding(horizontal = 64.dp),
             )
             if (onForgot != null) {
-                TextButton(onClick = onForgot, modifier = Modifier.heightIn(min = 48.dp)) {
+                HapticTextButton(onClick = onForgot, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(stringResource(R.string.parent_forgot_pin))
                 }
             }
@@ -206,7 +206,7 @@ internal fun BackLink(onBack: () -> Unit, modifier: Modifier = Modifier) {
             .padding(start = 6.dp, top = 4.dp)
             .heightIn(min = 48.dp)
             .clip(BrushyShapes.Pill)
-            .clickable(role = Role.Button, onClick = onBack)
+            .hapticClickable(role = Role.Button, onClick = onBack)
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -284,6 +284,7 @@ fun ParentPanelScreen(
             onDay = vm::select,
             onRepair = vm::repair,
             onDuration = vm::setDuration,
+            onHapticsEnabled = vm::setHapticsEnabled,
             onBrushingSound = vm::setBrushingSound,
             onProBrushing = vm::setProBrushing,
             onBedtimeEnding = vm::setBedtimeEnding,
@@ -332,10 +333,10 @@ fun ParentPanelScreen(
             title = { ProtectParentDialog(); Text(stringResource(R.string.parent_delete_confirm_title), style = BrushyType.Title) },
             text = { Text(stringResource(R.string.parent_delete_confirm_body), style = BrushyType.Body) },
             confirmButton = {
-                TextButton(onClick = vm::confirmDelete) { Text(stringResource(R.string.parent_delete_continue), style = BrushyType.Label, color = BrushyColors.Red) }
+                HapticTextButton(onClick = vm::confirmDelete) { Text(stringResource(R.string.parent_delete_continue), style = BrushyType.Label, color = BrushyColors.Red) }
             },
             dismissButton = {
-                TextButton(onClick = vm::cancelDelete) { Text(stringResource(R.string.parent_cancel), style = BrushyType.Label, color = BrushyColors.TextPrimary) }
+                HapticTextButton(onClick = vm::cancelDelete) { Text(stringResource(R.string.parent_cancel), style = BrushyType.Label, color = BrushyColors.TextPrimary) }
             },
             containerColor = BrushyColors.White,
             // A dialog is its own window: keep it out of screenshots/recents like the panel.
@@ -368,6 +369,7 @@ class ParentPanelActions(
     val onHowToHelp: () -> Unit = {},
     val onUrgentCare: () -> Unit = {},
     val onNotificationSettings: () -> Unit = {},
+    val onHapticsEnabled: (Boolean) -> Unit = {},
     val onBrushingSound: (Boolean) -> Unit = {},
     val onProBrushing: (Boolean) -> Unit = {},
     val onBedtimeEnding: (Boolean) -> Unit = {},
@@ -401,7 +403,7 @@ fun ParentPanelContent(
                     stringResource(item.title),
                     Modifier.weight(1f).clip(BrushyShapes.Pill)
                         .background(if (item == tab) DayFill else Color.Transparent)
-                        .selectable(item == tab, role = Role.Tab) { onTab(item) }
+                        .hapticSelectable(item == tab, role = Role.Tab) { onTab(item) }
                         .heightIn(min = 48.dp).padding(vertical = 12.dp),
                     style = BrushyType.Label,
                     textAlign = TextAlign.Center,
@@ -448,6 +450,7 @@ fun ParentPanelContent(
                             style = BrushyType.Body,
                         )
                         ParentSwitch(R.string.parent_brushing_sound, state.brushingSound, actions.onBrushingSound)
+                        ParentSwitch(R.string.parent_haptics, state.hapticsEnabled, actions.onHapticsEnabled)
                         ParentSwitch(R.string.parent_brushing_voice, state.brushingVoice, actions.onBrushingVoice, enabled = state.brushingSound)
                         ParentSwitch(R.string.parent_morning, state.morningEnabled, actions.onMorningEnabled)
                         if (state.morningEnabled) TimePill(state.morning, R.string.parent_morning, actions.onMorning)
@@ -464,6 +467,7 @@ fun ParentPanelContent(
                             Text(stringResource(R.string.parent_maintenance_note), style = BrushyType.Caption, color = BrushyColors.TextSecondary)
                         }
                         LinkRow(R.string.parent_change_pin, actions.onChangePin)
+                        HapticsLabEntry()
                     }
                     ParentTab.PRIVACY -> Column(Modifier.padding(horizontal = 12.dp)) {
                         LinkRow(R.string.parent_stored_data, actions.onStoredData)
@@ -509,12 +513,12 @@ private fun EditChildDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(name, year) }, enabled = validName && validYear, modifier = Modifier.heightIn(min = 48.dp)) {
+            HapticTextButton(onClick = { onSave(name, year) }, enabled = validName && validYear, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.parent_save))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.parent_cancel)) }
+            HapticTextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.parent_cancel)) }
         },
         properties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn),
     )
@@ -559,7 +563,7 @@ private fun MonthRow(state: ParentPanelState, actions: ParentPanelActions) {
 @Composable
 private fun Chevron(@StringRes description: Int, enabled: Boolean, onClick: () -> Unit, flip: Boolean) {
     Box(
-        Modifier.size(48.dp).clip(CircleShape).clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+        Modifier.size(48.dp).clip(CircleShape).hapticClickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         BrushyIcon(
@@ -629,7 +633,7 @@ private fun DayCircle(day: CalendarDay, selected: Boolean, canOpen: Boolean, onD
     Box(
         Modifier.fillMaxSize().minimumInteractiveComponentSize()
             .semantics { contentDescription = listOfNotNull(date, status, selectedText.takeIf { selected }).joinToString(", ") }
-            .clickable(enabled = canOpen, role = Role.Button) { onDay(day) },
+            .hapticClickable(enabled = canOpen, role = Role.Button) { onDay(day) },
         contentAlignment = Alignment.Center,
     ) {
         Box(Modifier.size(42.dp)) {
@@ -687,7 +691,7 @@ internal fun LinkRow(@StringRes label: Int, onClick: () -> Unit, color: Color = 
         color = color,
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onClick)
+            .hapticClickable(role = Role.Button, onClick = onClick)
             .heightIn(min = 48.dp)
             .padding(vertical = 12.dp),
     )
@@ -697,7 +701,7 @@ internal fun LinkRow(@StringRes label: Int, onClick: () -> Unit, color: Color = 
 internal fun ParentSwitch(@StringRes label: Int, checked: Boolean, onChange: (Boolean) -> Unit, enabled: Boolean = true) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp)
-            .toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onChange),
+            .hapticToggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onChange),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(stringResource(label), style = ParentText, modifier = Modifier.weight(1f).padding(end = 12.dp))
@@ -715,10 +719,10 @@ private fun DurationToggle(minutes: Int, onChange: (Int) -> Unit) {
                 Modifier
                     .weight(1f)
                     .minimumInteractiveComponentSize()
-                    .heightIn(min = 44.dp)
+                    .heightIn(min = 48.dp)
                     .clip(BrushyShapes.Pill)
                     .background(if (on) BrushyColors.White else Color.Transparent)
-                    .selectable(selected = on, role = Role.RadioButton) { onChange(value) },
+                    .hapticSelectable(selected = on, role = Role.RadioButton) { onChange(value) },
                 contentAlignment = Alignment.Center,
             ) { Text(stringResource(label), style = BrushyType.Label.copy(fontSize = 13.sp), color = if (on) BrushyColors.TextPrimary else Color(0xFF6E6E6E)) }
         }
@@ -736,7 +740,7 @@ private fun TimePill(time: LocalTime, @StringRes label: Int, onClick: () -> Unit
             .width(109.dp).minimumInteractiveComponentSize().heightIn(min = 48.dp)
             .clip(BrushyShapes.Pill)
             .border(1.dp, Color(0xFFA5A5A5), BrushyShapes.Pill)
-            .clickable(role = Role.Button, onClick = onClick),
+            .hapticClickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { Text(formatted, Modifier.clearAndSetSemantics {}, style = BrushyType.Caption.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold)) }
 }
@@ -801,6 +805,7 @@ fun StoredDataContent(state: StoredDataState, onBack: () -> Unit) {
             stringResource(R.string.stored_lab),
             stringResource(R.string.stored_tasks),
             stringResource(R.string.stored_settings),
+            stringResource(R.string.stored_vibrate),
             stringResource(R.string.stored_pin),
             stringResource(R.string.stored_progress),
             stringResource(R.string.stored_setup),

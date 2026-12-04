@@ -21,6 +21,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import hr.brushy.app.LocalAppContainer
+import hr.brushy.app.core.haptics.LocalHaptics
 import hr.brushy.app.R
 import hr.brushy.app.core.ui.components.BrushyCard
 import hr.brushy.app.core.ui.mascot.MascotRenderer
@@ -52,10 +53,12 @@ fun LevelUpScreen(level: Int, onContinue: () -> Unit, golden: Boolean = false, c
     val container = LocalAppContainer.current
     val vm: LevelUpViewModel = viewModel(factory = container.vmFactory { LevelUpViewModel(mascotRepository.look) })
     val look by vm.look.collectAsStateWithLifecycle()
-    BackHandler { onContinue() }
+    val haptics = LocalHaptics.current
+    val proceed = { haptics.cancel(); onContinue() }
+    BackHandler(onBack = proceed)
     val feedback = RewardFeedback(RewardEvent.LEVEL_UP, calm)
     val animate = rememberRewardAnimation(feedback)
-    LevelUpContent(level, golden, look?.loadout ?: Loadout(), onContinue, animate, feedback)
+    LevelUpContent(level, golden, look?.loadout ?: Loadout(), proceed, animate, feedback)
 }
 
 /** Stateless level-up celebration (screenshot tests drive it directly). */

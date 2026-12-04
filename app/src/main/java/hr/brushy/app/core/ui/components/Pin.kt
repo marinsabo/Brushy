@@ -6,7 +6,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import hr.brushy.app.core.haptics.hapticClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -30,7 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -39,7 +38,6 @@ import androidx.compose.ui.unit.sp
 import hr.brushy.app.R
 import hr.brushy.app.core.assets.AssetKeys
 import hr.brushy.app.core.ui.theme.BrushyColors
-import hr.brushy.app.core.ui.theme.tick
 import hr.brushy.app.core.ui.theme.BrushyShapes
 import hr.brushy.app.core.ui.theme.BrushyType
 
@@ -73,7 +71,6 @@ fun PinPad(
     modifier: Modifier = Modifier,
     panelColor: Color = BrushyColors.Keypad,
 ) {
-    val haptics = LocalHapticFeedback.current
     Column(
         modifier.fillMaxWidth().background(panelColor).padding(start = 6.dp, end = 6.dp, top = 23.dp, bottom = 12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -88,13 +85,13 @@ fun PinPad(
                         ' ' -> Spacer(keyModifier)
                         '<' -> Box(
                             keyModifier.clip(BrushyShapes.Key).background(if (pressed) BrushyColors.White.copy(alpha = 0.5f) else Color.Transparent)
-                                .clickable(interaction, indication = null, role = Role.Button) { haptics.tick(); onBackspace() },
+                                .hapticClickable(interaction, indication = null, role = Role.Button) { onBackspace() },
                             contentAlignment = Alignment.Center,
                         ) { BrushyIcon(AssetKeys.BACKSPACE, Modifier.size(28.dp), stringResource(R.string.cd_backspace)) }
                         else -> Box(
                             // Pressed key dims so a child sees the tap even before the dot fills.
                             keyModifier.clip(BrushyShapes.Key).background(if (pressed) PressedKey else BrushyColors.White)
-                                .clickable(interaction, indication = null, role = Role.Button) { haptics.tick(); onDigit(c) },
+                                .hapticClickable(interaction, indication = null, role = Role.Button) { onDigit(c) },
                             contentAlignment = Alignment.Center,
                         ) { Text(c.toString(), style = BrushyType.Body.copy(fontSize = 23.sp, fontWeight = FontWeight.SemiBold)) }
                     }

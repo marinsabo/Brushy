@@ -30,6 +30,8 @@ class LocalParentSettings(
     private val wipe: suspend () -> Unit,
     private val onRewarded: suspend () -> Unit = {},
 ) : ParentSettings {
+    override suspend fun setHapticsEnabled(enabled: Boolean) = settings.setHapticsEnabled(enabled)
+
     override suspend fun setBrushingSound(enabled: Boolean) = settings.setBrushingSound(enabled)
     override suspend fun setProBrushing(enabled: Boolean) = settings.setProBrushing(enabled)
     override suspend fun setBedtimeEnding(enabled: Boolean) = settings.setBedtimeEnding(enabled)

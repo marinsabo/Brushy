@@ -159,6 +159,19 @@ class ContentAndSettingsTest {
         assertTrue(settings.current().brushingVoice)
     }
 
+    @Test fun hapticsDefaultOnPersistAndResetOnWipe() = runBlocking {
+        val store = PreferenceDataStoreFactory.create(scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)) {
+            tmp.newFile("haptics.preferences_pb")
+        }
+        val settings = SettingsRepository(store)
+        assertTrue(settings.current().hapticsEnabled)
+        settings.setHapticsEnabled(false)
+        val reopened = SettingsRepository(store)
+        assertFalse(reopened.current().hapticsEnabled)
+        reopened.clear()
+        assertTrue(settings.current().hapticsEnabled)
+    }
+
     @Test fun settingsDefaultsAndReminderTimes() = runBlocking {
         val store = PreferenceDataStoreFactory.create(scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)) { tmp.newFile("t.preferences_pb") }
         val settings = SettingsRepository(store)

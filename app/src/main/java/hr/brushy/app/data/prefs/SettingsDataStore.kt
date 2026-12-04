@@ -23,6 +23,7 @@ object SettingsKeys {
     val PIN_LOCKOUTS = intPreferencesKey("pin_lockouts")
     val PIN_LOCKED_UNTIL = longPreferencesKey("pin_locked_until_elapsed")
     val PIN_LOCK_BOOT = intPreferencesKey("pin_lock_boot")
+    val HAPTICS_ENABLED = booleanPreferencesKey("haptics_enabled")
     val BRUSHING_SOUND = booleanPreferencesKey("brushing_sound")
     val PRO_BRUSHING = booleanPreferencesKey("pro_brushing")
     val BEDTIME_ENDING = booleanPreferencesKey("bedtime_ending")
@@ -61,6 +62,7 @@ data class AppSettings(
     val savingsGoal: String? = null,
     val hasPin: Boolean = false,
     val brushingSound: Boolean = true,
+    val hapticsEnabled: Boolean = true,
     val bedtimeEnding: Boolean = true,
     val brushingVoice: Boolean = true,
     val proBrushing: Boolean = false,

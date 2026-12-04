@@ -1,6 +1,8 @@
 # Brushy Privacy Policy
 
-Version 1.1 · Date: December 2026 · Hrvatska verzija: [PRIVACY_POLICY_HR.md](PRIVACY_POLICY_HR.md)
+Version 1.2 · Date: December 2026 · Hrvatska verzija: [PRIVACY_POLICY_HR.md](PRIVACY_POLICY_HR.md)
+
+Brushy uses the `VIBRATE` permission for feedback. You can turn vibration off in the parent panel.
 
 ## In short (for children)
 
@@ -35,7 +37,7 @@ Children aged 7 to 11, with a parent or guardian who sets up the app and protect
 | Zubići ledger (amount, reason, time and reference), acquired and equipped items, acquisition times, first-day gift claim and savings goal | Rewards and in-app shop |
 | Quiz attempts and best results, perfect-score awards, Question of the Day completion date and Zubići earned | Progress and rewards |
 | Foods viewed and when, claimed weekly mission rewards | Weekly missions |
-| Brushing duration and sound, Brushy voice, Pro brushing, closing after evening brushing and Smile Keeper | Brushing preferences |
+| Brushing duration and sound, vibration, Brushy voice, Pro brushing, closing after evening brushing and Smile Keeper | Brushing preferences |
 | Morning and evening reminder times and switches, dentist date, dentist reminder switch and attendance confirmations | Reminders, story and attendance reward |
 | Protected PIN digest, salt, verification method, failed attempts and lockout data | Parental protection |
 | Setup and device handoff status, tutorial and tips shown, diploma shown, golden Brushy unlocked and last celebrated level | First use and progression |

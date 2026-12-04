@@ -3,7 +3,7 @@ package hr.brushy.app.feature.dashboard
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import hr.brushy.app.core.haptics.hapticClickable
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -189,7 +189,7 @@ fun DashboardContent(
                 .graphicsLayer { translationY = bounce.value.dp.toPx() }
                 .then(
                     if (onOpenBrushy == null) Modifier
-                    else Modifier.clickable(onClickLabel = openBrushyLabel, role = Role.Button, onClick = onOpenBrushy),
+                    else Modifier.hapticClickable(onClickLabel = openBrushyLabel, role = Role.Button, onClick = onOpenBrushy),
                 ),
             bandHeight = 82.dp,
             avatarSize = 118.dp,
@@ -217,7 +217,7 @@ fun DashboardContent(
             Text(
                 stringResource(R.string.dashboard_for_parents),
                 Modifier.padding(top = 12.dp).clip(RoundedCornerShape(24.dp))
-                    .clickable(role = Role.Button, onClick = onOpenParent)
+                    .hapticClickable(role = Role.Button, onClick = onOpenParent)
                     .padding(horizontal = 16.dp, vertical = 14.dp).heightIn(min = 20.dp),
                 style = BrushyType.Body,
             )
@@ -416,7 +416,7 @@ private fun TaskRow(number: Int, task: WeeklyTaskState, onClick: () -> Unit, onC
         TaskStatus.CLAIMED -> base.background(Color(0xFFF5F7F9), shape)
     }
     Row(
-        styled.clip(shape).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 10.dp, vertical = 4.dp),
+        styled.clip(shape).hapticClickable(role = Role.Button, onClick = onClick).padding(horizontal = 10.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

@@ -4,7 +4,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import hr.brushy.app.core.haptics.HapticTextButton
+import hr.brushy.app.core.haptics.HapticPattern
+import hr.brushy.app.core.haptics.LocalHaptics
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -203,12 +205,15 @@ fun BrushyNavHost(
             }
             if (tutorial && gifts == null) return@composable
             if (tutorial && !gifts.isNullOrEmpty()) {
+                val haptics = LocalHaptics.current
                 FirstDayGiftScreen(gifts.orEmpty(), claiming) { itemId ->
                     if (!claiming) {
                         claiming = true
                         scope.launch {
                             try {
-                                container.shopRepository.claimFirstDayGift(itemId)
+                                if (container.shopRepository.claimFirstDayGift(itemId)) {
+                                    haptics.play(HapticPattern.EQUIP)
+                                }
                                 gifts = container.shopRepository.firstDayGiftChoices()
                             } finally {
                                 claiming = false
@@ -479,7 +484,7 @@ private fun ChildInfoDialog(title: String, onClose: () -> Unit, content: @Compos
         title = { Text(title) },
         text = content,
         confirmButton = {
-            TextButton(onClick = onClose, modifier = Modifier.heightIn(min = 48.dp)) {
+            HapticTextButton(onClick = onClose, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.child_info_close))
             }
         },
