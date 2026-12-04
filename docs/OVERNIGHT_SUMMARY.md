@@ -20,6 +20,9 @@ Main is green: unit tests, lint, androidTest compile and the content validator p
 
 ## Not done (in the backlog, top of the list)
 
+- **22:38:** the Codex reruns were killed by Claude Code's low-memory guard (3 parallel builds). They need
+  your OK to restart, one at a time (see `docs/HANDOFF.md`).
+
 - **Codex leftovers:** Codex hit its own usage limit at ~19:00. Lab back bug, Brushy in the quiz and the haptics
   build stopped halfway; partial work is safe in their worktrees. Rerun with
   `bash .claude/codex/queue.sh labback2:lab-back quizreact2:quiz-react haptics2:haptics`, then review and merge.
