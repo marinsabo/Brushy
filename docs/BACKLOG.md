@@ -104,12 +104,12 @@ Hitno i pasta lives behind the parent PIN.
 - [ ] **Owner rule (2026-12-03): no new ideas until this list is done.** Finish what is here first.
 - [ ] **Codex leftovers (next session first).** Codex hit its usage limit at ~19:00 on 2026-12-03; three jobs
   stopped halfway, their partial work is uncommitted in the worktrees `Brushy-lab-back`, `Brushy-quiz-react` and
-  `Brushy-haptics`. Rerun: `bash .claude/codex/queue.sh labback2:lab-back quizreact2:quiz-react haptics2:haptics`
-  (the `*2.md` prompts tell Codex to review the partial work and finish). Then review, merge, run the tests. (S–M)
+  `Brushy-haptics`. 2026-12-04: lab-back merged; quiz-react finished by Codex (uncommitted, to review);
+  haptics stopped again halfway. No more parallel Codex runs: Claude finishes these itself. (S–M)
 - [ ] **Verification left from the overnight plan:** run the instrumented journeys on the `brushy_test` emulator
   (never run since the spit card, terms and food merges; they only compile), a medium code review of the
   2026-12-03 merges, and Roborazzi screenshots of every screen (the brand decks need them). (M)
-- [ ] **Bug: back from a food goes to Dom.** In Laboratorij, the system back from a food result jumps to Dom,
+- [x] **Bug: back from a food goes to Dom.** In Laboratorij, the system back from a food result jumps to Dom,
   so the child has to open Lab and the category again. Back must return to the list or search the food was
   opened from, keeping the category, the search text and the scroll position. Add a navigation test. (S)
 - [ ] **Haptics: a full haptic design language** (owner: "make it or break it"; every button must feel like a
