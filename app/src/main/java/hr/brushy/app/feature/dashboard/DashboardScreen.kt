@@ -54,6 +54,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.heading
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -198,7 +201,7 @@ fun DashboardContent(
                 )
                 .then(avatarMotion),
             bandHeight = 82.dp,
-            avatarSize = 118.dp,
+            avatarSize = 148.dp,
         ) {
             val cd = stringResource(R.string.cd_avatar)
             MascotRenderer(state.avatar, Modifier.fillMaxSize(), crop = MascotCrop.Avatar, animateEffects = animateAvatar, contentDescription = cd)
@@ -245,20 +248,22 @@ private fun MaintenanceCard(evenings: Int, modifier: Modifier = Modifier) {
 
 @Composable
 internal fun TodayCard(slots: hr.brushy.app.data.repo.BrushingSlots?, onBrush: (() -> Unit)?, modifier: Modifier = Modifier) {
-    BrushyCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(12.dp)) {
-        Text(stringResource(R.string.dashboard_today), style = BrushyType.Title)
-        Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    BrushyCard(modifier.fillMaxWidth(), elevation = 8.dp, contentPadding = CardPadding) {
+        CardHeader(AssetKeys.NAV_TIMER, R.string.dashboard_today)
+        Spacer(Modifier.height(12.dp))
+        // Both slots take the taller one's height, whatever each holds (button, reward or a note).
+        Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Slot.entries.forEach { slot ->
                 val earned = slots?.today?.get(slot)
                 val open = slots?.current == slot && earned == null
                 val face = if (open || earned != null) BrushyColors.CyanLight else BrushyColors.DayEmpty
                 Column(
-                    Modifier.weight(1f).background(face, RoundedCornerShape(16.dp)).padding(8.dp),
+                    Modifier.weight(1f).fillMaxHeight().background(face, RoundedCornerShape(16.dp)).padding(8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Text(slotLabel(slot, slots?.overnight == true), style = BrushyType.Label, textAlign = TextAlign.Center)
+                    Box(Modifier.fillMaxWidth().weight(1f).heightIn(min = 48.dp), contentAlignment = Alignment.Center) {
                     when {
                         earned != null -> Row(verticalAlignment = Alignment.CenterVertically) {
                             CheckMark(Modifier.size(20.dp))
@@ -278,9 +283,28 @@ internal fun TodayCard(slots: hr.brushy.app.data.repo.BrushingSlots?, onBrush: (
                             textAlign = TextAlign.Center,
                         )
                     }
+                    }
                 }
             }
         }
+    }
+}
+
+private val CardPadding = PaddingValues(16.dp)
+
+/** The one card header on Dom: icon in a cyan circle, title on the left, optional item at the end. */
+@Composable
+private fun CardHeader(iconKey: String, @StringRes title: Int, trailing: @Composable () -> Unit = {}) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(44.dp).background(BrushyColors.Cyan, CircleShape), contentAlignment = Alignment.Center) {
+            BrushyIcon(iconKey, Modifier.size(30.dp))
+        }
+        Text(
+            stringResource(title),
+            Modifier.weight(1f).padding(start = 12.dp).semantics { heading() },
+            style = BrushyType.Title,
+        )
+        trailing()
     }
 }
 
@@ -323,10 +347,7 @@ private fun SlotWeekStrip(week: List<Set<Slot>>, today: DayOfWeek?) {
                             slots.size == 2 -> BrushyColors.Green
                             else -> BrushyColors.Yellow
                         }
-                        Box(Modifier.weight(1f).fillMaxWidth().background(color), contentAlignment = Alignment.Center) {
-                            Text(if (slot == Slot.MORNING) "☀" else "☾", fontSize = 10.sp, lineHeight = 12.sp)
-                            if (done) CheckMark(Modifier.align(Alignment.CenterEnd).padding(end = 4.dp).size(10.dp), BrushyColors.TextPrimary)
-                        }
+                        Box(Modifier.weight(1f).fillMaxWidth().background(color))
                     }
                 }
             }
@@ -360,14 +381,9 @@ private fun StreakBreakCard(state: DashboardUiState, onRepair: () -> Unit, modif
 
 @Composable
 private fun WeekCard(state: DashboardUiState, modifier: Modifier = Modifier) {
-    BrushyCard(
-        modifier.fillMaxWidth(),
-        elevation = 8.dp,
-        contentPadding = PaddingValues(start = 9.dp, end = 9.dp, top = 20.dp, bottom = 20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(stringResource(R.string.dashboard_week_title), style = BrushyType.Title)
-        Spacer(Modifier.height(16.dp))
+    BrushyCard(modifier.fillMaxWidth(), elevation = 8.dp, contentPadding = CardPadding) {
+        CardHeader(AssetKeys.CALENDAR, R.string.dashboard_week_title)
+        Spacer(Modifier.height(12.dp))
         SlotWeekStrip(state.slots?.week ?: List(7) { emptySet() }, state.today)
     }
 }
@@ -375,33 +391,21 @@ private fun WeekCard(state: DashboardUiState, modifier: Modifier = Modifier) {
 @Composable
 private fun TasksCard(state: DashboardUiState, onClaim: (WeeklyTaskType) -> Unit, initiallyExpanded: WeeklyTaskType?, modifier: Modifier = Modifier) {
     var expanded by rememberSaveable { mutableStateOf(initiallyExpanded) }
-    BrushyCard(
-        modifier.fillMaxWidth(),
-        elevation = 8.dp,
-        contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 19.dp),
-    ) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 0.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(60.dp).background(BrushyColors.Cyan, CircleShape), contentAlignment = Alignment.Center) {
-                BrushyIcon(AssetKeys.CHEST, Modifier.size(44.dp))
-            }
-            Text(
-                stringResource(R.string.dashboard_tasks_title),
-                Modifier.weight(1f),
-                style = BrushyType.Title,
-                textAlign = TextAlign.Center,
-            )
+    BrushyCard(modifier.fillMaxWidth(), elevation = 8.dp, contentPadding = CardPadding) {
+        CardHeader(AssetKeys.CHEST, R.string.dashboard_tasks_title) {
+            // The ring fills with overall progress; the label counts finished missions ("1/3").
+            val done = state.tasks.count { it.status != TaskStatus.IN_PROGRESS }
             ProgressRing(
                 state.ringPercent / 100f,
-                Modifier.padding(end = 2.dp),
                 size = 54.dp,
                 stroke = 6.dp,
                 color = BrushyColors.BrushyBlue.copy(alpha = 0.75f),
                 track = Color(0xFFEBEAE8),
-                label = "${state.ringPercent}%",
+                label = "$done/${state.tasks.size}",
             )
         }
-        Spacer(Modifier.height(17.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Spacer(Modifier.height(14.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             state.tasks.forEachIndexed { i, task ->
                 TaskRow(i + 1, task, onClick = { expanded = if (expanded == task.type) null else task.type }, onClaim = { onClaim(task.type) })
                 if (expanded == task.type) TaskDescription(task)
@@ -410,14 +414,14 @@ private fun TasksCard(state: DashboardUiState, onClaim: (WeeklyTaskType) -> Unit
     }
 }
 
-/** In progress: white + shadow, "+40" · completed: green border + "Preuzmi" · claimed: grey + ✓. */
+/** In progress: white + grey border, "+40" · completed: green border + "Preuzmi" · claimed: grey + ✓. */
 @Composable
 private fun TaskRow(number: Int, task: WeeklyTaskState, onClick: () -> Unit, onClaim: () -> Unit) {
     val shape = RoundedCornerShape(18.dp)
     val claimed = task.status == TaskStatus.CLAIMED
     val base = Modifier.fillMaxWidth().heightIn(min = 60.dp)
     val styled = when (task.status) {
-        TaskStatus.IN_PROGRESS -> base.shadow(5.dp, shape, ambientColor = Color.Black.copy(alpha = 0.2f), spotColor = Color.Black.copy(alpha = 0.2f)).background(BrushyColors.White, shape)
+        TaskStatus.IN_PROGRESS -> base.background(BrushyColors.White, shape).border(1.5.dp, BrushyColors.DayEmpty, shape)
         TaskStatus.COMPLETED -> base.background(BrushyColors.White, shape).border(1.5.dp, BrushyColors.Green.copy(alpha = 0.55f), shape)
         TaskStatus.CLAIMED -> base.background(Color(0xFFF5F7F9), shape)
     }
@@ -438,7 +442,6 @@ private fun TaskRow(number: Int, task: WeeklyTaskState, onClick: () -> Unit, onC
             Modifier.weight(1f),
             style = BrushyType.Body.copy(fontSize = 16.sp, fontWeight = FontWeight.ExtraBold),
             color = if (claimed) BrushyColors.Disabled else BrushyColors.TextPrimary,
-            textAlign = TextAlign.Center,
         )
         when (task.status) {
             TaskStatus.IN_PROGRESS -> Column(Modifier.padding(end = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
