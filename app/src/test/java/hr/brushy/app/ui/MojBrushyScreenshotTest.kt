@@ -5,6 +5,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -69,6 +70,32 @@ class MojBrushyScreenshotTest {
         compose.onNodeWithText("Put od 66 dana").performScrollTo().assertIsDisplayed()
         compose.onNodeWithContentDescription("Plavi, obučeno. Dodirni da skineš.").performScrollTo().performClick()
         assertEquals(cape.id, toggled)
+    }
+
+    /** The whole scroll: Brushy, wardrobe with goal and shop tile, streak dots, the trip. */
+    @Config(qualifiers = "w360dp-h2400dp-xhdpi")
+    @Test fun wholeScreen() = shoot("full") {
+        MojBrushyContent(state, header = { DashboardHeader(9, 620) }, onOpenShop = {}, onOpenDiploma = {}, onToggle = {}, animateEffects = false)
+    }
+
+    /** Tapping a reached postcard opens its message; the "?" opens the rule. */
+    @Config(qualifiers = "w360dp-h2400dp-xhdpi")
+    @Test fun postcardAndRuleOpenOnTap() {
+        shoot("postcard_open") {
+            MojBrushyContent(state, header = {}, onOpenShop = {}, onOpenDiploma = {}, onToggle = {}, animateEffects = false)
+        }
+        compose.mainClock.autoAdvance = true
+        compose.onNodeWithContentDescription("Razglednica: Vukovar").performScrollTo().performClick()
+        compose.onNodeWithText(Journey.stops.first().postcard).assertIsDisplayed()
+        compose.onAllNodesWithContentDescription("Kako to radi?")[1].performScrollTo().performClick()
+        compose.onNodeWithText("Ako propustiš dan, ništa ne gubiš", substring = true).assertIsDisplayed()
+        captureScreenRoboImage("build/outputs/roborazzi/mojbrushy_postcard_open.png")
+    }
+
+    /** Before day 28 the first postcard counts down; no goal and no clothes yet. */
+    @Config(qualifiers = "w360dp-h2400dp-xhdpi")
+    @Test fun beforeTheTrip() = shoot("before_trip") {
+        MojBrushyContent(state.copy(journey = Journey.progress(23), goal = null, owned = emptyList(), streak = 3), header = {}, onOpenShop = {}, onOpenDiploma = {}, onToggle = {}, animateEffects = false)
     }
 
     @Test fun beforeTheTripAndAfterTheDiploma() {

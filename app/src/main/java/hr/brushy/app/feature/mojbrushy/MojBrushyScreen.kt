@@ -10,8 +10,6 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -75,9 +72,21 @@ import hr.brushy.app.domain.mascot.MascotForm
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import androidx.compose.runtime.remember
+import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
 
 /** Streak bonus days (PRODUCT_SPEC §4) on the way to the golden Brushy (§9). */
 private val GOLDEN_MILESTONES = listOf(7, 14, 30, LevelRules.GOLDEN_STREAK)
+
+private val PostcardTapShape = RoundedCornerShape(12.dp)
 
 /** "Moj Brushy" tab (PRODUCT_SPEC §9, §9a, §10): level, next form, both 66-day paths, savings and wardrobe. */
 @Composable
@@ -123,21 +132,49 @@ fun MojBrushyContent(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             LevelCard(state, animateEffects)
+            WardrobeCard(state.owned, state.look?.loadout ?: Loadout(), state.goal, onToggle, onOpenShop, equipped, animateSparkle)
             GoldenPathCard(state.streak, state.goldenUnlocked)
             JourneyCard(state.journey, onOpenDiploma)
-            SavingsCard(state.goal)
-            WardrobeCard(state.owned, state.look?.loadout ?: Loadout(), onToggle, equipped, animateSparkle)
-            BrushyButton(
-                stringResource(R.string.brushy_shop), onOpenShop, Modifier.fillMaxWidth(),
-                leading = { BrushyIcon(AssetKeys.NAV_SHOP, Modifier.size(28.dp)) },
-            )
         }
     }
 }
 
+/** Card header: icon, the big number line, the card's name under it and a "?" that shows the rule. */
 @Composable
-private fun SectionTitle(text: String) {
-    Text(text, style = BrushyType.Title, color = BrushyColors.TextPrimary)
+private fun CardHeader(icon: @Composable () -> Unit, title: String, subtitle: String, @StringRes info: Int?) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { icon() }
+        Column(Modifier.weight(1f).padding(start = 10.dp)) {
+            Text(title, style = BrushyType.Title, color = BrushyColors.TextPrimary)
+            Text(subtitle, style = BrushyType.Caption, color = BrushyColors.TextSecondary)
+        }
+        if (info != null) {
+            val label = stringResource(R.string.cd_brushy_info)
+            Box(
+                Modifier.size(48.dp).clip(CircleShape)
+                    .hapticClickable(role = Role.Button) { open = !open }
+                    .semantics { contentDescription = label },
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(
+                    Modifier.size(30.dp).background(if (open) BrushyColors.Cyan else BrushyColors.DayEmpty, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) { Text("?", Modifier.clearAndSetSemantics {}, style = BrushyType.Label, color = BrushyColors.TextPrimary) }
+            }
+        }
+    }
+    if (info != null) {
+        AnimatedVisibility(open) {
+            Text(
+                stringResource(info),
+                Modifier.fillMaxWidth().padding(top = 10.dp)
+                    .background(BrushyColors.CyanLight.copy(alpha = 0.6f), BrushyShapes.ShopCard).padding(12.dp),
+                style = BrushyType.Body,
+                color = BrushyColors.TextPrimary,
+            )
+        }
+    }
 }
 
 @Composable
@@ -156,21 +193,23 @@ private fun LevelCard(state: MojBrushyUiState, animateEffects: Boolean) {
             val done = (state.lifetimeEarned - state.levelStart).coerceAtLeast(0)
             val span = next - state.levelStart
             val description = stringResource(R.string.cd_brushy_level_progress, state.lifetimeEarned, next)
-            Column(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = description }) {
-                ProgressBar(done.toFloat() / span, BrushyColors.Cyan)
-                Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.brushy_level_progress, state.lifetimeEarned, next), style = BrushyType.Body)
-                    BrushyIcon(AssetKeys.TOOTH, Modifier.padding(start = 2.dp).size(16.dp), tint = BrushyColors.TextPrimary)
+            Column(
+                Modifier.fillMaxWidth().padding(top = 4.dp).clearAndSetSemantics { contentDescription = description },
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                // The bar runs into the shadow of the next form: that is where it leads.
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    ProgressBar(done.toFloat() / span, BrushyColors.Cyan, Modifier.weight(1f))
+                    if (!state.goldenUnlocked) {
+                        Image(
+                            painterResource(rememberAssetCatalog().mascotLevel(state.level + 1)), null, Modifier.padding(start = 8.dp).size(56.dp),
+                            contentScale = ContentScale.Fit, colorFilter = ColorFilter.tint(BrushyColors.TextPrimary.copy(alpha = 0.55f)),
+                        )
+                    }
                 }
-            }
-            if (!state.goldenUnlocked) {
-                Spacer(Modifier.height(8.dp))
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Image(
-                        painterResource(rememberAssetCatalog().mascotLevel(state.level + 1)), null, Modifier.size(64.dp),
-                        contentScale = ContentScale.Fit, colorFilter = ColorFilter.tint(BrushyColors.TextPrimary.copy(alpha = 0.55f)),
-                    )
-                    Text(stringResource(R.string.brushy_next_form), style = BrushyType.Label)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.brushy_level_left, (next - state.lifetimeEarned).coerceAtLeast(0)), style = BrushyType.Label)
+                    BrushyIcon(AssetKeys.TOOTH, Modifier.padding(start = 4.dp).size(18.dp), tint = BrushyColors.TextPrimary)
                 }
             }
         } else {
@@ -187,46 +226,48 @@ private fun ProgressBar(progress: Float, color: Color, modifier: Modifier = Modi
     }
 }
 
-/** ●──●──●──○ 🏆: streak bonuses at 7/14/30 and the golden Brushy at 66 (§4, §9). */
+/** ●──●──●──🏆: streak bonuses at 7/14/30 and the golden Brushy at 66 (§4, §9). */
 @Composable
 private fun GoldenPathCard(streak: Int, goldenUnlocked: Boolean) {
     BrushyCard(Modifier.fillMaxWidth(), elevation = 4.dp) {
-        SectionTitle(stringResource(R.string.brushy_golden_title))
-        Spacer(Modifier.height(8.dp))
-        if (goldenUnlocked) {
-            Text(stringResource(R.string.brushy_golden_owned), style = BrushyType.Label)
-            return@BrushyCard
+        CardHeader(
+            icon = { BrushyIcon(AssetKeys.STREAK, Modifier.size(36.dp)) },
+            title = if (goldenUnlocked) stringResource(R.string.brushy_golden_owned) else pluralStringResource(R.plurals.brushy_streak_days, streak, streak),
+            subtitle = stringResource(R.string.brushy_golden_title),
+            info = if (goldenUnlocked) null else R.string.brushy_golden_hint,
+        )
+        if (goldenUnlocked) return@BrushyCard
+        Spacer(Modifier.height(14.dp))
+        // How far along the dots the streak is: full segments for passed milestones, part of the next one.
+        val passed = GOLDEN_MILESTONES.count { streak >= it }
+        val reach = if (passed == GOLDEN_MILESTONES.size) 1f else {
+            val from = GOLDEN_MILESTONES.getOrElse(passed - 1) { 0 }
+            val part = (streak - from).toFloat() / (GOLDEN_MILESTONES[passed] - from)
+            ((passed - 1).coerceAtLeast(0) + if (passed == 0) 0f else part) / (GOLDEN_MILESTONES.size - 1)
         }
-        Box(Modifier.fillMaxWidth().height(36.dp)) {
-            Canvas(Modifier.matchParentSize()) {
-                val y = size.height / 2
-                val reach = (streak.toFloat() / LevelRules.GOLDEN_STREAK).coerceIn(0f, 1f)
+        Box(Modifier.fillMaxWidth()) {
+            Canvas(Modifier.matchParentSize().padding(horizontal = 15.dp)) {
+                val y = 15.dp.toPx()
                 drawLine(BrushyColors.DayEmpty, Offset(0f, y), Offset(size.width, y), 6.dp.toPx())
                 drawLine(BrushyColors.Yellow, Offset(0f, y), Offset(size.width * reach, y), 6.dp.toPx())
             }
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            GOLDEN_MILESTONES.forEach { day ->
-                val reached = streak >= day
-                val label = stringResource(if (reached) R.string.cd_brushy_milestone_done else R.string.cd_brushy_milestone_open, day)
-                Column(Modifier.semantics { contentDescription = label }, horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(
-                        Modifier.size(30.dp).background(if (reached) BrushyColors.Yellow else BrushyColors.DayEmpty, RoundedCornerShape(50))
-                            .border(2.dp, BrushyColors.White, RoundedCornerShape(50)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        if (day == LevelRules.GOLDEN_STREAK) Text("🏆", fontSize = 15.sp) else BrushyIcon(AssetKeys.STREAK, Modifier.size(18.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                GOLDEN_MILESTONES.forEach { day ->
+                    val reached = streak >= day
+                    val label = stringResource(if (reached) R.string.cd_brushy_milestone_done else R.string.cd_brushy_milestone_open, day)
+                    Column(Modifier.semantics { contentDescription = label }, horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(
+                            Modifier.size(30.dp).background(if (reached) BrushyColors.Yellow else BrushyColors.DayEmpty, CircleShape)
+                                .border(2.dp, BrushyColors.White, CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            if (day == LevelRules.GOLDEN_STREAK) Text("🏆", fontSize = 15.sp) else BrushyIcon(AssetKeys.STREAK, Modifier.size(18.dp))
+                        }
+                        Text(day.toString(), style = BrushyType.Caption)
                     }
-                    Text(day.toString(), style = BrushyType.Caption)
                 }
             }
         }
-        Spacer(Modifier.height(6.dp))
-        Text(
-            pluralStringResource(R.plurals.brushy_golden_progress, streak, streak, LevelRules.GOLDEN_STREAK),
-            style = BrushyType.Label,
-        )
-        Text(stringResource(R.string.brushy_golden_hint), style = BrushyType.Body, color = BrushyColors.TextSecondary)
     }
 }
 
@@ -234,55 +275,53 @@ private fun GoldenPathCard(streak: Int, goldenUnlocked: Boolean) {
 @Composable
 private fun JourneyCard(journey: JourneyProgress, onOpenDiploma: () -> Unit) {
     BrushyCard(Modifier.fillMaxWidth(), elevation = 4.dp) {
-        SectionTitle(stringResource(R.string.journey_title))
-        Spacer(Modifier.height(8.dp))
-        val days = journey.brushedDays.coerceAtMost(Journey.DIPLOMA_DAYS)
-        Text(pluralStringResource(R.plurals.journey_progress, days, days, Journey.DIPLOMA_DAYS), style = BrushyType.Label)
-        Spacer(Modifier.height(6.dp))
-        ProgressBar(days.toFloat() / Journey.DIPLOMA_DAYS, BrushyColors.Green)
-        Spacer(Modifier.height(6.dp))
-        Text(stringResource(R.string.journey_rule), style = BrushyType.Body, color = BrushyColors.TextSecondary)
-        Spacer(Modifier.height(10.dp))
-        if (!journey.started) {
-            val left = Journey.START_DAYS - journey.brushedDays
-            Text(pluralStringResource(R.plurals.journey_starts_in, left, left), style = BrushyType.Body)
-        } else {
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Journey.stops.forEach { stop ->
-                    val reached = stop in journey.reached
-                    val label = stringResource(if (reached) R.string.cd_journey_stop_reached else R.string.cd_journey_stop_locked, stop.name)
-                    Column(Modifier.width(132.dp).semantics(mergeDescendants = true) { contentDescription = label }) {
-                        JourneyPostcard(stop, reached, Modifier.fillMaxWidth().height(92.dp))
-                        if (reached) Text(stop.postcard, Modifier.clearAndSetSemantics {}, style = BrushyType.Caption)
+        val days = journey.brushedDays
+        CardHeader(
+            icon = { BrushyIcon(AssetKeys.CALENDAR, Modifier.size(32.dp), tint = BrushyColors.GreenShadow) },
+            title = pluralStringResource(R.plurals.journey_days, days, days),
+            subtitle = stringResource(R.string.journey_title),
+            info = R.string.journey_rule,
+        )
+        Spacer(Modifier.height(12.dp))
+        ProgressBar(days.coerceAtMost(Journey.DIPLOMA_DAYS).toFloat() / Journey.DIPLOMA_DAYS, BrushyColors.Green)
+        Spacer(Modifier.height(14.dp))
+        // Every stop shows from day one; the next one counts down (also before the trip starts).
+        // A reached postcard opens its message under the row instead of a long caption under each card.
+        var reading by rememberSaveable { mutableStateOf<String?>(null) }
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Journey.stops.forEach { stop ->
+                val reached = stop in journey.reached
+                val label = stringResource(if (reached) R.string.cd_journey_stop_reached else R.string.cd_journey_stop_locked, stop.name)
+                Column(
+                    Modifier.width(132.dp)
+                        .then(if (reached) Modifier.clip(PostcardTapShape).hapticClickable(role = Role.Button) { reading = stop.id.takeIf { it != reading } } else Modifier)
+                        .semantics(mergeDescendants = true) { contentDescription = label },
+                ) {
+                    JourneyPostcard(stop, reached, Modifier.fillMaxWidth().height(92.dp))
+                    val left = journey.daysToNext
+                    if (stop == journey.next && left != null) {
+                        Text(pluralStringResource(R.plurals.journey_days_left, left, left), Modifier.padding(top = 4.dp), style = BrushyType.Label)
                     }
                 }
             }
-            Spacer(Modifier.height(8.dp))
-            val next = journey.next
-            val toNext = journey.daysToNext
+        }
+        val message = Journey.stops.firstOrNull { it.id == reading && it in journey.reached }
+        AnimatedVisibility(message != null) {
             Text(
-                if (next != null && toNext != null) pluralStringResource(R.plurals.journey_next_stop, toNext, next.name, toNext)
-                else stringResource(R.string.journey_trip_done),
+                message?.postcard.orEmpty(),
+                Modifier.fillMaxWidth().padding(top = 10.dp)
+                    .background(BrushyColors.CyanLight.copy(alpha = 0.6f), BrushyShapes.ShopCard).padding(12.dp),
                 style = BrushyType.Body,
+                color = BrushyColors.TextPrimary,
             )
         }
-        if (journey.diplomaEarned) {
-            Spacer(Modifier.height(10.dp))
-            BrushyButton(stringResource(R.string.journey_see_diploma), onOpenDiploma, Modifier.fillMaxWidth(), variant = ButtonVariant.Green, size = ButtonSize.Medium)
+        if (journey.next == null) {
+            Spacer(Modifier.height(8.dp))
+            Text(stringResource(R.string.journey_trip_done), style = BrushyType.Label)
         }
-    }
-}
-
-@Composable
-private fun SavingsCard(goal: SavingsGoal?) {
-    BrushyCard(Modifier.fillMaxWidth(), elevation = 4.dp) {
-        SectionTitle(stringResource(R.string.brushy_savings_title))
-        Spacer(Modifier.height(8.dp))
-        if (goal == null) {
-            Text(stringResource(R.string.brushy_savings_none), style = BrushyType.Body)
-        } else {
-            SavingsBar(goal)
-            if (goal.ready) Text(stringResource(R.string.brushy_savings_ready), Modifier.padding(top = 6.dp), style = BrushyType.Label)
+        if (journey.diplomaEarned) {
+            Spacer(Modifier.height(12.dp))
+            BrushyButton(stringResource(R.string.journey_see_diploma), onOpenDiploma, Modifier.fillMaxWidth(), variant = ButtonVariant.Green, size = ButtonSize.Medium)
         }
     }
 }
@@ -309,30 +348,48 @@ fun SavingsBar(goal: SavingsGoal, modifier: Modifier = Modifier, compact: Boolea
     }
 }
 
-/** Owned items; a tap wears or takes off (one item per category, §9). */
-@OptIn(ExperimentalLayoutApi::class)
+/**
+ * Right under Brushy so a tap visibly dresses him: the savings goal, owned items (a tap wears or
+ * takes off, one item per category, §9) and the shop as the last tile.
+ */
 @Composable
 private fun WardrobeCard(
     owned: List<CosmeticItem>,
     loadout: Loadout,
+    goal: SavingsGoal?,
     onToggle: (CosmeticItem) -> Unit,
+    onOpenShop: () -> Unit,
     equipped: CosmeticItem?,
     animateSparkle: Boolean,
 ) {
-    BrushyCard(Modifier.fillMaxWidth(), elevation = 4.dp) {
-        SectionTitle(stringResource(R.string.brushy_wardrobe_title))
-        Spacer(Modifier.height(8.dp))
+    BrushyCard(Modifier.fillMaxWidth(), elevation = 4.dp, contentPadding = PaddingValues(vertical = 16.dp)) {
+        Text(
+            stringResource(R.string.brushy_wardrobe_title), Modifier.padding(horizontal = 16.dp),
+            style = BrushyType.Title, color = BrushyColors.TextPrimary,
+        )
+        if (goal != null) {
+            Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp)) {
+                Text(stringResource(R.string.brushy_savings_title), style = BrushyType.Caption, color = BrushyColors.TextSecondary)
+                SavingsBar(goal, Modifier.padding(top = 4.dp))
+                if (goal.ready) Text(stringResource(R.string.brushy_savings_ready), Modifier.padding(top = 6.dp), style = BrushyType.Label)
+            }
+        }
         if (owned.isEmpty()) {
-            Text(stringResource(R.string.brushy_wardrobe_empty), style = BrushyType.Body)
-            return@BrushyCard
+            Text(
+                stringResource(R.string.brushy_wardrobe_empty), Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
+                style = BrushyType.Body,
+            )
         }
         val catalog = rememberAssetCatalog()
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(
+            Modifier.fillMaxWidth().padding(top = 12.dp).horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
             owned.forEach { item ->
                 val worn = loadout.slot(item.category).item?.id == item.id
                 val label = stringResource(if (worn) R.string.cd_brushy_take_off else R.string.cd_brushy_wear, item.name)
                 Column(
-                    Modifier.width(88.dp).heightIn(min = 96.dp)
+                    Modifier.width(88.dp).heightIn(min = 104.dp)
                         .background(if (worn) BrushyColors.CyanLight else BrushyColors.White, BrushyShapes.ShopCard)
                         .border(2.dp, if (worn) BrushyColors.Cyan else BrushyColors.DayEmpty, BrushyShapes.ShopCard)
                         .hapticClickable(role = Role.Button) { onToggle(item) }
@@ -347,10 +404,22 @@ private fun WardrobeCard(
                             Confetti(Modifier.size(42.dp), count = feedback.particles,
                                 animate = animateSparkle, burstMillis = feedback.durationMillis)
                         }
-                        if (worn) BrushyIcon(AssetKeys.CHECK, Modifier.size(18.dp).background(BrushyColors.Green, RoundedCornerShape(50)), tint = BrushyColors.White)
+                        if (worn) BrushyIcon(AssetKeys.CHECK, Modifier.size(18.dp).background(BrushyColors.Green, CircleShape), tint = BrushyColors.White)
                     }
                     Text(item.name, style = BrushyType.Caption, textAlign = TextAlign.Center, maxLines = 2)
                 }
+            }
+            Column(
+                Modifier.width(112.dp).heightIn(min = 104.dp)
+                    .clip(BrushyShapes.ShopCard)
+                    .background(BrushyColors.Yellow)
+                    .hapticClickable(role = Role.Button, onClick = onOpenShop)
+                    .padding(6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                BrushyIcon(AssetKeys.NAV_SHOP, Modifier.size(44.dp))
+                Text(stringResource(R.string.brushy_shop), Modifier.padding(top = 4.dp), style = BrushyType.Caption.copy(fontWeight = FontWeight.ExtraBold), color = BrushyColors.OnYellow, maxLines = 1)
             }
         }
     }

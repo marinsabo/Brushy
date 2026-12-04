@@ -5,23 +5,22 @@
     <string name="brushy_title">Moj Brushy</string>
     <string name="cd_open_brushy">Otvori Moj Brushy</string>
     <string name="brushy_level">Razina %1$d</string>
-    <string name="brushy_level_progress">%1$d / %2$d</string>
+    <string name="brushy_level_left">Još %1$d</string>
     <string name="cd_brushy_level_progress">Zubići do sljedeće razine: %1$d od %2$d</string>
-    <string name="brushy_next_form">Sljedeći oblik</string>
     <string name="brushy_max_level">Najviša razina!</string>
     <string name="brushy_golden_owned">Zlatni Brushy je tvoj! 🏆</string>
     <string name="brushy_golden_title">Put do Zlatnog Brushyja</string>
-    <plurals name="brushy_golden_progress">
-        <item quantity="one">⚡ %1$d od %2$d dana zaredom</item>
-        <item quantity="few">⚡ %1$d od %2$d dana zaredom</item>
-        <item quantity="other">⚡ %1$d od %2$d dana zaredom</item>
+    <plurals name="brushy_streak_days">
+        <item quantity="one">%d dan zaredom</item>
+        <item quantity="few">%d dana zaredom</item>
+        <item quantity="other">%d dana zaredom</item>
     </plurals>
+    <string name="cd_brushy_info">Kako to radi?</string>
     <string name="brushy_golden_hint">Peri zube svaki dan. Na putu te čekaju nagrade.</string>
     <string name="cd_brushy_milestone_done">%1$d dana: postignuto</string>
     <string name="cd_brushy_milestone_open">%1$d dana: još nije postignuto</string>
 
     <string name="brushy_savings_title">Štedim za</string>
-    <string name="brushy_savings_none">Odaberi u Trgovini što želiš i štedi za to.</string>
     <string name="brushy_savings_ready">Imaš dovoljno! Kupi u Trgovini.</string>
     <string name="brushy_savings_progress">%1$d / %2$d</string>
     <string name="cd_brushy_savings">Štediš za %1$s: %2$d od %3$d Zubića</string>
@@ -37,22 +36,17 @@
 
     <!-- Put od 66 dana (PRODUCT_SPEC §9a). -->
     <string name="journey_title">Put od 66 dana</string>
-    <plurals name="journey_progress">
-        <item quantity="one">🦷 %1$d od %2$d dana pranja</item>
-        <item quantity="few">🦷 %1$d od %2$d dana pranja</item>
-        <item quantity="other">🦷 %1$d od %2$d dana pranja</item>
+    <plurals name="journey_days">
+        <item quantity="one">%d dan pranja</item>
+        <item quantity="few">%d dana pranja</item>
+        <item quantity="other">%d dana pranja</item>
     </plurals>
-    <string name="journey_rule">Broji se svaki dan kad opereš zube. Propušteni dan ne briše put.</string>
-    <plurals name="journey_starts_in">
-        <item quantity="one">Još %d dan pranja i Brushy kreće na put po Hrvatskoj!</item>
-        <item quantity="few">Još %d dana pranja i Brushy kreće na put po Hrvatskoj!</item>
-        <item quantity="other">Još %d dana pranja i Brushy kreće na put po Hrvatskoj!</item>
+    <plurals name="journey_days_left">
+        <item quantity="one">još %d dan</item>
+        <item quantity="few">još %d dana</item>
+        <item quantity="other">još %d dana</item>
     </plurals>
-    <plurals name="journey_next_stop">
-        <item quantity="one">Sljedeća postaja: %1$s, još %2$d dan</item>
-        <item quantity="few">Sljedeća postaja: %1$s, još %2$d dana</item>
-        <item quantity="other">Sljedeća postaja: %1$s, još %2$d dana</item>
-    </plurals>
+    <string name="journey_rule">Broji se svaki dan kad opereš zube. Ako propustiš dan, ništa ne gubiš. Od 28. dana Brushy putuje po Hrvatskoj i šalje ti razglednice.</string>
     <string name="journey_trip_done">Brushy je obišao cijelu Hrvatsku!</string>
     <string name="cd_journey_stop_reached">Razglednica: %1$s</string>
     <string name="cd_journey_stop_locked">%1$s: još zaključano</string>
