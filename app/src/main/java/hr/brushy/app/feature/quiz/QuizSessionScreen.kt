@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import hr.brushy.app.LocalAppContainer
 import hr.brushy.app.core.audio.UiSound
+import hr.brushy.app.core.audio.rightAnswerSound
 import hr.brushy.app.R
 import hr.brushy.app.data.repo.QuizRepository
 import hr.brushy.app.data.content.QuizLevel
@@ -133,10 +134,10 @@ fun QuizSessionScreen(levelId: String, onQuit: () -> Unit, onFinished: (correct:
     }
     val sparkle = if (state.phase == AnswerPhase.CORRECT) {
         key(state.question?.id) {
-            // The quiz plays its own sound so it can climb the scale with a run of right answers.
+            // The quiz plays its own sound so it can climb the chord with a run of right answers.
             var played by rememberSaveable { mutableStateOf(false) }
             LaunchedEffect(Unit) {
-                if (!played) container.uiSounds.play(UiSound.QUIZ_CORRECT, step = state.consecutiveCorrect - 1)
+                if (!played) container.uiSounds.play(rightAnswerSound(state.consecutiveCorrect))
                 played = true
             }
             rememberRewardAnimation(RewardFeedback(RewardEvent.CORRECT_ANSWER), playSound = false)

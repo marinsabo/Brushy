@@ -47,12 +47,13 @@ internal fun rememberRewardAnimation(
             if (started) return@repeatOnLifecycle
             started = true
             try {
+                if (playSound) {
+                    val moment = feedback.event.uiSound()
+                    if (moment != null) container.uiSounds.play(moment, feedback.bedtime)
+                    // Outside the timeout: the milestone jingle rings slightly longer than the animation.
+                    else launch { AudioCuePlayer(context, container.clock, container.settingsRepository).playReward(feedback) }
+                }
                 withTimeoutOrNull(feedback.durationMillis.toLong()) {
-                    if (playSound) {
-                        val moment = feedback.event.uiSound()
-                        if (moment != null) container.uiSounds.play(moment, feedback.bedtime)
-                        else launch { AudioCuePlayer(context, container.clock, container.settingsRepository).playReward(feedback) }
-                    }
                     haptics.play(feedback.event.toPattern(),
                         mood = HapticMood.EVENING.takeIf { feedback.bedtime }, withCountUp = withCountUp)
                     delay(feedback.durationMillis.toLong())
