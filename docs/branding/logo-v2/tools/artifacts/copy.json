@@ -1,0 +1,121 @@
+{
+ "tests": ["Vidi se na 48 i 24 dp", "Radi u jednoj boji", "Baš je Brushy", "Želi ga desetogodišnjak", "Radi na tri podloge", "Može se nacrtati napamet", "Jeftin je za tisak"],
+ "verdict": {"keep": "Prolazi", "weak": "Slab", "cut": "Ispada"},
+ "teams": {
+  "wink": ["Tim Namig", "Logo je izraz lica: šeretski namig."],
+  "face": ["Tim Lice", "Brushyjevo lice u nekoliko jednostavnih oblika."],
+  "letter": ["Tim Slovo", "Brushy živi u slovima svojega imena."],
+  "wildcard": ["Tim Džoker", "Tri neočekivana smjera: pjena, naljepnica i potez četkice."],
+  "quadrant": ["Tim Četvrtine", "Timer od četiri dijela spojen s Brushyjevim licem."]
+ },
+ "concepts": {
+  "wink-c1": ["Namig", "Brushyjevo lice uhvaćeno usred namiga, s jednom podignutom obrvom.", "Cijeli zub, jedan namig, podignuta obrva i šeretski osmijeh; jasan i na 24 px."],
+  "wink-c2": ["Nagib", "Nagnuti Brushy namiguje i drži žutu četkicu kao mikrofon.", "Na 24 px četkica postaje žuta kvačica; jednobojni sloj ima dva odvojena dijela."],
+  "wink-c3": ["Krupni plan", "Golemi namig izbliza da se stav vidi s drugog kraja sobe.", "Najjači na 24 px, ali više mrlja nego Brushyjev zub; iskrica je klišej, treba je maknuti."],
+  "face-c1": ["Krupni plan", "Brushy izbliza: velike oči i obrve, ništa više.", "Glava je odrezana pri dnu; čita se kao lice, manje kao Brushyjev zub. U jednoj boji silueta izgleda kao duh ili nadgrobni spomenik."],
+  "face-c2": ["Cijeli zub", "Cijeli zub s Brushyjevim golemim očima i obrvama.", "Koso postavljene obrve djeluju ljutito, a na 24 px razmak između korijena izgleda kao kozja bradica; gotovo isti kao Kutnjak-B."],
+  "face-c3": ["Ovratnik od plašta", "Brushyjev junački stav, a plašt je sveden na jedan cijan zamah.", "Ovratnik izgleda kao zdjela ili ogrlica."],
+  "letter-c1": ["Kutnjak-B", "Polegnuto slovo B koje je ujedno Brushyjev zub s licem; u natpisu se smiješi slovo „u”.", "Čita se kao zub s licem (slovo B se ne vidi); oči iznad slova „u” u natpisu najjači su vlastiti detalj natpisa."],
+  "letter-c2": ["B-kiklop", "Slovo B je Brushy: jedno veliko oko, jedna podignuta obrva i jedan veliki osmijeh.", "Jedno oko: to nije Brushy. Ideju lika B iza kojega slijedi „rushy” vrijedi zadržati za natpis."],
+  "letter-c3": ["Glava-y", "Slovo y iz imena nosi Brushyjevo lice, a repom četka.", "Čita se kao „g”; rep koji četka nestaje na 24 px."],
+  "wildcard-c1": ["Pjena", "Brushyjeve oči i obrve u oblaku pjene: ritual pranja, a ne zub.", "Čita se kao oblak ili ovca; jednobojna inačica puna je rupica od mjehurića."],
+  "wildcard-c2": ["Naljepnica", "Brushy kao izrezana naljepnica, nagnut, sa žutim rubom reza.", "Ima stav naljepnice; žuti rub gotovo prevladava, a sjena dodaje još jednu boju u tisku."],
+  "wildcard-c3": ["Obrve-potez", "Samo oči i obrve kao potez četkice: Brushyjev pogled u jednom samouvjerenom zamahu.", "Običan smajlić, a ne Brushy."],
+  "quadrant-c1": ["Četiri dijela", "Brushyjevo lice podijeljeno na četiri zone timera, a jedna svijetli žuto.", "Križ preko lica izgleda kao nišan puške: pogrešno za dječju aplikaciju i za roditelje."],
+  "quadrant-c2": ["Aureola", "Brushyjevo lice u prstenu timera od četiri dijela, a jedan dio svijetli.", "Ponavlja stari promašaj s prstenom; na 24 px je prenatrpan."],
+  "quadrant-c3": ["Kruna", "Brushyjev zub s krunom od četiri četvrtine timera.", "Kruna od četiriju točaka na 24 px postaje mrvice, a u jednoj boji lebdi; pomalo djetinjast."]
+ },
+ "ui": {
+  "allTitle": "Brushy logo – svi kandidati",
+  "allIntro": "15 prijedloga iz pet neovisnih timova. Bodovi su naši, iz drugog prolaza 4. prosinca 2026., a ne bodovi samih timova. Testovi 1, 3 i 4 vrijede dvostruko; najviše je 20 bodova. Ako je test 1, 2 ili 3 ocijenjen nulom, prijedlog ispada.",
+  "ranking": "Poredak",
+  "score": "Bodovi",
+  "teamLine": "Jedna rečenica tima",
+  "ourNote": "Naša ocjena",
+  "large": "Velika",
+  "mono": "Jedna boja (tematska ikona)",
+  "onWhite": "Na bijeloj",
+  "onSky": "Na nebu",
+  "onBlue": "Na plavoj",
+  "realSize": "stvarna veličina",
+  "finalistsNext": "U finale idu Namig, Kutnjak-B i Naljepnica: tri tima, tri različita oblika."
+ },
+ "finals": {
+  "title": "Brushy logo – finalisti",
+  "intro": "Tri ikone, tri tima, tri različita karaktera. Svaka je prošla strogi filtar i svaka je ovdje prikazana onako kako će je dijete zaista vidjeti: na mobitelu, među drugim igrama, malena.",
+  "howTo": "Kako birati: najprije test s djecom (zadnja ploča, pet minuta). Odgovori djece vrijede više od našega mišljenja. Tek onda odlučuješ ti.",
+  "sizes": "Veličine",
+  "sizesNote": "512 px za Google Play, 192, 48 i 24 px na zaslonu. Sve je u stvarnoj veličini.",
+  "home": "Na početnom zaslonu",
+  "homeNote": "Između izmišljenih zamjena za popularne dječje igre: jarke boje, jaki oblici.",
+  "themed": "Tematska ikona",
+  "themedNote": "Android sam oboji ikonu jednom bojom. Ostaju samo oblik i rupe u njemu.",
+  "lockups": "Natpis",
+  "lockupNote": "Natpis je zasad obični tekst u fontu Nunito; za pobjednika ćemo ga pretvoriti u krivulje.",
+  "uses": "U stvarnom svijetu",
+  "sticker": "Naljepnica",
+  "letter": "Pismo školi",
+  "letterCopy": "Fotokopija",
+  "avatar": "Profilna slika",
+  "shirt": "Majica",
+  "why": "Zašto baš ovaj",
+  "risk": "Rizik",
+  "tagline": "Dvije minute. Nula svađe.",
+  "letterHead": "Besplatna aplikacija za pranje zuba",
+  "letterBody": "Poštovani roditelji, Brushy je besplatna aplikacija bez oglasa koja djecu od 7 do 11 godina uči kako dvije minute pravilno prati zube.",
+  "letterPlace": "Osijek, [DATUM]",
+  "avatarBio": "Aplikacija koja pranje zuba pretvara u igru od dvije minute.",
+  "standins": ["Kocke", "Utrka", "Crtići", "Glazba", "Bitka", "Slagalica", "Kamera", "Kviz", "Farma", "Svemir", "Nogomet", "Crtanje", "Karte", "Poruke", "Galerija", "Sat", "Kalendar"]
+ },
+ "finalists": {
+  "wink-c1": {
+   "name": "Namig", "team": "Tim Namig", 
+   "why": [
+     "Djeci trebaju pretjerani izrazi lica (NN/G, I6). Namig i podignuta obrva jedini su detalji koje vidiš i na 24 px.",
+     "Lice je uhvaćeno usred pokreta (I5): ikona izgleda živo iako se ne miče, a namig kasnije može postati zamjenska ikona za posebne prigode (I3).",
+     "Šeretski, a ne sladak: desetogodišnjak ga ne mora skrivati od starijeg brata (I7).",
+     "U jednoj boji oči, obrve i osmijeh ostaju rupe u jednom obliku, upravo onako kako Android boji tematske ikone (I18)."
+   ],
+   "risk": "Još uvijek je zub i od triju finalista najbliži zubarskom klišeju (I11); spašava ga samo izraz lica. Žuti namig iznad slova „u” u natpisu sada izgleda kao kvačica, pa ga u konačnoj inačici treba popraviti."
+  },
+  "letter-c1": {
+   "name": "Kutnjak-B", "team": "Tim Slovo",
+   "why": [
+     "Najmirniji od triju: roditelj i učitelj u njemu vide ozbiljan, trajan znak, kakav hrvatske obitelji poznaju iz školskih izdanja (I22).",
+     "Najbolje podnosi fotokopiranje i jednu boju, a škole će ga fotokopirati (I25).",
+     "Najjači natpis: oči iznad slova „u” pretvaraju ga u nasmiješena usta. To je vlastiti detalj koji se jeftino otiskuje, a povjerenje grade upravo riječi uz logo (I26).",
+     "Malo oblika: glava, dva oka, obrve i usta. Roditelj ga može nacrtati napamet (I20)."
+   ],
+   "risk": "Najmanje uzbudljiv za desetogodišnjaka (test 4: 1 bod). Slovo B vidi tek onaj tko nagne glavu, pa je ikona zapravo zub s licem."
+  },
+  "wildcard-c2": {
+   "name": "Naljepnica", "team": "Tim Džoker",
+   "why": [
+     "Ikona je već i promotivni materijal: jedan obris koji se izrezuje u jednom komadu za naljepnice i profilne slike (I28, I30).",
+     "Nagib i žuti rub daju energiju naljepnice iz igre, pa ne zaostaje za jarkim ikonama koje desetogodišnjaci već imaju (I8).",
+     "Lice ima Brushyjeve oči i obrve, pa je to baš Brushy, a ne bilo koji zub (I1)."
+   ],
+   "risk": "Žuti rub i tamna sjena znače dodatnu boju u tisku (I29), pa jednobojna inačica gubi sjenu. Nagnuti zub sitniji je unutar sigurne zone, pa na 24 px djeluje manji od ostalih."
+  }
+ },
+ "test": {
+  "title": "Test s djecom: pet minuta",
+  "lead": "Odgovori djece vrijede više od našega mišljenja. Pitaj svako dijete posebno da ne prepisuju jedno od drugoga.",
+  "need": "Treba ti: ovaj mobitel s pločom preko cijelog zaslona, papir, flomaster i barem petero djece od 7 do 11 godina.",
+  "rules": [
+    "Ne govori koja ti se sviđa i ne izgovaraj imena ikona. Govori samo A, B i C.",
+    "Prije svakog djeteta pritisni „Promiješaj” da se ikone premjeste.",
+    "Zapiši točne riječi djeteta, a ne svoj sažetak."
+  ],
+  "questions": [
+    "Pogledaj zaslon. Koja ti je ikona prva upala u oko?",
+    "(Pokaži redom A, B i C.) Što misliš, čemu služi ova aplikacija?",
+    "Ako na svoj mobitel smiješ staviti samo jednu, koju biraš? Zašto?",
+    "Je li neka od ovih za malu djecu?",
+    "(Ugasi zaslon.) Nacrtaj mi onu koju želiš na svojem mobitelu."
+  ],
+  "count": "Kako brojiti: najviše vrijede glasovi iz 3. pitanja. Ozbiljan je znak upozorenja ako dijete za neku ikonu kaže da je za malu djecu ili u njoj vidi nešto drugo (duha, oblak, slovo). Crtež koji prepoznaješ znači da se ikona pamti.",
+  "shuffle": "Promiješaj",
+  "screen": "Pokaži ovaj zaslon djetetu"
+ }
+}
