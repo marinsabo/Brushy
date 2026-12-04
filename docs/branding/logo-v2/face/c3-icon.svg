@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108">
+<g id="background"><rect width="108" height="108" fill="#2B72C9"/></g>
+<g id="foreground">
+<path d="M23 34C21 66 32 86 54 86C76 86 87 66 85 34L80 48C80 66 72 78 54 78C36 78 28 66 28 48Z" fill="#13D5F3"/><path d="M32 48C32 34 38 28 46 28C50 28 52 31 54 31C56 31 58 28 62 28C70 28 76 34 76 48C76 62 70 74 54 74C38 74 32 62 32 48Z" fill="#FFFFFF"/><ellipse cx="45" cy="50" rx="6.5" ry="8.5" fill="#2B72C9"/><ellipse cx="45" cy="51.02" rx="3.58" ry="5.1" fill="#1D58A3"/><circle cx="46.43" cy="48.3" r="1.56" fill="#FFFFFF"/><ellipse cx="63" cy="50" rx="6.5" ry="8.5" fill="#2B72C9"/><ellipse cx="63" cy="51.02" rx="3.58" ry="5.1" fill="#1D58A3"/><circle cx="64.43" cy="48.3" r="1.56" fill="#FFFFFF"/><path d="M37.58 40.71L50.58 43.21A2.25 2.25 0 0 0 51.42 38.79L38.42 36.29A2.25 2.25 0 0 0 37.58 40.71Z" fill="#1D58A3"/><path d="M58.88 42.07L71.88 36.57A2.25 2.25 0 0 0 70.12 32.43L57.12 37.93A2.25 2.25 0 0 0 58.88 42.07Z" fill="#1D58A3"/><path d="M48 62Q55.5 67 63 62A2.25 2.25 0 0 1 63 66.5Q55.5 71.5 48 66.5A2.25 2.25 0 0 1 48 62Z" fill="#1D58A3"/>
+</g>
+</svg>

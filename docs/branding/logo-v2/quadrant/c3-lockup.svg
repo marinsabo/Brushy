@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 100">
+<rect width="380" height="100" fill="#FFFFFF"/>
+<g transform="scale(0.8889)"><g><rect width="108" height="108" rx="26" fill="#2B72C9"/>
+<path d="M28 58.04C28 47.51 36 44 44 44C49 44 51 46.63 54 46.63C57 46.63 59 44 64 44C72 44 80 47.51 80 58.04C80 66.82 74 70.33 72 79.1C71 84.37 68 87 64 87C59 87 59 75.59 54 75.59C49 75.59 49 87 44 87C40 87 37 84.37 36 79.1C34 70.33 28 66.82 28 58.04Z" fill="#FFFFFF"/>
+<circle cx="36" cy="32" r="4.6" fill="#FFFFFF"/>
+<circle cx="47" cy="27" r="4.6" fill="#FFFFFF"/>
+<circle cx="61" cy="27" r="4.6" fill="#FFFFFF"/>
+<circle cx="72" cy="32" r="4.6" fill="#FFC800"/>
+<path fill="#1D58A3" d="M39.5 58a5.5 7 0 1 0 11 0a5.5 7 0 1 0 -11 0ZM57.5 58a5.5 7 0 1 0 11 0a5.5 7 0 1 0 -11 0ZM37.17 49.19L50.17 48.19A2.2 2.2 0 0 0 49.83 43.81L36.83 44.81A2.2 2.2 0 0 0 37.17 49.19ZM71.17 44.81L58.17 43.81A2.2 2.2 0 0 0 57.83 48.19L70.83 49.19A2.2 2.2 0 0 0 71.17 44.81ZM46 67Q54 75 62 67Q54 67 46 67Z"/>
+</g></g>
+<!-- Needs outlining: Nunito Black -->
+<text x="116" y="68" font-family="Nunito" font-weight="900" font-size="68" fill="#2B72C9">Brushy</text>
+<path d="M346 14H368A22 22 0 0 1 346 36Z" fill="#FFC800" transform="translate(0 0)"/>
+</svg>
