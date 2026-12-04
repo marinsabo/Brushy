@@ -137,11 +137,11 @@ Hitno i pasta lives behind the parent PIN.
     No monotone buzz, and it respects the system haptics setting.
   - **Build:** one `Haptics` engine with named patterns, used everywhere; unit tests on which pattern fires.
   - **Phone test with the owner,** tuned by feel. (L)
-- [ ] **Brushy must react in the quiz** (owner: now it "just stands there, has no real purpose"). Brushy
+- [x] **Brushy must react in the quiz** (owner: now it "just stands there, has no real purpose"). Brushy
   needs to animate like a living character: idle breathing and blinking; a jump or cheer on a correct
   answer; an encouraging gesture on a wrong one; short speech bubbles that react to what happened, e.g.
   "Točno!", a hint nudge, the streak in the level. Use Compose motion (squash and stretch, tilt, bounce) plus
-  pose swaps, timed with the haptics and sounds. Reduced motion shows the pose only. Extend it to the timer
+  pose swaps, timed with the haptics and sounds. Reduced motion shows the pose and bubble. Extend it to the timer
   and Dom where it fits. (M)
 - [ ] Food texts (copy pass 4) follow-ups: 66 of the 168 food names are cut off on the Lab result screen at
   1.35 (give the name 2 lines or auto-size it, and do the same for the match pills); pills that break the

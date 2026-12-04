@@ -32,7 +32,8 @@ Quiz map ─► level preview ─► QuizSession ─► QuizEnd ─► [LevelUp]
 
 - Child tabs show the selected destination and share streak and Zubići chips. The streak chip opens
   streak progress. The Zubići chip opens the shop, or shows the savings goal when in the shop.
-- The Dom avatar opens Moj Brushy. After the tutorial it bounces once to show that it can be tapped.
+- The Dom avatar opens Moj Brushy. After the tutorial it hops once to show that it can be tapped
+  when system animations are enabled.
 - System back from a child tab returns to Dom. Back on Dom exits. Activity exits ask for
   confirmation. Celebrations wait for a tap or their single continue button.
 
@@ -67,7 +68,8 @@ Quiz map ─► level preview ─► QuizSession ─► QuizEnd ─► [LevelUp]
 ## 3. Brushing timer
 
 - Ready screen prompts for a toothbrush and pea-sized toothpaste. The child taps “KRENI!”
-  for a 3–2–1 countdown before brushing time starts. Leaving during setup records no session.
+  for a 3–2–1 countdown before brushing time starts. Brushy hops with each count when animations
+  are enabled. Leaving during setup records no session.
 - Duration 2 min (default) or 3 min (parent setting). 4 quadrants, equal length (30 s / 45 s),
   order: **GORNJI DESNI → GORNJI LIJEVI → DONJI DESNI → DONJI LIJEVI** (research order).
 - Each finished quadrant: +25 shown in the top chip (pending), sparkle animation, haptic tick.
@@ -182,6 +184,11 @@ profile and does not change the balance or lifetime earnings.
   previous result** of that level (replays are allowed for practice and never pay twice).
 - Feedback: correct → green card, small sparkle, "+5" pill, auto-advance 1.5 s. Wrong → correct card
   green, chosen red, red bottom sheet with explanation, "DALJE".
+- Brushy idles during questions and nudges once after five seconds when an unopened hint is
+  available. Brushy cheers on a correct answer, encourages after a wrong answer and gives a
+  bigger cheer on the third consecutive correct answer in the session. Reactions are brief and
+  preserve answer and advance timing. With system animations removed, poses and bubbles show
+  without motion.
 - End screen header text by score: 5 "Genijalno!", 3–4 "Odlično!", 0–2 "Probaj opet!";
   title "BRAVO!!!" for ≥ 3, "DOBAR POKUŠAJ!" for < 3.
 - Pause shows “Pauza”. X asks before exiting. Confirming exit discards the current attempt.

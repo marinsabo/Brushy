@@ -1,6 +1,5 @@
 package hr.brushy.app.feature.quiz
 
-import androidx.compose.runtime.key
 import hr.brushy.app.core.ui.components.Confetti
 import hr.brushy.app.domain.reward.RewardEvent
 import hr.brushy.app.domain.reward.RewardFeedback
@@ -68,14 +67,13 @@ import hr.brushy.app.core.ui.components.BrushyRoundButton
 import hr.brushy.app.core.ui.components.ButtonSize
 import hr.brushy.app.core.ui.components.ButtonVariant
 import hr.brushy.app.core.ui.components.DashboardHeader
-import hr.brushy.app.core.ui.mascot.MascotRenderer
+import hr.brushy.app.core.ui.mascot.systemRemovesAnimations
 import hr.brushy.app.core.ui.theme.BrushyColors
 import hr.brushy.app.core.ui.theme.BrushyMotion
 import hr.brushy.app.core.ui.theme.BrushyShapes
 import hr.brushy.app.core.ui.theme.BrushyType
 import hr.brushy.app.core.ui.theme.pressScale
 import hr.brushy.app.data.content.QuizAnswer
-import hr.brushy.app.domain.mascot.MascotMood
 
 /** Soft blue-white quiz background (DESIGN_SPEC §1.1 "quiz question"). */
 internal val QuizBackground = Brush.verticalGradient(listOf(Color(0xFFE1EDFA), Color(0xFFEEF9FF), Color(0xFFE6F6FE)))
@@ -156,10 +154,12 @@ fun QuizSessionContent(
     val hint = question?.hint.orEmpty()
     val canShowHint = state.phase == AnswerPhase.ANSWERING && hint.isNotBlank()
     var hintOpen by rememberSaveable(question?.id, state.index) { mutableStateOf(false) }
+    val animateBrushy = !systemRemovesAnimations()
     Box(Modifier.fillMaxSize().background(QuizBackground)) {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars)) {
             DashboardHeader(streak = streak, balance = balance, bandHeight = 56.dp)
             QuizProgressBar(state.progress, Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
+            QuizBrushy(state, canShowHint, hintOpen, animateBrushy)
             // The viewport only scrolls when the wrapped content exceeds the available height.
             key(question?.id, state.phase) {
                 Column(
@@ -167,15 +167,13 @@ fun QuizSessionContent(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
                 ) {
-                    when (state.phase) {
-                        AnswerPhase.ANSWERING -> Text(
+                    if (state.phase == AnswerPhase.ANSWERING) {
+                        Text(
                             question?.text.orEmpty(),
                             modifier = Modifier.fillMaxWidth(),
                             style = BrushyType.QuizQuestion.copy(fontSize = 21.sp, lineHeight = 27.sp),
                             textAlign = TextAlign.Center,
                         )
-                        AnswerPhase.CORRECT -> MascotRenderer(modifier = Modifier.size(112.dp), mood = MascotMood.ENCOURAGING)
-                        AnswerPhase.WRONG -> MascotRenderer(modifier = Modifier.size(88.dp), mood = MascotMood.HAPPY)
                     }
                     if (question != null) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

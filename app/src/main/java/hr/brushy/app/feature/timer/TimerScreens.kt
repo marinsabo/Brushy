@@ -112,10 +112,14 @@ import hr.brushy.app.core.ui.theme.BrushyType
 import hr.brushy.app.core.ui.theme.LargeTextAsIs
 import hr.brushy.app.domain.timer.BrushingSurface
 import hr.brushy.app.domain.timer.Quadrant
+import hr.brushy.app.core.ui.mascot.MascotGesture
 import hr.brushy.app.core.ui.mascot.MascotRenderer
+import hr.brushy.app.core.ui.mascot.mascotGesture
+import hr.brushy.app.core.ui.mascot.systemRemovesAnimations
 import hr.brushy.app.data.repo.MascotLook
 import hr.brushy.app.domain.mascot.Loadout
 import hr.brushy.app.domain.mascot.MascotForm
+import hr.brushy.app.domain.mascot.MascotMood
 
 /**
  * Brushing timer (DESIGN_SPEC §3.6, PRODUCT_SPEC §3). Starts after the ready countdown; [onFinished] gets the
@@ -315,10 +319,14 @@ private fun TimerReadyContent(countdown: Int?, look: MascotLook?, onStart: () ->
                 style = BrushyType.Headline, textAlign = TextAlign.Center,
             )
         }
+        val animate = !systemRemovesAnimations()
+        val gesture = MascotGesture.Jump.takeIf { countdown != null }
         MascotRenderer(
             look?.form ?: MascotForm.Level(1),
-            Modifier.size(width = 198.dp, height = 156.dp),
+            Modifier.size(width = 198.dp, height = 156.dp).mascotGesture(gesture, countdown, animate),
             look?.loadout ?: Loadout(),
+            mood = MascotMood.ENCOURAGING.takeIf { countdown != null },
+            animateEffects = animate,
         )
         Text(stringResource(R.string.timer_ready_brush), style = BrushyType.Label)
         Text(stringResource(R.string.timer_ready_paste), style = BrushyType.Label, textAlign = TextAlign.Center)

@@ -4,13 +4,9 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.ui.graphics.graphicsLayer
 import hr.brushy.app.feature.mojbrushy.SavingsLine
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -80,7 +76,10 @@ import hr.brushy.app.core.ui.components.RewardAmount
 import hr.brushy.app.core.ui.components.SpeechBubble
 import hr.brushy.app.core.ui.components.bottomBarContentPadding
 import hr.brushy.app.core.ui.mascot.MascotCrop
+import hr.brushy.app.core.ui.mascot.MascotGesture
 import hr.brushy.app.core.ui.mascot.MascotRenderer
+import hr.brushy.app.core.ui.mascot.mascotGesture
+import hr.brushy.app.core.ui.mascot.systemRemovesAnimations
 import hr.brushy.app.core.ui.theme.BrushyColors
 import hr.brushy.app.core.ui.theme.BrushyType
 import hr.brushy.app.domain.economy.RewardRules
@@ -162,16 +161,19 @@ fun DashboardContent(
     maintenance: Boolean = false,
     savings: @Composable () -> Unit = {},
 ) {
-    val bounce = remember { Animatable(0f) }
-    LaunchedEffect(avatarHint) {
+    val animateAvatar = !systemRemovesAnimations()
+    var showAvatarJump by remember { mutableStateOf(false) }
+    LaunchedEffect(avatarHint, animateAvatar) {
+        showAvatarJump = false
         if (!avatarHint) return@LaunchedEffect
-        delay(600)
-        repeat(2) {
-            bounce.animateTo(-14f, tween(180))
-            bounce.animateTo(0f, spring(dampingRatio = 0.35f, stiffness = 500f))
+        if (animateAvatar) {
+            delay(600)
+            showAvatarJump = true
+            delay(700)
         }
         onAvatarHintShown()
     }
+    val avatarMotion = Modifier.mascotGesture(MascotGesture.Jump.takeIf { showAvatarJump }, Unit, animateAvatar)
     val openBrushyLabel = stringResource(R.string.cd_open_brushy)
     Column(
         Modifier.fillMaxSize().background(BrushyColors.Cyan).statusBarsPadding().background(BrushyColors.DashboardBg)
@@ -186,16 +188,16 @@ fun DashboardContent(
             streakChipModifier = Modifier.height(52.dp).widthIn(min = 108.dp),
             balanceChipModifier = Modifier.height(52.dp).widthIn(min = 108.dp).tutorialAnchor(anchors, TutorialAnchor.ZUBICI_CHIP),
             avatarModifier = Modifier.tutorialAnchor(anchors, TutorialAnchor.AVATAR)
-                .graphicsLayer { translationY = bounce.value.dp.toPx() }
                 .then(
                     if (onOpenBrushy == null) Modifier
                     else Modifier.clickable(onClickLabel = openBrushyLabel, role = Role.Button, onClick = onOpenBrushy),
-                ),
+                )
+                .then(avatarMotion),
             bandHeight = 82.dp,
             avatarSize = 118.dp,
         ) {
             val cd = stringResource(R.string.cd_avatar)
-            MascotRenderer(state.avatar, Modifier.fillMaxSize(), crop = MascotCrop.Avatar, contentDescription = cd)
+            MascotRenderer(state.avatar, Modifier.fillMaxSize(), crop = MascotCrop.Avatar, animateEffects = animateAvatar, contentDescription = cd)
         }
         savings()
         Spacer(Modifier.height(16.dp))
