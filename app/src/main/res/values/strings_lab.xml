@@ -9,7 +9,7 @@
     <string name="lab_zubi_score">OCJENA ZA ZUBE</string>
     <string name="lab_score_value">%1$d/10</string>
     <string name="cd_lab_food_field">Upiši hranu</string>
-    <string name="cd_lab_back_to_search">Natrag na pretragu</string>
+    <string name="cd_lab_back">Natrag</string>
     <string name="lab_fruit">Voće</string>
     <string name="lab_vegetables">Povrće</string>
     <string name="lab_sweets">Slatkiši</string>

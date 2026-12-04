@@ -249,11 +249,21 @@ class BrushyFlowsTest {
     fun childSearchesTheLabByTypingAndByPictureCategories() {
         launch()
         openTab(R.string.cd_nav_lab)
-        val field = compose.onNodeWithContentDescription(string(R.string.cd_lab_food_field), useUnmergedTree = true)
+        val fieldLabel = string(R.string.cd_lab_food_field)
+        val field = compose.onNodeWithContentDescription(fieldLabel, useUnmergedTree = true)
+        fun awaitField() {
+            compose.waitUntil(5_000) {
+                compose.onAllNodes(hasContentDescription(fieldLabel), useUnmergedTree = true).fetchSemanticsNodes().size == 1
+            }
+        }
+        awaitField()
         field.performScrollTo().performTextInput("cokolada")
         textNode(R.string.lab_search).performScrollTo().performClick()
         awaitFood("Čokolada", 4)
-        description(R.string.cd_lab_back_to_search).performClick()
+        description(R.string.cd_lab_back).performClick()
+
+        awaitField()
+        field.assert(hasText("cokolada"))
 
         for ((category, result, score) in listOf(
             Triple(R.string.lab_fruit, "Jabuka", 8),
@@ -263,7 +273,7 @@ class BrushyFlowsTest {
             textNode(category).performScrollTo().performClick()
             compose.onNodeWithText(result).performScrollTo().performClick()
             awaitFood(result, score)
-            description(R.string.cd_lab_back_to_search).performClick()
+            description(R.string.cd_lab_back).performClick()
             textNode(R.string.lab_back_categories).performScrollTo().performClick()
         }
 
@@ -439,7 +449,7 @@ class BrushyFlowsTest {
     private fun click(@StringRes res: Int, vararg args: Any) = textNode(res, *args).performClick()
 
     private fun awaitFood(name: String, score: Int) {
-        awaitNode(hasText(name.uppercase()) and hasContentDescription(string(R.string.cd_lab_back_to_search)))
+        awaitNode(hasText(name.uppercase()) and hasContentDescription(string(R.string.cd_lab_back)))
         awaitText(R.string.lab_score_value, score)
     }
 

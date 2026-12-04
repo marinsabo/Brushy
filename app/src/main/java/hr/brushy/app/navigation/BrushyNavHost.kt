@@ -54,6 +54,7 @@ import hr.brushy.app.core.ui.theme.BrushyMotion
 import hr.brushy.app.domain.mascot.LevelRules
 import hr.brushy.app.feature.dashboard.DashboardScreen
 import hr.brushy.app.feature.dentist.DentistStoryScreen
+import hr.brushy.app.feature.lab.LabResultContent
 import hr.brushy.app.feature.lab.LabScreen
 import hr.brushy.app.feature.levelup.LevelUpScreen
 import hr.brushy.app.feature.onboarding.AddChildScreen
@@ -314,9 +315,31 @@ fun BrushyNavHost(
             })
         }
 
-        composable<Route.Lab> {
+        composable<Route.Lab> { entry ->
             ChildArea(BottomTab.Lab, navController, container) { onOpenStreak, onOpenShop ->
-                LabScreen(header = { ChildTabHeader(container, onOpenStreak, onOpenShop) })
+                LabScreen(
+                    header = { ChildTabHeader(container, onOpenStreak, onOpenShop) },
+                    onOpenFood = { foodId ->
+                        if (navController.currentBackStackEntry == entry) navController.navigate(Route.LabFood(foodId))
+                    },
+                )
+            }
+        }
+        composable<Route.LabFood> { entry ->
+            val food = container.foodRepository.food(entry.toRoute<Route.LabFood>().foodId)
+            val onBack: () -> Unit = {
+                if (navController.currentBackStackEntry == entry) navController.popBackStack()
+            }
+            if (food == null) {
+                LaunchedEffect(entry) { onBack() }
+            } else {
+                ChildArea(
+                    BottomTab.Lab, navController, container,
+                    // The Lab tab from a food goes back to the list it came from, not a fresh Lab.
+                    onReselect = onBack,
+                ) { onOpenStreak, onOpenShop ->
+                    LabResultContent(food, { ChildTabHeader(container, onOpenStreak, onOpenShop) }, onBack)
+                }
             }
         }
         composable<Route.QuizMap> {
@@ -406,6 +429,7 @@ private fun ChildArea(
     quizTabModifier: Modifier = Modifier,
     tutorialActive: Boolean = false,
     inShop: Boolean = false,
+    onReselect: () -> Unit = {},
     content: @Composable (onOpenStreak: () -> Unit, onOpenShop: () -> Unit) -> Unit,
 ) {
     var showStreak by rememberSaveable { mutableStateOf(false) }
@@ -418,7 +442,8 @@ private fun ChildArea(
         BottomNavBar(
             selected = selected,
             onSelect = { tab ->
-                if (tab != selected || inShop) when (tab) {
+                if (tab == selected && !inShop) onReselect()
+                else when (tab) {
                     BottomTab.Lab -> navController.navigateTab(Route.Lab)
                     BottomTab.Quiz -> navController.navigateTab(Route.QuizMap)
                     BottomTab.Timer -> navController.navigate(Route.Timer) { launchSingleTop = true }
