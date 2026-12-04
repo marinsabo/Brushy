@@ -1,5 +1,46 @@
 package hr.brushy.app.feature.timer
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.runtime.State
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.geometry.lerp
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.unit.IntSize
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.roundToInt
+import kotlin.math.sin
 import hr.brushy.app.core.haptics.LocalHaptics
 import hr.brushy.app.core.haptics.HapticPattern
 import hr.brushy.app.core.haptics.HapticMood
@@ -221,7 +262,7 @@ fun TimerScreen(
         return
     }
 
-    TimerRunningContent(ui, onQuit = vm::requestQuit, onTogglePause = vm::togglePause)
+    TimerRunningContent(ui, onQuit = vm::requestQuit, onTogglePause = vm::togglePause, animate = !systemRemovesAnimations())
     if (ui.confirmQuit) QuitDialog(onContinue = vm::dismissQuit, onQuit = vm::confirmQuit)
 }
 
@@ -444,6 +485,17 @@ private fun TimerReadyContent(countdown: Int?, look: MascotLook?, onStart: () ->
 /** Stateless running timer (screenshot tests drive it directly). */
 @Composable
 fun TimerRunningContent(ui: TimerUiState, onQuit: () -> Unit, onTogglePause: () -> Unit, animate: Boolean = true) {
+    // The teeth lean toward the zone being brushed and wobble into the next one.
+    val lean = when {
+        !animate || ui.surface == BrushingSurface.FINISH -> Offset.Zero
+        else -> Offset(
+            if (ui.quadrant == Quadrant.UPPER_RIGHT || ui.quadrant == Quadrant.LOWER_RIGHT) 1f else -1f,
+            if (ui.quadrant == Quadrant.UPPER_RIGHT || ui.quadrant == Quadrant.UPPER_LEFT) -1f else 1f,
+        )
+    }
+    val leanSpring = spring<Float>(dampingRatio = 0.4f, stiffness = Spring.StiffnessVeryLow)
+    val leanX by animateFloatAsState(lean.x, leanSpring, label = "leanX")
+    val leanY by animateFloatAsState(lean.y, leanSpring, label = "leanY")
     TimerLayout(
         title = when (ui.surface) {
             BrushingSurface.OUTER -> stringResource(R.string.timer_pro_outer, stringResource(ui.quadrant.title()))
@@ -470,7 +522,14 @@ fun TimerRunningContent(ui: TimerUiState, onQuit: () -> Unit, onTogglePause: () 
                 highlight = ui.quadrant,
                 surface = ui.surface,
                 animate = animate && !ui.paused,
-                modifier = modifier,
+                modifier = modifier.graphicsLayer {
+                    rotationY = -leanX * TeethTilt
+                    rotationX = leanY * TeethTilt
+                    // The circle clips its content, so the teeth shrink a little to keep the near corner inside it.
+                    val shrink = 1f - 0.04f * maxOf(abs(leanX), abs(leanY))
+                    scaleX = shrink
+                    scaleY = shrink
+                },
             )
         },
         remainingSec = ui.remainingSec,
@@ -534,29 +593,92 @@ private fun TimerLayout(
         }
         Bubbles(Modifier.fillMaxSize(), count = 16, animate = animate && !paused)
 
+        // A finished zone's Zubići fly from the teeth into the chip, which counts them when they land.
+        var shownChip by remember { mutableIntStateOf(chipAmount) }
+        var flying by remember { mutableIntStateOf(0) }
+        val flight = remember { Animatable(0f) }
+        val chipBounce = remember { Animatable(1f) }
+        var origin by remember { mutableStateOf(Offset.Zero) }
+        var chipCentre by remember { mutableStateOf(Offset.Zero) }
+        var teethCentre by remember { mutableStateOf(Offset.Zero) }
+        LaunchedEffect(chipAmount) {
+            val gained = chipAmount - shownChip
+            if (!animate || gained <= 0) {
+                shownChip = chipAmount
+                return@LaunchedEffect
+            }
+            flying = gained
+            flight.snapTo(0f)
+            flight.animateTo(1f, tween(800, easing = FastOutSlowInEasing))
+            flying = 0
+            shownChip = chipAmount
+            chipBounce.snapTo(1.25f)
+            chipBounce.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = Spring.StiffnessMediumLow))
+        }
+
+        // Passing halfway lights the star on the ring and cheers "Pola puta!".
+        val pastHalf = progress >= 0.5f
+        var starLit by remember { mutableStateOf(pastHalf) }
+        var cheer by remember { mutableStateOf(false) }
+        val starPop = remember { Animatable(1f) }
+        LaunchedEffect(pastHalf) {
+            if (!pastHalf || starLit) return@LaunchedEffect
+            starLit = true
+            if (!animate) return@LaunchedEffect
+            cheer = true
+            launch {
+                starPop.snapTo(2f)
+                starPop.animateTo(1f, spring(dampingRatio = 0.3f, stiffness = Spring.StiffnessLow))
+            }
+            delay(2600)
+            cheer = false
+        }
+
         // White band behind the buttons, its top edge through the ring's centre.
         Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().height(TimerDimens.Band).background(BrushyColors.White))
         Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(BrushyColors.White).navigationBarsPadding())
 
-        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            // Measured before the insets, so it is the screen's own corner.
+            Modifier.onGloballyPositioned { origin = it.positionInRoot() }.fillMaxSize().statusBarsPadding().navigationBarsPadding(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
             Spacer(Modifier.height(TimerDimens.ChipTop))
             PillChip(
-                Modifier.width(if (chipAmount >= 100) 166.dp else 156.dp).heightIn(min = TimerDimens.ChipHeight),
+                Modifier.width(if (shownChip >= 100) 166.dp else 156.dp).heightIn(min = TimerDimens.ChipHeight)
+                    .graphicsLayer { scaleX = chipBounce.value; scaleY = chipBounce.value }
+                    .onGloballyPositioned { chipCentre = it.boundsInRoot().center },
                 fill = Color.White.copy(alpha = 0.5f),
                 borderColor = Color.White.copy(alpha = 0.8f),
             ) {
                 BrushyIcon(AssetKeys.ZUBICI, Modifier.size(40.dp))
-                Text("+$chipAmount", style = BrushyType.Label.copy(fontSize = 30.sp, lineHeight = 34.sp), color = BrushyColors.RewardText)
+                Text("+$shownChip", style = BrushyType.Label.copy(fontSize = 30.sp, lineHeight = 34.sp), color = BrushyColors.RewardText)
             }
             Spacer(Modifier.height(TimerDimens.ChipToTitle))
-            if (proTitle) {
-                Text(
-                    title, Modifier.padding(horizontal = 16.dp),
-                    style = BrushyType.Display.copy(fontSize = 25.sp, lineHeight = 30.sp),
-                    color = BrushyColors.OnCyan, textAlign = TextAlign.Center,
-                )
+            val titleText: @Composable (String) -> Unit = { text ->
+                if (proTitle) {
+                    Text(
+                        text, Modifier.padding(horizontal = 16.dp),
+                        style = BrushyType.Display.copy(fontSize = 25.sp, lineHeight = 30.sp),
+                        color = BrushyColors.OnCyan, textAlign = TextAlign.Center,
+                    )
+                } else {
+                    LargeTextAsIs { Text(text, style = BrushyType.Display.copy(fontSize = 38.sp, lineHeight = 44.sp), color = BrushyColors.OnCyan, textAlign = TextAlign.Center, maxLines = 1) }
+                }
+            }
+            if (animate) {
+                // The next zone's name slides up into place.
+                AnimatedContent(
+                    title,
+                    contentAlignment = Alignment.Center,
+                    transitionSpec = {
+                        (slideInVertically(spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMediumLow)) { it } + fadeIn()) togetherWith
+                            (slideOutVertically { -it } + fadeOut()) using SizeTransform(clip = false)
+                    },
+                    label = "title",
+                ) { titleText(it) }
             } else {
-                LargeTextAsIs { Text(title, style = BrushyType.Display.copy(fontSize = 38.sp, lineHeight = 44.sp), color = BrushyColors.OnCyan, textAlign = TextAlign.Center, maxLines = 1) }
+                titleText(title)
             }
             if (showSideHint) {
                 Text(
@@ -575,7 +697,8 @@ private fun TimerLayout(
                         .offset(y = (-5).dp)
                         .size(TimerDimens.Circle)
                         .shadow(14.dp, CircleShape, ambientColor = Color(0xFF0A8FB0), spotColor = Color(0xFF0A8FB0))
-                        .background(BrushyColors.White, CircleShape),
+                        .background(BrushyColors.White, CircleShape)
+                        .onGloballyPositioned { teethCentre = it.boundsInRoot().center },
                     contentAlignment = Alignment.Center,
                 ) {
                     teeth(Modifier.width(TimerDimens.TeethWidth))
@@ -598,7 +721,48 @@ private fun TimerLayout(
             remainingSec, progress,
             Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = if (onContinue == null) TimerDimens.Band - TimerDimens.Ring / 2 else 78.dp),
             paused = paused,
+            animate = animate,
+            starLit = starLit,
+            starScale = { starPop.value },
         )
+        AnimatedVisibility(
+            cheer,
+            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = TimerDimens.Band + TimerDimens.Ring / 2 + 8.dp),
+            enter = scaleIn(spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMediumLow)) + fadeIn(),
+            exit = scaleOut() + fadeOut(),
+        ) {
+            Text(
+                stringResource(R.string.timer_halfway),
+                Modifier.shadow(6.dp, RoundedCornerShape(20.dp)).background(BrushyColors.Yellow, RoundedCornerShape(20.dp))
+                    .padding(horizontal = 18.dp, vertical = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                style = BrushyType.Title,
+                color = BrushyColors.RewardText,
+            )
+        }
+        if (flying > 0) {
+            val t = flight.value
+            val at = lerp(teethCentre, chipCentre, t) - origin
+            Row(
+                Modifier
+                    .layout { measurable, constraints ->
+                        val p = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
+                        layout(0, 0) { p.place((at.x - p.width / 2).roundToInt(), (at.y - p.height / 2).roundToInt()) }
+                    }
+                    .graphicsLayer {
+                        val s = 1.5f - 0.8f * t
+                        scaleX = s
+                        scaleY = s
+                        alpha = ((1f - t) / 0.15f).coerceIn(0f, 1f)
+                    }
+                    .background(BrushyColors.Yellow, RoundedCornerShape(20.dp))
+                    .padding(horizontal = 10.dp, vertical = 4.dp)
+                    .clearAndSetSemantics {},
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                BrushyIcon(AssetKeys.ZUBICI, Modifier.size(28.dp))
+                Text("+$flying", style = BrushyType.Label.copy(fontSize = 26.sp, lineHeight = 30.sp), color = BrushyColors.RewardText)
+            }
+        }
         if (paused) {
             Text(
                 stringResource(R.string.timer_paused),
@@ -637,34 +801,175 @@ private fun TimerLayout(
     }
 }
 
-/** White disc with "1:30" inside a yellow-track / blue-progress ring and a soft golden glow. */
+/**
+ * White disc with "1:30" inside a yellow track and a gradient progress arc with a glowing head, a soft golden
+ * halo that breathes, and the halfway star. With [animate] off everything holds still.
+ */
 @Composable
-private fun CountdownRing(remainingSec: Int, progress: Float, modifier: Modifier = Modifier, paused: Boolean = false) {
+private fun CountdownRing(
+    remainingSec: Int,
+    progress: Float,
+    modifier: Modifier = Modifier,
+    paused: Boolean = false,
+    animate: Boolean = false,
+    starLit: Boolean = progress >= 0.5f,
+    starScale: () -> Float = { 1f },
+) {
+    val running = animate && !paused
+    val finale by rememberUpdatedState(remainingSec <= 10)
+    val motion = rememberMotionClock(running) { 1f }
+    // The halo breathes once every 4 s, four times as fast in the last ten seconds.
+    val breath = rememberMotionClock(running) { if (finale) 4f else 1f }
     Box(modifier.size(TimerDimens.Ring), contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(TimerDimens.Ring + 36.dp)) {
             val stroke = TimerDimens.RingStroke.toPx()
             val r = TimerDimens.Ring.toPx() / 2
+            val inhale = if (animate) 0.5f - 0.5f * cos(breath.value * 2 * PI.toFloat() / HaloBreathSec) else 0.6f
+            val glow = r + 12.dp.toPx() + inhale * 10.dp.toPx()
             drawCircle(
                 Brush.radialGradient(
-                    0f to Color(0x00FFE66B), (r - stroke) / (r + 18.dp.toPx()) to Color(0x00FFE66B),
-                    r / (r + 18.dp.toPx()) to Color(0xCCFFF08A), 1f to Color(0x00FFF08A),
-                    center = center, radius = r + 18.dp.toPx(),
+                    0f to Color(0x00FFE66B), (r - stroke) / glow to Color(0x00FFE66B),
+                    r / glow to Color(0xFFFFF08A).copy(alpha = 0.5f + 0.5f * inhale), 1f to Color(0x00FFF08A),
+                    center = center, radius = glow,
                 ),
-                radius = r + 18.dp.toPx(),
+                radius = glow,
             )
             drawCircle(Color.White, r - stroke / 2)
             val arc = Size(r * 2 - stroke, r * 2 - stroke)
             val topLeft = Offset(center.x - r + stroke / 2, center.y - r + stroke / 2)
+            val track = r - stroke / 2
+            fun onTrack(degrees: Float, radius: Float = track) = center + Offset(
+                cos(Math.toRadians(degrees - 90.0)).toFloat() * radius,
+                sin(Math.toRadians(degrees - 90.0)).toFloat() * radius,
+            )
             drawArc(RingTrack, 0f, 360f, false, topLeft, arc, style = Stroke(stroke))
-            drawArc(BrushyColors.BrushyBlue, -90f, 360f * progress.coerceIn(0f, 1f), false, topLeft, arc, style = Stroke(stroke, cap = StrokeCap.Butt))
+
+            // The arc runs from blue at the start to a head that warms from blue through violet to pink.
+            val sweep = 360f * progress.coerceIn(0f, 1f)
+            val head = arcHead(progress)
+            if (sweep > 0f) {
+                rotate(-90f) {
+                    drawArc(
+                        Brush.sweepGradient(0f to BrushyColors.BrushyBlue, sweep / 360f to head, 1f to head, center = center),
+                        0f, sweep, false, topLeft, arc, style = Stroke(stroke),
+                    )
+                    if (animate) {
+                        // A soft light runs along the arc like water in a tube.
+                        val at = -ShimmerHalf + (360f + 2 * ShimmerHalf) * ((motion.value / ShimmerSec) % 1f)
+                        val from = (at - ShimmerHalf).coerceAtLeast(0f)
+                        val to = (at + ShimmerHalf).coerceAtMost(sweep)
+                        if (to > from) {
+                            drawArc(
+                                Brush.sweepGradient(
+                                    (at - ShimmerHalf).coerceIn(0f, 360f) / 360f to Color.Transparent,
+                                    at.coerceIn(0f, 360f) / 360f to Color.White.copy(alpha = 0.55f),
+                                    (at + ShimmerHalf).coerceIn(0f, 360f) / 360f to Color.Transparent,
+                                    center = center,
+                                ),
+                                from, to - from, false, topLeft, arc, style = Stroke(stroke),
+                            )
+                        }
+                    }
+                }
+                // A glowing head leads the arc, with sparkles trailing behind it.
+                val tip = onTrack(sweep)
+                drawCircle(Brush.radialGradient(0f to head.copy(alpha = 0.6f), 1f to head.copy(alpha = 0f), center = tip, radius = stroke * 1.5f), stroke * 1.5f, tip)
+                if (animate) {
+                    for (i in 1..5) {
+                        val back = sweep - i * 7f
+                        if (back < 0f) break
+                        val wobble = sin(motion.value * 9f + i * 1.7f) * stroke * 0.28f
+                        drawCircle(Color.White.copy(alpha = 0.8f * (1f - i / 6f)), stroke * (0.2f - i * 0.025f), onTrack(back, track + wobble))
+                    }
+                }
+                drawCircle(head, stroke * 0.56f, tip)
+                val twinkle = if (animate) 1f + 0.18f * sin(motion.value * 6f) else 1f
+                drawCircle(Color.White, stroke * 0.2f * twinkle, tip)
+            }
+
+            // The halfway star waits on the track and lights up when the arc passes it.
+            val star = starPath(onTrack(180f), stroke * 0.95f * starScale())
+            drawPath(star, if (starLit) BrushyColors.Yellow else Color.White)
+            drawPath(star, if (starLit) Color.White else BrushyColors.YellowShadow, style = Stroke(2.dp.toPx()))
         }
-        Text(
-            "%d:%02d".format(BrushyLocale, remainingSec / 60, remainingSec % 60),
-            style = BrushyType.Numeric.copy(fontSize = 48.sp, lineHeight = 52.sp),
-            color = BrushyColors.TextPrimary,
-        )
+        CountdownText(remainingSec, animate)
         if (paused) Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.3f), CircleShape))
     }
+}
+
+/** "1:30" where each changed digit drops in from above and the whole time pops when the minute changes. */
+@Composable
+private fun CountdownText(remainingSec: Int, animate: Boolean) {
+    val time = "%d:%02d".format(BrushyLocale, remainingSec / 60, remainingSec % 60)
+    val style = BrushyType.Numeric.copy(fontSize = 48.sp, lineHeight = 52.sp)
+    if (!animate) {
+        Text(time, style = style, color = BrushyColors.TextPrimary)
+        return
+    }
+    val minute = remainingSec / 60
+    var shownMinute by remember { mutableIntStateOf(minute) }
+    val pop = remember { Animatable(1f) }
+    LaunchedEffect(minute) {
+        if (minute == shownMinute) return@LaunchedEffect
+        shownMinute = minute
+        pop.snapTo(1.2f)
+        pop.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = Spring.StiffnessMediumLow))
+    }
+    Row(Modifier.graphicsLayer { scaleX = pop.value; scaleY = pop.value }.clearAndSetSemantics { text = AnnotatedString(time) }) {
+        time.forEachIndexed { i, char ->
+            key(i) {
+                AnimatedContent(
+                    char,
+                    transitionSpec = {
+                        (slideInVertically(spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMedium)) { -it / 2 } + fadeIn(tween(150))) togetherWith
+                            (slideOutVertically(tween(150)) { it / 2 } + fadeOut(tween(150))) using SizeTransform(clip = false)
+                    },
+                    label = "digit",
+                ) { Text(it.toString(), style = style, color = BrushyColors.TextPrimary) }
+            }
+        }
+    }
+}
+
+/** Seconds of motion that only pass while [running], times [rate]; pausing freezes every effect that reads it. */
+@Composable
+private fun rememberMotionClock(running: Boolean, rate: () -> Float): State<Float> {
+    val seconds = remember { mutableFloatStateOf(0f) }
+    val currentRate by rememberUpdatedState(rate)
+    LaunchedEffect(running) {
+        if (!running) return@LaunchedEffect
+        var last = withFrameNanos { it }
+        while (true) {
+            withFrameNanos { now ->
+                seconds.floatValue += (now - last) / 1e9f * currentRate()
+                last = now
+            }
+        }
+    }
+    return seconds
+}
+
+private const val HaloBreathSec = 4f
+private const val ShimmerSec = 2.6f
+private const val ShimmerHalf = 28f
+private val ArcViolet = Color(0xFF7A5AE0)
+private val ArcPink = Color(0xFFE0479E)
+
+/** Colour of the arc's head: blue at the start, violet halfway, pink at the end. */
+private fun arcHead(progress: Float): Color {
+    val p = progress.coerceIn(0f, 1f)
+    return if (p < 0.5f) lerp(BrushyColors.BrushyBlue, ArcViolet, p * 2) else lerp(ArcViolet, ArcPink, (p - 0.5f) * 2)
+}
+
+/** A five-pointed star around [centre]. */
+private fun starPath(centre: Offset, radius: Float) = Path().apply {
+    for (i in 0 until 10) {
+        val r = if (i % 2 == 0) radius else radius * 0.45f
+        val a = Math.toRadians(-90.0 + i * 36.0)
+        val point = centre + Offset(cos(a).toFloat() * r, sin(a).toFloat() * r)
+        if (i == 0) moveTo(point.x, point.y) else lineTo(point.x, point.y)
+    }
+    close()
 }
 
 /**
@@ -686,6 +991,42 @@ private fun Teeth(
         rememberInfiniteTransition(label = "twinkle")
             .animateFloat(0.75f, 1f, infiniteRepeatable(tween(700, easing = LinearEasing), RepeatMode.Reverse), label = "s").value
     } else 1f
+    val sparkled = Quadrant.entries.filter(sparkling)
+
+    // A finished zone flashes gold.
+    val zone = highlight to surface
+    var shownZone by remember { mutableStateOf(zone) }
+    var flashRect by remember { mutableStateOf<FRect?>(null) }
+    val flash = remember { Animatable(0f) }
+    LaunchedEffect(zone) {
+        val finished = shownZone
+        shownZone = zone
+        val quadrant = finished.first
+        if (!animate || finished == zone || quadrant == null) return@LaunchedEffect
+        flashRect = quadrant.zoneRect(finished.second)
+        flash.snapTo(1f)
+        flash.animateTo(0f, tween(900))
+    }
+    // A newly clean quadrant's stars pop in.
+    var shownSparkles by remember { mutableStateOf(sparkled) }
+    var popping by remember { mutableStateOf<Quadrant?>(null) }
+    val pop = remember { Animatable(1f) }
+    LaunchedEffect(sparkled) {
+        val fresh = sparkled.firstOrNull { it !in shownSparkles }
+        shownSparkles = sparkled
+        if (!animate || fresh == null) return@LaunchedEffect
+        popping = fresh
+        pop.snapTo(0f)
+        pop.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = Spring.StiffnessLow))
+        popping = null
+    }
+    // A band of light sweeps over each clean quadrant in turn.
+    val shine = if (animate && sparkled.isNotEmpty()) {
+        rememberInfiniteTransition(label = "shine")
+            .animateFloat(0f, 1f, infiniteRepeatable(tween(ShineMs, easing = LinearEasing)), label = "sweep").value
+    } else null
+    fun shinePhase(q: Quadrant): Float? = shine?.let { ((it + q.ordinal * 0.25f) % 1f).takeIf { p -> p < ShineShare }?.div(ShineShare) }
+
     BoxWithConstraints(modifier.aspectRatio(TEETH_ASPECT)) {
         val w = maxWidth
         val h = maxHeight
@@ -696,27 +1037,47 @@ private fun Teeth(
                 Image(painterResource(catalog.teeth("dirt_q${q.ordinal + 1}")), null, Modifier.fillMaxSize().alpha(a), contentScale = ContentScale.Fit)
             }
         }
+        if (shine != null || flash.value > 0f) {
+            // Light is painted only where the teeth art is opaque.
+            val mask = ImageBitmap.imageResource(catalog.teeth("clean"))
+            Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+                sparkled.forEach { q ->
+                    val t = shinePhase(q) ?: return@forEach
+                    val r = q.rect()
+                    val from = Offset(size.width * r.left, size.height * r.top)
+                    val to = Offset(size.width * r.right, size.height * r.bottom)
+                    val band = (to - from) * 0.18f
+                    val middle = lerp(from - band * 2f, to + band * 2f, t)
+                    drawRect(
+                        Brush.linearGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.85f), Color.Transparent), middle - band, middle + band),
+                        from, Size(to.x - from.x, to.y - from.y),
+                    )
+                }
+                flashRect?.let { r ->
+                    drawRect(
+                        BrushyColors.YellowLight.copy(alpha = 0.85f * flash.value),
+                        Offset(size.width * r.left, size.height * r.top),
+                        Size(size.width * (r.right - r.left), size.height * (r.bottom - r.top)),
+                    )
+                }
+                drawImage(mask, dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()), blendMode = BlendMode.DstIn)
+            }
+        }
         if (highlight != null) {
             val pulse = if (animate) {
                 rememberInfiniteTransition(label = "quadrant")
                     .animateFloat(0.7f, 1f, infiniteRepeatable(tween(1000), RepeatMode.Reverse), label = "alpha").value
             } else 1f
-            val quadrant = highlight.rect()
-            val middle = (quadrant.top + quadrant.bottom) / 2
-            val topHalf = (highlight.ordinal < 2) == (surface == BrushingSurface.OUTER)
-            val rect = when (surface) {
-                BrushingSurface.OUTER, BrushingSurface.INNER ->
-                    if (topHalf) quadrant.copy(bottom = middle) else quadrant.copy(top = middle)
-                BrushingSurface.FINISH -> FRect(0.06f, 0.34f, 0.94f, 0.66f)
-                null -> quadrant
-            }
+            val rect = highlight.zoneRect(surface)
             Box(
                 Modifier.offset(w * rect.left, h * rect.top)
                     .size(w * (rect.right - rect.left), h * (rect.bottom - rect.top))
                     .border(3.dp, BrushyColors.BrushyBlue.copy(alpha = pulse), RoundedCornerShape(8.dp)),
             )
         }
-        Quadrant.entries.filter(sparkling).forEach { q ->
+        sparkled.forEach { q ->
+            val grow = (if (q == popping) pop.value else 1f) *
+                (shinePhase(q)?.let { 1f + 0.4f * sin(it * PI.toFloat()) } ?: 1f)
             q.sparkles().forEachIndexed { i, s ->
                 val size = s.size.dp
                 Image(
@@ -725,7 +1086,7 @@ private fun Teeth(
                     Modifier
                         .offset(w * s.x - size / 2, h * s.y - size / 2)
                         .size(size)
-                        .scale(if (i % 2 == 0) twinkle else 1.75f - twinkle),
+                        .scale((if (i % 2 == 0) twinkle else 1.75f - twinkle) * grow),
                 )
             }
         }
@@ -734,6 +1095,24 @@ private fun Teeth(
 
 /** Aspect ratio of the 1024×880 teeth art. */
 private const val TEETH_ASPECT = 1024f / 880f
+
+/** The highlighted part of the teeth: the quadrant, its outer or inner half in Pro pranje, or the whole bite. */
+private fun Quadrant.zoneRect(surface: BrushingSurface?): FRect {
+    val quadrant = rect()
+    val middle = (quadrant.top + quadrant.bottom) / 2
+    val topHalf = (ordinal < 2) == (surface == BrushingSurface.OUTER)
+    return when (surface) {
+        BrushingSurface.OUTER, BrushingSurface.INNER ->
+            if (topHalf) quadrant.copy(bottom = middle) else quadrant.copy(top = middle)
+        BrushingSurface.FINISH -> FRect(0.06f, 0.34f, 0.94f, 0.66f)
+        null -> quadrant
+    }
+}
+
+private const val ShineMs = 4000
+/** Part of each cycle a quadrant's light band takes to cross it. */
+private const val ShineShare = 0.3f
+private const val TeethTilt = 5f
 
 private data class FRect(val left: Float, val top: Float, val right: Float, val bottom: Float)
 
