@@ -514,54 +514,85 @@ private fun PeaSizedPaste(modifier: Modifier) {
 
 @Composable
 internal fun TimerReadyContent(countdown: Int?, look: MascotLook?, onStart: () -> Unit, onQuit: () -> Unit) {
-    Column(
-        Modifier.fillMaxSize().background(BrushyColors.Cyan).statusBarsPadding().navigationBarsPadding()
-            .verticalScroll(rememberScrollState()).padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            BrushyRoundButton(onQuit, variant = ButtonVariant.Blue, diameter = 48.dp) {
-                BrushyIcon(AssetKeys.CLOSE, Modifier.size(24.dp), stringResource(R.string.cd_close), tint = Color.White)
+    BoxWithConstraints(Modifier.fillMaxSize().background(BrushyColors.Cyan).statusBarsPadding().navigationBarsPadding()) {
+        // Title on top, the checklist and KRENI! down by the thumbs, and Brushy's stage takes the space
+        // between. The column fills the screen and only scrolls when large text makes it taller.
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).heightIn(min = maxHeight).padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(Modifier.fillMaxWidth()) {
+                    BrushyRoundButton(onQuit, variant = ButtonVariant.Blue, diameter = 48.dp) {
+                        BrushyIcon(AssetKeys.CLOSE, Modifier.size(24.dp), stringResource(R.string.cd_close), tint = Color.White)
+                    }
+                }
+                Text(stringResource(R.string.timer_ready_title), Modifier.fillMaxWidth(), style = BrushyType.Headline, textAlign = TextAlign.Center)
             }
-            Text(
-                stringResource(R.string.timer_ready_title), Modifier.weight(1f).padding(start = 8.dp),
-                style = BrushyType.Headline, textAlign = TextAlign.Center,
-            )
-        }
-        val animate = !systemRemovesAnimations()
-        val gesture = MascotGesture.Jump.takeIf { countdown != null }
-        MascotRenderer(
-            look?.form ?: MascotForm.Level(1),
-            Modifier.size(width = 198.dp, height = 156.dp).mascotGesture(gesture, countdown, animate),
-            look?.loadout ?: Loadout(),
-            mood = MascotMood.ENCOURAGING.takeIf { countdown != null },
-            animateEffects = animate,
-        )
-        // The child ticks off both things in the hand; the paste card shows how little paste is enough.
-        var brushReady by rememberSaveable { mutableStateOf(false) }
-        var pasteReady by rememberSaveable { mutableStateOf(false) }
-        // Same height for both cards, whichever label wraps to more lines.
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            ReadyCard(stringResource(R.string.timer_ready_brush), brushReady, { brushReady = !brushReady }, Modifier.weight(1f).fillMaxHeight()) {
-                BrushyIcon(AssetKeys.NAV_TIMER, Modifier.size(64.dp))
+            // Brushy stands at the bottom of his stage; the space above him is where he jumps.
+            val animate = !systemRemovesAnimations()
+            val gesture = MascotGesture.Jump.takeIf { countdown != null }
+            BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).padding(bottom = 16.dp), contentAlignment = Alignment.BottomCenter) {
+                // With very large text there may be no room left: Brushy is decoration, so he steps out.
+                val mascot = (maxHeight - ReadyJumpRoom).coerceAtMost(ReadyMascotMax)
+                if (mascot >= ReadyMascotMin) {
+                    // A soft patch of light on the floor: it stays put while Brushy jumps.
+                    Canvas(Modifier.size(width = mascot * 0.7f, height = 18.dp)) {
+                        drawOval(BrushyColors.CyanLight.copy(alpha = 0.55f))
+                    }
+                    MascotRenderer(
+                        look?.form ?: MascotForm.Level(1),
+                        Modifier.size(width = mascot * (198f / 156f), height = mascot).mascotGesture(gesture, countdown, animate),
+                        look?.loadout ?: Loadout(),
+                        mood = MascotMood.ENCOURAGING.takeIf { countdown != null },
+                        animateEffects = animate,
+                    )
+                }
             }
-            ReadyCard(stringResource(R.string.timer_ready_paste), pasteReady, { pasteReady = !pasteReady }, Modifier.weight(1f).fillMaxHeight()) {
-                PeaSizedPaste(Modifier.size(width = 96.dp, height = 64.dp))
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                // The child ticks off both things in the hand; the paste card shows how little paste is enough.
+                var brushReady by rememberSaveable { mutableStateOf(false) }
+                var pasteReady by rememberSaveable { mutableStateOf(false) }
+                // Same height for both cards, whichever label wraps to more lines.
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    ReadyCard(stringResource(R.string.timer_ready_brush), brushReady, { brushReady = !brushReady }, Modifier.weight(1f).fillMaxHeight()) {
+                        BrushyIcon(AssetKeys.NAV_TIMER, Modifier.size(64.dp))
+                    }
+                    ReadyCard(stringResource(R.string.timer_ready_paste), pasteReady, { pasteReady = !pasteReady }, Modifier.weight(1f).fillMaxHeight()) {
+                        PeaSizedPaste(Modifier.size(width = 96.dp, height = 64.dp))
+                    }
+                }
+                val bothReady = brushReady && pasteReady
+                // The hint keeps its line (invisible once both are ticked) so KRENI! never moves.
+                Text(
+                    stringResource(R.string.timer_ready_tap_hint),
+                    Modifier.alpha(if (bothReady || countdown != null) 0f else 1f),
+                    style = BrushyType.Body, color = BrushyColors.OnCyan, textAlign = TextAlign.Center,
+                )
+                // The countdown takes the button's place at the same height.
+                Box(Modifier.fillMaxWidth().heightIn(min = ReadyActionHeight), contentAlignment = Alignment.Center) {
+                    if (countdown == null) {
+                        BrushyButton(stringResource(R.string.timer_ready_start), onStart, Modifier.fillMaxWidth(), enabled = bothReady)
+                    } else {
+                        Text(
+                            countdown.toString(), Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                            style = BrushyType.Display, textAlign = TextAlign.Center,
+                        )
+                    }
+                }
             }
-        }
-        if (countdown == null) {
-            val bothReady = brushReady && pasteReady
-            BrushyButton(stringResource(R.string.timer_ready_start), onStart, Modifier.fillMaxWidth(), enabled = bothReady)
-            if (!bothReady) Text(stringResource(R.string.timer_ready_tap_hint), style = BrushyType.Body, color = BrushyColors.OnCyan, textAlign = TextAlign.Center)
-        } else {
-            Text(
-                countdown.toString(), Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                style = BrushyType.Display, textAlign = TextAlign.Center,
-            )
         }
     }
 }
+
+/** Headroom above Brushy on the ready screen: his jump rises about 30 dp. */
+private val ReadyJumpRoom = 44.dp
+
+private val ReadyMascotMax = 300.dp
+private val ReadyMascotMin = 96.dp
+
+/** Height of KRENI! and of the 3–2–1 that replaces it. */
+private val ReadyActionHeight = 64.dp
 
 /** Stateless running timer (screenshot tests drive it directly). */
 @Composable

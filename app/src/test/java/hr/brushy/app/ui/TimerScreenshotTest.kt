@@ -95,6 +95,22 @@ class TimerScreenshotTest {
         compose.onRoot().captureRoboImage()
     }
 
+    /** The 3–2–1: the number sits where KRENI! was and nothing else moves. */
+    @Test fun readyCountdown() {
+        compose.mainClock.autoAdvance = false
+        compose.setContent { BrushyTheme { TimerReadyContent(countdown = 2, look = null, onStart = {}, onQuit = {}) } }
+        compose.onRoot().captureRoboImage()
+    }
+
+    /** A 360×640 phone: everything still fits without scrolling. */
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi")
+    fun readyChecklistSmallPhone() {
+        compose.mainClock.autoAdvance = false
+        compose.setContent { BrushyTheme { TimerReadyContent(countdown = null, look = null, onStart = {}, onQuit = {}) } }
+        compose.onRoot().captureRoboImage()
+    }
+
     @Test fun timerRunningPausedMidQuadrant3() {
         compose.mainClock.autoAdvance = false
         val ui = TimerUiState(
