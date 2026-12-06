@@ -6,10 +6,12 @@ shows) ending in ` — *who*`. Indented lines under a task are details, shown wh
 
 ## Internal test
 
-- [ ] Create the upload key — *you*
+- [ ] Create the signing key — *you*
   - Sign the test builds with it from the start, so every later build (and the Play version) installs over the old one without wiping the testers' progress.
-  - `keytool -genkeypair -v -keystore ~/keys/brushy-upload.jks -keyalg RSA -keysize 4096 -validity 10000 -alias upload`
-  - Add `brushyUploadStoreFile`, `brushyUploadStorePassword`, `brushyUploadKeyAlias` and `brushyUploadKeyPassword` to `~/.gradle/gradle.properties`.
+  - `mkdir -p ~/keys && chmod 700 ~/keys`
+  - `~/.brushy-toolchain/jdk/bin/keytool -genkeypair -v -keystore ~/keys/brushy-signing.jks -storetype PKCS12 -keyalg RSA -keysize 4096 -validity 10000 -alias brushy`
+  - Save the password in KeePassXC and keep a second copy of the `.jks` file (KeePassXC attachment or a USB stick). Never in git.
+  - Add `brushyUploadStoreFile`, `brushyUploadStorePassword`, `brushyUploadKeyAlias` (`brushy`) and `brushyUploadKeyPassword` to `~/.gradle/gradle.properties`, then `chmod 600` it.
 - [ ] Decide: terms of use in v1? — *you*
   - The triage said drop them for v1; they are still in onboarding.
 - [ ] Decide: device transfer and "Provjerite sami" in v1? — *you*
@@ -17,7 +19,7 @@ shows) ending in ` — *who*`. Indented lines under a task are details, shown wh
 - [ ] Lektor pass on the new copy — *Claude*
   - Ready screen, streak wording, repair confirmation, voice lines.
 - [ ] "Hitno i pasta" content check — *dentist*
-- [ ] Tune the haptics on your phone — *you*
+- [x] Tune the haptics on your phone — *you*
 - [ ] TalkBack and large-font check — *you*
   - Font size 1.35 in Android settings.
 - [ ] Walk every screen in the release build — *you*
@@ -32,7 +34,7 @@ shows) ending in ` — *who*`. Indented lines under a task are details, shown wh
 ## Before Play (later)
 
 - [ ] Create the app in Play Console — *you*
-  - Turn on Play App Signing and use the same upload key.
+  - Play App Signing: choose to use your own key and upload `brushy-signing.jks` as the app signing key, so testers' installs update from Play. Then create a separate upload key.
 - [ ] Host the privacy policy online — *you*
   - Any public HTTPS address; enter it in Play Console and in the Data safety form.
 - [ ] Store listing graphics and text — *you*
