@@ -14,7 +14,7 @@ The Croatian version is the binding one. This English version is a translation f
 ## 1. Who provides the app
 
 The app is developed and published by **Kiara Lemac and Marin Sabo**, 31000 Osijek, Croatia ("we").
-Contact: **marin.sabo.development@gmail.com**
+Contact: **marin.sabo.development@gmail.com** (please start the subject line with "Brushy:")
 
 ## 2. Accepting these terms
 
@@ -86,4 +86,4 @@ These terms are governed by the law of the Republic of Croatia. If you have a co
 
 ## 14. Contact
 
-Send questions about the app or these terms to **marin.sabo.development@gmail.com**.
+Send questions about the app or these terms to **marin.sabo.development@gmail.com**. Please start the subject line with "Brushy:" so it doesn't get lost.

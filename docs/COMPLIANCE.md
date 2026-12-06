@@ -81,7 +81,7 @@ Storing on and reading from the terminal equipment needs consent unless strictly
 
 ## 8. Owner actions before release
 
-1. ~~Replace the controller name and privacy e-mail placeholders.~~ Done: Marin Sabo, marin.sabo.development@gmail.com (`privacy_p_controller`, `privacy_p_rights`, both `docs/PRIVACY_POLICY_*.md`). Keep the address monitored.
+1. ~~Replace the controller name and privacy e-mail placeholders.~~ Done: Marin Sabo, marin.sabo.development@gmail.com (`privacy_p_controller`, `privacy_p_rights`, both `docs/PRIVACY_POLICY_*.md`). Keep the address monitored. Policies and terms ask senders to start the subject with "Brushy:" (Gmail filter `subject:Brushy`).
 2. Publish the policy at a public, stable HTTPS URL (no login, not a PDF viewer) and enter it in Play Console (Store presence → Privacy policy) and Data safety.
 3. Fill in Data safety, Target audience and content (Families), Content rating (IARC), Ads = No, as in section 6.
 4. Raise `targetSdk`/`compileSdk` to the level Play currently requires (see section 5) and retest.

@@ -14,3 +14,6 @@ Toolchain: `source ~/.brushy-toolchain/env.sh` then `./gradlew ...`. Emulator AV
 
 Conventions: match surrounding code, no drive-by refactors, commit titles are plain sentences,
 never push, never add network/analytics.
+
+E-mail: every e-mail about Brushy (drafts for the dentist, licensors, stores, testers) has a subject that
+starts with "Brushy:", so the owner can filter Gmail. The policies and terms ask users to do the same.

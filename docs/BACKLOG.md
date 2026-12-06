@@ -102,7 +102,7 @@ Hitno i pasta lives behind the parent PIN.
   pictures over anything layered on Brushy or a character drawn many times.
 
 - [ ] **Owner rule (2026-12-03): no new ideas until this list is done.** Finish what is here first.
-- [ ] **Codex leftovers (next session first).** Codex hit its usage limit at ~19:00 on 2026-12-03; three jobs
+- [x] **Codex leftovers (next session first).** Done 2026-12-06: every worktree was merged into main and removed. Codex hit its usage limit at ~19:00 on 2026-12-03; three jobs
   stopped halfway, their partial work is uncommitted in the worktrees `Brushy-lab-back`, `Brushy-quiz-react` and
   `Brushy-haptics`. 2026-12-04: lab-back merged; quiz-react finished by Codex (uncommitted, to review);
   haptics stopped again halfway. No more parallel Codex runs: Claude finishes these itself. (S–M)

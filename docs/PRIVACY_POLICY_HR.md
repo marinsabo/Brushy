@@ -17,7 +17,7 @@ Brushy pamti tvoje ime, koliko puta pereš zube i tvoje Zubiće. Sve to ostaje s
 ## 1. Tko je odgovoran
 
 Aplikaciju razvijaju i objavljuju: **Kiara Lemac i Marin Sabo**, 31000 Osijek, Hrvatska
-Kontakt za pitanja o privatnosti: **marin.sabo.development@gmail.com**
+Kontakt za pitanja o privatnosti: **marin.sabo.development@gmail.com** (naslov poruke započnite s „Brushy:”)
 
 Aplikacija je besplatna, bez oglasa i bez kupnje unutar aplikacije i takva će ostati.
 
@@ -60,7 +60,7 @@ Dok ih ne obrišete u Roditeljskom panelu („Privatnost → Obriši sve podatke
 
 ## 7. Vaša prava
 
-Prema Općoj uredbi o zaštiti podataka (GDPR) imate pravo na pristup, ispravak, brisanje, ograničenje obrade, prenosivost i prigovor te pravo povući pristanak u svakom trenutku, bez utjecaja na zakonitost dosadašnje obrade. Većinu prava ostvarujete sami u aplikaciji: popis spremljenih podataka vidi se u Roditeljskom panelu („Spremljeni podaci”), a brisanje je u istom panelu. Za sve ostalo pišite na marin.sabo.development@gmail.com.
+Prema Općoj uredbi o zaštiti podataka (GDPR) imate pravo na pristup, ispravak, brisanje, ograničenje obrade, prenosivost i prigovor te pravo povući pristanak u svakom trenutku, bez utjecaja na zakonitost dosadašnje obrade. Većinu prava ostvarujete sami u aplikaciji: popis spremljenih podataka vidi se u Roditeljskom panelu („Spremljeni podaci”), a brisanje je u istom panelu. Za sve ostalo pišite na marin.sabo.development@gmail.com, a naslov poruke započnite s „Brushy:”.
 
 ## 8. Pritužba nadzornom tijelu
 

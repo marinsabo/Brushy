@@ -17,7 +17,7 @@ Brushy remembers your name, how many times you brushed and your Zubići. All of 
 ## 1. Who is responsible
 
 The app is developed and published by: **Kiara Lemac and Marin Sabo**, 31000 Osijek, Croatia
-Privacy contact: **marin.sabo.development@gmail.com**
+Privacy contact: **marin.sabo.development@gmail.com** (please start the subject line with "Brushy:")
 
 The app is free, with no ads and no in-app purchases, and it will stay that way.
 
@@ -60,7 +60,7 @@ Until you delete the data in the Parent panel ("Privatnost → Obriši sve podat
 
 ## 7. Your rights
 
-Under the GDPR you have the right of access, rectification, erasure, restriction, portability and objection, and the right to withdraw consent at any time without affecting earlier processing. You exercise most rights yourself in the app: the list of stored data is in the Parent panel ("Spremljeni podaci"), and so is deletion. For anything else write to marin.sabo.development@gmail.com.
+Under the GDPR you have the right of access, rectification, erasure, restriction, portability and objection, and the right to withdraw consent at any time without affecting earlier processing. You exercise most rights yourself in the app: the list of stored data is in the Parent panel ("Spremljeni podaci"), and so is deletion. For anything else write to marin.sabo.development@gmail.com, and start the subject line with "Brushy:".
 
 ## 8. Complaints
 

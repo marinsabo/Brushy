@@ -6,7 +6,7 @@
     <string name="terms_h_summary">Ukratko</string>
     <string name="terms_p_summary">• Brushy je besplatan, bez oglasa i bez kupnje unutar aplikacije i takav će ostati.\n• Brushy pomaže djeci steći naviku pranja zuba. Ne zamjenjuje stomatologa.\n• Sve radi bez interneta i svi podaci ostaju na Vašem uređaju.\n• Aplikaciju postavlja roditelj ili skrbnik i on brine o PIN-u.</string>
     <string name="terms_h_provider">1. Tko pruža aplikaciju</string>
-    <string name="terms_p_provider">Aplikaciju razvijaju i objavljuju Kiara Lemac i Marin Sabo, 31000 Osijek, Hrvatska (u daljnjem tekstu: „mi”).\nKontakt: marin.sabo.development@gmail.com</string>
+    <string name="terms_p_provider">Aplikaciju razvijaju i objavljuju Kiara Lemac i Marin Sabo, 31000 Osijek, Hrvatska (u daljnjem tekstu: „mi”).\nKontakt: marin.sabo.development@gmail.com (naslov poruke započnite s „Brushy:”)</string>
     <string name="terms_h_acceptance">2. Prihvaćanje uvjeta</string>
     <string name="terms_p_acceptance">Uvjete prihvaća roditelj ili skrbnik kad pri postavljanju aplikacije označi potvrdu. Time potvrđuje i da je roditelj ili skrbnik djeteta. Ako se s uvjetima ne slažete, nemojte koristiti aplikaciju i obrišite je s uređaja.</string>
     <string name="terms_h_app">3. Što je Brushy</string>
@@ -32,5 +32,5 @@
     <string name="terms_h_law">13. Mjerodavno pravo i sporovi</string>
     <string name="terms_p_law">Na ove uvjete primjenjuje se pravo Republike Hrvatske. Ako imate prigovor, pišite nam na adresu iz točke 1. i spor ćemo najprije pokušati riješiti dogovorom. Ako dogovor nije moguć, spor rješava mjesno nadležan sud u Osijeku, osim ako propisi o zaštiti potrošača ne određuju drugi sud.</string>
     <string name="terms_h_contact">14. Kontakt</string>
-    <string name="terms_p_contact">Pitanja o aplikaciji ili ovim uvjetima pošaljite na marin.sabo.development@gmail.com.</string>
+    <string name="terms_p_contact">Pitanja o aplikaciji ili ovim uvjetima pošaljite na marin.sabo.development@gmail.com. Naslov poruke započnite s „Brushy:”, da je ne propustimo.</string>
 </resources>

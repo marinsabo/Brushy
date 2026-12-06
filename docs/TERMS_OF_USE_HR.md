@@ -12,7 +12,7 @@ Verzija 1.0 · Datum: prosinac 2026. · English version: [TERMS_OF_USE_EN.md](TE
 ## 1. Tko pruža aplikaciju
 
 Aplikaciju razvijaju i objavljuju **Kiara Lemac i Marin Sabo**, 31000 Osijek, Hrvatska (u daljnjem tekstu: „mi”).
-Kontakt: **marin.sabo.development@gmail.com**
+Kontakt: **marin.sabo.development@gmail.com** (naslov poruke započnite s „Brushy:”)
 
 ## 2. Prihvaćanje uvjeta
 
@@ -84,4 +84,4 @@ Na ove uvjete primjenjuje se pravo Republike Hrvatske. Ako imate prigovor, piši
 
 ## 14. Kontakt
 
-Pitanja o aplikaciji ili ovim uvjetima pošaljite na **marin.sabo.development@gmail.com**.
+Pitanja o aplikaciji ili ovim uvjetima pošaljite na **marin.sabo.development@gmail.com**. Naslov poruke započnite s „Brushy:”, da je ne propustimo.
