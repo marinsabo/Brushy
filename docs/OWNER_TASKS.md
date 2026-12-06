@@ -6,7 +6,7 @@ shows) ending in ` — *who*`. Indented lines under a task are details, shown wh
 
 ## Internal test
 
-- [ ] Create the signing key — *you*
+- [x] Create the signing key — *you*
   - Sign the test builds with it from the start, so every later build (and the Play version) installs over the old one without wiping the testers' progress.
   - `mkdir -p ~/keys && chmod 700 ~/keys`
   - `~/.brushy-toolchain/jdk/bin/keytool -genkeypair -v -keystore ~/keys/brushy-signing.jks -storetype PKCS12 -keyalg RSA -keysize 4096 -validity 10000 -alias brushy`
