@@ -8,3 +8,7 @@ captures/
 .externalNativeBuild/
 .cxx/
 __pycache__/
+
+# Signing keys never live in the repo
+*.jks
+*.keystore

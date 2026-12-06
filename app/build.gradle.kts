@@ -49,25 +49,44 @@ val verifyReleasePermissions by tasks.registering(VerifyReleasePermissions::clas
     })
 }
 
-tasks.matching { it.name == "assembleRelease" }.configureEach {
+tasks.matching { it.name == "assembleRelease" || it.name == "bundleRelease" }.configureEach {
     dependsOn(verifyReleasePermissions)
 }
 
 android {
     namespace = "hr.brushy.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "hr.brushy.app"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // The upload key lives outside the repo: set these in ~/.gradle/gradle.properties or the
+    // environment. Without them the release build is left unsigned.
+    val uploadStoreFile = providers.gradleProperty("brushyUploadStoreFile")
+        .orElse(providers.environmentVariable("BRUSHY_UPLOAD_STORE_FILE")).orNull
+    signingConfigs {
+        if (uploadStoreFile != null) {
+            create("upload") {
+                storeFile = file(uploadStoreFile)
+                storePassword = providers.gradleProperty("brushyUploadStorePassword")
+                    .orElse(providers.environmentVariable("BRUSHY_UPLOAD_STORE_PASSWORD")).get()
+                keyAlias = providers.gradleProperty("brushyUploadKeyAlias")
+                    .orElse(providers.environmentVariable("BRUSHY_UPLOAD_KEY_ALIAS")).get()
+                keyPassword = providers.gradleProperty("brushyUploadKeyPassword")
+                    .orElse(providers.environmentVariable("BRUSHY_UPLOAD_KEY_PASSWORD")).get()
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfigs.findByName("upload")?.let { signingConfig = it }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
