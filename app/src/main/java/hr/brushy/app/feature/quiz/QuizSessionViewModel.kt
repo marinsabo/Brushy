@@ -55,7 +55,6 @@ class QuizSessionViewModel(
     private val store: QuizProgressStore,
     private val activity: QuizActivity,
     private val autoAdvanceMs: Long = AUTO_ADVANCE_MS,
-    private val finishDaily: (suspend (Int) -> Int)? = null,
 ) : ViewModel() {
     private val _state = MutableStateFlow(QuizSessionUiState(questions = level?.questions.orEmpty()))
     val state: StateFlow<QuizSessionUiState> = _state.asStateFlow()
@@ -119,7 +118,7 @@ class QuizSessionViewModel(
 
     private suspend fun finish(correct: Int, total: Int) {
         loaded.join()
-        val coins = finishDaily?.invoke(correct) ?: when (val r = activity.execute(QuizInput(levelId, correct, total))) {
+        val coins = when (val r = activity.execute(QuizInput(levelId, correct, total))) {
             is ActivityResult.Done -> r.outcome.reward
             is ActivityResult.Refused -> 0
         }

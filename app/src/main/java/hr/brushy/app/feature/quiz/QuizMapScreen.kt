@@ -137,7 +137,7 @@ private val NodeX = listOf(0.436f, 0.135f, 0.477f, 0.872f)
 private val PopoverWidth = 234.dp
 
 /** Stateless map UI (also used by screenshot tests). */
-/** "Pitanje dana" (PRODUCT_SPEC §7): 3 questions from solved levels, once a day. [played] is null while loading. */
+/** "Pitanje dana" (PRODUCT_SPEC §7): one challenge a day, up to +15. [played] is null while loading. */
 @Composable
 fun DailyQuestionCard(unlocked: Boolean, played: Boolean?, onStart: () -> Unit, modifier: Modifier = Modifier) {
     BrushyCard(modifier.fillMaxWidth(), elevation = 4.dp, contentPadding = PaddingValues(12.dp)) {
@@ -149,7 +149,7 @@ fun DailyQuestionCard(unlocked: Boolean, played: Boolean?, onStart: () -> Unit, 
                     played == true -> R.string.quiz_daily_done
                     else -> R.string.quiz_daily_text
                 },
-                RewardRules.DAILY_QUESTION,
+                RewardRules.DAILY_MAX,
             ),
             style = BrushyType.Body,
         )

@@ -33,6 +33,7 @@ DRAW = ROOT / "app/src/main/res/drawable-nodpi"
 ASSETS = ROOT / "app/src/main/assets/mascot"
 FORMS = [f"level_{i}" for i in range(1, 9)] + ["golden"]
 CROWNED = {"level_7", "level_8", "golden"}   # forms with a crown painted in
+RED_BELT = {"level_7", "level_8", "golden"}  # forms with a red belt painted in, kept out of the cape mask
 
 # Measured on the 1024-wide canvas (see grids in the manifest notes).
 # crown: centre x, y of the crown base (where it meets the head), width
@@ -84,12 +85,13 @@ def belt_box(shape, belt, grow=1.0):
     return m.astype(bool)
 
 
-def cape_mask(rgba, a):
+def cape_mask(rgba, a, n):
     rgb, al = rgba[..., :3], rgba[..., 3]
     hue, sat, val = hsv_of(rgb)
     hd = np.minimum(hue, 360 - hue)                       # distance from pure red
     m = (1 - smooth(9, 17, hd)) * smooth(0.38, 0.52, sat) * smooth(0.06, 0.16, val) * al
-    m[belt_box(al.shape, a["belt"], 1.15)] = 0               # painted belts (L7/L8/golden are red)
+    if n in RED_BELT:
+        m[belt_box(al.shape, a["belt"], 1.15)] = 0
     # drop small specks (cheek blush, gems)
     hard = (m > 0.5).astype(np.uint8)
     n, lab, st, _ = cv2.connectedComponentsWithStats(hard, 8)
@@ -567,7 +569,7 @@ def main():
     for n in FORMS:
         a = dict(ANCHORS[n])
         base = load_form(n, (cw, ch))
-        cm = cape_mask(base, a)
+        cm = cape_mask(base, a, n)
         bm = brush_cutout(base, n)
         fm = front_mask(base, bm * base[..., 3], n)
         save_mask(cm, DRAW / f"mask_cape_{n}.webp")

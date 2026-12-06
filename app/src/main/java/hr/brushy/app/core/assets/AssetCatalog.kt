@@ -32,6 +32,7 @@ object AssetKeys {
     const val USER = "user"
     const val CALENDAR = "calendar"
     const val CUTLERY = "cutlery"
+    const val MAGNIFIER = "u1f50d"
     const val PAUSE = "pause"
     const val PLAY = "play"
     const val ANALYTICS = "donut_chart"

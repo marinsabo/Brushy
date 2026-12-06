@@ -64,7 +64,7 @@ structured details (and drops the marker) when asked to "structure the drafts". 
 
 - [ ] Install ffmpeg — *you*
   - `sudo apt install ffmpeg` (needed to import the voice recordings).
-- [ ] Record the 31 voice lines — *you*
+- [ ] Record the 29 voice lines — *you*
   - The list is in `docs/content/audio/RECORDING_LIST.md`; the dashboard counts the imported ones.
 - [ ] Ask ZAMP about the choir songs — *you*
   - Ask the Croatian music rights society what it costs to use the choir's songs inside Brushy.
@@ -80,4 +80,7 @@ structured details (and drops the marker) when asked to "structure the drafts". 
 - [ ] Comic quiz stories and characters (after v1) — *partner*
   - The stories, characters and AI art for the comic quiz, starting with the pilot chapter "Napad Šećerne Vile".
 - [ ] Terms of use review — *lawyer*
+  - A lawyer checks the terms of use before they go back into the app.
+- [ ] Spitting and rinsing after brushing — *dentist*
+  - Ask what children 7–11 should do after brushing (spit, rinse or not), then decide what Brushy says. All such advice was taken out of the app on 2026-12-06 until then.
   - A lawyer checks the terms of use before they go back into the app.

@@ -234,6 +234,8 @@ fun MascotRenderer(
     animateEffects: Boolean = true,
     contentDescription: String? = null,
     poseArt: String? = null,
+    /** Dom late in the evening: Brushy's lids hang heavy. */
+    sleepy: Boolean = false,
 ) {
     val context = LocalContext.current
     val catalog = rememberAssetCatalog()
@@ -290,7 +292,7 @@ fun MascotRenderer(
         } else {
             remember { mutableFloatStateOf(0f) }
         }
-        remember(result, phase, life) { MascotPainter(result, phase, life) }
+        remember(result, phase, life, sleepy) { MascotPainter(result, phase, life, sleepy) }
     }
     val missing = result?.missing ?: items.map { it.id }
     val placeholders = missing.map { painterResource(catalog.item(it)) }
@@ -370,7 +372,12 @@ private class Baked(
  * Paints effect backs, the baked body and effect fronts into [Baked.region], scaled to fit. [life]
  * (seconds into [LIFE_SECONDS]) lets the body breathe from its feet and the painted eyes blink.
  */
-private class MascotPainter(private val baked: Baked, private val phase: State<Float>, private val life: State<Float>) : Painter() {
+private class MascotPainter(
+    private val baked: Baked,
+    private val phase: State<Float>,
+    private val life: State<Float>,
+    private val sleepy: Boolean = false,
+) : Painter() {
     private val lidPath = Path()
     override val intrinsicSize: Size get() = baked.region.size
 
@@ -389,7 +396,7 @@ private class MascotPainter(private val baked: Baked, private val phase: State<F
                     val breath = breathAt(life.value)
                     scale(1f + .006f * breath, 1f + .014f * breath, pivot = Offset(w / 2, h * .96f)) {
                         draw(baked.body, Rect(0f, 0f, w, h), 1f)
-                        val closure = blinkAt(life.value)
+                        val closure = if (sleepy) sleepyBlinkAt(life.value) else blinkAt(life.value)
                         if (closure > 0f) baked.eyelids.forEach { blink(it, closure) }
                     }
                     baked.effects.forEach { (_, front) ->

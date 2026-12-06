@@ -1,4 +1,4 @@
-# Brushy: popis za snimanje (31 snimka)
+# Brushy: popis za snimanje (29 snimaka)
 
 Svaku rečenicu snimite kao zasebnu datoteku i nazovite je kao u stupcu **Naziv**. Format nije važan
 (m4a, wav, mp3…). Kad je snimka gotova, označite je. Sve datoteke stavite u jednu mapu i pokrenite
@@ -15,7 +15,6 @@ Pojedinosti o snimanju i trajanju su u `VOICE_SCRIPT.md`.
 - [ ] `day_last_ten` · Još deset sekundi!
 - [ ] `day_pro_inner` · Sad s unutarnje strane!
 - [ ] `day_pro_finish` · Sad žvačne plohe i jezik!
-- [ ] `day_spit` · Ispljuni pjenu, ne ispiri vodom!
 
 ## Tijekom pranja, navečer (mirno, toplo, tiše)
 
@@ -27,7 +26,6 @@ Pojedinosti o snimanju i trajanju su u `VOICE_SCRIPT.md`.
 - [ ] `evening_last_ten` · Još malo, deset sekundi.
 - [ ] `evening_pro_inner` · Polako s unutarnje strane.
 - [ ] `evening_pro_finish` · Još žvačne plohe i jezik.
-- [ ] `evening_spit` · Ispljuni pjenu, ne ispiri vodom!
 
 ## Prije i nakon pranja
 

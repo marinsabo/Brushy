@@ -130,7 +130,6 @@ class BrushyNavigationTest {
         launch()
         compose.runOnIdle { nav.navigate(Route.TimerEnd(0, false, ending = BrushingEnding.BEDTIME)) }
         awaitRoute<Route.TimerEnd>()
-        // The spit card comes first and moves on by itself after 3 s.
         compose.waitUntil(6_000) { haptics.patterns.contains(HapticPattern.BRUSHING_DONE) }
         compose.runOnIdle {
             assertEquals(
@@ -263,7 +262,6 @@ class BrushyNavigationTest {
         brush()
         compose.runOnIdle { nav.navigate(Route.TimerEnd(100, true, ending = BrushingEnding.BEDTIME)) }
         awaitRoute<Route.TimerEnd>()
-        compose.onNodeWithText(compose.activity.getString(R.string.timer_spit_reminder)).performTouchInput { click() }
         compose.onNodeWithText(compose.activity.getString(R.string.timer_goodnight)).performScrollTo().performClick()
         awaitRoute<Route.Bedtime>()
         compose.onNodeWithText(compose.activity.getString(R.string.timer_morning_return)).assertIsDisplayed()
@@ -271,7 +269,6 @@ class BrushyNavigationTest {
         runBlocking { container.settingsRepository.setBedtimeEnding(false) }
         compose.runOnIdle { nav.navigate(Route.TimerEnd(0, false, ending = BrushingEnding.BEDTIME)) }
         awaitRoute<Route.TimerEnd>()
-        compose.onNodeWithText(compose.activity.getString(R.string.timer_spit_reminder)).performTouchInput { click() }
         compose.onNodeWithText(compose.activity.getString(R.string.timer_goodnight)).performScrollTo().performClick()
         awaitRoute<Route.Dashboard>()
     }
@@ -318,8 +315,7 @@ class BrushyNavigationTest {
             compose.onAllNodesWithContentDescription(fieldLabel, useUnmergedTree = true).fetchSemanticsNodes().size == 1
         }
         field.performScrollTo().performTextInput("cokolada")
-        compose.onNodeWithText(compose.activity.getString(R.string.lab_search))
-            .performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        compose.onNodeWithText("Čokolada").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         awaitRoute<Route.LabFood>()
 
         compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }

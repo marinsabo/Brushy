@@ -136,6 +136,16 @@ class FeatureAScreenshotTest {
     @Test fun tutorialStep5() = shot { DashboardWithNav(tutorialStep = 4) }
     @Test fun tutorialStep6() = shot { DashboardWithNav(tutorialStep = 5) }
 
+    /** The owner's phone (360×806 dp): every bubble stays on screen, flipping to the side with room. */
+    @Test @Config(qualifiers = "w360dp-h806dp-xhdpi")
+    fun tutorialStep2SmallPhone() = shot { DashboardWithNav(tutorialStep = 1) }
+
+    @Test @Config(qualifiers = "w360dp-h806dp-xhdpi")
+    fun tutorialStep3SmallPhone() = shot { DashboardWithNav(tutorialStep = 2) }
+
+    @Test @Config(qualifiers = "w360dp-h806dp-xhdpi")
+    fun tutorialStep4SmallPhone() = shot { DashboardWithNav(tutorialStep = 3) }
+
     @Composable
     private fun AddChild(state: ChildFormState) =
         AddChildContent(state, {}, {}, {}, {}, {}, {}, {}, onOpenConsentDocuments = {})

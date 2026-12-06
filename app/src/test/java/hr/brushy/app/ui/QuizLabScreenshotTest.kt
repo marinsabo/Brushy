@@ -20,7 +20,6 @@ import hr.brushy.app.domain.quiz.ChapterNode
 import hr.brushy.app.domain.quiz.LevelNode
 import hr.brushy.app.domain.quiz.LevelResult
 import hr.brushy.app.domain.quiz.QuizTree
-import hr.brushy.app.feature.lab.LabOutcome
 import hr.brushy.app.feature.lab.LabResultContent
 import hr.brushy.app.feature.lab.LabSearchContent
 import hr.brushy.app.feature.lab.LabUiState
@@ -107,17 +106,34 @@ class QuizLabScreenshotTest {
 
     @Test fun quizEndTryAgain() = shot { QuizEndContent(2, 5, 0, streak = 3, balance = 360, onContinue = {}, animate = false) }
 
-    private fun lab(state: LabUiState) = shot(settle = state.outcome != LabOutcome.None) {
-        WithNav(BottomTab.Lab) { LabSearchContent(state, { DashboardHeader(3, 360) }, {}, {}, {}, {}, {}) }
+    private fun lab(state: LabUiState, focused: Boolean = false) = shot {
+        WithNav(BottomTab.Lab) { LabSearchContent(state, { DashboardHeader(3, 360) }, {}, {}, {}, {}, {}, initiallyFocused = focused) }
     }
+
+    private fun typed(query: String) = LabUiState(query = query, results = foods.suggest(query))
 
     @Test fun labSearch() = lab(LabUiState(fact = foods.facts.first { it.text.startsWith("Sir ") }))
 
-    @Test fun labChoices() = lab(LabUiState(query = "cokol", outcome = (foods.search("cokol") as hr.brushy.app.data.repo.FoodSearchResult.Choices).let { LabOutcome.Choices(it.foods) }))
+    /** Tapped into the field: recent foods and words to try, above the categories. */
+    @Test fun labSearchFocused() = lab(
+        LabUiState(
+            fact = foods.facts.first(),
+            recent = listOf("chips", "apple", "juice").mapNotNull(foods::food),
+            examples = listOf("apple", "juice", "chips").mapNotNull(foods::food),
+        ),
+        focused = true,
+    )
 
-    @Test fun labNotFound() = lab(LabUiState(query = "kamen", outcome = LabOutcome.NotFound))
+    @Test fun labChoices() = lab(typed("cokol"))
 
-    @Test fun labResultApple() = shot { WithNav(BottomTab.Lab) { LabResultContent(foods.food("apple")!!, { DashboardHeader(3, 360) }, {}) } }
+    @Test fun labMisspelt() = lab(typed("jabka"))
 
-    @Test fun labResultChocolate() = shot { WithNav(BottomTab.Lab) { LabResultContent(foods.food("chocolate")!!, { DashboardHeader(3, 360) }, {}) } }
+    @Test fun labNotFound() = lab(typed("xqzw"))
+
+    @Test fun labResultApple() = shot { WithNav(BottomTab.Lab) { LabResultContent(foods.food("apple")!!, { DashboardHeader(3, 360) }, {}, animate = false) } }
+
+    @Test fun labResultChocolate() = shot { WithNav(BottomTab.Lab) { LabResultContent(foods.food("chocolate")!!, { DashboardHeader(3, 360) }, {}, animate = false) } }
+
+    /** The lab scan: doctor Brushy's magnifier over the food before the score lands. */
+    @Test fun labResultScanning() = shot { WithNav(BottomTab.Lab) { LabResultContent(foods.food("chocolate")!!, { DashboardHeader(3, 360) }, {}, animate = true) } }
 }

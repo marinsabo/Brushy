@@ -58,6 +58,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import hr.brushy.app.domain.economy.RewardRules
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
@@ -526,7 +527,7 @@ class RoomRepositoriesTest {
         c.settingsRepository.setAvatarHintShown()
         assertTrue(c.settingsRepository.claimTimerSideHint())
         assertTrue(c.shopRepository.claimFirstDayGift("cape_plavi"))
-        assertEquals(15, c.quizRepository.finishDaily(date, 3, c.economyRepository))
+        assertEquals(15, c.quizRepository.finishDaily(date, 15, c.economyRepository))
         assertEquals(GateResult.Granted, c.parentSettings.unlock("1234"))
         assertEquals(DentistConfirmation.REWARDED, c.parentSettings.confirmDentistVisit(date))
         c.parentSettings.endSession()
@@ -583,26 +584,28 @@ class RoomRepositoriesTest {
         assertEquals(2, Journey.progress(c.brushingRepository.brushedDays.first()).brushedDays)
     }
 
-    @Test fun dailyQuestionsNeedASolvedLevelAndPayOncePerDay() = runBlocking {
+    @Test fun dailySwipeNeedsASolvedLevelAndPaysOncePerDay() = runBlocking {
         val today = clock.now().atZone(clock.zone()).toLocalDate()
-        assertNull(c.quizRepository.dailyLevel(today))
-        c.profileRepository.save("Ana", 2015) // 11: no hints
+        assertNull(c.quizRepository.dailySwipe(today))
+        c.profileRepository.save("Ana", 2015)
         val level = c.quizRepository.levelOrder().first()
         assertTrue(c.quizActivity.execute(QuizInput(level, 5, 5)) is ActivityResult.Done)
-        val daily = c.quizRepository.dailyLevel(today)!!
-        assertEquals(QuizRepository.DAILY_QUESTIONS, daily.questions.size)
-        assertEquals(daily.questions, c.quizRepository.dailyLevel(today)!!.questions) // fixed for the day
-        assertTrue(daily.questions.all { it.hint.isEmpty() })
+        val cards = c.quizRepository.dailySwipe(today)!!
+        assertEquals(QuizRepository.DAILY_CARDS, cards.size)
+        assertEquals(cards, c.quizRepository.dailySwipe(today)) // fixed for the day
+        // Only clear cases, at least two of each side.
+        assertTrue(cards.all { it.score >= 7 || it.score <= 3 })
+        assertTrue(cards.count { it.score >= 7 } >= 2 && cards.count { it.score <= 3 } >= 2)
         assertFalse(c.quizRepository.dailyPlayed(today).first())
         val before = c.economyRepository.balance()
-        assertEquals(10, c.quizRepository.finishDaily(today, 2, c.economyRepository))
-        assertEquals(0, c.quizRepository.finishDaily(today, 3, c.economyRepository))
-        assertEquals(before + 10, c.economyRepository.balance())
+        assertEquals(12, c.quizRepository.finishDaily(today, 4 * RewardRules.DAILY_SWIPE_CARD, c.economyRepository))
+        assertEquals(0, c.quizRepository.finishDaily(today, 15, c.economyRepository))
+        assertEquals(before + 12, c.economyRepository.balance())
         assertTrue(c.quizRepository.dailyPlayed(today).first())
-        assertNull(c.quizRepository.dailyLevel(today))
-        // Started before midnight: still paid, once, for yesterday. Older days pay nothing.
-        assertEquals(15, c.quizRepository.finishDaily(today.minusDays(1), 3, c.economyRepository))
-        assertEquals(0, c.quizRepository.finishDaily(today.minusDays(1), 3, c.economyRepository))
-        assertEquals(0, c.quizRepository.finishDaily(today.minusDays(2), 3, c.economyRepository))
+        assertNull(c.quizRepository.dailySwipe(today))
+        // Started before midnight: still paid, once, for yesterday, never above the cap. Older days pay nothing.
+        assertEquals(RewardRules.DAILY_MAX, c.quizRepository.finishDaily(today.minusDays(1), 99, c.economyRepository))
+        assertEquals(0, c.quizRepository.finishDaily(today.minusDays(1), 15, c.economyRepository))
+        assertEquals(0, c.quizRepository.finishDaily(today.minusDays(2), 15, c.economyRepository))
     }
 }

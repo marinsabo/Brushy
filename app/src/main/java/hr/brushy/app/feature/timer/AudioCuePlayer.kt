@@ -24,7 +24,6 @@ enum class AudioCue(val voiceName: String, val sound: Int = 0) {
     PRO_FINISH("pro_finish", R.raw.brushy_chime),
     HALFWAY("halfway"),
     LAST_TEN("last_ten"),
-    SPIT("spit"),
 }
 
 /**

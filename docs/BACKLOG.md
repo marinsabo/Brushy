@@ -195,6 +195,26 @@ The owner confirmed the scope on 2026-12-02: both parts.
 - Agents: a researcher for the formula and its sources, then Codex for the script and data entry.
   Cost: L.
 
+## Make the app feel alive, before v1 (owner-picked, 2026-12-06)
+
+Built 2026-12-06 (unit tests green; not yet seen on the phone). The six new Dom greetings and the wardrobe line still need hr-copy-editor and hr-lektor.
+Queued after the open pre-v1 items above. Respect reduced motion, the sound/silent settings and the
+calmer evening rule. New copy goes through hr-copy-editor, then hr-lektor.
+
+- [x] **Morning and evening on Dom.** Dom has no time of day today. Morning: a warm tint and "Dobro jutro,
+  <ime>!"; evening: a dimmer tint and a line like "Još zubići pa spavanje". Tints are drawn in code, no new
+  art. Use the same morning/evening boundaries as the reminders and day rules. (S)
+- [x] **Sleepy Brushy in the evening.** After about 20:30, hold the lids half closed and blink slower,
+  reusing the eyelids in `core/ui/mascot/MascotLife.kt`. (S)
+- [x] **Squish on tap in Moj Brushy.** Tapping Brushy there gives a squash-and-stretch, `brushy_boop.wav`
+  and a light haptic. (On Dom a tap still opens Moj Brushy.) (S)
+- [x] **Zubići counter counts up.** After a reward, the balance on Dom rolls up from the old to the new
+  value with `brushy_coin_tick.wav`, instead of jumping. (S)
+- [x] **Week strip comes alive.** Today's dot pulses gently until the child has brushed, then fills
+  with a small pop when it becomes done. (S)
+- [x] **Empty states with Brushy lines.** Give the empty and blocked states (no foods found in Laboratorij,
+  not enough Zubići in the shop, and the like) a short Brushy line instead of plain text. (S)
+
 ## After the first MVP is published (owner, 2026-12-03)
 
 Branding and marketing are parked: the owner called the brand redo a missed direction and wants all time,

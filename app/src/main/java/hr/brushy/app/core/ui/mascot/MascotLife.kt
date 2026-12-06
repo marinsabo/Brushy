@@ -71,5 +71,13 @@ internal fun blinkAt(seconds: Float): Float = listOf(.65f, 4.55f, 7.85f).maxOf {
     if (d < .13f) (1 - d / .13f).pow(.65f) else 0f
 }
 
+/** Late in the evening: heavy lids that never quite open, and two slow blinks a cycle. */
+internal fun sleepyBlinkAt(seconds: Float): Float = SLEEPY_LIDS + (1 - SLEEPY_LIDS) * listOf(2.2f, 8.6f).maxOf { at ->
+    val d = abs(seconds - at)
+    if (d < .45f) (1 - d / .45f).pow(.8f) else 0f
+}
+
+private const val SLEEPY_LIDS = .58f
+
 /** Breath 0..1 at [seconds] into the life cycle: one slow breath every 4.2 s. */
 internal fun breathAt(seconds: Float): Float = (1 - cos(seconds / 4.2f * 2 * Math.PI.toFloat())) / 2

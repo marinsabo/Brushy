@@ -66,6 +66,9 @@ class WeeklyTaskRepository(
     override suspend fun recordClaim(weekId: String, task: WeeklyTaskType, at: Instant): Boolean =
         dao.insertClaim(WeeklyTaskClaimEntity(weekId, task.name, at.toEpochMilli())) != -1L
 
+    /** Ids of the foods the child looked up in the Laboratorij, most recent first. */
+    fun recentFoods(limit: Int): Flow<List<String>> = dao.observeRecentFoods(limit)
+
     override suspend fun recordFoodLookup(foodId: String, date: LocalDate, at: Instant) =
         dao.insertFoodLookup(FoodLookupEntity(foodId, date.toString(), at.toEpochMilli()))
 

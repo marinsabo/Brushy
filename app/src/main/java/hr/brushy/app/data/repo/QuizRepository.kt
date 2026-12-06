@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import hr.brushy.app.core.time.Clock
 import hr.brushy.app.core.time.today
 import hr.brushy.app.data.content.ContentLoader
+import hr.brushy.app.data.content.Food
 import hr.brushy.app.data.content.QuizLevel
 import hr.brushy.app.data.db.BrushyDatabase
 import hr.brushy.app.data.db.QuizAttemptEntity
@@ -52,27 +53,32 @@ class QuizRepository(
     /** "Pitanje dana" (PRODUCT_SPEC §7): played once [day] has its ledger row (even at +0). */
     fun dailyPlayed(day: LocalDate): Flow<Boolean> = db.ledgerDao().observeRefKey(dailyId(day))
 
-    /** 3 questions from completed levels, fixed for [day]; no hints from age 9. Null if played or too few. */
-    suspend fun dailyLevel(day: LocalDate): QuizLevel? {
+    /**
+     * Today's "Prijatelj ili neprijatelj?" cards: [DAILY_CARDS] Laboratorij foods, clearly good (score ≥ 7)
+     * or clearly bad (≤ 3), at least two of each, fixed for [day]. Null if played, not today, or no level is solved yet.
+     */
+    suspend fun dailySwipe(day: LocalDate): List<Food>? {
         if (day != clock.today() || db.ledgerDao().hasRefKey(dailyId(day))) return null
-        val questions = tree.first().levels.filter { it.completed }.flatMap { level(it.id)?.questions.orEmpty() }
-        if (questions.size < DAILY_QUESTIONS) return null
-        val selected = questions.sortedBy { it.id }.shuffled(kotlin.random.Random(day.toEpochDay())).take(DAILY_QUESTIONS)
-        val young = profile.profile.first()?.let { ProfileRules.isYoung(it.birthYear, day) } ?: false
-        return QuizLevel(dailyId(day), "", if (young) selected else selected.map { it.copy(hint = "") })
+        if (tree.first().levels.none { it.completed }) return null
+        val random = kotlin.random.Random(day.toEpochDay())
+        val foods = content.foods.foods.sortedBy { it.id }
+        val good = foods.filter { it.score >= 7 }.shuffled(random)
+        val bad = foods.filter { it.score <= 3 }.shuffled(random)
+        val goodCount = random.nextInt(2, DAILY_CARDS - 1)
+        return (good.take(goodCount) + bad.take(DAILY_CARDS - goodCount)).shuffled(random)
     }
 
-    /** +5 per correct answer, once per day (the refKey makes it idempotent). Returns the Zubići paid. */
-    suspend fun finishDaily(day: LocalDate, correct: Int, economy: EconomyRepository): Int {
-        // A quiz started just before midnight still pays for the day it was started; the ref key pays each day once.
+    /** Pays [points] (capped at [RewardRules.DAILY_MAX]) once per day (the refKey makes it idempotent). Returns the Zubići paid. */
+    suspend fun finishDaily(day: LocalDate, points: Int, economy: EconomyRepository): Int {
+        // A challenge started just before midnight still pays for the day it was started; the ref key pays each day once.
         val today = clock.today()
         if (day != today && day != today.minusDays(1)) return 0
-        val coins = correct.coerceIn(0, DAILY_QUESTIONS) * RewardRules.DAILY_QUESTION
+        val coins = points.coerceIn(0, RewardRules.DAILY_MAX)
         return if (economy.post(coins, LedgerReason.DAILY_QUIZ, dailyId(day))) coins else 0
     }
 
     companion object {
-        const val DAILY_QUESTIONS = 3
+        const val DAILY_CARDS = 5
         const val DAILY_PREFIX = "daily-quiz:"
         fun dailyId(day: LocalDate) = "$DAILY_PREFIX$day"
     }

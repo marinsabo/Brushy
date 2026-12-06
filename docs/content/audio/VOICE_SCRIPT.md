@@ -1,6 +1,6 @@
 # Brushy govori – upute za snimanje
 
-Ukupno **31 snimka**: 18 za vrijeme pranja (9 dnevnih i 9 večernjih) i 13 za ekrane prije i nakon
+Ukupno **29 snimaka**: 16 za vrijeme pranja (8 dnevnih i 8 večernjih) i 13 za ekrane prije i nakon
 pranja te za uvodni vodič. Brushy naglas čita ono što piše na ekranu, za djecu koja još ne čitaju.
 Snimke koje nedostaju aplikacija preskače, pa ih možete dodavati postupno.
 
@@ -29,7 +29,6 @@ nedostaju. Treba joj `ffmpeg` (`sudo apt install ffmpeg`). Stanje bez uvoza:
 | `brushy_voice_day_last_ten.ogg` | Deset sekundi do kraja | Još deset sekundi! | 1,2–1,6 s |
 | `brushy_voice_day_pro_inner.ogg` | Pro pranje: unutarnja strana iste zone | Sad s unutarnje strane! | 1,2–1,6 s |
 | `brushy_voice_day_pro_finish.ogg` | Pro pranje: zadnjih deset sekundi | Sad žvačne plohe i jezik! | 1,4–1,8 s |
-| `brushy_voice_day_spit.ogg` | Na kartici nakon završnog zvuka | Ispljuni pjenu, ne ispiri vodom! | 1,7–1,9 s |
 
 ## Večernje snimke
 
@@ -43,7 +42,6 @@ nedostaju. Treba joj `ffmpeg` (`sudo apt install ffmpeg`). Stanje bez uvoza:
 | `brushy_voice_evening_last_ten.ogg` | Deset sekundi do kraja | Još malo, deset sekundi. | 1,6–2,0 s |
 | `brushy_voice_evening_pro_inner.ogg` | Pro pranje: unutarnja strana iste zone | Polako s unutarnje strane. | 1,6–2,0 s |
 | `brushy_voice_evening_pro_finish.ogg` | Pro pranje: zadnjih deset sekundi | Još žvačne plohe i jezik. | 1,6–2,0 s |
-| `brushy_voice_evening_spit.ogg` | Na kartici nakon završnog zvuka | Ispljuni pjenu, ne ispiri vodom! | 1,7–1,9 s |
 
 ## Snimke izvan pranja
 
@@ -79,8 +77,8 @@ U Pro pranju vanjska strana svake zone koristi iste snimke kao obično pranje
 - Snimajte u tihoj prostoriji, s mikrofonom 15–20 cm od usta. Između rečenica ostavite kratku
   stanku. Glasnoću i tišinu na rubovima ujednačuje skripta za uvoz.
 - Provjerite upute na zvučniku mobitela. Posebno poslušajte čuju li se jasno riječi
-  „gore”, „dolje”, „lijevo” i „desno”. Na kartici nakon pranja prvo se čuje kratki zvuk,
-  a zatim završna uputa koja traje do dvije sekunde.
+  „gore”, „dolje”, „lijevo” i „desno”. Na ekranu BRAVO prvo se čuje završni zvuk,
+  a zatim Brushyjeva rečenica.
 - Aplikacija od 21:00 do ponoći bira večernje snimke i smanjuje glasnoću svih znakova.
   Kad pojedina snimka nedostaje, čuju se dostupni zvučni znakovi. Upute na pola pranja
   i deset sekundi prije kraja imaju samo govor.

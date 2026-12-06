@@ -131,6 +131,10 @@ interface TaskDao {
 
     @Query("SELECT DISTINCT foodId FROM food_lookup WHERE localDate BETWEEN :from AND :to")
     fun observeFoodsBetween(from: String, to: String): Flow<List<String>>
+
+    /** Foods looked up most recently first (one row per food per day, so the latest day counts). */
+    @Query("SELECT foodId FROM food_lookup GROUP BY foodId ORDER BY MAX(createdAt) DESC LIMIT :limit")
+    fun observeRecentFoods(limit: Int): Flow<List<String>>
 }
 
 @Dao

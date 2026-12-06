@@ -766,33 +766,33 @@
             },
             {
               "id": "ch2_l1_q5",
-              "text": "Brushy je oprao zube i ispljunuo pastu. Treba li sada isprati usta?",
-              "hint": "Što se dogodi s fluorom ako ga isperemo vodom?",
+              "text": "Brushy je oprao zube. Gdje sada spremi svoju četkicu?",
+              "hint": "Mokra četkica treba zraka da se osuši.",
               "answers": [
                 {
                   "id": "a",
-                  "label": "Da, puno vode",
-                  "icon": "u1f30a"
+                  "label": "U zatvorenu kutiju",
+                  "icon": "u1f4e6"
                 },
                 {
                   "id": "b",
-                  "label": "Ne, neka fluor ostane",
-                  "icon": "u1f6e1"
+                  "label": "Uspravno, da se osuši",
+                  "icon": "toothbrush"
                 },
                 {
                   "id": "c",
-                  "label": "Da, sokom",
-                  "icon": "juice_glass"
+                  "label": "Posudi je prijatelju",
+                  "icon": "u1f467"
                 },
                 {
                   "id": "d",
-                  "label": "Da, mlijekom",
-                  "icon": "u1f95b"
+                  "label": "Pod jastuk",
+                  "icon": "u1f319"
                 }
               ],
               "correct": "b",
-              "explanation": "Samo ispljuni pastu i ne ispiri usta. Tako fluor dulje štiti zube.",
-              "source": "EAPD 2019 – Fluoride guidelines; ADA – Fluoride"
+              "explanation": "Isperi četkicu vodom i stavi je uspravno. Tako se osuši i ostane čista.",
+              "source": "ADA – Toothbrush care"
             }
           ]
         },

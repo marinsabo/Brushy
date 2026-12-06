@@ -3,6 +3,7 @@
     <!-- Moj Brushy (PRODUCT_SPEC §9, §9a, §10). -->
     <string name="nav_brushy">Brushy</string>
     <string name="brushy_title">Moj Brushy</string>
+    <string name="cd_poke_brushy">Pogladi Brushyja</string>
     <string name="cd_open_brushy">Otvori Moj Brushy</string>
     <string name="brushy_level">Razina %1$d</string>
     <string name="brushy_level_left">Još %1$d</string>
@@ -25,7 +26,7 @@
     <string name="brushy_savings_progress">%1$d / %2$d</string>
     <string name="cd_brushy_savings">Štediš za %1$s: %2$d od %3$d Zubića</string>
     <string name="brushy_wardrobe_title">Moja odjeća</string>
-    <string name="brushy_wardrobe_empty">Još nemaš odjeće. Kupi je u Trgovini.</string>
+    <string name="brushy_wardrobe_empty">Moj ormar je još prazan! Za Zubiće iz pranja kupi mi nešto u Trgovini.</string>
     <string name="cd_brushy_wear">%1$s. Dodirni da obučeš.</string>
     <string name="cd_brushy_take_off">%1$s, obučeno. Dodirni da skineš.</string>
     <string name="brushy_shop">TRGOVINA</string>

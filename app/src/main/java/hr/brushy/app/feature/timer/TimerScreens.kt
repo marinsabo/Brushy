@@ -277,7 +277,7 @@ fun TimerScreen(
     if (ui.confirmQuit) QuitDialog(onContinue = vm::dismissQuit, onQuit = vm::confirmQuit)
 }
 
-/** The finishing reminder leads to BRAVO, which waits for the child to continue. */
+/** BRAVO after brushing: the finish sound, then Brushy's line; it waits for the child to continue. */
 @Composable
 fun TimerEndScreen(
     coinsEarned: Int,
@@ -291,34 +291,6 @@ fun TimerEndScreen(
     val haptics = LocalHaptics.current
     var skipped by rememberSaveable { mutableStateOf(false) }
     val feedback = RewardFeedback(rewardEvent, ending == BrushingEnding.BEDTIME)
-    var showSpitCard by rememberSaveable { mutableStateOf(true) }
-    if (showSpitCard) {
-        val context = LocalContext.current
-        val lifecycle = LocalLifecycleOwner.current.lifecycle
-        var cueStarted by rememberSaveable { mutableStateOf(false) }
-        val advance = { showSpitCard = false }
-        KeepScreenOn()
-        BackHandler(onBack = advance)
-        LaunchedEffect(lifecycle) {
-            lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                val cue = if (!cueStarted) {
-                    cueStarted = true
-                    launch {
-                        val player = AudioCuePlayer(context, container.clock, container.settingsRepository)
-                        player.playReward(feedback)
-                        player.play(listOf(AudioCue.SPIT))
-                    }
-                } else null
-                delay(3_000)
-                // A recorded reminder is heard to the end before BRAVO, but never holds the card for long.
-                withTimeoutOrNull(4_000) { cue?.join() }
-                advance()
-            }
-        }
-        SpitCard(advance)
-        return
-    }
-
     val animate = rememberRewardAnimation(feedback, skipped = skipped, playSound = false, withCountUp = coinsEarned > 0)
     var done by remember { mutableStateOf(false) }
     val proceed = {
@@ -329,13 +301,22 @@ fun TimerEndScreen(
         }
     }
     BackHandler { proceed() }
-    SayOnce(
-        when (ending) {
-            BrushingEnding.MORNING -> VoiceLine.BRAVO_MORNING
-            BrushingEnding.AFTERNOON -> VoiceLine.BRAVO_AFTERNOON
-            BrushingEnding.BEDTIME -> VoiceLine.BRAVO_EVENING
-        },
-    )
+    val context = LocalContext.current
+    var soundPlayed by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (soundPlayed) return@LaunchedEffect
+        soundPlayed = true
+        // The finish sound first, then Brushy's BRAVO line, so the two never talk over each other.
+        val player = AudioCuePlayer(context, container.clock, container.settingsRepository)
+        player.playReward(feedback)
+        player.say(
+            when (ending) {
+                BrushingEnding.MORNING -> VoiceLine.BRAVO_MORNING
+                BrushingEnding.AFTERNOON -> VoiceLine.BRAVO_AFTERNOON
+                BrushingEnding.BEDTIME -> VoiceLine.BRAVO_EVENING
+            },
+        )
+    }
     val slotsFlow = remember(container) { container.brushingRepository.observeSlots() }
     val slots by slotsFlow.collectAsStateWithLifecycle(initialValue = null)
     val streak by container.brushingRepository.streak.collectAsStateWithLifecycle(initialValue = null)
@@ -361,44 +342,6 @@ fun TimerEndScreen(
         feedback = feedback,
         onSkip = { haptics.cancel(); skipped = true },
     )
-}
-
-@Composable
-private fun SpitCard(onSkip: () -> Unit) {
-    val skipLabel = stringResource(R.string.timer_spit_skip)
-    Box(
-        Modifier.fillMaxSize().background(BrushyColors.Cyan)
-            .hapticClickable(interactionSource = null, indication = null, onClickLabel = skipLabel, onClick = onSkip)
-            .statusBarsPadding().navigationBarsPadding().padding(24.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        BrushyCard(
-            Modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Box(Modifier.size(176.dp), contentAlignment = Alignment.Center) {
-                MascotRenderer(
-                    modifier = Modifier.fillMaxSize(),
-                    mood = MascotMood.ENCOURAGING,
-                    animateEffects = false,
-                )
-                Canvas(Modifier.align(Alignment.BottomEnd).size(48.dp)) {
-                    drawCircle(BrushyColors.Cyan, size.width * 0.21f, Offset(size.width * 0.28f, size.height * 0.40f))
-                    drawCircle(BrushyColors.Cyan, size.width * 0.14f, Offset(size.width * 0.68f, size.height * 0.25f))
-                    drawCircle(BrushyColors.Cyan, size.width * 0.17f, Offset(size.width * 0.64f, size.height * 0.70f))
-                }
-            }
-            Spacer(Modifier.height(12.dp))
-            Text(
-                stringResource(R.string.timer_spit_reminder),
-                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                style = BrushyType.Title,
-                color = BrushyColors.TextPrimary,
-                textAlign = TextAlign.Center,
-            )
-        }
-    }
 }
 
 /**

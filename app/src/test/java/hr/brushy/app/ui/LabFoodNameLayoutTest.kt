@@ -20,7 +20,7 @@ import hr.brushy.app.core.ui.components.DashboardHeader
 import hr.brushy.app.core.ui.theme.BrushyTheme
 import hr.brushy.app.data.content.ContentLoader
 import hr.brushy.app.data.content.Food
-import hr.brushy.app.feature.lab.LabOutcome
+import hr.brushy.app.data.repo.FoodSuggestions
 import hr.brushy.app.feature.lab.LabResultContent
 import hr.brushy.app.feature.lab.LabSearchContent
 import hr.brushy.app.feature.lab.LabUiState
@@ -47,7 +47,7 @@ class LabFoodNameLayoutTest {
         val food = mutableStateOf(longestNames.first())
         compose.setContent {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 1.35f)) {
-                BrushyTheme { LabResultContent(food.value, { DashboardHeader(3, 360) }, {}) }
+                BrushyTheme { LabResultContent(food.value, { DashboardHeader(3, 360) }, {}, animate = false) }
             }
         }
 
@@ -58,23 +58,23 @@ class LabFoodNameLayoutTest {
         }
     }
 
-    @Test fun matchPillsFitAtLargeFontScale() {
+    @Test fun resultTilesFitAtLargeFontScale() {
         compose.setContent {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 1.35f)) {
                 BrushyTheme {
                     LabSearchContent(
-                        LabUiState(outcome = LabOutcome.Choices(longestNames)),
+                        LabUiState(query = "x", results = FoodSuggestions(longestNames)),
                         { DashboardHeader(3, 360) }, {}, {}, {}, {}, {},
                     )
                 }
             }
         }
 
-        longestNames.forEach(::assertNameFits)
+        longestNames.forEach { assertNameFits(it, uppercase = false) }
     }
 
-    private fun assertNameFits(food: Food) {
-        val label = food.name.uppercase(BrushyLocale)
+    private fun assertNameFits(food: Food, uppercase: Boolean = true) {
+        val label = if (uppercase) food.name.uppercase(BrushyLocale) else food.name
         val layouts = mutableListOf<TextLayoutResult>()
         compose.onNodeWithText(label, useUnmergedTree = true)
             .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }

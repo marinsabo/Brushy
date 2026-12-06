@@ -29,10 +29,20 @@
     <string name="quiz_confirm_exit">Želiš li izaći iz kviza?</string>
     <!-- Pitanje dana (PRODUCT_SPEC §7). -->
     <string name="quiz_daily_title">Pitanje dana</string>
-    <string name="quiz_daily_text">Tri pitanja iz riješenih razina. +%1$d 🦷 za svaki točan odgovor.</string>
-    <string name="quiz_daily_done">Pitanja za danas su gotova. Vrati se sutra!</string>
-    <string name="quiz_daily_locked">Riješi prvu razinu i otključaj Pitanje dana. Svaki točan odgovor: +%1$d 🦷</string>
+    <string name="quiz_daily_text">Prijatelj ili neprijatelj? Razvrstaj pet namirnica i osvoji do +%1$d 🦷.</string>
+    <string name="quiz_daily_done">Za danas je gotovo. Vrati se sutra po novi izazov!</string>
+    <string name="quiz_daily_locked">Riješi prvu razinu i otključaj Pitanje dana. Svaki dan do +%1$d 🦷.</string>
     <string name="quiz_daily_start">KRENI</string>
+    <!-- Pitanje dana: "Prijatelj ili neprijatelj?" -->
+    <string name="daily_swipe_title">Prijatelj ili neprijatelj?</string>
+    <string name="daily_swipe_help">Povuci karticu udesno ako hrana čuva zube, a ulijevo ako im šteti.</string>
+    <string name="daily_friend">PRIJATELJ</string>
+    <string name="daily_foe">NEPRIJATELJ</string>
+    <string name="daily_right">Točno!</string>
+    <string name="daily_wrong">Ne baš!</string>
+    <string name="daily_is_friend">To je prijatelj zubima.</string>
+    <string name="daily_is_foe">To je neprijatelj zubima.</string>
+    <string name="daily_finish">GOTOVO</string>
     <string name="quiz_brushy_correct">Točno!</string>
     <string name="quiz_brushy_correct_great">Odlično ti ide!</string>
     <string name="quiz_brushy_correct_nice">Bravo za dobar izbor!</string>

@@ -16,8 +16,8 @@ Mark each line ✓ or write what went wrong.
 4. **Parent guides:** "Kako pomoći" now has "Koja pasta?"; "Hitni slučajevi" (renamed) has the tooth steps and the
    signs, no paste section; both end with "Izvori provjereni 3. prosinca 2026."
 5. **Renames:** mission "Jutro i večer"; quiz and BRAVO titles say "BRAVO!".
-6. **Spit card:** after the last zone, "Ispljuni pjenu, ne ispiri vodom!" with the finish sound; it moves on after
-   ~3 s; a tap skips it; it appears once. Try with sound off and with Pro pranje.
+6. **End of brushing:** after the last zone BRAVO opens straight away, with the finish sound and then Brushy's
+   line. Try with sound off and with Pro pranje.
 7. **Evening BRAVO** (after 18:00): "Do jutra samo voda." under the good-night line.
 8. **Laboratorij:** open long food names (e.g. the longest dishes in each category): the name fits on up to
    2 lines, nothing cut off; the search pills too. Check the pills on a few foods make sense with the score.

@@ -9,6 +9,16 @@ import hr.brushy.app.core.audio.UiSound
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.graphicsLayer
+import hr.brushy.app.core.ui.theme.BrushyMotion
+import hr.brushy.app.core.ui.theme.rememberCoinArrival
 import hr.brushy.app.feature.mojbrushy.SavingsLine
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -68,6 +78,9 @@ import hr.brushy.app.R
 import hr.brushy.app.core.assets.AssetKeys
 import hr.brushy.app.core.time.today
 import hr.brushy.app.core.time.Slot
+import hr.brushy.app.core.time.DayRules
+import androidx.compose.ui.graphics.Brush
+import java.time.LocalTime
 import hr.brushy.app.core.ui.components.BrushyButton
 import hr.brushy.app.core.ui.components.BrushyCard
 import hr.brushy.app.core.ui.components.BrushyIcon
@@ -136,13 +149,22 @@ fun DashboardScreen(
     val settings by container.settingsRepository.settings.collectAsState(initial = null)
     // One gentle bounce after the tutorial shows that the avatar opens Moj Brushy.
     val avatarHint = onOpenBrushy != null && settings?.let { it.tutorialDone && !it.avatarHintShown } == true
+    // Morning or evening on Dom: a greeting by name, a warm or dusky glow, and a sleepy Brushy late at night.
+    val name = container.profileRepository.profile.collectAsState(initial = null).value?.name
+    val time = remember(state) { container.clock.now().atZone(container.clock.zone()).toLocalTime() }
+    val dayPart = DayPart.of(time)
+    // Zubići earned on BRAVO land here: the chip shows the old balance, then counts up.
+    val (shownBalance, balanceScale) = rememberCoinArrival(state.balance, container.arrivingCoins)
     DashboardContent(
-        state, onOpenShop, { task -> container.uiSounds.play(UiSound.TASK_CLAIM); vm.claim(task) }, anchors,
+        state.copy(balance = shownBalance), onOpenShop, { task -> container.uiSounds.play(UiSound.TASK_CLAIM); vm.claim(task) }, anchors,
         // Poking Brushy is play, not navigation, so it is heard (the one tap with a sound, PRODUCT_SPEC §3).
         onOpenBrushy = onOpenBrushy?.let { open ->
             { container.uiSounds.play(UiSound.BRUSHY_BOOP); scope.launch { container.settingsRepository.setAvatarHintShown() }; open() }
         },
         avatarHint = avatarHint,
+        balanceScale = balanceScale,
+        greeting = name?.let { greeting(dayPart, state.slots, it) },
+        dayPart = dayPart,
         maintenance = settings?.maintenanceMode == true,
         onAvatarHintShown = { scope.launch { container.settingsRepository.setAvatarHintShown() } },
         savings = { SavingsLine(onOpenBrushy, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) },
@@ -165,6 +187,9 @@ fun DashboardContent(
     dentistCard: @Composable () -> Unit = {},
     onOpenBrushy: (() -> Unit)? = null,
     avatarHint: Boolean = false,
+    balanceScale: Float = 1f,
+    greeting: String? = null,
+    dayPart: DayPart = DayPart.DAY,
     onAvatarHintShown: () -> Unit = {},
     maintenance: Boolean = false,
     savings: @Composable () -> Unit = {},
@@ -184,7 +209,8 @@ fun DashboardContent(
     val avatarMotion = Modifier.mascotGesture(MascotGesture.Jump.takeIf { showAvatarJump }, Unit, animateAvatar)
     val openBrushyLabel = stringResource(R.string.cd_open_brushy)
     Column(
-        Modifier.fillMaxSize().background(BrushyColors.Cyan).statusBarsPadding().background(BrushyColors.DashboardBg)
+        Modifier.fillMaxSize().background(BrushyColors.Cyan).statusBarsPadding()
+            .background(Brush.verticalGradient(0f to dayPart.glow, 0.45f to BrushyColors.DashboardBg))
             .padding(bottom = bottomBarContentPadding).verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -194,7 +220,8 @@ fun DashboardContent(
             onBalanceClick = onOpenShop,
             onStreakClick = onOpenStreak,
             streakChipModifier = Modifier.height(52.dp).widthIn(min = 108.dp),
-            balanceChipModifier = Modifier.height(52.dp).widthIn(min = 108.dp).tutorialAnchor(anchors, TutorialAnchor.ZUBICI_CHIP),
+            balanceChipModifier = Modifier.height(52.dp).widthIn(min = 108.dp).tutorialAnchor(anchors, TutorialAnchor.ZUBICI_CHIP)
+                .graphicsLayer { scaleX = balanceScale; scaleY = balanceScale },
             avatarModifier = Modifier.tutorialAnchor(anchors, TutorialAnchor.AVATAR)
                 .then(
                     if (onOpenBrushy == null) Modifier
@@ -205,7 +232,16 @@ fun DashboardContent(
             avatarSize = 148.dp,
         ) {
             val cd = stringResource(R.string.cd_avatar)
-            MascotRenderer(state.avatar, Modifier.fillMaxSize(), crop = MascotCrop.Avatar, animateEffects = animateAvatar, contentDescription = cd)
+            MascotRenderer(
+                state.avatar, Modifier.fillMaxSize(), crop = MascotCrop.Avatar, animateEffects = animateAvatar, contentDescription = cd,
+                sleepy = dayPart == DayPart.NIGHT,
+            )
+        }
+        if (greeting != null) {
+            Text(
+                greeting, Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 4.dp),
+                style = BrushyType.Label, textAlign = TextAlign.Center,
+            )
         }
         savings()
         Spacer(Modifier.height(16.dp))
@@ -235,6 +271,35 @@ fun DashboardContent(
         Spacer(Modifier.height(24.dp))
         Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
     }
+}
+
+/** Dom's mood by the clock: morning (the morning slot), day (afternoon), evening (bedtime) and night (sleepy Brushy). */
+enum class DayPart(val glow: Color) {
+    MORNING(BrushyColors.DashboardMorning), DAY(BrushyColors.DashboardBg), EVENING(BrushyColors.DashboardEvening), NIGHT(BrushyColors.DashboardEvening);
+
+    companion object {
+        private val SLEEPY = LocalTime.of(20, 30)
+        fun of(time: LocalTime): DayPart = when {
+            DayRules.slot(time) == Slot.MORNING -> MORNING
+            time >= SLEEPY || time < DayRules.MORNING_START -> NIGHT
+            DayRules.isBedtime(time) -> EVENING
+            else -> DAY
+        }
+    }
+}
+
+@Composable
+private fun greeting(dayPart: DayPart, slots: hr.brushy.app.data.repo.BrushingSlots?, name: String): String? {
+    slots ?: return null
+    val done = slots.current in slots.today
+    return stringResource(
+        when (dayPart) {
+            DayPart.MORNING -> if (done) R.string.dashboard_hello_morning_done else R.string.dashboard_hello_morning
+            DayPart.DAY -> if (done) R.string.dashboard_hello_evening_done else R.string.dashboard_hello_day
+            DayPart.EVENING, DayPart.NIGHT -> if (done) R.string.dashboard_hello_goodnight else R.string.dashboard_hello_evening
+        },
+        name,
+    )
 }
 
 /** "Čuvar osmijeha" after the diploma (PRODUCT_SPEC §9a): evenings this week instead of a daily goal. */
@@ -319,9 +384,26 @@ private fun slotLabel(slot: Slot, overnight: Boolean) = stringResource(
 )
 
 @Composable
-private fun SlotWeekStrip(week: List<Set<Slot>>, today: DayOfWeek?) {
+private fun SlotWeekStrip(week: List<Set<Slot>>, today: DayOfWeek?, waiting: Boolean = false, loaded: Boolean = true) {
     val letters = stringResource(R.string.week_letters)
     val weekdays = stringArrayResource(R.array.cd_weekdays)
+    // Today's circle breathes while this slot's brushing is still to do, and pops once when it fills in.
+    val pulse by rememberInfiniteTransition(label = "today").animateFloat(
+        0f, if (waiting) 1f else 0f, infiniteRepeatable(tween(900, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "todayPulse",
+    )
+    val todayCount = today?.let { week.getOrNull(it.value - 1)?.size } ?: 0
+    var seenCount by rememberSaveable { mutableStateOf<Int?>(null) }
+    val pop = remember { Animatable(1f) }
+    LaunchedEffect(todayCount, loaded) {
+        if (!loaded) return@LaunchedEffect
+        val seen = seenCount
+        seenCount = todayCount
+        if (seen != null && todayCount > seen) {
+            delay(300) // after the screen settles
+            pop.animateTo(1.3f, tween(140))
+            pop.animateTo(1f, BrushyMotion.pop())
+        }
+    }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         week.forEachIndexed { index, slots ->
             val isToday = today?.value == index + 1
@@ -338,8 +420,15 @@ private fun SlotWeekStrip(week: List<Set<Slot>>, today: DayOfWeek?) {
             ) {
                 Text(letters[index].toString(), style = BrushyType.Caption)
                 Column(
-                    Modifier.size(36.dp).clip(CircleShape)
-                        .then(if (isToday) Modifier.border(2.dp, BrushyColors.BrushyBlue, CircleShape) else Modifier),
+                    Modifier.size(36.dp)
+                        .then(
+                            if (isToday) Modifier.graphicsLayer {
+                                val scale = pop.value * (1f + 0.08f * pulse)
+                                scaleX = scale; scaleY = scale
+                            } else Modifier,
+                        )
+                        .clip(CircleShape)
+                        .then(if (isToday) Modifier.border((2 + 1.5f * pulse).dp, BrushyColors.BrushyBlue, CircleShape) else Modifier),
                 ) {
                     Slot.entries.forEach { slot ->
                         val done = slot in slots
@@ -391,7 +480,7 @@ private fun WeekCard(state: DashboardUiState, modifier: Modifier = Modifier) {
     BrushyCard(modifier.fillMaxWidth(), elevation = 8.dp, contentPadding = CardPadding) {
         CardHeader(AssetKeys.CALENDAR, R.string.dashboard_week_title)
         Spacer(Modifier.height(12.dp))
-        SlotWeekStrip(state.slots?.week ?: List(7) { emptySet() }, state.today)
+        SlotWeekStrip(state.slots?.week ?: List(7) { emptySet() }, state.today, waiting = state.slots?.canBrushNow == true, loaded = state.slots != null)
     }
 }
 

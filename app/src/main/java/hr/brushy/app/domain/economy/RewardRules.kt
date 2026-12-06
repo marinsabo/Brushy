@@ -9,7 +9,9 @@ object RewardRules {
     const val PER_SESSION = QUADRANTS * PER_QUADRANT
     const val MAX_REWARDED_SESSIONS_PER_DAY = 2
     const val QUIZ_PER_CORRECT = 5
-    const val DAILY_QUESTION = 5
+    /** Pitanje dana: up to 15 a day, partial (e.g. 3 per card sorted right in "Prijatelj ili neprijatelj?"). */
+    const val DAILY_MAX = 15
+    const val DAILY_SWIPE_CARD = 3
     const val QUIZ_PERFECT = 10
     const val WEEKLY_TASK = 40
     const val STREAK_REPAIR_COST = 200

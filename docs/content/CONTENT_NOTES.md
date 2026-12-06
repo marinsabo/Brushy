@@ -45,7 +45,7 @@ python3 -I docs/content/validate_content.py --online   # also HEAD-checks every 
 | | 2 Skriveni šećer | soft drinks, juice vs whole fruit, sweet cereals, honey, chocolate milk (uncertainty about fruit, juice, milk) |
 | | 3 Superhrana za zube | cheese, water, crunchy vegetables, sugar-free/xylitol gum, calcium (cariostatic foods) |
 | | 4 Kiselina i grickanje | sipping and grazing frequency, sweets with meals, water after sweets, erosion, only water after the evening brush |
-| **2 Brushyjev trening** (`toothbrush`, young) | 1 Četkica i pasta (young) | fluoride toothpaste, pea-sized amount, soft bristles, own brush, spit don't rinse |
+| **2 Brushyjev trening** (`toothbrush`, young) | 1 Četkica i pasta (young) | fluoride toothpaste, pea-sized amount, soft bristles, own brush, where to keep the brush |
 | | 2 Dvije minute | 2 minutes, twice a day, evening brush most important, tiredness and forgetting (39 % / 37 %) |
 | | 3 Svaki kutak | 4 quadrants, all surfaces, gentle small movements, tongue, back teeth |
 | | 4 Pametne navike | new brush every 3 months, frayed brush, flossing with a parent, what floss cleans, clean shiny smile |
@@ -90,7 +90,8 @@ Short `source` strings in the JSON refer to:
   is kept verbatim from the design contract.)
 - **WHO — Oral health fact sheet** (caries prevalence, fluoride, sugars, twice-daily brushing).
 - **EAPD 2019** — *Policy document on fluoride use in children*: 1000–1450 ppm toothpaste from
-  age 6, pea-sized amount, spit don't rinse.
+  age 6, pea-sized amount, spit don't rinse (not used in the app until a dentist confirms it; owner,
+  2026-12-06).
 - **IADT 2020** — *International Association of Dental Traumatology guidelines* (avulsed
   permanent tooth: hold by the crown, store in milk, see a dentist immediately).
 - **Lally et al. 2010** — *How are habits formed*, Eur J Soc Psychol (≈ 66 days).
@@ -330,7 +331,8 @@ holds the first two items; Kako pomoći holds the paste check and the general ad
   label check for age 7+ and points toward 1450 ppm F. The HZJZ pea-sized amount is stated once, in
   "Pasta i pranje" next to it.
 - **Kako pomoći.** [NHS brushing guidance](https://www.nhs.uk/live-well/healthy-teeth-and-gums/how-to-keep-your-teeth-clean/)
-  covers adult help and spitting after brushing without rinsing. [HZJZ Zubna putovnica](https://www.hzjz.hr/wp-content/uploads/2023/06/Zubna_putovnica_obrazac.pdf)
+  covers adult help and spitting after brushing without rinsing (the spitting advice is left out of the
+  app until a dentist confirms it). [HZJZ Zubna putovnica](https://www.hzjz.hr/wp-content/uploads/2023/06/Zubna_putovnica_obrazac.pdf)
   includes a six-month check-up. Follow the child's dentist's interval. The advice on praising
   effort is Brushy editorial guidance.
 

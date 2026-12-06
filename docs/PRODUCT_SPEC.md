@@ -26,7 +26,7 @@ later launches ─► Dom
 Child bar ─► Dom | Kviz | Peri! | Lab | Brushy (Moj Brushy)
 Dom ─► Za roditelje ─► ParentPinGate ─► ParentPanel
 Dom avatar ─► Moj Brushy ─► Trgovina
-Peri! / reminder ─► Ready ─► Timer ─► Spit card ─► BRAVO ─► [Diploma] ─► [LevelUp] ─► Dom | Bedtime (closes the app)
+Peri! / reminder ─► Ready ─► Timer ─► BRAVO ─► [Diploma] ─► [LevelUp] ─► Dom | Bedtime (closes the app)
 Quiz map ─► level preview ─► QuizSession ─► QuizEnd ─► [LevelUp] ─► Quiz map
 ```
 
@@ -101,8 +101,9 @@ Quiz map ─► level preview ─► QuizSession ─► QuizEnd ─► [LevelUp]
   recorded (count for calendar) but earn 0 and the end chip shows "+0" with Brushy message
   "Super! Zubiće za ovo pranje već imaš." (Keeps ≈ 200/day max from brushing, research
   Table 3.)
-- After the last zone in either mode, play the finish cue and show one card with “Ispljuni pjenu,
-  ne ispiri vodom!”. It adds no brushing time and opens BRAVO after 3 s or a tap anywhere.
+- After the last zone in either mode, BRAVO opens straight away: the finish cue, then Brushy's BRAVO
+  line. The app gives no advice on spitting or rinsing after brushing until a dentist has confirmed
+  it (owner, 2026-12-06).
 - Every completed session ends on one BRAVO screen: today's Danas slots, the streak, the Zubići
   earned and what comes next, with one button. Before 14:00: "Super jutro! Vidimo se večeras 🌙"
   → NASTAVI → Dom. 14:00–17:59: "Vidimo se sutra ujutro" → NASTAVI → Dom. From 18:00 to 03:59:
@@ -162,8 +163,8 @@ Quiz map ─► level preview ─► QuizSession ─► QuizEnd ─► [LevelUp]
 
 Append-only ledger; balance = SUM. Sources (reason codes):
 `BRUSHING` (+25/quadrant on completion, max 2 rewarded sessions/day), `QUIZ` (+5 per newly
-correct answer, see §7), `DAILY_QUIZ` (Pitanje dana: +5 per correct answer, 3 questions once a
-day, ≈ +15/day, owner 2026-12-03), `QUIZ_PERFECT` (+10 once per level), `WEEKLY_TASK` (+40 on claim),
+correct answer, see §7), `DAILY_QUIZ` (Pitanje dana: up to +15 once a day with partial
+credit, e.g. +3 per right card in "Prijatelj ili neprijatelj?", owner 2026-12-06), `QUIZ_PERFECT` (+10 once per level), `WEEKLY_TASK` (+40 on claim),
 `STREAK_BONUS`, `PURCHASE` (−price), `STREAK_REPAIR` (−200), `FIRST_DAY_GIFT` (0), `DENTIST_VISIT` (+150).
 A parent confirms attendance on or after the scheduled visit date. Each visit date can earn
 the reward once, with at least 90 days between awards. Confirmation records attendance only.
@@ -210,10 +211,14 @@ profile and does not change the balance or lifetime earnings.
 - End screen header text by score: 5 "Genijalno!", 3–4 "Odlično!", 0–2 "Probaj opet!";
   title "BRAVO!" for ≥ 3, "DOBAR POKUŠAJ!" for < 3.
 - Pause shows “Pauza”. X asks before exiting. Confirming exit discards the current attempt.
-- **Pitanje dana** card at the top of the quiz map: 3 questions drawn from completed levels, fixed
-  for the day, +5 per correct answer, playable once a day (quitting early can be retried). Locked
-  until the first level is solved. From age 9 the questions have no hint. It doesn't count for
-  weekly tasks or level results.
+- **Pitanje dana** card at the top of the quiz map: one challenge a day (about a minute), up to +15
+  Zubići with partial credit, playable once a day (quitting early can be retried). Locked until the
+  first level is solved. It doesn't count for weekly tasks or level results, and ends on the quiz end
+  screen. Formats rotate by day (planned: slider estimate, pick all that apply, put in order); built so far:
+  - **Prijatelj ili neprijatelj?** Five Laboratorij foods fixed for the day, only clear cases (score ≥ 7
+    or ≤ 3), at least two of each. Swipe the card right (friend of teeth) or left (foe), or tap the
+    PRIJATELJ / NEPRIJATELJ buttons. Each answer shows right or wrong and the food's Laboratorij
+    comment, then DALJE. +3 per right card.
 - Preview button "POČNI +N" where N = the max Zubići still obtainable on that level
   (35 on first try); for fully-earned levels it says "PONOVI".
 
@@ -224,14 +229,21 @@ profile and does not change the balance or lifetime earnings.
 - Browsing: 7 picture tiles (Voće, Povrće, Slatkiši, Pića, Mliječno, Grickalice, Obroci) → a grid
   of that category's foods → result. System back and the result’s back pill return to the
   previous grid or search, keeping the category, search text and scroll position. In the grid,
-  the back pill returns to the tiles and system back returns to Dom (§1). Typed search sits
-  below the tiles from age 9 (younger children browse by picture only).
-- Search: case- and diacritic-insensitive ("cokolada" finds "Čokolada"), matches name and
-  aliases; exact match → result; several matches → a list of pills to choose; none → doctor
-  Brushy "Hmm, tu hranu još ne poznajem. Probaj nešto drugo!".
+  the back pill returns to the tiles and system back returns to Dom (§1). From age 9 a search
+  field sits above the tiles (younger children browse by picture only).
+- Search (owner, 2026-12-06): results appear while typing as picture tiles with the typed letters
+  bold, best match first; the categories step aside until the text is cleared. Before typing, the
+  focused field offers the last 3 foods looked up and "Probaj upisati:" examples. Case- and
+  diacritic-insensitive ("cokolada" finds "Čokolada"), matches name and aliases. With no match,
+  the foods within a typo or two are offered under "Možda tražiš:"; with nothing close, doctor
+  Brushy "Hmm, tu hranu još ne poznajem. Probaj nešto drugo!". The keyboard's search key opens
+  an exact match.
+- A result opens with a 1.4 s lab scan (doctor Brushy's magnifier circles the food, "Analiziram…"),
+  then the score pops in with the result sound and the comment and properties fade in. A tap
+  skips it; with system animations off there is no scan.
 - Zubi Score uses the approved [v2 nutrient formula](content/ZUBI_SCORE.md). Property pills are generated
   from the score components using §7 of that method. Brushy's comment reflects the score components.
-- The result name and search match pills can wrap to two lines and step down in size before ellipsis.
+- The result name and search result tiles can wrap to two lines and step down in size before ellipsis.
 - Score colour: ≥ 5 green, ≤ 4 red. Property chip border: green = good, red = bad.
 - Doctor Brushy: thumbs-up for score ≥ 5, worried/neutral pose for ≤ 4.
 - "Jeste li znali?" — ≥ 30 facts (`facts.json`), random, changes on entry and on tap.
@@ -313,9 +325,11 @@ profile and does not change the balance or lifetime earnings.
   duration and interruptions over the last 28 calendar days including today. It stays in the
   PIN-protected, screenshot-blocked panel. The child Dom screen offers a five-page picture story
   from seven days before the scheduled visit through the visit date.
-- **Privatnost:** "Spremljeni podaci": plain list of exactly what is stored on the device
-  including profile, activity and reward records, progression flags, all preferences, and PIN protection
-  data, plus a statement that all data stays on the device. "Uvjeti korištenja" and
+- **Privatnost:** "Spremljeni podaci": a "nothing leaves the device" summary on top, then seven
+  collapsed category cards (Dijete, Pranje zubi, Zubići i Trgovina, Kvizovi i Laboratorij, Postavke,
+  Stomatolog, Roditeljska zaštita; each with icon, one-line purpose and a count where one exists) that
+  expand to the exact stored items (profile, activity and reward records, progression flags, all
+  preferences, PIN protection data), and a way back to "Obriši sve podatke". "Uvjeti korištenja" and
   "Politika privatnosti" open their respective in-app documents.
 - "Obriši sve podatke": two confirmations (second requires typing/entering
   the PIN) → wipe Room + DataStore + cancel alarms → restart at Welcome.

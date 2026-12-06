@@ -2,6 +2,11 @@
 
 Settled questions, newest first, so they are not reopened. Details live in the linked docs.
 
+- 2026-12-06 · No advice on spitting or rinsing after brushing anywhere in the app until a dentist confirms it: the card after brushing, its 2 voice lines, a fact, a quiz question and the parent help sentence were removed.
+- 2026-12-06 · Dropped the after-v1 idea “Kome pripada mobitel; bedtime checklist”: Ne želim pretvoriti aplikaciju u to-do listu. Treba biti orijentirano na pranje zubi
+- 2026-12-06 · Dropped the after-v1 idea “Večer i jutro”: Ne vidim neku vrijednost
+- 2026-12-06 · Dropped the after-v1 idea “Napad kiseline”: Čini se kao velik legani rizik zbog eating disordera, ne treba nam taj rizik
+- 2026-12-06 · Dropped the after-v1 idea “Detektiv plaka”: Ne vidim viziju za blisku budućnost
 - 2026-12-06 · v1 is tested first by people close to the owner, sent as an APK; Play comes at least a month later.
 - 2026-12-06 · Story art for the comic quiz is generated with AI by the owner's partner, who also writes the stories ([AFTER_V1](AFTER_V1.md)).
 - 2026-12-06 · Timer music is always free: never a shop reward ([AFTER_V1](AFTER_V1.md)).

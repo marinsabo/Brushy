@@ -7,6 +7,8 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
@@ -35,17 +37,19 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import hr.brushy.app.R
 import hr.brushy.app.core.time.Slot
 import hr.brushy.app.core.ui.components.BubbleTail
 import hr.brushy.app.core.ui.components.SpeechBubbleCard
+import hr.brushy.app.core.ui.components.TailEdge
 import hr.brushy.app.core.ui.mascot.MascotRenderer
 import hr.brushy.app.core.ui.theme.BrushyColors
 import hr.brushy.app.domain.mascot.MascotMood
@@ -90,7 +94,7 @@ private data class TutorialStep(
 /** Dashboard tour, ending at the toothbrush. */
 private val STEPS = listOf(
     TutorialStep(TutorialAnchor.AVATAR, null, R.string.tutorial_1_body, BubblePlacement.Below, BubbleTail.TopCenter, Peek.None),
-    TutorialStep(TutorialAnchor.TODAY_CARD, R.string.dashboard_today, R.string.tutorial_today_body, BubblePlacement.Above, null, Peek.None),
+    TutorialStep(TutorialAnchor.TODAY_CARD, R.string.dashboard_today, R.string.tutorial_today_body, BubblePlacement.Above, BubbleTail.BottomCenter, Peek.None),
     TutorialStep(TutorialAnchor.WEEK_CARD, R.string.tutorial_2_title, R.string.tutorial_2_body, BubblePlacement.Below, BubbleTail.TopEnd, Peek.Left),
     TutorialStep(TutorialAnchor.TASKS_CARD, R.string.tutorial_3_title, R.string.tutorial_3_body, BubblePlacement.Above, BubbleTail.BottomEnd, Peek.Left),
     TutorialStep(TutorialAnchor.ZUBICI_CHIP, R.string.tutorial_4_title, R.string.tutorial_4_body, BubblePlacement.Below, BubbleTail.TopEnd, Peek.Left),
@@ -162,48 +166,70 @@ fun TutorialOverlay(
             }
         }
         val inHeader = step.anchor != TutorialAnchor.WEEK_CARD && step.anchor != TutorialAnchor.TASKS_CARD
-        // Below a card the peeking Brushy needs room; under the header it overlaps the avatar's bottom edge.
-        val gap = with(density) {
-            when {
-                index == 0 -> 30.dp
-                step.peek == Peek.None -> 14.dp
-                inHeader -> 0.dp
-                else -> 60.dp
-            }.toPx()
-        }
         val below = maxOf(hole?.bottom ?: 0f, if (inHeader) headerBottom ?: 0f else 0f)
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .layout { measurable, constraints ->
-                    val p = measurable.measure(constraints)
-                    layout(p.width, p.height) {
-                        val y = if (hole == null) (constraints.maxHeight - p.height) / 2f else when (step.placement) {
-                            BubblePlacement.Below -> below + gap
-                            BubblePlacement.Above -> {
-                                val space = if (last) 14.dp else 48.dp
-                                hole.top - with(density) { space.toPx() } - p.height
-                            }
-                        }
-                        p.place(0, y.roundToInt().coerceIn(0, constraints.maxHeight - p.height))
-                    }
-                },
-        ) {
-            SpeechBubbleCard(
-                body = if (index == 0 && childName != null) stringResource(R.string.tutorial_named_body, childName) else stringResource(step.body),
-                buttonText = stringResource(
-                    if (!last) R.string.tutorial_next
-                    else if (onFirstAction == null) R.string.tutorial_finish
-                    else if (canBrushNow) R.string.dashboard_brush_now
-                    else R.string.tutorial_open_quiz,
-                ),
-                onButton = { if (last) (onFirstAction ?: onFinish)() else index++ },
-                tail = step.tail ?: BubbleTail.TopCenter,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                title = step.title?.let { stringResource(it) },
-                showTail = step.tail != null,
+        // The bubble stays clear of the status bar and of the bottom navigation.
+        val safeTop = WindowInsets.safeDrawing.getTop(density) - origin.y
+        val navTop = listOfNotNull(anchors.bounds[TutorialAnchor.QUIZ_TAB], anchors.bounds[TutorialAnchor.TIMER_BUTTON])
+            .filterNot { it.isEmpty }.minOfOrNull { it.top - origin.y }
+        val body = if (index == 0 && childName != null) stringResource(R.string.tutorial_named_body, childName) else stringResource(step.body)
+        val buttonText = stringResource(
+            if (!last) R.string.tutorial_next
+            else if (onFirstAction == null) R.string.tutorial_finish
+            else if (canBrushNow) R.string.dashboard_brush_now
+            else R.string.tutorial_open_quiz,
+        )
+        val title = step.title?.let { stringResource(it) }
+        val bubble: @Composable (BubbleTail, Modifier) -> Unit = { tail, modifier ->
+            Box(modifier.fillMaxWidth()) {
+                SpeechBubbleCard(
+                    body = body,
+                    buttonText = buttonText,
+                    onButton = { if (last) (onFirstAction ?: onFinish)() else index++ },
+                    tail = tail,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    title = title,
+                    showTail = step.tail != null,
+                )
+                if (step.peek != Peek.None) PeekingBrushy(step.peek == Peek.Right, tail.edge == TailEdge.Top)
+            }
+        }
+        SubcomposeLayout(Modifier.fillMaxSize()) { constraints ->
+            val loose = constraints.copy(minWidth = 0, minHeight = 0)
+            val preferredTail = step.tail ?: BubbleTail.TopCenter
+            // The tail lives inside the bubble's bounds, so its height is the same on either side.
+            // The probe is only measured, never shown, so screen readers must not find it.
+            val height = subcompose("probe") { bubble(preferredTail, Modifier.clearAndSetSemantics {}) }.first().measure(loose).height
+            val top = maxOf(0f, safeTop) + 8.dp.toPx()
+            val bottom = minOf(constraints.maxHeight.toFloat(), navTop ?: constraints.maxHeight.toFloat()) - 8.dp.toPx()
+            fun yFor(placement: BubblePlacement): Float = when {
+                hole == null -> (constraints.maxHeight - height) / 2f
+                placement == BubblePlacement.Below -> below + when {
+                    // Below a card the peeking Brushy needs room; under the header it overlaps the avatar's bottom edge.
+                    index == 0 -> 30.dp
+                    step.peek == Peek.None -> 14.dp
+                    inHeader -> 0.dp
+                    else -> 60.dp
+                }.toPx()
+                else -> hole.top - (if (last) 14.dp else 48.dp).toPx() - height
+            }
+            // Brushy peeking over the bubble's top edge needs room too.
+            val rise = if (step.peek == Peek.None) 0f else 60.dp.toPx()
+            fun fits(placement: BubblePlacement) = yFor(placement).let { it - rise >= top && it + height <= bottom }
+            val other = if (step.placement == BubblePlacement.Below) BubblePlacement.Above else BubblePlacement.Below
+            // On a short phone the preferred side may have no room: use the other side, else the roomier one.
+            val placement = when {
+                hole == null || fits(step.placement) -> step.placement
+                fits(other) -> other
+                step.placement == BubblePlacement.Below && hole.top - top > bottom - hole.bottom -> other
+                step.placement == BubblePlacement.Above && bottom - hole.bottom > hole.top - top -> other
+                else -> step.placement
+            }
+            val tail = if (placement == step.placement) preferredTail else preferredTail.copy(
+                edge = if (preferredTail.edge == TailEdge.Top) TailEdge.Bottom else TailEdge.Top,
             )
-            if (step.peek != Peek.None) PeekingBrushy(step.peek == Peek.Right, step.tail?.edge == hr.brushy.app.core.ui.components.TailEdge.Top)
+            val y = yFor(placement).coerceIn(top + rise, maxOf(top + rise, bottom - height))
+            val placeable = subcompose("bubble") { bubble(tail, Modifier) }.first().measure(loose)
+            layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(0, y.roundToInt()) }
         }
     }
 }

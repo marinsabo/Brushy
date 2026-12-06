@@ -140,8 +140,41 @@ class ParentScreenshotTest {
         voice.assertIsOn()
     }
 
-    @Config(qualifiers = "w390dp-h1100dp-xhdpi")
+    @Config(qualifiers = "w390dp-h1250dp-xhdpi")
     @Test fun storedData() = shoot("stored_data") { StoredDataContent(StoredDataState("Ana", 2018, 42, 350, 3)) {} }
+
+    @Config(qualifiers = "w390dp-h1400dp-xhdpi")
+    @Test fun storedDataGroupExpanded() {
+        compose.mainClock.autoAdvance = false
+        compose.setContent { BrushyTheme { StoredDataContent(StoredDataState("Ana", 2018, 42, 350, 3)) {} } }
+        val group = compose.onNodeWithText("Pranje zubi")
+        group.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Zatvoreno"))
+        group.performClick()
+        compose.mainClock.advanceTimeBy(500)
+        group.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Otvoreno"))
+        compose.onNodeWithText("Niz:", substring = true).assertIsDisplayed()
+        compose.onRoot().captureRoboImage("build/outputs/roborazzi/parent_stored_data_expanded.png")
+    }
+
+    @Config(qualifiers = "w360dp-h640dp-xhdpi")
+    @Test fun storedDataAtFontScaleTwoKeepsEveryGroupReachable() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 2f)) {
+                BrushyTheme { StoredDataContent(StoredDataState("Ana", 2018, 42, 350, 3)) {} }
+            }
+        }
+        compose.onRoot().captureRoboImage("build/outputs/roborazzi/parent_stored_data_font2.png")
+        // Every category stays reachable, and the last one opens to its items.
+        listOf(R.string.stored_g_child, R.string.stored_g_brushing, R.string.stored_g_rewards, R.string.stored_g_learning,
+            R.string.stored_g_settings, R.string.stored_g_dentist, R.string.stored_g_pin).forEach {
+            compose.onNodeWithText(context.getString(it)).performScrollTo().assertIsDisplayed()
+        }
+        compose.onNodeWithText(context.getString(R.string.stored_g_pin)).performClick()
+        compose.mainClock.advanceTimeBy(500)
+        compose.onNodeWithText(context.getString(R.string.stored_pin), substring = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.stored_delete_action)).performScrollTo().assertIsDisplayed()
+    }
 
     @Config(qualifiers = "w390dp-h2600dp-xhdpi")
     @Test fun privacyPolicy() = shoot("privacy") { PrivacyPolicyScreen {} }

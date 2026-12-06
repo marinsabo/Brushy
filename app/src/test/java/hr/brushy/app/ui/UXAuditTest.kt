@@ -12,12 +12,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
@@ -41,7 +39,6 @@ import hr.brushy.app.core.ui.theme.BrushyTheme
 import hr.brushy.app.data.content.ContentLoader
 import hr.brushy.app.domain.parent.CalendarDay
 import hr.brushy.app.domain.parent.DayRing
-import hr.brushy.app.feature.lab.LabOutcome
 import hr.brushy.app.feature.lab.LabSearchContent
 import hr.brushy.app.feature.lab.LabUiState
 import hr.brushy.app.feature.parent.CalendarCard
@@ -117,15 +114,15 @@ class UXAuditTest {
         assertEquals(month.atEndOfMonth(), selected)
     }
 
-    @Test fun labScrollsToTheOutcomeAfterTypingAndSearching() {
+    @Test fun labShowsTheOutcomeRightAfterTyping() {
         var state by mutableStateOf(LabUiState())
         compose.setContent {
             AtFontScale(2f) {
                 Box(Modifier.fillMaxSize()) {
                     LabSearchContent(
                         state, {},
-                        onQueryChange = { state = state.copy(query = it) },
-                        onSearch = { if (state.query == "kamen") state = state.copy(outcome = LabOutcome.NotFound) },
+                        onQueryChange = { state = state.copy(query = it, results = hr.brushy.app.data.repo.FoodSuggestions(emptyList(), close = true)) },
+                        onSubmit = {},
                         onCategory = {}, onChoose = {}, onFactTap = {},
                     )
                     BottomNavBar(BottomTab.Lab, {}, Modifier.align(Alignment.BottomCenter))
@@ -133,8 +130,7 @@ class UXAuditTest {
             }
         }
         compose.onNodeWithContentDescription(context.getString(R.string.cd_lab_food_field))
-            .performScrollTo().performTextInput("kamen")
-        compose.onNodeWithText(context.getString(R.string.lab_search)).performScrollTo().performClick()
+            .performScrollTo().performTextInput("xqzw")
         val outcome = compose.onNodeWithText(context.getString(R.string.lab_not_found))
             .assertIsDisplayed().getUnclippedBoundsInRoot()
         val toothbrush = compose.onNodeWithContentDescription(context.getString(R.string.cd_nav_timer), useUnmergedTree = true)
@@ -202,7 +198,6 @@ class UXAuditTest {
     @Test fun timerEndOffersOneActionAndOnlyAdvancesOnce() {
         var continuations = 0
         showTimerEnd(100) { continuations++ }
-        skipSpitCard()
 
         compose.onNodeWithContentDescription(context.getString(R.string.cd_timer_quit), useUnmergedTree = true)
             .assertDoesNotExist()
@@ -216,7 +211,6 @@ class UXAuditTest {
     private fun checkTimerEnd(coins: Int) {
         var continuations = 0
         showTimerEnd(coins) { continuations++ }
-        skipSpitCard()
         compose.mainClock.advanceTimeBy(10_000)
         compose.runOnIdle { assertEquals(0, continuations) }
         compose.onNodeWithText(context.getString(R.string.streak_continue)).performClick()
@@ -239,46 +233,31 @@ class UXAuditTest {
     @Test fun eveningBravoSaysGoodNightWithOneButton() {
         var continuations = 0
         showTimerEnd(100, BrushingEnding.BEDTIME) { continuations++ }
-        skipSpitCard()
         compose.onNodeWithText(context.getString(R.string.timer_bedtime_water)).assertExists()
         compose.onNodeWithText(context.getString(R.string.streak_continue)).assertDoesNotExist()
         compose.onNodeWithText(context.getString(R.string.timer_goodnight)).performClick()
         compose.runOnIdle { assertEquals(1, continuations) }
     }
 
-    @Test fun spitCardAutoAdvancesOnceWithReducedMotion() {
+    @Test fun bravoShowsRightAwayWithReducedMotion() {
         val scale = Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
         Settings.Global.putFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
         try {
             compose.mainClock.autoAdvance = false
             showTimerEnd(100, fontScale = 1.35f) { error("BRAVO should wait for its button") }
-            val reminder = compose.onNodeWithText(context.getString(R.string.timer_spit_reminder))
-            reminder.assertIsDisplayed()
-            compose.mainClock.advanceTimeBy(2_900)
-            reminder.assertIsDisplayed()
-            compose.mainClock.advanceTimeBy(200)
-            reminder.assertDoesNotExist()
+            compose.mainClock.advanceTimeBy(100)
             compose.onNodeWithText("+100", useUnmergedTree = true).assertExists()
             compose.onNodeWithText(context.getString(R.string.timer_bravo)).assertIsDisplayed()
-            compose.mainClock.advanceTimeBy(3_000)
-            reminder.assertDoesNotExist()
             compose.onNodeWithText(context.getString(R.string.timer_bedtime_water)).assertDoesNotExist()
         } finally {
             Settings.Global.putFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, scale)
         }
     }
 
-    @Test fun tappingOutsideSpitCardSkipsItAndAfternoonBravoOmitsWaterLine() {
+    @Test fun afternoonBravoOmitsWaterLine() {
         showTimerEnd(100, BrushingEnding.AFTERNOON) { error("BRAVO should wait for its button") }
-        compose.onNodeWithText(context.getString(R.string.timer_spit_reminder)).assertIsDisplayed()
-        compose.onRoot().performTouchInput { click(Offset(center.x, height * 0.15f)) }
-        compose.onNodeWithText(context.getString(R.string.timer_spit_reminder)).assertDoesNotExist()
         compose.onNodeWithText(context.getString(R.string.timer_bravo)).assertIsDisplayed()
         compose.onNodeWithText(context.getString(R.string.timer_bedtime_water)).assertDoesNotExist()
-    }
-
-    private fun skipSpitCard() {
-        compose.onNode(hasClickAction()).performClick()
     }
 
     @Composable

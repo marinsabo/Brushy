@@ -59,6 +59,12 @@ import hr.brushy.app.core.ui.components.ButtonVariant
 import hr.brushy.app.core.ui.components.bottomBarContentPadding
 import hr.brushy.app.core.ui.mascot.MascotCrop
 import hr.brushy.app.core.ui.mascot.MascotRenderer
+import hr.brushy.app.core.ui.components.SpeechBubble
+import hr.brushy.app.core.audio.LocalUiSounds
+import hr.brushy.app.core.audio.UiSound
+import hr.brushy.app.core.ui.mascot.MascotGesture
+import hr.brushy.app.core.ui.mascot.mascotGesture
+import androidx.compose.runtime.mutableIntStateOf
 import hr.brushy.app.core.ui.theme.BrushyColors
 import hr.brushy.app.core.ui.theme.BrushyShapes
 import hr.brushy.app.core.ui.theme.BrushyType
@@ -180,9 +186,17 @@ private fun CardHeader(icon: @Composable () -> Unit, title: String, subtitle: St
 @Composable
 private fun LevelCard(state: MojBrushyUiState, animateEffects: Boolean) {
     BrushyCard(Modifier.fillMaxWidth(), elevation = 4.dp, horizontalAlignment = Alignment.CenterHorizontally) {
+        // Poking Brushy is play: he squishes and hops with a boop, every tap.
+        val sounds = LocalUiSounds.current
+        var pokes by remember { mutableIntStateOf(0) }
         MascotRenderer(
             state.look?.form ?: MascotForm.Level(1),
-            Modifier.fillMaxWidth().height(200.dp),
+            Modifier.fillMaxWidth().height(200.dp)
+                .hapticClickable(onClickLabel = stringResource(R.string.cd_poke_brushy), role = Role.Button) {
+                    sounds.play(UiSound.BRUSHY_BOOP)
+                    pokes++
+                }
+                .mascotGesture(MascotGesture.Jump.takeIf { pokes > 0 }, pokes, animateEffects),
             state.look?.loadout ?: Loadout(),
             crop = MascotCrop.WithEffects,
             animateEffects = animateEffects,
@@ -375,10 +389,10 @@ private fun WardrobeCard(
             }
         }
         if (owned.isEmpty()) {
-            Text(
-                stringResource(R.string.brushy_wardrobe_empty), Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
-                style = BrushyType.Body,
-            )
+            // Brushy asks for his first outfit himself.
+            SpeechBubble(null, Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp)) {
+                Text(stringResource(R.string.brushy_wardrobe_empty), style = BrushyType.Body, textAlign = TextAlign.Center)
+            }
         }
         val catalog = rememberAssetCatalog()
         Row(

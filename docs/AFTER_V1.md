@@ -43,9 +43,6 @@ Last updated: 2026-12-06. Each idea opens with one line saying what it is, then 
 
 ## From the feature triage (`docs/TRIAGE_2026-12-04.md`)
 
-- [ ] **Detektiv plaka**
-  - The child chews a pink disclosing tablet (about €2), marks on a tooth map where plaque stayed, and next week's timer gives those zones more time.
-  - Before: a pilot with 5–10 families, then change the equal-quadrant rule in PRODUCT_SPEC §3.
 - [ ] **Prijenos part B**
   - A backup file the parent saves and restores with a PIN ("Spremi kopiju" / "Vrati kopiju"), so progress survives a lost or reset phone.
   - Part A (Android's own phone-to-phone transfer) is the v1 decision in Tasks.
@@ -55,12 +52,6 @@ Last updated: 2026-12-06. Each idea opens with one line saying what it is, then 
 - [ ] **Školski paket**
   - A phone-free kit for schools and nurses: a classroom mode for the grade 1 brushing lesson, a chart to take home, and a slip handed out at the check-up.
   - Tied to the school pitch. Classroom mode needs exceptions to "portrait only" and "one profile".
-- [ ] **Napad kiseline**
-  - A Laboratorij lesson on how often sugar is eaten, not just how much: every snack starts a new acid attack on the teeth.
-  - Before: a review that it is safe for children prone to eating disorders.
-- [ ] **Večer i jutro**
-  - Brushy asks a riddle on the bedtime screen, and the child gets the answer after brushing the next morning.
-  - Before: 120+ riddles, checked by the lektor.
 - [ ] **Home-screen widget**
   - A calm "morning done / evening next" status on the phone's home screen, without the streak.
 - [ ] **Weekend, holiday and seasonal tasks**
@@ -70,9 +61,6 @@ Last updated: 2026-12-06. Each idea opens with one line saying what it is, then 
 - [ ] **Izazovi za velike + interdental starter**
   - Harder challenges for the oldest kids inside Pro mode, plus a first step towards cleaning between the teeth.
   - No flossing claims without a verified source.
-- [ ] **Kome pripada mobitel; bedtime checklist**
-  - One setup question: whose phone is this (the parent's, a shared tablet or the child's). The answer changes who the reminder speaks to.
-  - The checklist: the parent sets 3–4 bedtime steps (pyjamas, teeth, book, light) with brushing as the anchor.
 - [ ] **Terms of use**
   - Bring the terms of use back into onboarding once a lawyer has reviewed them.
 - [ ] **F-Droid and public source code**
@@ -83,7 +71,7 @@ Last updated: 2026-12-06. Each idea opens with one line saying what it is, then 
 
 - [x] **Voice for screens a 7-year-old can't read**
   - Brushy reads the ready check, BRAVO, goodnight and the tutorial aloud.
-  - Built in v1; it plays once those lines are among the 31 recordings.
+  - Built in v1; it plays once those lines are among the 29 recordings.
 - [ ] **Show how to brush**
   - A looping arrow that draws small circles over the active zone, so the child sees the motion, not only where to brush.
 - [ ] **Brushy brushes along**

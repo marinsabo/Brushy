@@ -1,6 +1,28 @@
 package hr.brushy.app.feature.lab
 
 import androidx.compose.foundation.ScrollState
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.offset
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.unit.IntOffset
+import hr.brushy.app.core.ui.mascot.systemRemovesAnimations
+import kotlinx.coroutines.delay
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.roundToInt
+import kotlin.math.sin
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import hr.brushy.app.core.haptics.hapticClickable
@@ -25,6 +47,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import hr.brushy.app.data.repo.FoodRepository
+import hr.brushy.app.data.repo.FoodSuggestions
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -86,7 +116,6 @@ import hr.brushy.app.data.content.FoodCategory
 import hr.brushy.app.core.time.today
 import hr.brushy.app.domain.model.ProfileRules
 import hr.brushy.app.domain.mascot.MascotMood
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 /** Doctor Brushy pose: holding a test tube (search), thumbs-up (good score) or worried (bad score / unknown food). */
@@ -119,7 +148,10 @@ fun LabScreen(header: @Composable () -> Unit, onOpenFood: (String) -> Unit) {
     val vm: LabViewModel = viewModel(
         factory = viewModelFactory {
             initializer {
-                LabViewModel(container.foodRepository, container.eventBus, container.clock, createSavedStateHandle())
+                LabViewModel(
+                    container.foodRepository, container.eventBus, container.clock, createSavedStateHandle(),
+                    container.weeklyTaskRepository.recentFoods(RECENT_FOODS),
+                )
             }
         },
     )
@@ -136,7 +168,6 @@ fun LabScreen(header: @Composable () -> Unit, onOpenFood: (String) -> Unit) {
     val scroll = remember(category, canRestoreScroll) {
         ScrollState(if (canRestoreScroll) vm.scrollOffset else 0)
     }
-    var revealOutcome by remember { mutableStateOf(false) }
 
     LaunchedEffect(scroll) {
         if (canRestoreScroll) {
@@ -147,7 +178,7 @@ fun LabScreen(header: @Composable () -> Unit, onOpenFood: (String) -> Unit) {
     }
 
     fun openFood(food: Food) {
-        revealOutcome = false
+        keyboard?.hide()
         if (canRestoreScroll) vm.scrollOffset = scroll.value
         vm.recordView(food)
         onOpenFood(food.id)
@@ -157,26 +188,19 @@ fun LabScreen(header: @Composable () -> Unit, onOpenFood: (String) -> Unit) {
         state = state,
         header = header,
         onQueryChange = vm::onQueryChange,
-        onSearch = {
+        onSubmit = {
             keyboard?.hide()
-            val food = vm.search()
-            if (food != null) openFood(food)
-            else revealOutcome = vm.state.value.outcome != LabOutcome.None
+            vm.submit()?.let(::openFood)
         },
         onCategory = {
             keyboard?.hide()
-            revealOutcome = false
             vm.browse(it)
         },
-        onCloseCategory = {
-            vm.closeCategory()
-            revealOutcome = state.outcome != LabOutcome.None
-        },
+        onCloseCategory = vm::closeCategory,
         showSearch = searchAllowed == true,
         onChoose = ::openFood,
         onFactTap = vm::nextFact,
         scroll = scroll,
-        revealOutcome = revealOutcome,
     )
 }
 
@@ -192,28 +216,25 @@ private fun Doctor(pose: DoctorPose, modifier: Modifier = Modifier) {
 
 /**
  * Stateless search screen (also used by screenshot tests): picture categories → a food grid → result
- * (PRODUCT_SPEC §8). Typed search sits below the categories from age 9.
+ * (PRODUCT_SPEC §8). From age 9 a search field sits on top: before typing it offers recent foods and
+ * examples, while typing the categories give way to live picture results.
  */
 @Composable
 fun LabSearchContent(
     state: LabUiState,
     header: @Composable () -> Unit,
     onQueryChange: (String) -> Unit,
-    onSearch: () -> Unit,
+    onSubmit: () -> Unit,
     onCategory: (FoodCategory) -> Unit,
     onChoose: (Food) -> Unit,
     onFactTap: () -> Unit,
     onCloseCategory: () -> Unit = {},
     showSearch: Boolean = true,
     scroll: ScrollState = key(state.category) { rememberScrollState() },
-    revealOutcome: Boolean = true,
+    /** Screenshot tests show the field focused, as after a tap. */
+    initiallyFocused: Boolean = false,
 ) {
-    LaunchedEffect(revealOutcome, state.outcome, state.category, scroll) {
-        if (revealOutcome && state.category == null && state.outcome != LabOutcome.None) {
-            val end = snapshotFlow { scroll.maxValue }.first { it != Int.MAX_VALUE }
-            scroll.animateScrollTo(end)
-        }
-    }
+    var focused by remember { mutableStateOf(initiallyFocused) }
     Column(Modifier.fillMaxSize().background(BrushyColors.White)) {
         header()
         Column(
@@ -222,6 +243,7 @@ fun LabSearchContent(
         ) {
             Spacer(Modifier.height(16.dp))
             val category = state.category
+            val results = state.results
             if (category != null) {
                 BrushyPill(onCloseCategory, Modifier.minimumInteractiveComponentSize(), ButtonVariant.Cyan, ButtonSize.Medium) {
                     Text(stringResource(R.string.lab_back_categories), style = BrushyType.Label, color = BrushyColors.OnCyan)
@@ -230,37 +252,94 @@ fun LabSearchContent(
                 Text(stringResource(category.label), style = BrushyType.Title)
                 Spacer(Modifier.height(12.dp))
                 PictureGrid(state.categoryFoods) { food, modifier ->
-                    PictureTile(food.name, food.icon, modifier) { onChoose(food) }
+                    PictureTile(AnnotatedString(food.name), food.icon, modifier) { onChoose(food) }
                 }
             } else {
-                PictureGrid(FoodCategory.entries) { item, modifier ->
-                    PictureTile(stringResource(item.label), item.icon, modifier) { onCategory(item) }
-                }
                 if (showSearch) {
-                    Spacer(Modifier.height(20.dp))
-                    Text(stringResource(R.string.lab_type_food), style = BrushyType.Title, textAlign = TextAlign.Center)
-                    Spacer(Modifier.height(12.dp))
-                    FoodField(state.query, onQueryChange, onSearch)
-                    Spacer(Modifier.height(12.dp))
-                    BrushyPill(onSearch, size = ButtonSize.Medium) {
-                        Text(stringResource(R.string.lab_search), style = BrushyType.Label, color = BrushyColors.OnYellow)
-                    }
+                    SearchField(state.query, onQueryChange, onSubmit, focused, onFocus = { focused = it })
+                    Spacer(Modifier.height(16.dp))
                 }
-                Spacer(Modifier.height(24.dp))
-                when (val outcome = state.outcome) {
-                    LabOutcome.None -> state.fact?.let { FactCard(it, onFactTap) }
-                    is LabOutcome.Choices -> ChoicesCard(outcome.foods, onChoose)
-                    LabOutcome.NotFound -> Column(Modifier.fillMaxWidth()) {
-                        Doctor(DoctorPose.WORRIED, Modifier.size(120.dp))
-                        SpeechBubble(BubbleTail.TopStart, Modifier.fillMaxWidth()) {
-                            Text(stringResource(R.string.lab_not_found), style = BrushyType.Body, textAlign = TextAlign.Center)
+                when {
+                    showSearch && results != null -> SearchResults(state.query, results, onChoose)
+                    else -> {
+                        if (showSearch && focused) {
+                            StartSearching(state.recent, state.examples, onChoose, onExample = onQueryChange)
+                            Spacer(Modifier.height(20.dp))
                         }
+                        PictureGrid(FoodCategory.entries) { item, modifier ->
+                            PictureTile(AnnotatedString(stringResource(item.label)), item.icon, modifier) { onCategory(item) }
+                        }
+                        Spacer(Modifier.height(24.dp))
+                        state.fact?.let { FactCard(it, onFactTap) }
                     }
                 }
             }
             Spacer(Modifier.height(bottomBarContentPadding + 24.dp))
             Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
         }
+    }
+}
+
+/** Before typing: the foods looked up lately and a few words to try. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun StartSearching(recent: List<Food>, examples: List<Food>, onChoose: (Food) -> Unit, onExample: (String) -> Unit) {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        if (recent.isNotEmpty()) {
+            SectionLabel(stringResource(R.string.lab_recent))
+            PictureGrid(recent.take(3)) { food, modifier ->
+                PictureTile(AnnotatedString(food.name), food.icon, modifier) { onChoose(food) }
+            }
+            Spacer(Modifier.height(16.dp))
+        }
+        SectionLabel(stringResource(R.string.lab_try))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            examples.forEach { food ->
+                BrushyPill({ onExample(food.name) }, Modifier.minimumInteractiveComponentSize(), variant = ButtonVariant.Cyan, size = ButtonSize.Small) {
+                    BrushyIcon(food.icon, Modifier.size(22.dp))
+                    Text(food.name, style = BrushyType.Label, color = BrushyColors.OnCyan)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SectionLabel(text: String) {
+    Text(text, Modifier.fillMaxWidth().padding(bottom = 8.dp), style = BrushyType.Label, color = BrushyColors.TextSecondary)
+}
+
+/** While typing: matching foods as pictures with the typed letters bold, nearest spellings, or doctor Brushy. */
+@Composable
+private fun SearchResults(query: String, results: FoodSuggestions, onChoose: (Food) -> Unit) {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        when {
+            results.foods.isEmpty() -> Column(Modifier.fillMaxWidth()) {
+                Doctor(DoctorPose.WORRIED, Modifier.size(120.dp))
+                SpeechBubble(BubbleTail.TopStart, Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.lab_not_found), style = BrushyType.Body, textAlign = TextAlign.Center)
+                }
+            }
+            else -> {
+                if (results.close) SectionLabel(stringResource(R.string.lab_maybe))
+                PictureGrid(results.foods) { food, modifier ->
+                    val name = if (results.close) AnnotatedString(food.name) else highlighted(food.name, query)
+                    PictureTile(name, food.icon, modifier) { onChoose(food) }
+                }
+            }
+        }
+    }
+}
+
+/** [name] with the typed part in bold, matched without case or diacritics ("cok" in "Čokolada"). */
+private fun highlighted(name: String, query: String): AnnotatedString {
+    val key = FoodRepository.normalize(name)
+    val q = FoodRepository.normalize(query)
+    // Croatian letters normalise one to one, so positions carry over; skip the bold if they ever do not.
+    val at = key.indexOf(q).takeIf { q.isNotEmpty() && key.length == name.length } ?: -1
+    return buildAnnotatedString {
+        append(name)
+        if (at >= 0) addStyle(SpanStyle(fontWeight = FontWeight.Black, color = BrushyColors.BrushyBlue), at, at + q.length)
     }
 }
 
@@ -283,7 +362,7 @@ private fun <T> PictureGrid(items: List<T>, tile: @Composable (T, Modifier) -> U
 }
 
 @Composable
-private fun PictureTile(label: String, icon: String, modifier: Modifier, onClick: () -> Unit) {
+private fun PictureTile(label: AnnotatedString, icon: String, modifier: Modifier, onClick: () -> Unit) {
     Column(
         modifier
             .background(BrushyColors.Cyan.copy(alpha = 0.18f), LabCardShape)
@@ -298,35 +377,64 @@ private fun PictureTile(label: String, icon: String, modifier: Modifier, onClick
     }
 }
 
+/** The search field: magnifier, a question as placeholder, a clear button once something is typed. */
 @Composable
-private fun FoodField(query: String, onQueryChange: (String) -> Unit, onSearch: () -> Unit) {
+private fun SearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onSubmit: () -> Unit,
+    focused: Boolean,
+    onFocus: (Boolean) -> Unit,
+) {
     val description = stringResource(R.string.cd_lab_food_field)
     BasicTextField(
         value = query,
         onValueChange = onQueryChange,
         singleLine = true,
-        textStyle = BrushyType.Label.copy(fontSize = 18.sp),
-        cursorBrush = SolidColor(BrushyColors.TextPrimary),
+        textStyle = BrushyType.Label.copy(fontSize = 18.sp, color = BrushyColors.TextPrimary),
+        cursorBrush = SolidColor(BrushyColors.BrushyBlue),
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Search),
-        keyboardActions = KeyboardActions(onSearch = { onSearch() }),
-        modifier = Modifier.fillMaxWidth().semantics { contentDescription = description },
+        keyboardActions = KeyboardActions(onSearch = { onSubmit() }),
+        modifier = Modifier.fillMaxWidth().onFocusChanged { onFocus(it.isFocused) }.semantics { contentDescription = description },
         decorationBox = { inner ->
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 48.dp)
+                    .heightIn(min = 56.dp)
+                    .shadow(if (focused) 6.dp else 2.dp, BrushyShapes.Pill, spotColor = BrushyColors.CyanShadow, ambientColor = BrushyColors.CyanShadow)
                     .background(BrushyColors.White, BrushyShapes.Pill)
-                    .border(2.dp, Color(0xFF111111), BrushyShapes.Pill)
-                    .padding(start = 18.dp, end = 18.dp),
+                    .border(if (focused) 3.dp else 2.dp, if (focused) BrushyColors.BrushyBlue else BrushyColors.Cyan, BrushyShapes.Pill)
+                    .padding(start = 16.dp, end = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                BrushyIcon(AssetKeys.CUTLERY, Modifier.size(30.dp))
-                Spacer(Modifier.width(12.dp))
-                Box(Modifier.weight(1f)) { inner() }
+                BrushyIcon(AssetKeys.MAGNIFIER, Modifier.size(28.dp))
+                Spacer(Modifier.width(10.dp))
+                Box(Modifier.weight(1f)) {
+                    if (query.isEmpty()) {
+                        Text(stringResource(R.string.lab_search_hint), style = BrushyType.Body.copy(fontSize = 17.sp), color = BrushyColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    inner()
+                }
+                if (query.isNotEmpty()) {
+                    val clear = stringResource(R.string.cd_lab_clear)
+                    Box(
+                        Modifier.size(48.dp).hapticClickable(role = Role.Button, onClick = { onQueryChange("") }).semantics { contentDescription = clear },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Box(Modifier.size(28.dp).background(BrushyColors.DayEmpty, CircleShape), contentAlignment = Alignment.Center) {
+                            BrushyIcon(AssetKeys.CLOSE, Modifier.size(14.dp), tint = BrushyColors.Icon)
+                        }
+                    }
+                } else {
+                    Spacer(Modifier.width(10.dp))
+                }
             }
         },
     )
 }
+
+/** Recent foods offered before typing. */
+private const val RECENT_FOODS = 3
 
 private val LabCardShape = RoundedCornerShape(20.dp)
 
@@ -334,6 +442,27 @@ private fun Modifier.labCard() = this
     .fillMaxWidth()
     .shadow(10.dp, LabCardShape, ambientColor = Color.Black.copy(alpha = 0.18f), spotColor = Color.Black.copy(alpha = 0.18f))
     .background(BrushyColors.White, LabCardShape)
+
+/** How long the lab scan runs before the score lands. */
+private const val ScanMillis = 1_400L
+
+/** The food under doctor Brushy's magnifier, which circles over it, with "Analiziram…" below. */
+@Composable
+private fun Scanning(icon: String) {
+    val turn by rememberInfiniteTransition(label = "scan").animateFloat(
+        0f, 2f * PI.toFloat(), infiniteRepeatable(tween(900, easing = LinearEasing)), label = "scanTurn",
+    )
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.size(44.dp)) {
+            BrushyIcon(icon, Modifier.size(36.dp).align(Alignment.Center))
+            BrushyIcon(
+                AssetKeys.MAGNIFIER,
+                Modifier.size(26.dp).align(Alignment.Center).offset { IntOffset((cos(turn) * 10.dp.toPx()).roundToInt(), (sin(turn) * 8.dp.toPx()).roundToInt()) },
+            )
+        }
+        Text(stringResource(R.string.lab_scanning), style = BrushyType.Caption, color = BrushyColors.TextSecondary)
+    }
+}
 
 /** Tap for another fact. */
 @Composable
@@ -352,23 +481,6 @@ private fun FactCard(fact: Fact, onTap: () -> Unit) {
         }
         Spacer(Modifier.height(14.dp))
         Text(fact.text, style = BrushyType.Body.copy(fontSize = 16.sp, lineHeight = 23.sp))
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ChoicesCard(foods: List<Food>, onChoose: (Food) -> Unit) {
-    Column(Modifier.labCard().padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(stringResource(R.string.lab_choose), style = BrushyType.Title.copy(fontSize = 18.sp))
-        Spacer(Modifier.height(14.dp))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            foods.forEach { food ->
-                BrushyPill({ onChoose(food) }, Modifier.minimumInteractiveComponentSize(), variant = ButtonVariant.Cyan, size = ButtonSize.Small) {
-                    BrushyIcon(food.icon, Modifier.size(22.dp))
-                    FoodName(food.name, BrushyType.Label, maxSize = 14, minSize = 11, color = BrushyColors.OnCyan)
-                }
-            }
-        }
     }
 }
 
@@ -393,10 +505,30 @@ private fun FoodName(
     }
 }
 
-/** Stateless result screen (also used by screenshot tests). */
+/**
+ * Stateless result screen (also used by screenshot tests). It opens with a short lab scan: doctor
+ * Brushy's magnifier circles the food, then the score pops in and [onVerdict] fires (the result
+ * sound), and the comment and properties fade in. A tap skips the scan; without animations there is none.
+ */
 @Composable
-fun LabResultContent(food: Food, header: @Composable () -> Unit, onBack: () -> Unit) {
+fun LabResultContent(
+    food: Food,
+    header: @Composable () -> Unit,
+    onBack: () -> Unit,
+    animate: Boolean = !systemRemovesAnimations(),
+    onVerdict: () -> Unit = {},
+) {
     val scoreColor = if (food.isGood) BrushyColors.Green else BrushyColors.Red
+    var scanned by rememberSaveable(food.id) { mutableStateOf(!animate) }
+    LaunchedEffect(food.id, scanned) {
+        if (!scanned) {
+            delay(ScanMillis)
+            scanned = true
+        } else {
+            onVerdict()
+        }
+    }
+    val reveal by animateFloatAsState(if (scanned) 1f else 0f, if (animate) tween(450, delayMillis = 150) else snap(), label = "reveal")
     Column(Modifier.fillMaxSize().background(BrushyColors.White)) {
         header()
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -420,10 +552,23 @@ fun LabResultContent(food: Food, header: @Composable () -> Unit, onBack: () -> U
             }
             Spacer(Modifier.height(45.dp))
             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                Doctor(if (food.isGood) DoctorPose.THUMBS_UP else DoctorPose.WORRIED, Modifier.width(180.dp).height(180.dp))
+                Doctor(
+                    when {
+                        !scanned -> DoctorPose.PLAIN
+                        food.isGood -> DoctorPose.THUMBS_UP
+                        else -> DoctorPose.WORRIED
+                    },
+                    Modifier.width(180.dp).height(180.dp),
+                )
                 Spacer(Modifier.width(12.dp))
+                val borderColor by animateColorAsState(if (scanned) scoreColor else BrushyColors.Cyan, label = "scoreBorder")
                 Column(
-                    Modifier.weight(1f).heightIn(min = 156.dp).background(BrushyColors.White, LabCardShape).border(2.dp, scoreColor, LabCardShape),
+                    Modifier
+                        .weight(1f)
+                        .heightIn(min = 156.dp)
+                        .background(BrushyColors.White, LabCardShape)
+                        .border(2.dp, borderColor, LabCardShape)
+                        .hapticClickable(remember { MutableInteractionSource() }, indication = null, enabled = !scanned, onClick = { scanned = true }),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
@@ -433,16 +578,29 @@ fun LabResultContent(food: Food, header: @Composable () -> Unit, onBack: () -> U
                         style = BrushyType.Title.copy(fontSize = 18.sp, lineHeight = 23.sp),
                         textAlign = TextAlign.Center,
                     )
-                    Spacer(Modifier.height(20.dp))
-                    Text(stringResource(R.string.lab_score_value, food.score), style = BrushyType.Numeric.copy(fontSize = 37.sp, lineHeight = 40.sp), color = scoreColor)
+                    Spacer(Modifier.height(12.dp))
+                    Box(Modifier.height(64.dp), contentAlignment = Alignment.Center) {
+                        if (scanned) {
+                            val pop = remember { Animatable(if (animate) 0.4f else 1f) }
+                            LaunchedEffect(Unit) { pop.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMediumLow)) }
+                            Text(
+                                stringResource(R.string.lab_score_value, food.score),
+                                Modifier.scale(pop.value),
+                                style = BrushyType.Numeric.copy(fontSize = 37.sp, lineHeight = 40.sp),
+                                color = scoreColor,
+                            )
+                        } else {
+                            Scanning(food.icon)
+                        }
+                    }
                 }
             }
             Spacer(Modifier.height(20.dp))
-            SpeechBubble(BubbleTail.TopStart, Modifier.fillMaxWidth().padding(horizontal = 17.dp)) {
+            SpeechBubble(BubbleTail.TopStart, Modifier.fillMaxWidth().padding(horizontal = 17.dp).alpha(reveal)) {
                 Text(food.comment, style = BrushyType.Body, textAlign = TextAlign.Center)
             }
             Spacer(Modifier.height(24.dp))
-            Column(Modifier.width(300.dp), verticalArrangement = Arrangement.spacedBy(17.dp)) {
+            Column(Modifier.width(300.dp).alpha(reveal), verticalArrangement = Arrangement.spacedBy(17.dp)) {
                 food.properties.forEach { p ->
                     Box(
                         Modifier

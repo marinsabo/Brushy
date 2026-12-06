@@ -78,6 +78,9 @@ import hr.brushy.app.feature.parent.PrivacyPolicyScreen
 import hr.brushy.app.feature.parent.StoredDataScreen
 import hr.brushy.app.feature.parent.TermsOfUseScreen
 import hr.brushy.app.feature.quiz.QuizEndScreen
+import hr.brushy.app.feature.daily.DailyChallengeScreen
+import hr.brushy.app.data.repo.QuizRepository
+import java.time.LocalDate
 import hr.brushy.app.feature.quiz.QuizMapScreen
 import hr.brushy.app.feature.quiz.QuizSessionScreen
 import hr.brushy.app.feature.shop.ShopScreen
@@ -308,6 +311,8 @@ fun BrushyNavHost(
                     // The parent can switch the sleep screen off; BRAVO still says good night.
                     val calm = route.ending == BrushingEnding.BEDTIME
                     val bedtime = calm && current.bedtimeEnding
+                    // The coins land in Dom's Zubići chip with ticks; not at bedtime, which stays quiet.
+                    if (!calm) container.arrivingCoins.value = route.coinsEarned
                     val golden = route.firstCompletedToday && container.brushingRepository.streak.first().current == LevelRules.GOLDEN_STREAK
                     val diploma = !current.diplomaSeen && Journey.progress(container.brushingRepository.brushedDays.first()).diplomaEarned
                     if (diploma) {
@@ -345,9 +350,10 @@ fun BrushyNavHost(
             if (food == null) {
                 LaunchedEffect(entry) { onBack() }
             } else {
-                // The verdict is heard once when the result opens: a bright chord for tooth-friendly food, a soft "hmm" otherwise.
+                // The verdict is heard once, as the score lands after the lab scan: a bright chord for
+                // tooth-friendly food, a soft "hmm" otherwise.
                 var verdictPlayed by rememberSaveable { mutableStateOf(false) }
-                LaunchedEffect(food.id) {
+                val playVerdict = {
                     if (!verdictPlayed) container.uiSounds.play(if (food.isGood) UiSound.LAB_GOOD else UiSound.LAB_BAD)
                     verdictPlayed = true
                 }
@@ -356,7 +362,7 @@ fun BrushyNavHost(
                     // The Lab tab from a food goes back to the list it came from, not a fresh Lab.
                     onReselect = onBack,
                 ) { onOpenStreak, onOpenShop ->
-                    LabResultContent(food, { ChildTabHeader(container, onOpenStreak, onOpenShop) }, onBack)
+                    LabResultContent(food, { ChildTabHeader(container, onOpenStreak, onOpenShop) }, onBack, onVerdict = playVerdict)
                 }
             }
         }
@@ -371,6 +377,17 @@ fun BrushyNavHost(
         }
         composable<Route.QuizSession> { entry ->
             val levelId = entry.toRoute<Route.QuizSession>().levelId
+            // "Pitanje dana" uses a dated id and plays its own challenge, then ends like a quiz.
+            if (levelId.startsWith(QuizRepository.DAILY_PREFIX)) {
+                DailyChallengeScreen(
+                    day = LocalDate.parse(levelId.removePrefix(QuizRepository.DAILY_PREFIX)),
+                    onQuit = { navController.backTo(Route.QuizMap) },
+                    onFinished = { correct, total, coins ->
+                        navController.navigate(Route.QuizEnd(levelId, correct, total, coins)) { popUpTo(Route.QuizMap) }
+                    },
+                )
+                return@composable
+            }
             QuizSessionScreen(
                 levelId = levelId,
                 onQuit = { navController.backTo(Route.QuizMap) },

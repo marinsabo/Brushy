@@ -52,6 +52,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,6 +69,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -240,7 +242,7 @@ fun ParentPanelScreen(
     LaunchedEffect(denied) { if (denied) onBack() }
     LaunchedEffect(deleted) { if (deleted) onDataDeleted() }
 
-    var tab by remember { mutableStateOf(ParentTab.OVERVIEW) }
+    var tab by rememberSaveable { mutableStateOf(ParentTab.OVERVIEW) }
     if (state.deleteStep == DeleteStep.PIN) {
         val entry by vm.deletePin.state.collectAsStateWithLifecycle()
         BackHandler(onBack = vm::cancelDelete)
@@ -909,31 +911,114 @@ fun StoredDataScreen(onBack: () -> Unit) {
     StoredDataContent(state, onBack)
 }
 
+/** One collapsible category of "Spremljeni podaci": what it holds, why, and the exact stored items. */
+private class StoredGroup(
+    @StringRes val title: Int,
+    @StringRes val purpose: Int,
+    val icon: String,
+    val summary: String?,
+    val items: List<String>,
+)
+
 @Composable
 fun StoredDataContent(state: StoredDataState, onBack: () -> Unit) {
     val none = stringResource(R.string.stored_empty)
+    val groups = listOf(
+        StoredGroup(
+            R.string.stored_g_child, R.string.stored_g_child_why, AssetKeys.USER,
+            stringResource(R.string.stored_g_child_summary, state.childName ?: none, state.birthYear?.toString() ?: none),
+            listOf(
+                stringResource(R.string.stored_child, state.childName ?: none),
+                stringResource(R.string.stored_birth_year, state.birthYear?.toString() ?: none),
+                stringResource(R.string.stored_created),
+            ),
+        ),
+        StoredGroup(
+            R.string.stored_g_brushing, R.string.stored_g_brushing_why, AssetKeys.TOOTH,
+            stringResource(R.string.stored_g_brushing_summary, state.sessions),
+            listOf(
+                stringResource(R.string.stored_sessions, state.sessions),
+                stringResource(R.string.stored_streak),
+                stringResource(R.string.stored_progress),
+            ),
+        ),
+        StoredGroup(
+            R.string.stored_g_rewards, R.string.stored_g_rewards_why, AssetKeys.NAV_SHOP,
+            stringResource(R.string.stored_g_rewards_summary, state.balance, state.ownedItems),
+            listOf(
+                stringResource(R.string.stored_zubici, state.balance),
+                stringResource(R.string.stored_items, state.ownedItems),
+            ),
+        ),
+        StoredGroup(
+            R.string.stored_g_learning, R.string.stored_g_learning_why, AssetKeys.NAV_QUIZ, null,
+            listOf(
+                stringResource(R.string.stored_quiz),
+                stringResource(R.string.stored_lab),
+                stringResource(R.string.stored_tasks),
+            ),
+        ),
+        StoredGroup(
+            R.string.stored_g_settings, R.string.stored_g_settings_why, AssetKeys.SETTINGS, null,
+            listOf(
+                stringResource(R.string.stored_settings),
+                stringResource(R.string.stored_vibrate),
+                stringResource(R.string.stored_setup),
+            ),
+        ),
+        StoredGroup(R.string.stored_g_dentist, R.string.stored_g_dentist_why, AssetKeys.CALENDAR, null, listOf(stringResource(R.string.stored_dentist))),
+        StoredGroup(R.string.stored_g_pin, R.string.stored_g_pin_why, AssetKeys.NAV_PARENT, null, listOf(stringResource(R.string.stored_pin))),
+    )
     TextScreen(R.string.stored_title, onBack) {
-        Paragraph(stringResource(R.string.stored_intro))
-        listOf(
-            stringResource(R.string.stored_child, state.childName ?: none),
-            stringResource(R.string.stored_birth_year, state.birthYear?.toString() ?: none),
-            stringResource(R.string.stored_created),
-            stringResource(R.string.stored_sessions, state.sessions),
-            stringResource(R.string.stored_streak),
-            stringResource(R.string.stored_quiz),
-            stringResource(R.string.stored_zubici, state.balance),
-            stringResource(R.string.stored_items, state.ownedItems),
-            stringResource(R.string.stored_lab),
-            stringResource(R.string.stored_tasks),
-            stringResource(R.string.stored_settings),
-            stringResource(R.string.stored_vibrate),
-            stringResource(R.string.stored_pin),
-            stringResource(R.string.stored_progress),
-            stringResource(R.string.stored_setup),
-            stringResource(R.string.stored_dentist),
-        ).forEach { Bullet(it) }
         Callout(stringResource(R.string.stored_nothing_leaves))
-        Paragraph(stringResource(R.string.stored_delete_hint))
+        Paragraph(stringResource(R.string.stored_intro))
+        Text(stringResource(R.string.stored_groups_hint), style = SupportingText, modifier = Modifier.padding(bottom = 10.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            groups.forEach { StoredGroupCard(it) }
+        }
+        Column(Modifier.fillMaxWidth().padding(top = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(stringResource(R.string.stored_delete_hint), style = BrushyType.Body.copy(lineHeight = 21.sp), modifier = Modifier.fillMaxWidth())
+            HapticTextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.stored_delete_action), style = BrushyType.Label, color = BrushyColors.BrushyBlue)
+            }
+        }
+    }
+}
+
+@Composable
+private fun StoredGroupCard(group: StoredGroup) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val stateText = stringResource(if (expanded) R.string.stored_state_open else R.string.stored_state_closed)
+    BrushyCard(Modifier.fillMaxWidth(), shape = BrushyShapes.Bubble, elevation = 4.dp, contentPadding = PaddingValues(0.dp)) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 72.dp)
+                .clip(BrushyShapes.Bubble)
+                .hapticClickable(
+                    onClickLabel = stringResource(if (expanded) R.string.stored_action_close else R.string.stored_action_open),
+                    role = Role.Button,
+                ) { expanded = !expanded }
+                .semantics { stateDescription = stateText }
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(44.dp).background(BrushyColors.CyanLight.copy(alpha = 0.5f), CircleShape), contentAlignment = Alignment.Center) {
+                BrushyIcon(group.icon, Modifier.size(28.dp))
+            }
+            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                Text(stringResource(group.title), style = RowText)
+                Text(stringResource(group.purpose), style = SupportingText, modifier = Modifier.padding(top = 2.dp))
+                group.summary?.let {
+                    Text(it, style = SupportingText.copy(fontWeight = FontWeight.ExtraBold, color = BrushyColors.BrushyBlue), modifier = Modifier.padding(top = 4.dp))
+                }
+            }
+            BrushyIcon(AssetKeys.BACK, Modifier.size(14.dp).rotate(if (expanded) 90f else 270f), tint = BrushyColors.TextSecondary)
+        }
+        if (expanded) {
+            RowDivider()
+            Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 10.dp)) { group.items.forEach { Bullet(it) } }
+        }
     }
 }
 

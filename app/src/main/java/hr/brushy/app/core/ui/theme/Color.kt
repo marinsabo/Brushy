@@ -15,6 +15,9 @@ object BrushyColors {
     val SkyGradientBottom = Color(0xFFB3F1FC)
     val ScreenBg = Color(0xFFF8F8F8)
     val DashboardBg = Color(0xFFFFFFFF)
+    /** Dom's top glow: warm in the morning, dusky at bedtime. */
+    val DashboardMorning = Color(0xFFFFF1C7)
+    val DashboardEvening = Color(0xFFE3E0FA)
     val QuizBg = Color(0xFFE7F2F5)
     val White = Color(0xFFFFFFFF)
     val BrushyBlue = Color(0xFF2B72C9)

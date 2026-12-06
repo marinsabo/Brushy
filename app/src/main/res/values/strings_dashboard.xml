@@ -52,4 +52,11 @@
     </plurals>
     <string name="dashboard_slot_overnight">☾ Sinoć</string>
     <string name="dashboard_this_morning">ujutro</string>
+    <!-- Dom greeting by time of day (Brushy speaks; the name stays in the nominative, as in BRAVO). -->
+    <string name="dashboard_hello_morning">Dobro jutro, %1$s! Vrijeme je za pranje zubi.</string>
+    <string name="dashboard_hello_morning_done">Bravo, %1$s! Jutarnje pranje je gotovo.</string>
+    <string name="dashboard_hello_day">Bok, %1$s! Navečer se vidimo uz četkicu.</string>
+    <string name="dashboard_hello_evening">Dobra večer, %1$s! Još pranje zubi pa spavanje.</string>
+    <string name="dashboard_hello_evening_done">Bravo, %1$s! Večernje pranje je gotovo.</string>
+    <string name="dashboard_hello_goodnight">Laku noć, %1$s! Zubi blistaju.</string>
 </resources>

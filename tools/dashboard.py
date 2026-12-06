@@ -312,7 +312,7 @@ def page() -> str:
 {''.join(task_group(s) for s in sorted(dict.fromkeys(i['section'] for i in tasks), key=lambda x: x == LATER))}
 <div class='card'><h2>Voice recordings <span class='count'>{rec_done}/{len(names)}</span></h2>
 <p class='hint'>Counted from the files in the app. Import: <code>python3 -I docs/content/audio/import_voice.py &lt;folder&gt;</code></p>
-<details><summary>Show all 31 lines</summary>{rec_rows}</details></div>"""
+<details><summary>Show all {len(names)} lines</summary>{rec_rows}</details></div>"""
 
     idea_sections = list(dict.fromkeys(i["section"] for i in ideas))
     ideas_tab = "<div class='toolbar'><span class='hint'>Click a row to see details. Tick when it ships.</span>" \

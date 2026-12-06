@@ -24,6 +24,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextClearance
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -133,8 +135,6 @@ class BrushyFlowsTest {
         }
 
         advance(30.seconds)
-        awaitText(R.string.timer_spit_reminder)
-        textNode(R.string.timer_spit_reminder).performTouchInput { click() }
         awaitNode(hasText(string(R.string.timer_bravo)), unmerged = true)
         compose.onNodeWithContentDescription(string(R.string.cd_streak_earned, 100)).performScrollTo().assertIsDisplayed()
         assertEquals(100, runBlocking { container.economyRepository.balance() })
@@ -257,13 +257,17 @@ class BrushyFlowsTest {
             }
         }
         awaitField()
+        // Results appear while typing; the keyboard's search key opens an exact match.
         field.performScrollTo().performTextInput("cokolada")
-        textNode(R.string.lab_search).performScrollTo().performClick()
+        compose.onNodeWithText("Čokoladni namaz").assertExists()
+        field.performImeAction()
         awaitFood("Čokolada", 4)
         description(R.string.cd_lab_back).performClick()
 
         awaitField()
         field.assert(hasText("cokolada"))
+        // Clearing the text brings the picture categories back.
+        field.performTextClearance()
 
         for ((category, result, score) in listOf(
             Triple(R.string.lab_fruit, "Jabuka", 8),
@@ -277,8 +281,10 @@ class BrushyFlowsTest {
             textNode(R.string.lab_back_categories).performScrollTo().performClick()
         }
 
-        field.performScrollTo().performTextReplacement("nepoznatanamirnica")
-        textNode(R.string.lab_search).performScrollTo().performClick()
+        field.performScrollTo().performTextReplacement("jabka")
+        textNode(R.string.lab_maybe).assertIsDisplayed()
+        compose.onNodeWithText("Jabuka").assertIsDisplayed()
+        field.performTextReplacement("nepoznatanamirnica")
         textNode(R.string.lab_not_found).performScrollTo().assertIsDisplayed()
     }
 

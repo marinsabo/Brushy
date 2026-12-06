@@ -7,7 +7,6 @@ import hr.brushy.app.data.repo.FoodRepository
 import hr.brushy.app.data.repo.FoodSearchResult
 import hr.brushy.app.domain.events.ActivityEvent
 import hr.brushy.app.domain.events.ActivityEventBus
-import hr.brushy.app.feature.lab.LabOutcome
 import hr.brushy.app.feature.lab.LabViewModel
 import hr.brushy.app.testing.FakeClock
 import kotlinx.coroutines.Dispatchers
@@ -86,7 +85,7 @@ class LabSearchTest {
     @Test fun exactSearchKeepsQueryAndRecordsTheFoodView() {
         val vm = LabViewModel(foods, bus, clock, SavedStateHandle())
         vm.onQueryChange("Jabuke")
-        val food = requireNotNull(vm.search())
+        val food = requireNotNull(vm.submit())
         assertEquals("apple", food.id)
         assertEquals("Jabuke", vm.state.value.query)
 
@@ -96,27 +95,63 @@ class LabSearchTest {
         assertEquals(LocalDate.parse("2026-12-01"), event.localDate)
     }
 
-    @Test fun savedSearchRestoresTheQueryAndChoices() {
+    @Test fun savedSearchRestoresTheQueryAndResults() {
         val saved = SavedStateHandle()
         val vm = LabViewModel(foods, bus, clock, saved)
         vm.onQueryChange("cokol")
-        assertNull(vm.search())
-        val choices = vm.state.value.outcome as LabOutcome.Choices
+        assertNull(vm.submit())
+        val results = requireNotNull(vm.state.value.results)
+        assertTrue(results.foods.size > 1)
         vm.scrollOffset = 240
-        vm.recordView(choices.foods.first())
+        vm.recordView(results.foods.first())
 
         val restored = LabViewModel(foods, bus, clock, restoredHandle(saved))
         assertEquals("cokol", restored.state.value.query)
-        assertEquals(choices, restored.state.value.outcome)
+        assertEquals(results, restored.state.value.results)
         assertEquals(240, restored.scrollOffset)
         assertEquals(1, events.size)
     }
 
-    @Test fun viewModelNotFound() {
+    @Test fun resultsFollowTypingAndClearWithTheText() {
         val vm = LabViewModel(foods, bus, clock, SavedStateHandle())
-        vm.onQueryChange("kamen")
-        vm.search()
-        assertEquals(LabOutcome.NotFound, vm.state.value.outcome)
+        vm.onQueryChange("xqzw")
+        assertTrue(requireNotNull(vm.state.value.results).foods.isEmpty())
+        vm.onQueryChange("")
+        assertNull(vm.state.value.results)
+    }
+
+    @Test fun recentFoodsComeFromTheLookupHistory() {
+        val vm = LabViewModel(foods, bus, clock, SavedStateHandle(), kotlinx.coroutines.flow.flowOf(listOf("chips", "gone", "apple")))
+        assertEquals(listOf("chips", "apple"), vm.state.value.recent.map { it.id })
+    }
+
+    private fun suggested(q: String) = foods.suggest(q)
+
+    @Test fun liveResultsPutTheBestMatchFirst() {
+        assertEquals("juice", suggested("sok").foods.first().id)
+        assertEquals("chocolate", suggested("Čokolada").foods.first().id)
+        assertEquals("chocolate", suggested("cokol").foods.first().id)
+        val cok = suggested("cok").foods
+        assertTrue(cok.size > 3 && cok.all { FoodRepository.normalize(it.name + " " + it.aliases.joinToString(" ")).contains("cok") })
+        // A name starting with the text comes before one that only contains it.
+        val sir = suggested("sir").foods.map { it.id }
+        assertEquals("cheese", sir.first())
+        assertTrue(sir.indexOf("burek_cheese") > sir.indexOf("syrup").coerceAtLeast(0) || "syrup" !in sir)
+    }
+
+    @Test fun misspellingsFindTheNearestFood() {
+        for ((typed, id) in listOf("jabka" to "apple", "cpis" to "chips", "cokolda" to "chocolate", "bananna" to "banana", "jbauka" to "apple")) {
+            val result = suggested(typed)
+            assertTrue(typed, result.close)
+            assertEquals(typed, id, result.foods.first().id)
+        }
+    }
+
+    @Test fun nothingCloseMeansNoResults() {
+        assertTrue(suggested("xqzw").foods.isEmpty())
+        assertTrue(suggested("  ").foods.isEmpty())
+        // Two letters are too few to guess a misspelling from.
+        assertTrue(suggested("qx").foods.isEmpty())
     }
 
     @Test fun savedCategoryRestoresTheGridAndScroll() {

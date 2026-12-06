@@ -1,7 +1,6 @@
 package hr.brushy.app.core.ui.components
 
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import hr.brushy.app.core.haptics.hapticClickable
@@ -80,8 +79,8 @@ fun DashboardHeader(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                StreakChip(streak, Modifier.widthIn(max = chipWidth).heightIn(min = BrushyDimens.MinTouch).then(streakChipModifier), onClick = onStreakClick)
-                ZubiciChip(balance, Modifier.widthIn(max = chipWidth).heightIn(min = BrushyDimens.MinTouch).then(balanceChipModifier), onClick = onBalanceClick)
+                StreakChip(streak, Modifier.heightIn(min = BrushyDimens.MinTouch).then(streakChipModifier), onClick = onStreakClick, maxWidth = chipWidth)
+                ZubiciChip(balance, Modifier.heightIn(min = BrushyDimens.MinTouch).then(balanceChipModifier), onClick = onBalanceClick, maxWidth = chipWidth)
             }
         }
         if (avatar != null) {
