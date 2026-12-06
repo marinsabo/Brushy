@@ -77,7 +77,8 @@ Quiz map ─► level preview ─► QuizSession ─► QuizEnd ─► [LevelUp]
   into the chip, which counts it on landing, the next zone's name slides in and the teeth lean
   toward it; clean quadrants shine now and then. The zone being brushed wears a breathing white and
   blue outline (only its outer or inner side in Pro pranje) and the teeth still to brush and the
-  gums dim, so its dirt fading stays the brightest thing on screen. The ring's arc warms from blue through violet to
+  gums dim, so its dirt fading stays the brightest thing on screen. Toothpaste foam builds up on
+  the zone as it is brushed and bursts when it finishes. The ring's arc warms from blue through violet to
   pink with a light running along it and a glowing head, the halo breathes (faster in the last
   10 s), changed digits drop in, and passing halfway lights a star on the ring with "Pola puta!".
   Pausing freezes all of it; with system animations off the screen stays still.

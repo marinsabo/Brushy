@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
@@ -49,6 +50,7 @@ import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlin.random.Random
 import hr.brushy.app.core.haptics.LocalHaptics
 import hr.brushy.app.core.haptics.HapticPattern
 import hr.brushy.app.core.haptics.HapticMood
@@ -600,6 +602,7 @@ fun TimerRunningContent(ui: TimerUiState, onQuit: () -> Unit, onTogglePause: () 
                 sparkling = { q -> q.ordinal < ui.completedQuadrants },
                 highlight = ui.quadrant,
                 surface = ui.surface,
+                zoneProgress = ui.quadrantProgress,
                 animate = animate && !ui.paused,
                 modifier = modifier.graphicsLayer {
                     rotationY = -leanX * TeethTilt
@@ -1070,15 +1073,21 @@ private fun Teeth(
     animate: Boolean,
     modifier: Modifier = Modifier,
     surface: BrushingSurface? = null,
+    /** 0..1 progress of the zone being brushed: its foam builds up with it. */
+    zoneProgress: Float = 0f,
 ) {
     val catalog = rememberAssetCatalog()
     val sparkled = Quadrant.entries.filter(sparkling)
+    val enamel = Quadrant.entries.map { ImageBitmap.imageResource(catalog.teeth("focus_enamel_q${it.ordinal + 1}")) }
+    val foamCache = remember { mutableMapOf<Pair<Quadrant, BrushingSurface?>, List<FoamBubble>>() }
+    fun foamFor(q: Quadrant, s: BrushingSurface?) = foamCache.getOrPut(q to s) { foamBubbles(q, s, enamel) }
 
     // A finished zone flashes gold.
     val zone = highlight to surface
     var shownZone by remember { mutableStateOf(zone) }
     var flashZone by remember { mutableStateOf<Quadrant?>(null) }
     var flashRect by remember { mutableStateOf<FRect?>(null) }
+    var burstFoam by remember { mutableStateOf(emptyList<FoamBubble>()) }
     val flash = remember { Animatable(0f) }
     LaunchedEffect(zone) {
         val finished = shownZone
@@ -1087,6 +1096,8 @@ private fun Teeth(
         if (!animate || finished == zone || quadrant == null) return@LaunchedEffect
         flashZone = quadrant
         flashRect = quadrant.zoneRect(finished.second)
+        // ...and its foam bursts.
+        burstFoam = foamFor(quadrant, finished.second)
         flash.snapTo(1f)
         flash.animateTo(0f, tween(900))
     }
@@ -1104,7 +1115,13 @@ private fun Teeth(
         popping = null
     }
     val reflectionClock = rememberMotionClock(animate && sparkled.isNotEmpty()) { 1f }
-    val enamel = Quadrant.entries.map { ImageBitmap.imageResource(catalog.teeth("focus_enamel_q${it.ordinal + 1}")) }
+    // Foam grows smoothly between the once-a-second ticks and starts empty in each new zone.
+    val foam = remember { Animatable(zoneProgress) }
+    LaunchedEffect(zoneProgress, zone) {
+        if (!animate || zoneProgress < foam.value) foam.snapTo(zoneProgress)
+        else foam.animateTo(zoneProgress, tween(1_000, easing = LinearEasing))
+    }
+    val foamClock = rememberMotionClock(animate && highlight != null) { 1f }
     val art = ImageBitmap.imageResource(catalog.teeth("clean"))
     val haloClock = rememberMotionClock(animate && highlight != null) { 1f }
 
@@ -1162,6 +1179,21 @@ private fun Teeth(
                 }
             }
         }
+        if (highlight != null) {
+            val bubbles = foamFor(highlight, surface)
+            Canvas(Modifier.fillMaxSize()) {
+                val scales = bubbles.mapIndexed { i, b ->
+                    val grow = ((foam.value - b.appearsAt) / FoamGrow).coerceIn(0f, 1f)
+                    grow * grow * (3 - 2 * grow) * (1f + 0.07f * sin(foamClock.value * 3f + i * 1.7f))
+                }
+                drawFoam(bubbles, scales, 1f)
+            }
+        }
+        if (burstFoam.isNotEmpty() && flash.value > 0f) {
+            Canvas(Modifier.fillMaxSize()) {
+                drawFoam(burstFoam, burstFoam.map { 1f + 0.6f * (1f - flash.value) }, flash.value)
+            }
+        }
         flashZone?.let { q ->
             val rect = flashRect
             if (rect != null && flash.value > 0f) {
@@ -1188,6 +1220,65 @@ private fun Teeth(
             }
         }
     }
+}
+
+/** A foam bubble on the teeth: centre and radius as fractions of the art's width, and when it appears. */
+private data class FoamBubble(val x: Float, val y: Float, val r: Float, val appearsAt: Float)
+
+/** Zone progress over which one bubble grows from nothing to full size. */
+private const val FoamGrow = 0.12f
+
+private val FoamRim = Color(0xFFA9E4F2)
+
+/**
+ * Foam for one zone: bubbles placed only on its teeth (read from the enamel masks), seeded by the zone
+ * so they sit in the same places every time, appearing one by one through the zone.
+ */
+private fun foamBubbles(quadrant: Quadrant, surface: BrushingSurface?, enamel: List<ImageBitmap>): List<FoamBubble> {
+    val rect = quadrant.zoneRect(surface)
+    val masks = if (surface == BrushingSurface.FINISH) enamel else listOf(enamel[quadrant.ordinal])
+    val width = masks[0].width
+    val height = masks[0].height
+    val left = (rect.left * width).toInt()
+    val top = (rect.top * height).toInt()
+    val w = ((rect.right - rect.left) * width).toInt()
+    val h = ((rect.bottom - rect.top) * height).toInt()
+    val pixels = masks.map { IntArray(w * h).also { buffer -> it.readPixels(buffer, left, top, w, h) } }
+    val random = Random(quadrant.ordinal * 7 + (surface?.ordinal ?: 5))
+    val count = when (surface) {
+        null -> 24
+        BrushingSurface.FINISH -> 32
+        else -> 15
+    }
+    val bubbles = mutableListOf<FoamBubble>()
+    var tries = 0
+    while (bubbles.size < count && tries++ < 2_000) {
+        val px = random.nextInt(w)
+        val py = random.nextInt(h)
+        if (pixels.none { (it[py * w + px] ushr 24) > 200 }) continue
+        val x = (left + px) / width.toFloat()
+        val y = (top + py) / height.toFloat() * height / width
+        val r = 0.012f + random.nextFloat() * 0.014f
+        if (bubbles.any { (it.x - x) * (it.x - x) + (it.y - y) * (it.y - y) < (0.45f * (it.r + r)).let { d -> d * d } }) continue
+        bubbles += FoamBubble(x, y, r, 0f)
+    }
+    // Earliest bubbles first, so the last one is full just as the zone ends.
+    return bubbles.mapIndexed { i, b -> b.copy(appearsAt = i * (1f - FoamGrow) / bubbles.size) }
+}
+
+/**
+ * The bubbles at [scales] of their size: all shadows first, then all bodies, so neighbours merge into
+ * one clump of foam with a pale blue underside, then a shine on each.
+ */
+private fun DrawScope.drawFoam(bubbles: List<FoamBubble>, scales: List<Float>, alpha: Float) {
+    fun each(draw: (Offset, Float) -> Unit) = bubbles.forEachIndexed { i, b ->
+        val r = b.r * size.width * scales[i]
+        if (r > 0.5f) draw(Offset(b.x * size.width, b.y * size.width), r)
+    }
+    each { c, r -> drawCircle(FoamRim.copy(alpha = alpha), r * 1.08f, c + Offset(0f, r * 0.22f)) }
+    each { c, r -> drawCircle(Color.White.copy(alpha = alpha), r, c) }
+    each { c, r -> drawCircle(FoamRim.copy(alpha = 0.35f * alpha), r * 0.3f, c + Offset(r * 0.3f, r * 0.3f)) }
+    each { c, r -> drawCircle(Color.White.copy(alpha = alpha), r * 0.22f, c + Offset(-r * 0.38f, -r * 0.38f)) }
 }
 
 /** Aspect ratio of the 1024×880 teeth art. */

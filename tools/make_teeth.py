@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Timer teeth: teeth_clean + four pixel-aligned dirt overlays + fx_sparkle.
 
-teeth_clean       trimmed 'Adobe Express - file.png' (AI-generated), 1024 px wide.
+teeth_clean       trimmed 'Adobe Express - file.png' (AI-generated), 1024 px wide, with its empty
+                  light-grey mouth painted as a dark mouth with a tongue.
 teeth_dirt_q1..q4 same canvas, transparent except dirt on that quadrant's teeth. Quadrants are
                   as seen by the viewer: q1 upper right, q2 upper left, q3 lower right,
                   q4 lower left. Draw on top of teeth_clean and fade alpha 1→0 while brushing.
@@ -20,12 +21,21 @@ DRAW = ROOT / "app/src/main/res/drawable-nodpi"
 PROC = ROOT / "assets-source/processed"
 OUT_W = 1024
 
-PLAQUE = np.array([228, 205, 128]) / 255
-PLAQUE_DARK = np.array([196, 160, 84]) / 255
-TARTAR = np.array([104, 72, 40]) / 255
-STAIN = np.array([170, 128, 72]) / 255
-FOOD = np.array([52, 128, 44]) / 255
-FOOD_DARK = np.array([30, 84, 28]) / 255
+# A sticky yellow film, never brown: the brand shows no decayed teeth (BRAND_FOUNDATION).
+PLAQUE = np.array([240, 222, 140]) / 255
+PLAQUE_DARK = np.array([222, 192, 104]) / 255
+STAIN = np.array([214, 178, 104]) / 255
+# Food crumbs: (fill, rim) for a leafy bit, a carrot bit and a biscuit crumb. No red: on teeth it reads as blood.
+FOODS = [
+    (np.array([126, 196, 76]) / 255, np.array([70, 140, 48]) / 255),
+    (np.array([246, 156, 64]) / 255, np.array([196, 104, 32]) / 255),
+    (np.array([228, 186, 122]) / 255, np.array([176, 128, 70]) / 255),
+]
+MOUTH_TOP = np.array([92, 30, 52]) / 255
+MOUTH_BOTTOM = np.array([140, 52, 72]) / 255
+TONGUE = np.array([240, 128, 140]) / 255
+TONGUE_SHADE = np.array([206, 90, 110]) / 255
+TONGUE_LIGHT = np.array([255, 186, 192]) / 255
 
 
 def load():
@@ -36,7 +46,7 @@ def load():
 
 
 def segment(rgba):
-    """Label individual teeth. Returns (labels, list of tooth dicts, gum mask)."""
+    """Label individual teeth. Returns (list of tooth dicts, gum mask, mouth interior mask)."""
     a = rgba[..., 3] / 255
     r, g, b = [rgba[..., i] / 255 for i in range(3)]
     gum = (a > 0.5) & (r - b > 0.12)
@@ -48,6 +58,7 @@ def segment(rgba):
     teeth = []
     areas = stats[1:, cv2.CC_STAT_AREA]
     mouth = 1 + int(np.argmax(areas))  # the big light-grey mouth interior
+    teeth_area = np.zeros((H, W), bool)
     for i in range(1, n):
         area = stats[i, cv2.CC_STAT_AREA]
         if i == mouth or area < 700 or area > 40000:
@@ -57,6 +68,7 @@ def segment(rgba):
         m = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))) & (~gum).astype(np.uint8)
         cx, cy = cent[i]
         teeth.append({"mask": m.astype(bool), "cx": cx, "cy": cy, "area": int(area)})
+        teeth_area |= m.astype(bool)
     my = cent[mouth][1]
     mx = W / 2
     for t in teeth:
@@ -64,7 +76,53 @@ def segment(rgba):
         right = t["cx"] > mx
         t["q"] = (1 if right else 2) if upper else (3 if right else 4)
         t["upper"] = upper
-    return teeth, gum
+    # grow the interior back over the erode, up to the gums and the teeth's outlines
+    interior = cv2.dilate((lab == mouth).astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool)
+    interior &= (a > 0.5) & ~gum & ~teeth_area & ~outline
+    return teeth, gum, interior
+
+
+def tongue_mask(interior):
+    """The tongue: a wide rounded hump rising from the floor of the mouth, hidden behind the lower teeth."""
+    ys, xs = np.where(interior)
+    H, W = interior.shape
+    cx = (xs.min() + xs.max()) / 2
+    floor = ys.max()
+    top = ys.min() + (floor - ys.min()) * 0.38
+    tongue = np.zeros((H, W), np.uint8)
+    cv2.ellipse(tongue, (int(cx), int(floor)), (int((xs.max() - xs.min()) * 0.3), int(floor - top)), 0, 0, 360, 1, -1)
+    return tongue.astype(bool) & interior
+
+
+def paint_mouth(rgba, interior):
+    """Fill the empty mouth: dark inside, shadowed under the upper teeth, with a tongue."""
+    H, W = interior.shape
+    out = rgba / 255
+    ys, xs = np.where(interior)
+    rows = np.linspace(0, 1, H)[:, None] * np.ones((1, W))
+    t = np.clip((rows * H - ys.min()) / max(1, ys.max() - ys.min()), 0, 1)[..., None]
+    inside = MOUTH_TOP * (1 - t) + MOUTH_BOTTOM * t
+    tongue = tongue_mask(interior)
+    dist = cv2.distanceTransform(tongue.astype(np.uint8), cv2.DIST_L2, 5)
+    edge = np.clip(1 - dist / 26, 0, 1)[..., None]
+    colour = np.where(tongue[..., None], TONGUE * (1 - edge) + TONGUE_SHADE * edge, inside)
+    # the groove down its middle and a soft highlight on one side
+    tys, txs = np.where(tongue)
+    cx = int((txs.min() + txs.max()) / 2)
+    groove = np.zeros((H, W), np.uint8)
+    cv2.line(groove, (cx, int(tys.min() + 22)), (cx, int(tys.min() + (tys.max() - tys.min()) * 0.75)), 1, 6)
+    g = soft(groove, 3.0)[..., None] * 0.55 * tongue[..., None]
+    colour = colour * (1 - g) + TONGUE_SHADE * g
+    light = np.zeros((H, W), np.uint8)
+    cv2.ellipse(light, (cx - int((txs.max() - txs.min()) * 0.18), int(tys.min() + 40)), (46, 16), -8, 0, 360, 1, -1)
+    hl = soft(light, 8.0)[..., None] * 0.7 * tongue[..., None]
+    colour = colour * (1 - hl) + TONGUE_LIGHT * hl
+    # the upper teeth cast a shadow into the mouth
+    shade = np.clip(1 - (rows * H - ys.min()) / 34, 0, 1)[..., None] * 0.35
+    colour = colour * (1 - shade)
+    mask = soft(interior, 0.8)[..., None]
+    out[..., :3] = out[..., :3] * (1 - mask) + colour * mask
+    return Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA")
 
 
 def soft(mask, s=1.2):
@@ -86,6 +144,8 @@ def dirt_layer(shape, teeth, gum, q, rng):
     dist_gum = cv2.distanceTransform((~gum).astype(np.uint8), cv2.DIST_L2, 5)
     noise = cv2.GaussianBlur(rng.random((H, W)).astype(np.float32), (0, 0), 16)
     noise = (noise - noise.mean()) / (noise.std() + 1e-6)
+    fuzz = cv2.GaussianBlur(rng.random((H, W)).astype(np.float32), (0, 0), 1.6)
+    fuzz = (fuzz - fuzz.min()) / (fuzz.max() - fuzz.min() + 1e-6)
     all_teeth = np.zeros((H, W), bool)
     for t in teeth:
         all_teeth |= t["mask"]
@@ -96,32 +156,21 @@ def dirt_layer(shape, teeth, gum, q, rng):
         th = ys.max() - ys.min()
         tw = xs.max() - xs.min()
         clip = soft(m, 0.8)
-        # plaque band along the gum line, wavy edge
+        # sticky plaque film along the gum line, wavy edge, a little fuzzy
         depth = th * rng.uniform(0.18, 0.34)
         band = dist_gum < depth + noise * th * 0.045
-        alpha = soft(band & m, 1.5) * clip * rng.uniform(0.75, 0.92)
+        alpha = soft(band & m, 3.0) * clip * rng.uniform(0.72, 0.86) * (0.82 + 0.18 * fuzz)
         over(L, PLAQUE, alpha)
-        # darker rim inside the plaque, then tartar line right at the gum
+        # a slightly deeper yellow right at the gum
         rim = (dist_gum < depth * 0.4 + noise * th * 0.02) & m
-        over(L, PLAQUE_DARK, soft(rim, 1.5) * clip * 0.55)
-        if rng.random() < 0.55:
-            tart = (dist_gum < th * rng.uniform(0.06, 0.1)) & m
-            over(L, TARTAR, soft(tart, 1.2) * clip * 0.85)
-        # brown interdental stains along the sides touching neighbours
+        over(L, PLAQUE_DARK, soft(rim, 2.5) * clip * 0.45)
+        # yellow film along the sides touching neighbours
         others = all_teeth & ~m
         near = cv2.dilate(others.astype(np.uint8), np.ones((15, 15), np.uint8)).astype(bool)
         edge = m & ~cv2.erode(m.astype(np.uint8), np.ones((9, 9), np.uint8)).astype(bool)
         side = edge & near
-        over(L, STAIN, soft(side, 1.5) * clip * 0.8)
-        # occasional brown spot
-        if rng.random() < 0.4:
-            yy = ys.min() + th * (rng.uniform(0.55, 0.75) if t["upper"] else rng.uniform(0.25, 0.45))
-            xx = t["cx"] + rng.uniform(-0.15, 0.15) * tw
-            spot = np.zeros((H, W), np.uint8)
-            r = max(4, int(tw * rng.uniform(0.09, 0.14)))
-            cv2.ellipse(spot, (int(xx), int(yy)), (r, int(r * 0.85)), rng.uniform(0, 180), 0, 360, 1, -1)
-            over(L, STAIN, soft(spot.astype(bool) & m, 1.5) * 0.85)
-    # green food bits wedged between neighbouring teeth of this quadrant (near biting edge)
+        over(L, STAIN, soft(side, 2.0) * clip * 0.55)
+    # food crumbs wedged between neighbouring teeth of this quadrant (near biting edge)
     mine_sorted = sorted(mine, key=lambda t: t["cx"])
     for a_, b_ in zip(mine_sorted, mine_sorted[1:]):
         if rng.random() < 0.45:
@@ -133,15 +182,19 @@ def dirt_layer(shape, teeth, gum, q, rng):
             gy = min(ya.max(), yb.max()) - 0.18 * (ya.max() - ya.min())
         else:
             gy = max(ya.min(), yb.min()) + 0.18 * (ya.max() - ya.min())
-        s = (ya.max() - ya.min()) * rng.uniform(0.13, 0.19)
-        ang = rng.uniform(0, 2 * np.pi)
-        pts = np.array([[gap_x + s * np.cos(ang + k * 2.1 + rng.uniform(-0.3, 0.3)),
-                         gy + s * np.sin(ang + k * 2.1 + rng.uniform(-0.3, 0.3))] for k in range(3)], np.int32)
+        s = (ya.max() - ya.min()) * rng.uniform(0.11, 0.14)
+        fill, rim = FOODS[int(rng.integers(len(FOODS)))]
+        # two or three overlapping circles make a soft, lumpy crumb
         bit = np.zeros((H, W), np.uint8)
-        cv2.fillPoly(bit, [pts], 1)
-        bit = cv2.morphologyEx(bit, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
-        over(L, FOOD_DARK, soft(cv2.dilate(bit, np.ones((5, 5), np.uint8)), 0.8))
-        over(L, FOOD, soft(bit, 0.8))
+        for _ in range(int(rng.integers(2, 4))):
+            ox, oy = rng.uniform(-0.45, 0.45, 2) * s
+            cv2.circle(bit, (int(gap_x + ox), int(gy + oy)), int(s * rng.uniform(0.6, 0.85)), 1, -1)
+        over(L, rim, soft(cv2.dilate(bit, np.ones((5, 5), np.uint8)), 1.0))
+        over(L, fill, soft(bit, 1.0))
+        dot = np.zeros((H, W), np.uint8)
+        ys_, xs_ = np.where(bit)
+        cv2.circle(dot, (int(xs_.mean() - s * 0.25), int(ys_.mean() - s * 0.25)), max(2, int(s * 0.22)), 1, -1)
+        over(L, np.ones(3), soft(dot, 1.0) * 0.75)
     return L
 
 
@@ -161,7 +214,7 @@ def sparkle(size=256):
     return out.convert("RGBa").resize((size, size), Image.LANCZOS).convert("RGBA")
 
 
-def focus_layers(teeth, shape):
+def focus_layers(teeth, shape, tongue):
     # The uppermost back molars in the lower arch sit above the mouth centroid.
     # Keep the original segmentation assignments for the dirt assets.
     rows = np.arange(shape[0])[:, None]
@@ -172,38 +225,49 @@ def focus_layers(teeth, shape):
             q += 2
         masks[q] |= tooth["mask"]
     blue = np.array([43, 114, 201]) / 255
-    sky = np.array([87, 181, 250]) / 255
-    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))
+    white = np.ones(3)
+    all_teeth = np.logical_or.reduce(list(masks.values()))
+    gap = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (61, 61))
+    band = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (17, 17))
+    line = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (45, 45))
 
-    def layer(active, edge, inactive):
+    def halo(region, keep=None):
+        # A sticker outline around the zone, drawn outside the teeth so the dirt fading under it stays
+        # visible: a white band hugging the teeth and a blue line around it. [keep] limits it to one side.
+        blob = cv2.morphologyEx(region.astype(np.uint8), cv2.MORPH_CLOSE, gap)
+        inner = cv2.dilate(blob, band).astype(bool)
+        outer = cv2.dilate(blob, line).astype(bool)
+        if keep is not None:
+            inner &= keep
+            outer &= keep
         overlay = np.zeros((*shape, 4), np.float32)
-        over(overlay, blue, soft(inactive) * 0.09)
-        over(overlay, sky, soft(active) * 0.31)
-        over(overlay, blue, soft(edge, 1.4) * 0.88)
+        over(overlay, blue, soft(outer & ~all_teeth & ~region, 1.6))
+        over(overlay, white, soft(inner & ~all_teeth & ~region, 1.6))
         return overlay
 
-    bite_edges = np.zeros(shape, bool)
-    all_teeth = np.logical_or.reduce(list(masks.values()))
+    def side(region, top):
+        # Pixels above (or below) the middle of the zone in each column.
+        cols = region.any(axis=0)
+        upper_edge = np.argmax(region, axis=0)
+        lower_edge = shape[0] - 1 - np.argmax(region[::-1], axis=0)
+        middle = np.where(cols, (upper_edge + lower_edge) / 2, shape[0] / 2)
+        return rows < middle if top else rows > middle
+
     for q, mask in masks.items():
         enamel = np.ones((*shape, 4), np.float32)
         enamel[..., 3] = soft(mask)
         yield f"enamel_q{q}", enamel
-        contour = mask & ~cv2.erode(mask.astype(np.uint8), kernel).astype(bool)
-        inactive = all_teeth & ~mask
-        yield f"q{q}", layer(mask, contour, inactive)
-
-        # Follow each column's actual tooth edge, including the curved lower row.
-        upper_edge = np.argmax(mask, axis=0)
-        lower_edge = shape[0] - 1 - np.argmax(mask[::-1], axis=0)
-        near_top = rows - upper_edge
-        near_bottom = lower_edge - rows
-        inner = near_bottom if q <= 2 else near_top
-        outer = near_top if q <= 2 else near_bottom
-        for surface, distance in (("inner", inner), ("outer", outer)):
-            edge = mask & (distance < 9)
-            yield f"{surface}_q{q}", layer(mask & (distance < 24), edge, inactive)
-        bite_edges |= mask & (inner < 9)
-    yield "finish", layer(all_teeth, bite_edges, np.zeros(shape, bool))
+        yield f"q{q}", halo(mask)
+        # Upper teeth face out at the top (gumline) and in at the bottom (bite); lower teeth the reverse.
+        yield f"outer_q{q}", halo(mask, side(mask, top=q <= 2))
+        yield f"inner_q{q}", halo(mask, side(mask, top=q > 2))
+    upper = masks[1] | masks[2]
+    lower = masks[3] | masks[4]
+    bite = (cv2.dilate(upper.astype(np.uint8), line).astype(bool) & side(upper, top=False)) | (
+        cv2.dilate(lower.astype(np.uint8), line).astype(bool) & side(lower, top=True))
+    # the last Pro zone is the biting edges and the tongue
+    tongue_ring = cv2.dilate(tongue.astype(np.uint8), line).astype(bool) & side(tongue, top=True)
+    yield "finish", halo(all_teeth | tongue, bite | tongue_ring)
 
 
 def to_img(f):
@@ -212,10 +276,11 @@ def to_img(f):
 
 def main():
     clean = load()
-    clean.save(DRAW / "teeth_clean.webp", "WEBP", lossless=True, method=6, exact=False)
     rgba = np.asarray(clean).astype(np.float32)
-    teeth, gum = segment(rgba)
-    for name, layer in focus_layers(teeth, gum.shape):
+    teeth, gum, interior = segment(rgba)
+    clean = paint_mouth(rgba, interior)
+    clean.save(DRAW / "teeth_clean.webp", "WEBP", lossless=True, method=6, exact=False)
+    for name, layer in focus_layers(teeth, gum.shape, tongue_mask(interior)):
         to_img(layer).save(DRAW / f"teeth_focus_{name}.webp", "WEBP", lossless=True, method=6)
     rng = np.random.default_rng(7)
     info = {"canvas": list(clean.size), "teeth": []}
