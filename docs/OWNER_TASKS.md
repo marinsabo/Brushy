@@ -3,6 +3,8 @@
 The owner ticks these in the project dashboard (`python3 -I tools/dashboard.py`), which writes the tick back
 here. Claude reads this file to know what is done. Each task is one short line (the title the dashboard
 shows) ending in ` — *who*`. Indented lines under a task are details, shown when it is expanded.
+Detail lines starting with `[draft]` are the owner's rough description: Claude rewrites them into clear,
+structured details (and drops the marker) when asked to "structure the drafts". The same holds in AFTER_V1.md.
 
 ## Internal test
 

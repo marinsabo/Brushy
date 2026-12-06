@@ -41,6 +41,7 @@ SCREENS = [
     ("ParentScreenshotTest.", "Parent panel"),
 ]
 CHECKBOX = re.compile(r"^- \[([ xX])\] (.*)$")
+DRAFT = "[draft] "  # a detail line the owner wrote roughly; Claude rewrites it into structured details
 
 
 # ---------- reading the repo ----------
@@ -183,12 +184,28 @@ def headline(text: str) -> tuple[str, str]:
 
 def row(it: dict, title: str, extra: list[str], badge: str = "", kind: str = "", place: str = "") -> str:
     data = html.escape(json.dumps({k: it[k] for k in ("file", "line", "text")}), quote=True)
-    details = [d for d in extra if d]
-    body = ("<div class='more'><ul>" + "".join(f"<li>{inline(d)}</li>" for d in details) + "</ul></div>") if details else ""
+    details = [d for d in extra if d and not d.startswith(DRAFT)]
+    drafts = [d[len(DRAFT):] for d in extra if d.startswith(DRAFT)]
+    body = "<div class='more'>"
+    if details:
+        body += "<ul>" + "".join(f"<li>{inline(d)}</li>" for d in details) + "</ul>"
+    if drafts:
+        body += ("<div class='draft'><div class='draft-h'>Your description · Claude will structure it</div>"
+                 + "".join(f"<p>{html.escape(d)}</p>" for d in drafts) + "</div>")
+    body += ("<div class='actions'><button class='act' data-open='describe'>✎ Describe</button>"
+             "<button class='act danger' data-open='remove'>Remove…</button></div>"
+             "<form class='sub describe'><textarea name='text' rows='3' maxlength='2000' required placeholder="
+             "'Write it roughly: what, why, ideas, open questions. Claude turns it into clear, structured details.'></textarea>"
+             "<div><button>Save</button><button type='button' class='cancel'>Cancel</button></div></form>"
+             "<form class='sub remove'><textarea name='text' rows='2' maxlength='500' required placeholder="
+             "'Why are you removing it?'></textarea>"
+             "<div><button class='danger'>Remove</button><button type='button' class='cancel'>Cancel</button></div></form></div>")
     place_html = f"<span class='place'>{html.escape(place)}</span>" if place else ""
     badge_html = f"<span class='badge b-{kind}'>{html.escape(badge)}</span>" if badge else ""
-    caret = "<button class='caret' aria-label='Details'>›</button>" if details else "<span class='caret-gap'></span>"
-    return (f"<li class='row{' done' if it['checked'] else ''}' data-kind='{kind}'>"
+    draft_badge = "<span class='badge b-draft'>draft</span>" if drafts else ""
+    caret = "<button class='caret' aria-label='Details'>›</button>"
+    badge_html = draft_badge + badge_html
+    return (f"<li class='row{' done' if it['checked'] else ''}' data-kind='{kind}' data-item=\"{data}\">"
             f"<div class='line'><input type='checkbox' data-item=\"{data}\"{' checked' if it['checked'] else ''}>"
             f"<span class='title'>{inline(title)}</span>{place_html}{badge_html}{caret}</div>{body}</li>")
 
@@ -214,10 +231,10 @@ def add_form(rel: str, section: str, kind: str) -> str:
     if kind == "task":
         default = "" if section == WAITING else "you"
         who = (f"<input name='who' list='who-list' placeholder='Who' value='{default}' maxlength='40' required>")
-    note = "Note (optional)" if kind == "idea" else "Details (optional)"
+    note = "Description, rough is fine (optional): Claude will structure it"
     return (f"<form class='add' data-file='{html.escape(rel)}' data-section=\"{html.escape(section, quote=True)}\" data-kind='{kind}'>"
             f"<input name='title' placeholder='+ Add {'an idea' if kind == 'idea' else 'a task'}' maxlength='200' required autocomplete='off'>"
-            f"<div class='extra'><input name='note' placeholder='{note}' maxlength='400' autocomplete='off'>{who}"
+            f"<div class='extra'><textarea name='note' rows='2' placeholder='{note}' maxlength='2000'></textarea>{who}"
             f"<button>Add</button></div></form>")
 
 
@@ -255,12 +272,16 @@ def page() -> str:
     pills.append(("warn", f"{len(dirty)} uncommitted") if dirty else ("ok", "all committed"))
     pills_html = "".join(f"<span class='pill {c}'>{html.escape(x)}</span>" for c, x in pills)
 
+    n_drafts = sum(any(d.startswith(DRAFT) for d in i["details"]) for i in tasks + ideas)
+    drafts_note = (f"<div class='card slim'><h2>✎ {n_drafts} description{'s' if n_drafts != 1 else ''} for Claude</h2>"
+                   f"<span class='hint'>Tell Claude “structure the drafts” to turn them into clear details.</span></div>") if n_drafts else ""
     now_tab = f"""
 <div class='tiles'>{ring(sum(i['checked'] for i in road), len(road), FOCUS, '#tasks')}
 {ring(rec_done, len(names), 'Voice lines recorded', '#tasks')}
 <a class='tile' href='#tasks'><div class='big'>{len(waiting_open)}</div><div><div class='tv'>waiting</div><div class='tl'>on other people</div></div></a></div>
 <div class='card'><h2>Next up for you</h2><ul class='rows'>{next_html}</ul>
 {f"<a class='link' href='#tasks'>+ {more_mine} more in Tasks →</a>" if more_mine > 0 else ""}</div>
+{drafts_note}
 <div class='card slim'><h2>App</h2><div class='pills'>{pills_html}</div><a class='link' href='#app'>Details →</a></div>"""
 
     def task_group(section: str) -> str:
@@ -391,6 +412,16 @@ figure img{height:340px;border-radius:12px;box-shadow:0 1px 6px #0002}figcaption
 .add .extra{display:none;gap:8px;margin-top:6px}.add.typing .extra{display:flex}
 .add input[name=who]{width:130px;flex:none;border-color:var(--line)}.add input[name=note]{border-color:var(--line)}
 .add button{border:0;background:var(--cyan);color:#06323b;font:inherit;font-weight:700;border-radius:8px;padding:6px 16px;cursor:pointer}
+.add textarea,.sub textarea{font:inherit;width:100%;border:1px solid var(--line);border-radius:8px;padding:6px 8px;resize:vertical}
+.add textarea:focus,.sub textarea:focus{outline:none;border-color:#bfe9f1;background:#f7fdfe}.add .extra{align-items:flex-start}
+.b-draft{background:#f3e8ff;color:#6b2fa3}
+.draft{background:#faf6ff;border-left:3px solid #c9a4ef;border-radius:6px;padding:6px 10px;margin:6px 0}
+.draft-h{font-size:11px;font-weight:700;color:#6b2fa3;text-transform:uppercase;letter-spacing:.03em}.draft p{margin:4px 0;white-space:pre-wrap}
+.actions{display:flex;gap:8px;margin-top:8px}.act{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 10px;font:inherit;font-size:12.5px;font-weight:600;color:#4b5861;cursor:pointer}
+.act:hover{background:var(--bg)}.danger{color:var(--bad)!important}
+.sub{display:none;margin-top:8px}.sub.on{display:block}.sub div{display:flex;gap:8px;margin-top:6px}
+.sub button{border:0;border-radius:8px;padding:5px 14px;font:inherit;font-weight:700;cursor:pointer;background:var(--cyan);color:#06323b}
+.sub button.danger{background:#fde1e1}.sub button.cancel{background:#eef1f3;color:#4b5861}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.show{opacity:.95}
 @media(max-width:700px){header{gap:10px;padding:0 12px}.stamp{display:none}nav a{padding:0 8px}.tiles{grid-template-columns:1fr}.recrow{grid-template-columns:1fr}}
@@ -410,6 +441,25 @@ document.querySelectorAll('.line').forEach(line => line.addEventListener('click'
   if (e.target.matches('input')) return;
   const row = line.closest('.row'); if (row.querySelector('.more')) row.classList.toggle('open');
 }));
+const after = (msg) => { sessionStorage.setItem('toast', msg); location.reload(); };
+document.querySelectorAll('.row').forEach(row => {
+  const forms = row.querySelectorAll('form.sub');
+  row.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => forms.forEach(f => {
+    f.classList.toggle('on', f.classList.contains(b.dataset.open));
+    if (f.classList.contains('on')) f.elements.text.focus();
+  })));
+  forms.forEach(f => {
+    f.querySelector('.cancel').addEventListener('click', () => { f.reset(); f.classList.remove('on'); });
+    f.addEventListener('submit', async e => {
+      e.preventDefault();
+      const kind = f.classList.contains('remove') ? 'remove' : 'describe';
+      const res = await fetch('/api/' + kind, {method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({...JSON.parse(row.dataset.item), reason: f.elements.text.value, description: f.elements.text.value})});
+      if (!res.ok) { toast('Could not save: ' + await res.text()); return; }
+      after(kind === 'remove' ? 'Removed. The reason is in Decisions.' : 'Saved. Claude will structure it.');
+    });
+  });
+});
 document.querySelectorAll('input[data-item]').forEach(box => box.addEventListener('change', async () => {
   const res = await fetch('/api/toggle', {method: 'POST', headers: {'Content-Type': 'application/json'},
     body: JSON.stringify({...JSON.parse(box.dataset.item), checked: box.checked})});
@@ -435,7 +485,7 @@ document.querySelectorAll('form.add').forEach(form => {
       body: JSON.stringify({file: form.dataset.file, section: form.dataset.section, title: f.title.value,
         note: f.note.value, who: f.who ? f.who.value : ''})});
     if (!res.ok) { toast('Could not add: ' + await res.text()); return; }
-    sessionStorage.setItem('toast', 'Added ✓'); location.reload();
+    after('Added ✓');
   });
 });
 if (sessionStorage.getItem('toast')) { toast(sessionStorage.getItem('toast')); sessionStorage.removeItem('toast'); }
@@ -468,10 +518,72 @@ def one_line(value, limit: int) -> str:
     return " ".join(str(value or "").split())[:limit]
 
 
+def drafts(text) -> list[str]:
+    """The owner's rough description as detail lines marked for Claude, one per non-empty line."""
+    rows = [one_line(line, 600) for line in str(text or "")[:2000].splitlines()]
+    return [f"  - {DRAFT}{r}" for r in rows if r]
+
+
+def find(body: dict) -> tuple[Path, list[str], int, int] | str:
+    """The item a request names, checked against the file: its path, lines, first line and end (exclusive)."""
+    rel, line, text = body.get("file"), body.get("line"), body.get("text")
+    if rel not in TICKABLE or not isinstance(line, int) or not isinstance(text, str):
+        return "unknown item"
+    path = ROOT / rel
+    lines = path.read_text(encoding="utf-8").split("\n")
+    m = CHECKBOX.match(lines[line]) if 0 <= line < len(lines) else None
+    if not m or m.group(2) != text:
+        return "the file changed; reload"
+    end = line + 1
+    while end < len(lines):
+        if lines[end].startswith("  ") and lines[end].strip():
+            end += 1
+        elif not lines[end].strip() and end + 1 < len(lines) and lines[end + 1].startswith("  ") and lines[end + 1].strip():
+            end += 1
+        else:
+            break
+    return path, lines, line, end
+
+
+def describe(body: dict) -> str | None:
+    found = find(body)
+    if isinstance(found, str):
+        return found
+    path, lines, _, end = found
+    new = drafts(body.get("description"))
+    if not new:
+        return "the description is empty"
+    lines[end:end] = new
+    path.write_text("\n".join(lines), encoding="utf-8")
+    return None
+
+
+def remove(body: dict) -> str | None:
+    """Deletes an item with its details and records why in DECISIONS.md."""
+    reason = one_line(body.get("reason"), 500)
+    if not reason:
+        return "say why"
+    found = find(body)
+    if isinstance(found, str):
+        return found
+    path, lines, start, end = found
+    text = CHECKBOX.match(lines[start]).group(2)
+    title = who(text)[0] if body["file"] == TASKS else headline(text)[0]
+    del lines[start:end]
+    path.write_text("\n".join(lines), encoding="utf-8")
+    log = ROOT / "docs/DECISIONS.md"
+    entries = log.read_text(encoding="utf-8").split("\n")
+    at = next((i for i, l in enumerate(entries) if l.startswith("- ")), len(entries))
+    kind = "task" if body["file"] == TASKS else "after-v1 idea"
+    entries.insert(at, f"- {time.strftime('%Y-%m-%d')} · Dropped the {kind} “{one_line(title, 200)}”: {reason}")
+    log.write_text("\n".join(entries), encoding="utf-8")
+    return None
+
+
 def add(body: dict) -> str | None:
     """Appends a new item to the end of a section. Returns an error message, or None when it was added."""
     rel, section = body.get("file"), body.get("section")
-    title, note, owner = one_line(body.get("title"), 200), one_line(body.get("note"), 400), one_line(body.get("who"), 40)
+    title, owner = one_line(body.get("title"), 200), one_line(body.get("who"), 40)
     owner = owner.replace("*", "")
     if rel not in TICKABLE or not isinstance(section, str):
         return "unknown list"
@@ -490,9 +602,9 @@ def add(body: dict) -> str | None:
     while at > start + 1 and not lines[at - 1].strip():
         at -= 1
     if rel == TASKS:
-        new = [f"- [ ] {title} — *{owner}*"] + ([f"  - {note}"] if note else [])
+        new = [f"- [ ] {title} — *{owner}*"] + drafts(body.get("note"))
     else:
-        new = [f"- [ ] **{title}:** {note}" if note else f"- [ ] **{title}**"]
+        new = [f"- [ ] **{title}**"] + drafts(body.get("note"))
     if at == start + 1:  # empty section: keep a blank line under the heading
         new = [""] + new
     lines[at:at] = new
@@ -528,7 +640,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send(404, b"not found", "text/plain")
 
     def do_POST(self):
-        if self.path not in ("/api/toggle", "/api/add"):
+        if self.path not in ("/api/toggle", "/api/add", "/api/remove", "/api/describe"):
             return self.send(404, b"not found", "text/plain")
         # Only this page may write: other websites can't send JSON here without a preflight we never answer,
         # and a browser always names the page that sent the request.
@@ -542,8 +654,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(400, b"bad request", "text/plain")
         if not isinstance(body, dict):
             return self.send(400, b"bad request", "text/plain")
-        if self.path == "/api/add":
-            error = add(body)
+        if self.path != "/api/toggle":
+            error = {"/api/add": add, "/api/remove": remove, "/api/describe": describe}[self.path](body)
             return self.send(409 if error else 200, (error or "ok").encode(), "text/plain")
         ok = toggle(body)
         self.send(200 if ok else 409, b"ok" if ok else b"changed", "text/plain")
