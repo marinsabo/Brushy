@@ -4,7 +4,7 @@ The owner's list of everything planned for after the first Play release, so noth
 idea, with what has been decided. Details live in the linked docs. Tick an item off when it ships, and add
 new ideas here as they come up.
 
-Last updated: 2026-12-06.
+Last updated: 2026-12-06. Each idea opens with one line saying what it is, then what must happen first.
 
 ## Big features (owner's own plans)
 
@@ -43,55 +43,87 @@ Last updated: 2026-12-06.
 
 ## From the feature triage (`docs/TRIAGE_2026-12-04.md`)
 
-- [ ] **Detektiv plaka:** first pilot it with 5–10 families, then change the equal-quadrant rule in
-  PRODUCT_SPEC §3.
-- [ ] **Prijenos part B:** a PIN-encrypted "Spremi kopiju" / "Vrati kopiju" file.
-- [ ] **Moji zubi.**
-- [ ] **Školski paket** (all three parts): tied to the school pitch. Classroom mode needs exceptions to
-  "portrait only" and "one profile".
-- [ ] **Napad kiseline** (how often sugar is eaten, in Laboratorij): needs an eating-disorder-safe review first.
-- [ ] **Večer i jutro:** a riddle in the evening, answered the next morning. Needs 120+ riddles checked by the lektor.
-- [ ] **Home-screen widget:** a calm morning/evening status, without the streak.
-- [ ] **Weekend, holiday and seasonal tasks:** as content in the weekly task pool, with no event system.
-- [ ] **Multiple child profiles.**
-- [ ] **Izazovi za velike + interdental starter:** inside Pro mode. Make no flossing claims without a
-  verified source.
-- [ ] **Kome pripada mobitel; bedtime checklist.**
-- [ ] **Terms of use:** the lawyer review, then add them back to the app.
-- [ ] **F-Droid and public source code:** not decided yet.
+- [ ] **Detektiv plaka**
+  - The child chews a pink disclosing tablet (about €2), marks on a tooth map where plaque stayed, and next week's timer gives those zones more time.
+  - Before: a pilot with 5–10 families, then change the equal-quadrant rule in PRODUCT_SPEC §3.
+- [ ] **Prijenos part B**
+  - A backup file the parent saves and restores with a PIN ("Spremi kopiju" / "Vrati kopiju"), so progress survives a lost or reset phone.
+  - Part A (Android's own phone-to-phone transfer) is the v1 decision in Tasks.
+- [ ] **Moji zubi**
+  - A map of the child's own teeth for ages 7–11: they mark wobbly and lost milk teeth, and when a new molar comes in, the timer reminds them to reach it.
+  - Before: check the eruption ages against a dental source.
+- [ ] **Školski paket**
+  - A phone-free kit for schools and nurses: a classroom mode for the grade 1 brushing lesson, a chart to take home, and a slip handed out at the check-up.
+  - Tied to the school pitch. Classroom mode needs exceptions to "portrait only" and "one profile".
+- [ ] **Napad kiseline**
+  - A Laboratorij lesson on how often sugar is eaten, not just how much: every snack starts a new acid attack on the teeth.
+  - Before: a review that it is safe for children prone to eating disorders.
+- [ ] **Večer i jutro**
+  - Brushy asks a riddle on the bedtime screen, and the child gets the answer after brushing the next morning.
+  - Before: 120+ riddles, checked by the lektor.
+- [ ] **Home-screen widget**
+  - A calm "morning done / evening next" status on the phone's home screen, without the streak.
+- [ ] **Weekend, holiday and seasonal tasks**
+  - Extra weekly missions for weekends, holidays and seasons, added as content to the existing task pool, with no new event system.
+- [ ] **Multiple child profiles**
+  - Siblings on one phone, each with their own Brushy, streak and zubići.
+- [ ] **Izazovi za velike + interdental starter**
+  - Harder challenges for the oldest kids inside Pro mode, plus a first step towards cleaning between the teeth.
+  - No flossing claims without a verified source.
+- [ ] **Kome pripada mobitel; bedtime checklist**
+  - One setup question: whose phone is this (the parent's, a shared tablet or the child's). The answer changes who the reminder speaks to.
+  - The checklist: the parent sets 3–4 bedtime steps (pyjamas, teeth, book, light) with brushing as the anchor.
+- [ ] **Terms of use**
+  - Bring the terms of use back into onboarding once a lawyer has reviewed them.
+- [ ] **F-Droid and public source code**
+  - Publish the code openly and list the app on F-Droid, so parents can verify it has no tracking.
+  - Not decided yet.
 
 ## Kids' UX ideas from the v1 audit (2026-12-06)
 
-- [ ] **Voice for screens a 7-year-old can't read:** the ready check, the spit card, BRAVO and the
-  tutorial. That's about 8 lines for the owner to record, on top of the timer voice lines.
-- [ ] **Show *how* to brush,** not just where: a looping circle-motion arrow over the active zone.
-- [ ] **Brushy brushes along** beside the teeth during the timer: a static pose that bobs.
-- [ ] **Recorded audio for the questions in the young quiz levels.** Not device text-to-speech, which may
-  lack a Croatian voice or need the network.
-- [ ] Replace the system dialogs (quiz hint, streak and savings info) with Brushy-styled cards.
-- [ ] Bigger bottom-bar labels: 11 sp is small for early readers.
-- [ ] Tablets: centre the content at a maximum width instead of stretching it.
-- [ ] A softer word than "Sigurno želiš stati?" in the quit dialog, if pilot kids read it as scolding.
-- [ ] A calmer alternative to the paid streak repair, once pilot data on loss aversion exists.
-- [ ] A painted version of the pea-sized paste picture on the ready screen. Today it is drawn in code.
+- [x] **Voice for screens a 7-year-old can't read**
+  - Brushy reads the ready check, BRAVO, goodnight and the tutorial aloud.
+  - Built in v1; it plays once those lines are among the 31 recordings.
+- [ ] **Show how to brush**
+  - A looping arrow that draws small circles over the active zone, so the child sees the motion, not only where to brush.
+- [ ] **Brushy brushes along**
+  - Brushy stands beside the teeth during the timer, holding a brush and bobbing, as if brushing with the child.
+- [ ] **Read-aloud questions in the young quiz levels**
+  - Recorded audio for each question, so 7-year-olds who read slowly can play.
+  - Recorded, not the phone's text-to-speech, which may lack a Croatian voice or need the internet.
+- [ ] **Brushy-styled cards instead of system dialogs**
+  - Replace Android's grey pop-ups (quiz hint, streak info, savings info) with cards in Brushy's look.
+- [ ] **Bigger bottom-bar labels**
+  - The tab names under the icons are 11 sp, too small for early readers.
+- [ ] **Tablet layout**
+  - On tablets, centre the content at a maximum width instead of stretching it edge to edge.
+- [ ] **Softer quit question**
+  - Reword "Sigurno želiš stati?" if pilot kids read it as scolding.
+- [ ] **Calmer streak repair**
+  - An alternative to paying zubići to fix a broken streak, if pilot data shows kids feel loss too strongly.
+- [ ] **Painted pea of paste**
+  - A painted picture for the "paste the size of a pea" card on the ready screen; today it is drawn in code.
 
 ## Mascot
 
-- [ ] **Face animation** (blinking and expressions per form). It needs face parts cut out for every form;
-  only Level 3 exists. Don't restart full-body animation from cut-up paintings: that failed. The
-  prototype is archived on the `animation-level3-prototype` branch.
+- [ ] **Face animation**
+  - Brushy blinks and changes expression in every form.
+  - Needs the face parts cut out for each form; only Level 3 exists. Don't restart full-body animation from cut-up paintings (that failed); the prototype is on the `animation-level3-prototype` branch.
 
 ## Technical, before or with the first update
 
-- [ ] **The first database change needs a real Room migration (1 → 2) plus a migration test.** Without
-  one, the app crashes on update. Keep `app/schemas/.../1.json` committed.
-- [ ] **A baseline profile** (Macrobenchmark) if cold start feels slow.
-- [ ] **Re-encode the biggest pictures** (`teeth_clean`, `mascot_parent`, `mascot_golden`, mascot levels
-  4–8; 300–840 KB each) to save memory on 2 GB phones.
-- [ ] **Run unit tests on the Android 36 sandbox.** That needs Java 21 for Robolectric; today they run on
-  SDK 35 (`app/src/test/resources/robolectric.properties`).
+- [ ] **Database migration for the first data change**
+  - The first update that changes the database needs a Room migration (1 → 2) and a test for it, or the app crashes on update and kids lose progress.
+  - Keep `app/schemas/.../1.json` committed.
+- [ ] **Baseline profile**
+  - Pre-compile the startup code (Macrobenchmark) so the app opens faster, if cold start feels slow on cheap phones.
+- [ ] **Smaller big pictures**
+  - Re-encode the heaviest images (`teeth_clean`, `mascot_parent`, `mascot_golden`, mascot levels 4–8; 300–840 KB each) to save memory on 2 GB phones.
+- [ ] **Unit tests on Android 36**
+  - The tests run on the Android 35 sandbox because 36 needs Java 21; switch once the toolchain has it (`app/src/test/resources/robolectric.properties`).
 
 ## Parked business work
 
-- [ ] **Brand redo and the 6 pitch decks** (see "After the first MVP is published" in `docs/BACKLOG.md`).
-  Next step: the owner picks one of the 3 finalists in `docs/branding/redo/FINALISTS.md`.
+- [ ] **Brand redo and the 6 pitch decks**
+  - A new brand look and pitch decks for schools, dentists, sponsors and others (see "After the first MVP is published" in `docs/BACKLOG.md`).
+  - Next step: the owner picks one of the 3 finalists in `docs/branding/redo/FINALISTS.md`.

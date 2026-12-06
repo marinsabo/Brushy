@@ -15,35 +15,49 @@ structured details (and drops the marker) when asked to "structure the drafts". 
   - Save the password in KeePassXC and keep a second copy of the `.jks` file (KeePassXC attachment or a USB stick). Never in git.
   - Add `brushyUploadStoreFile`, `brushyUploadStorePassword`, `brushyUploadKeyAlias` (`brushy`) and `brushyUploadKeyPassword` to `~/.gradle/gradle.properties`, then `chmod 600` it.
 - [ ] Decide: terms of use in v1? — *you*
+  - Should onboarding still ask parents to accept terms of use before a lawyer has checked them?
   - The triage said drop them for v1; they are still in onboarding.
 - [ ] Decide: device transfer and "Provjerite sami" in v1? — *you*
-  - Triage items #7A and #10; both are small.
+  - Device transfer (#7A): let Android's own phone-to-phone transfer carry Brushy's progress to a new phone (cloud backup stays off).
+  - "Provjerite sami" (#10): a build check that the app never gets internet access, an onboarding card "bez interneta, bez računa, bez oglasa", and a Privatnost page listing the app's permissions.
+  - Both are small.
 - [ ] Lektor pass on the new copy — *Claude*
+  - A Croatian language check of the texts written in the last round:
   - Ready screen, streak wording, repair confirmation, voice lines.
 - [ ] "Hitno i pasta" content check — *dentist*
+  - A dentist confirms the parent-panel page: first aid for a knocked-out permanent tooth, warning signs, and the toothpaste fluoride (ppm) check.
 - [x] Tune the haptics on your phone — *you*
 - [ ] TalkBack and large-font check — *you*
+  - Make sure the app works with the screen reader on and with big text: nothing cut off or overlapping.
   - Font size 1.35 in Android settings.
 - [ ] Walk every screen in the release build — *you*
+  - Go through the whole app once in the build testers get (onboarding, timer, quiz, shop, parent panel) and note anything broken or odd.
 - [x] Pick the testers — *you*
   - Families with children aged 7–11 and an Android phone.
 - [ ] Send the test build — *you*
+  - Ask Claude to "build for testers", then send the APK to the families.
   - Build: `./gradlew assembleRelease`, then send `app/build/outputs/apk/release/app-release.apk`.
   - Testers allow "Install unknown apps" for the app they open it from (Files, Viber, WhatsApp…).
   - Raise `versionCode` in `app/build.gradle.kts` for every new build you send.
 - [ ] Collect the testers' feedback — *you*
+  - After a week or two, ask the parents and kids what was confusing, boring or broken, and add it here as tasks.
 
 ## Before Play (later)
 
 - [ ] Create the app in Play Console — *you*
+  - Register as a developer (one-time $25) and create Brushy's page in Google's publishing console.
   - Play App Signing: choose to use your own key and upload `brushy-signing.jks` as the app signing key, so testers' installs update from Play. Then create a separate upload key.
 - [ ] Host the privacy policy online — *you*
+  - Play needs the privacy policy at a public web address, even though the app is offline.
   - Any public HTTPS address; enter it in Play Console and in the Data safety form.
 - [ ] Store listing graphics and text — *you*
+  - What parents see on Brushy's Play page.
   - Feature graphic 1024×500, 2–8 phone screenshots, Croatian short (80 characters) and full description.
 - [ ] Play Console forms — *you*
+  - Google's required questionnaires about content, data and the age of the users.
   - Content rating questionnaire, Data safety form, target audience (Families).
 - [ ] Upload to Play — *you*
+  - Publish the app, first to a closed test on Play, then to everyone.
   - `./gradlew bundleRelease`, then upload the `.aab` in Play Console.
 
 ## My tasks
@@ -53,12 +67,17 @@ structured details (and drops the marker) when asked to "structure the drafts". 
 - [ ] Record the 31 voice lines — *you*
   - The list is in `docs/content/audio/RECORDING_LIST.md`; the dashboard counts the imported ones.
 - [ ] Ask ZAMP about the choir songs — *you*
+  - Ask the Croatian music rights society what it costs to use the choir's songs inside Brushy.
   - What in-app, offline, free use costs.
 - [ ] Pick a brand finalist (after v1) — *you*
+  - Choose one of the 3 brand directions for the redo.
   - `docs/branding/redo/FINALISTS.md`
 
 ## Waiting on others
 
 - [ ] Music licence and WAV files — *choir / ZAMP*
+  - Written permission from ZAMP and the choir to use the songs, plus the studio WAV files.
 - [ ] Comic quiz stories and characters (after v1) — *partner*
+  - The stories, characters and AI art for the comic quiz, starting with the pilot chapter "Napad Šećerne Vile".
 - [ ] Terms of use review — *lawyer*
+  - A lawyer checks the terms of use before they go back into the app.
