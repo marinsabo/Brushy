@@ -33,11 +33,10 @@ internal class HapticCapabilities(
         !vibrator -> HapticTier.SILENT
         permission && sdk >= 30 && spec.beats.isNotEmpty() &&
             spec.beats.all { sdk >= it.primitive.minSdk && it.primitive in primitives } -> HapticTier.COMPOSITION
-        // A pattern with no preset steps (KEY_UP) stays silent here rather than falling to a buzzy waveform.
-        permission && sdk >= 29 && presets.isNotEmpty() ->
-            if (spec.presets.all { it.preset == Preset.TEXTURE || it.preset in presets } && spec.presets.isNotEmpty()) {
-                HapticTier.PRESET
-            } else HapticTier.SILENT
+        // A deliberately empty preset (KEY_UP) stays quiet on preset-only devices.
+        permission && sdk >= 29 && presets.isNotEmpty() && spec.presets.isEmpty() -> HapticTier.SILENT
+        permission && sdk >= 29 && presets.isNotEmpty() && spec.presets.isNotEmpty() &&
+            spec.presets.all { it.preset == Preset.TEXTURE || it.preset in presets } -> HapticTier.PRESET
         permission && amplitude && spec.pulses.isNotEmpty() -> HapticTier.AMPLITUDE
         permission && spec.onOff.isNotEmpty() -> HapticTier.ON_OFF
         spec.feedback.isNotEmpty() -> HapticTier.VIEW

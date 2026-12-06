@@ -81,6 +81,20 @@ class AndroidHapticsTest {
         }
     }
 
+    @Test fun partiallySupportedPresetsStillVibrateForRewards() {
+        val vibrator = context.getSystemService(VibratorManager::class.java).defaultVibrator
+        val shadow = Shadow.extract<ShadowVibrator>(vibrator)
+        Settings.System.putInt(context.contentResolver, Settings.System.HAPTIC_FEEDBACK_ENABLED, 1)
+        val engine = AndroidHaptics(context, vibrator,
+            HapticCapabilities(35, true, false, emptySet(), presets = setOf(Preset.CLICK))).apply {
+            attach(view)
+            setEnabled(true)
+        }
+        engine.play(CORRECT)
+        assertTrue(shadow.isVibrating)
+        engine.cancel()
+    }
+
     @Test fun reducedMotionKeepsFeedbackAndDebouncesRapidRepeats() {
         val haptics = engine()
         Settings.Global.putFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 0f)

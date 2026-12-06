@@ -54,6 +54,20 @@ class HapticScoreTest {
         assertEquals(HapticTier.SILENT, oppo.tier(HapticScore.spec(HapticPattern.KEY_UP)))
     }
 
+    @Test fun partialPresetSupportFallsBackInsteadOfSilencingRewards() {
+        for (amplitude in listOf(false, true)) {
+            val phone = HapticCapabilities(35, true, amplitude, emptySet(), presets = setOf(Preset.CLICK))
+            val expected = if (amplitude) HapticTier.AMPLITUDE else HapticTier.ON_OFF
+            assertEquals(expected, phone.tier(HapticScore.spec(CORRECT)))
+            assertEquals(expected, phone.tier(HapticScore.spec(BRUSHING_DONE)))
+            assertEquals(HapticTier.PRESET, phone.tier(HapticScore.spec(COUNTDOWN_GO)))
+            assertEquals(HapticTier.PRESET, phone.tier(HapticScore.spec(KEY_DOWN)))
+            assertEquals(HapticTier.SILENT, phone.tier(HapticScore.spec(KEY_UP)))
+        }
+        val phone = HapticCapabilities(35, true, false, emptySet(), presets = setOf(Preset.CLICK))
+        assertEquals(HapticTier.VIEW, phone.tier(HapticScore.spec(COUNT_DONE)))
+    }
+
     @Test fun rewardEventsUseTheirNamedPatterns() {
         assertEquals(
             mapOf(
