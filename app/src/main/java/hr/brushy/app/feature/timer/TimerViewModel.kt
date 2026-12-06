@@ -1,5 +1,7 @@
 package hr.brushy.app.feature.timer
 
+import androidx.annotation.Keep
+
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -52,6 +54,7 @@ data class TimerUiState(
 )
 
 /** What BRAVO names as the next step (PRODUCT_SPEC §3): tonight, tomorrow morning, or sleep. */
+@Keep
 enum class BrushingEnding {
     MORNING, AFTERNOON, BEDTIME;
 

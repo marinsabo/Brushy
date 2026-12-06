@@ -20,6 +20,7 @@ abstract class VerifyReleasePermissions : DefaultTask() {
     @TaskAction
     fun verify() {
         val allowed = setOf(
+            "android.permission.VIBRATE",
             "android.permission.POST_NOTIFICATIONS",
             "android.permission.RECEIVE_BOOT_COMPLETED",
             "hr.brushy.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",

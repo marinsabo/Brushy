@@ -1,7 +1,10 @@
 package hr.brushy.app.domain.reward
 
+import androidx.annotation.Keep
+
 enum class RewardIntensity { LIGHT, BRUSHING, MILESTONE }
 
+@Keep
 enum class RewardEvent(val intensity: RewardIntensity) {
     CORRECT_ANSWER(RewardIntensity.LIGHT),
     PURCHASE(RewardIntensity.LIGHT),
