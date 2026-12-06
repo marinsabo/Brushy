@@ -2,11 +2,13 @@ package hr.brushy.app.feature
 
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
+import hr.brushy.app.core.audio.UiSound
 import hr.brushy.app.domain.economy.LedgerReason
 import hr.brushy.app.domain.timer.Quadrant
 import hr.brushy.app.domain.timer.TimerEngine
 import hr.brushy.app.domain.timer.BrushingSurface
 import hr.brushy.app.feature.timer.AudioCue
+import hr.brushy.app.feature.timer.TimerAudio
 import hr.brushy.app.feature.timer.BrushingEnding
 import hr.brushy.app.feature.timer.TimerOutcome
 import hr.brushy.app.feature.timer.TimerViewModel
@@ -42,7 +44,7 @@ class TimerViewModelTest {
         saved: SavedStateHandle = SavedStateHandle(),
         minutes: Int = 2,
         claimSideHint: suspend () -> Boolean = { false },
-        playAudio: suspend (List<AudioCue>) -> Unit = {},
+        playAudio: suspend (TimerAudio) -> Unit = {},
         start: Boolean = true,
         pro: Boolean = false,
         rewardAvailable: Boolean = true,
@@ -69,7 +71,7 @@ class TimerViewModelTest {
 
     @Test fun waitsUntilCountdownCompletesAndCancelsCountdownInBackground() = runTest {
         val played = mutableListOf<AudioCue>()
-        val vm = vm(start = false, playAudio = { played.addAll(it) })
+        val vm = vm(start = false, playAudio = { played.addAll(it.cues) })
         advance(40)
         assertTrue(vm.ui.value.ready)
         assertTrue(world.sessions.isEmpty())
@@ -129,37 +131,49 @@ class TimerViewModelTest {
     }
 
     @Test fun audioFollowsActiveTimeAndNamesTheNewQuadrantBeforeHalfway() = runTest {
-        val cues = mutableListOf<List<AudioCue>>()
+        val cues = mutableListOf<TimerAudio>()
         val vm = vm(minutes = 3, playAudio = { cues.add(it) })
         advance(45)
         vm.togglePause()
         advance(90)
-        assertEquals(listOf(listOf(AudioCue.START), listOf(AudioCue.UPPER_LEFT)), cues)
+        assertEquals(
+            listOf(TimerAudio(UiSound.ZONE_1, listOf(AudioCue.START)), TimerAudio(UiSound.ZONE_3, listOf(AudioCue.UPPER_LEFT))),
+            cues,
+        )
         vm.togglePause()
         advance(125)
         assertEquals(
             listOf(
-                listOf(AudioCue.START),
-                listOf(AudioCue.UPPER_LEFT),
-                listOf(AudioCue.LOWER_RIGHT, AudioCue.HALFWAY),
-                listOf(AudioCue.LOWER_LEFT),
-                listOf(AudioCue.LAST_TEN),
+                TimerAudio(UiSound.ZONE_1, listOf(AudioCue.START)),
+                TimerAudio(UiSound.ZONE_3, listOf(AudioCue.UPPER_LEFT)),
+                TimerAudio(UiSound.ZONE_4, listOf(AudioCue.LOWER_RIGHT, AudioCue.HALFWAY)),
+                TimerAudio(UiSound.ZONE_6, listOf(AudioCue.LOWER_LEFT)),
+                TimerAudio(null, listOf(AudioCue.LAST_TEN)),
             ),
             cues,
         )
         advance(10)
-        assertEquals(5, cues.size)
+        assertEquals(listOf(UiSound.COUNTDOWN_3, UiSound.COUNTDOWN_2, UiSound.COUNTDOWN_1), cues.drop(5).map { it.sound })
+        assertEquals(8, cues.size)
     }
 
     @Test fun proModeCuesEveryZoneAndKeepsTheSessionLength() = runTest {
-        val cues = mutableListOf<List<AudioCue>>()
-        val vm = vm(pro = true, playAudio = { cues.add(it) })
+        val audio = mutableListOf<TimerAudio>()
+        val vm = vm(pro = true, playAudio = { audio.add(it) })
         assertEquals(BrushingSurface.OUTER, vm.ui.value.surface)
         advance(14)
         assertEquals(BrushingSurface.INNER, vm.ui.value.surface)
         advance(97)
         assertEquals(BrushingSurface.FINISH, vm.ui.value.surface)
         advance(10)
+        val cues = audio.map { it.cues }.filter { it.isNotEmpty() }
+        assertEquals(
+            listOf(
+                UiSound.ZONE_1, UiSound.ZONE_2, UiSound.ZONE_3, UiSound.ZONE_4, UiSound.ZONE_5, null, UiSound.ZONE_6,
+                UiSound.ZONE_7, UiSound.ZONE_8, UiSound.ZONE_9, UiSound.COUNTDOWN_3, UiSound.COUNTDOWN_2, UiSound.COUNTDOWN_1,
+            ),
+            audio.map { it.sound },
+        )
         assertEquals(
             listOf(
                 listOf(AudioCue.START), listOf(AudioCue.PRO_INNER),
@@ -193,7 +207,7 @@ class TimerViewModelTest {
         assertTrue(cancelled)
 
         val cues = mutableListOf<AudioCue>()
-        val restored = vm(saved, playAudio = { cues.addAll(it) })
+        val restored = vm(saved, playAudio = { cues.addAll(it.cues) })
         assertTrue(cues.isEmpty())
         restored.togglePause()
         advance(45)

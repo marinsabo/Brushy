@@ -3,6 +3,7 @@ package hr.brushy.app.feature.timer
 import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.IntrinsicSize
+import hr.brushy.app.core.audio.UiSound
 import hr.brushy.app.core.ui.components.Brushy3DSurface
 import hr.brushy.app.core.ui.components.CheckMark
 import androidx.compose.ui.semantics.stateDescription
@@ -198,7 +199,7 @@ fun TimerScreen(
                     durationMin = { container.settingsRepository.current().durationMin },
                     clock = container.clock,
                     claimSideHint = container.settingsRepository::claimTimerSideHint,
-                    playAudio = AudioCuePlayer(context, container.clock, container.settingsRepository)::play,
+                    playAudio = AudioCuePlayer(context, container.clock, container.settingsRepository, container.uiSounds)::play,
                     proBrushing = { container.settingsRepository.current().proBrushing },
                     restartedStreakOn = container.streakRepair::restartedOn,
                     rewardAvailable = container.brushingActivity::rewardAvailable,
@@ -307,7 +308,7 @@ fun TimerEndScreen(
         if (soundPlayed) return@LaunchedEffect
         soundPlayed = true
         // The finish sound first, then Brushy's BRAVO line, so the two never talk over each other.
-        val player = AudioCuePlayer(context, container.clock, container.settingsRepository)
+        val player = AudioCuePlayer(context, container.clock, container.settingsRepository, container.uiSounds)
         player.playReward(feedback)
         player.say(
             when (ending) {
@@ -355,7 +356,7 @@ fun BedtimeScreen() {
     val child by container.profileRepository.profile.collectAsStateWithLifecycle(initialValue = null)
     val close = { context.findActivity()?.finish(); Unit }
     BackHandler(onBack = close)
-    SayOnce(VoiceLine.GOODNIGHT)
+    SayOnce(VoiceLine.GOODNIGHT, before = UiSound.GOODNIGHT)
     BedtimeContent(child?.name.orEmpty(), close)
 }
 

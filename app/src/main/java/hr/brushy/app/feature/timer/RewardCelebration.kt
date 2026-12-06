@@ -51,7 +51,7 @@ internal fun rememberRewardAnimation(
                     val moment = feedback.event.uiSound()
                     if (moment != null) container.uiSounds.play(moment, feedback.bedtime)
                     // Outside the timeout: the milestone jingle rings slightly longer than the animation.
-                    else launch { AudioCuePlayer(context, container.clock, container.settingsRepository).playReward(feedback) }
+                    else launch { AudioCuePlayer(context, container.clock, container.settingsRepository, container.uiSounds).playReward(feedback) }
                 }
                 withTimeoutOrNull(feedback.durationMillis.toLong()) {
                     haptics.play(feedback.event.toPattern(),

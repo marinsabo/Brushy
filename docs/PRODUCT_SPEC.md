@@ -91,9 +91,14 @@ Quiz map ─► level preview ─► QuizSession ─► QuizEnd ─► [LevelUp]
   records an abandoned session (not shown to child, no rewards, no streak).
 - App to background / screen off → auto-pause. Pause button toggles. Screen kept on.
 - Brushy govori plays a chime at the start and each switch, and a distinct sound at completion.
+  The zone chimes climb the C pentatonic scale, so progress can be heard at the mirror: C E G C for
+  the four quadrants, a rung per zone in Pro pranje (G above for the chewing surfaces). Halfway has
+  its own seesaw figure, ten seconds left a quick run up, and the last three seconds tick up to the
+  finish, so the timer guides by sound even without recordings.
   Bundled Croatian recordings can guide each zone, halfway, the last ten seconds and the finish.
-  The first zone is named in the start line. Missing recordings are skipped. From 21:00 to local
-  midnight, timer guidance uses calmer recordings and lower volume. BRAVO uses the bedtime rules
+  The first zone is named in the start line. Missing recordings are skipped. While a line plays,
+  other apps' audio ducks. At bedtime (18:00–03:59, as BRAVO), timer guidance uses calmer
+  recordings, darker chimes and lower volume. BRAVO uses the bedtime rules
   below. Audio plays on media volume like a game: it respects Do Not Disturb and muted media, not
   the ringer's silent or vibrate mode (owner, 2026-12-04). Pausing stops playback.
 - **Reward slots**: morning = 04:00–13:59, evening = 14:00–03:59 (local). The first completed
@@ -115,8 +120,9 @@ Quiz map ─► level preview ─► QuizSession ─► QuizEnd ─► [LevelUp]
 ### Reward feedback
 
 - Every completed brushing celebrates on BRAVO, including repeat sessions that earn no Zubići.
-  Brushy cheers, brand-colour confetti bursts, the earned amount counts up, and a short haptic
-  pattern plays. A new personal streak record, streak day 7/14/30/66, a journey
+  Brushy cheers, brand-colour confetti bursts, the earned amount counts up, Brushy's three-note
+  motif (E G C) plays, and a short haptic pattern plays. Milestones play the motif as a fanfare; the
+  bedtime finish plays it slowly, and the sleep screen turns it upside down before "Laku noć". A new personal streak record, streak day 7/14/30/66, a journey
   stop, a level or form unlock, the diploma, and a completed quiz level or Pitanje dana get
   stronger feedback. A correct answer, purchase or equip gets a small sparkle and light tick.
 - Feedback is deterministic and does not change Zubići awards. The BEDTIME ending uses shorter,
@@ -125,8 +131,10 @@ Quiz map ─► level preview ─► QuizSession ─► QuizEnd ─► [LevelUp]
   short sounds of their own, and so do coins counting up (a tick climbing the scale, a clink on landing;
   at bedtime only the clink; after a quiz the jingle plays alone and the coins are heard landing in the
   Zubići chip of the next screen, which pops and counts up), a Laboratorij result (a bright chord for a good score, a soft "hmm" for a
-  bad one) and claiming a weekly task. Taps and tabs are felt, never heard, except poking Brushy's
-  avatar on the home screen, which boops. Haptics follow the device touch-feedback setting and the
+  bad one) and claiming a weekly task. Taps and tabs are felt, never heard, except poking Brushy
+  (the home avatar and Moj Brushy), which boops; in Moj Brushy quick pokes boop higher and the fifth
+  makes him giggle. Quickly repeated sounds (coin ticks, boops) vary slightly each time. All sounds
+  share one loudness, tuned for phone speakers, and play quieter at bedtime. Haptics follow the device touch-feedback setting and the
   parent’s vibration switch. At bedtime, vibrations are softer and count-up ticks are silent.
   Reduced motion removes haptic ramps and keeps the final reward beat.
 - Feedback ends within three seconds. A tap skips it and the continue button is always available.

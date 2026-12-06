@@ -1,5 +1,6 @@
 package hr.brushy.app.feature.mojbrushy
 
+import android.os.SystemClock
 import hr.brushy.app.core.ui.theme.rememberProgressFill
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -62,9 +63,11 @@ import hr.brushy.app.core.ui.mascot.MascotRenderer
 import hr.brushy.app.core.ui.components.SpeechBubble
 import hr.brushy.app.core.audio.LocalUiSounds
 import hr.brushy.app.core.audio.UiSound
+import hr.brushy.app.core.audio.boopSound
 import hr.brushy.app.core.ui.mascot.MascotGesture
 import hr.brushy.app.core.ui.mascot.mascotGesture
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import hr.brushy.app.core.ui.theme.BrushyColors
 import hr.brushy.app.core.ui.theme.BrushyShapes
 import hr.brushy.app.core.ui.theme.BrushyType
@@ -186,15 +189,22 @@ private fun CardHeader(icon: @Composable () -> Unit, title: String, subtitle: St
 @Composable
 private fun LevelCard(state: MojBrushyUiState, animateEffects: Boolean) {
     BrushyCard(Modifier.fillMaxWidth(), elevation = 4.dp, horizontalAlignment = Alignment.CenterHorizontally) {
-        // Poking Brushy is play: he squishes and hops with a boop, every tap.
+        // Poking Brushy is play: he squishes and hops with a boop, every tap. Quick pokes boop higher until he giggles.
         val sounds = LocalUiSounds.current
         var pokes by remember { mutableIntStateOf(0) }
+        var quickPokes by remember { mutableIntStateOf(0) }
+        var lastPoke by remember { mutableLongStateOf(0L) }
         MascotRenderer(
             state.look?.form ?: MascotForm.Level(1),
             Modifier.fillMaxWidth().height(200.dp)
                 // No ripple: the grey wash covered the whole card; the squish and boop are the feedback.
                 .hapticClickable(null, null, onClickLabel = stringResource(R.string.cd_poke_brushy), role = Role.Button) {
-                    sounds.play(UiSound.BRUSHY_BOOP)
+                    val now = SystemClock.uptimeMillis()
+                    quickPokes = if (now - lastPoke < 700) quickPokes + 1 else 0
+                    lastPoke = now
+                    val (boop, pitch) = boopSound(quickPokes)
+                    sounds.play(boop, pitch = pitch)
+                    if (boop == UiSound.BRUSHY_GIGGLE) quickPokes = -1
                     pokes++
                 }
                 .mascotGesture(MascotGesture.Jump.takeIf { pokes > 0 }, pokes, animateEffects),

@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import hr.brushy.app.core.audio.LocalUiSounds
 import hr.brushy.app.core.audio.UiSound
+import hr.brushy.app.core.audio.pentatonicSteps
 import hr.brushy.app.core.haptics.HapticMood
 import hr.brushy.app.core.haptics.HapticPattern
 import hr.brushy.app.core.haptics.LocalHaptics
@@ -155,9 +156,8 @@ private fun rememberHapticFill(target: Float, durationMillis: Int, delayMillis: 
     return fill
 }
 
-/** C D E G A C: the coin tick climbs the pentatonic scale over the count, so it fits any app sound. */
-private val coinScale = floatArrayOf(1f, 1.1225f, 1.2599f, 1.4983f, 1.6818f, 2f)
-private fun coinPitch(progress: Float) = coinScale[(progress.coerceIn(0f, 1f) * (coinScale.size - 1)).roundToInt()]
+/** The coin tick climbs the pentatonic scale over the count. */
+private fun coinPitch(progress: Float) = pentatonicSteps[(progress.coerceIn(0f, 1f) * (pentatonicSteps.size - 1)).roundToInt()]
 
 /** 0 → 1 with a bouncy overshoot once, for reward entrances; stays 1 when [animate] is false. */
 @Composable

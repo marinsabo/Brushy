@@ -18,7 +18,7 @@ class RewardAudioTest {
     @Test fun audioRequiresMediaVolumeAndDndOff() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val container = AppContainer(context, reminderScheduler = NoOpReminderScheduler)
-        val player = AudioCuePlayer(context, container.clock, container.settingsRepository)
+        val player = AudioCuePlayer(context, container.clock, container.settingsRepository, container.uiSounds)
         val audio = context.getSystemService(AudioManager::class.java)
         val notifications = context.getSystemService(NotificationManager::class.java)
         shadowOf(notifications).setNotificationPolicyAccessGranted(true)

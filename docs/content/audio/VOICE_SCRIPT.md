@@ -79,7 +79,7 @@ U Pro pranju vanjska strana svake zone koristi iste snimke kao obično pranje
 - Provjerite upute na zvučniku mobitela. Posebno poslušajte čuju li se jasno riječi
   „gore”, „dolje”, „lijevo” i „desno”. Na ekranu BRAVO prvo se čuje završni zvuk,
   a zatim Brushyjeva rečenica.
-- Aplikacija od 21:00 do ponoći bira večernje snimke i smanjuje glasnoću svih znakova.
+- Aplikacija od 18:00 do 03:59 (kao večernji BRAVO) bira večernje snimke i smanjuje glasnoću svih znakova.
   Kad pojedina snimka nedostaje, čuju se dostupni zvučni znakovi. Upute na pola pranja
   i deset sekundi prije kraja imaju samo govor.
 - Zvučni znakovi `brushy_chime.wav` i `brushy_finish.wav` izvorni su i dostupni pod CC0 1.0.

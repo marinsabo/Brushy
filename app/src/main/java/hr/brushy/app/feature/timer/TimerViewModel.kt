@@ -6,6 +6,8 @@ import androidx.annotation.Keep
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import hr.brushy.app.core.audio.UiSound
+import hr.brushy.app.core.audio.zoneChime
 import hr.brushy.app.core.time.Clock
 import hr.brushy.app.core.time.DayRules
 import hr.brushy.app.core.time.Slot
@@ -36,6 +38,8 @@ import java.time.LocalTime
 import java.time.ZoneId
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+
+private val COUNTDOWN = listOf(3 to UiSound.COUNTDOWN_3, 2 to UiSound.COUNTDOWN_2, 1 to UiSound.COUNTDOWN_1)
 
 /** What the running timer screen draws (DESIGN_SPEC §3.6). */
 data class TimerUiState(
@@ -96,7 +100,7 @@ class TimerViewModel(
     private val durationMin: suspend () -> Int,
     private val clock: Clock,
     private val claimSideHint: suspend () -> Boolean,
-    private val playAudio: suspend (List<AudioCue>) -> Unit = {},
+    private val playAudio: suspend (TimerAudio) -> Unit = {},
     private val restartedStreakOn: suspend (LocalDate) -> Boolean = { false },
     private val proBrushing: suspend () -> Boolean = { false },
     private val rewardEventFor: suspend (LocalDate) -> RewardEvent = { RewardEvent.FINISHED_BRUSHING },
@@ -270,11 +274,14 @@ class TimerViewModel(
         }
         previousActive = state
 
+        var sound: UiSound? = null
         val cues = buildList {
             if (startCuePending) {
                 startCuePending = false
+                sound = zoneChime(state.zoneIndex, state.pro)
                 add(AudioCue.START)
             } else if (previous != null && previous.zoneIndex != state.zoneIndex) {
+                sound = zoneChime(state.zoneIndex, state.pro)
                 // Pro mode: an outer zone opens a new quadrant, so it reuses that quadrant's line.
                 add(when (state.surface) {
                     BrushingSurface.INNER -> AudioCue.PRO_INNER
@@ -290,11 +297,16 @@ class TimerViewModel(
             if (previous != null) {
                 if (previous.remaining > state.total / 2 && state.remaining <= state.total / 2) add(AudioCue.HALFWAY)
                 if (!state.pro && previous.remaining > 10.seconds && state.remaining <= 10.seconds) add(AudioCue.LAST_TEN)
+                // The last three seconds tick up to the finish.
+                COUNTDOWN.forEach { (left, tick) ->
+                    if (previous.remaining > left.seconds && state.remaining <= left.seconds) sound = sound ?: tick
+                }
             }
         }
-        if (cues.isEmpty()) return
+        if (sound == null && cues.isEmpty()) return
         audioJob?.cancel()
-        audioJob = viewModelScope.launch { playAudio(cues) }
+        val audio = TimerAudio(sound, cues)
+        audioJob = viewModelScope.launch { playAudio(audio) }
     }
 
     private suspend fun finish(result: TimerResult, outcome: suspend (BrushingOutcome) -> TimerOutcome) {

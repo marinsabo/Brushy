@@ -29,12 +29,6 @@ data class RewardFeedback(val event: RewardEvent, val bedtime: Boolean = false) 
         RewardIntensity.BRUSHING -> if (bedtime) 10 else 22
         RewardIntensity.MILESTONE -> if (bedtime) 16 else 36
     }
-    val volume: Float get() = when {
-        event.intensity == RewardIntensity.LIGHT -> 0f
-        bedtime -> 0.3f
-        event.intensity == RewardIntensity.MILESTONE -> 1f
-        else -> 0.85f
-    }
 
     fun animate(removeAnimations: Boolean) = !removeAnimations
 }

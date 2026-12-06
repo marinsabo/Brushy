@@ -21,13 +21,9 @@ class RewardFeedbackTest {
             assertEquals(intensity, event.intensity)
             assertTrue(day.durationMillis in 1..3000)
             assertTrue(night.durationMillis in 1..day.durationMillis)
-            if (event in light) {
-                assertEquals(0f, day.volume, 0f)
-                assertEquals(0f, night.volume, 0f)
-            } else {
+            if (event !in light) {
                 assertTrue(night.durationMillis < day.durationMillis)
                 assertTrue(night.particles < day.particles)
-                assertTrue(night.volume < day.volume)
             }
         }
         assertTrue(RewardFeedback(RewardEvent.DIPLOMA).particles > RewardFeedback(RewardEvent.FINISHED_BRUSHING).particles)

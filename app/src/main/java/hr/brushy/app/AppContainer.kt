@@ -93,7 +93,9 @@ class AppContainer(
         if (DayRules.isBedtime(clock.now().atZone(clock.zone()).toLocalTime())) HapticMood.EVENING
         else HapticMood.NORMAL
     })
-    internal val uiSounds: UiSounds = SoundPoolUiSounds(context.applicationContext, settingsRepository)
+    internal val uiSounds: UiSounds = SoundPoolUiSounds(context.applicationContext, settingsRepository) {
+        DayRules.isBedtime(clock.now().atZone(clock.zone()).toLocalTime())
+    }
     /** Zubići already credited on a reward screen that the next screen's Zubići chip still counts in (quiz end). */
     val arrivingCoins = MutableStateFlow(0)
     val profileRepository = ProfileRepository(database.profileDao(), clock)
