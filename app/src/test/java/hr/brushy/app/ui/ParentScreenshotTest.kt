@@ -178,6 +178,16 @@ class ParentScreenshotTest {
         compose.onRoot().captureRoboImage("build/outputs/roborazzi/parent_stored_data_expanded.png")
     }
 
+    @Config(qualifiers = "w360dp-h1400dp-xhdpi")
+    @Test fun storedDataLargeText() {
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 1.35f)) {
+                BrushyTheme { StoredDataContent(StoredDataState("Magdalena", 2018, 42, 350, 3)) {} }
+            }
+        }
+        compose.onRoot().captureRoboImage("build/outputs/roborazzi/parent_stored_data_large.png")
+    }
+
     @Config(qualifiers = "w360dp-h640dp-xhdpi")
     @Test fun storedDataAtFontScaleTwoKeepsEveryGroupReachable() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext

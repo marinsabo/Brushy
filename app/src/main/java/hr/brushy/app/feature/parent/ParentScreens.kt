@@ -1312,10 +1312,13 @@ private fun Bullet(text: String) {
 @Composable
 private fun Callout(text: String) {
     Row(
-        Modifier.fillMaxWidth().padding(vertical = 14.dp).background(BrushyColors.CyanLight.copy(alpha = 0.5f), BrushyShapes.Card).padding(14.dp),
+        Modifier.fillMaxWidth().padding(vertical = 14.dp).background(BrushyColors.CyanLight.copy(alpha = 0.5f), BrushyShapes.Card).padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        BrushyIcon(AssetKeys.SHIELD, Modifier.size(32.dp))
-        Text(text, style = BrushyType.Body.copy(lineHeight = 21.sp), modifier = Modifier.padding(start = 12.dp))
+        // Same icon bubble and text as the documents' "Ukratko" card, so the parent area reads as one system.
+        Box(Modifier.size(40.dp).background(BrushyColors.White, CircleShape), contentAlignment = Alignment.Center) {
+            BrushyIcon(AssetKeys.SHIELD, Modifier.size(24.dp))
+        }
+        Text(text, style = LegalBody, modifier = Modifier.padding(start = 12.dp))
     }
 }

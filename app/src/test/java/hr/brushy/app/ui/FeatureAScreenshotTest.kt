@@ -31,6 +31,7 @@ import hr.brushy.app.domain.tasks.TaskStatus
 import hr.brushy.app.domain.tasks.WeeklyTaskState
 import hr.brushy.app.domain.tasks.WeeklyTaskType
 import hr.brushy.app.feature.dashboard.DashboardContent
+import hr.brushy.app.feature.dashboard.DayPart
 import hr.brushy.app.feature.dashboard.DashboardUiState
 import hr.brushy.app.feature.onboarding.AddChildContent
 import hr.brushy.app.feature.onboarding.AskParentScreen
@@ -126,6 +127,30 @@ class FeatureAScreenshotTest {
         val claim = compose.onNodeWithText("PREUZMI", useUnmergedTree = true).getUnclippedBoundsInRoot()
         assertTrue(task.right < claim.left)
     }
+
+    /** Dom by time of day with a long name, on the owner's phone at normal and large text. */
+    @Composable
+    private fun DomAt(dayPart: DayPart, greeting: Int, fontScale: Float) {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
+            Box(Modifier.fillMaxSize()) {
+                DashboardContent(SAMPLE, onOpenShop = {}, onClaim = {}, greeting = context.getString(greeting, "Magdalena"), dayPart = dayPart)
+                BottomNavBar(selected = BottomTab.Home, onSelect = {}, modifier = Modifier.align(Alignment.BottomCenter))
+            }
+        }
+    }
+
+    @Test @Config(qualifiers = "w360dp-h806dp-xhdpi")
+    fun domMorning() = shot { DomAt(DayPart.MORNING, R.string.dashboard_hello_morning, 1f) }
+
+    @Test @Config(qualifiers = "w360dp-h806dp-xhdpi")
+    fun domMorningLargeText() = shot { DomAt(DayPart.MORNING, R.string.dashboard_hello_morning, 1.35f) }
+
+    @Test @Config(qualifiers = "w360dp-h806dp-xhdpi")
+    fun domEveningLargeText() = shot { DomAt(DayPart.EVENING, R.string.dashboard_hello_evening, 1.35f) }
+
+    @Test @Config(qualifiers = "w360dp-h806dp-xhdpi")
+    fun domNight() = shot { DomAt(DayPart.NIGHT, R.string.dashboard_hello_goodnight, 1f) }
 
     // Tutorial (Dashboard_instruction-1…6)
 

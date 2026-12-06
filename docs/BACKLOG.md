@@ -28,7 +28,7 @@ Hitno i pasta lives behind the parent PIN.
 - [x] Codex: Brushy ide zubaru (after the parent wave).
 - [x] Codex: "Ispljuni, ne ispiri" card after the last zone (top-10 feature #1). Art and voice clips still needed.
 - [x] Zubi Scores for all 168 foods → owner approval → into foods.json, then a copy and lektor check.
-- [ ] Open questions from the copy review (long names now have a Robolectric test; the rest is in `docs/PHONE_TEST.md`): check that long food names and pills fit at 1.35, and that "Ispod noktiju" fits the 2×2 answer grid. (S, during the phone test)
+- [x] (2026-12-06: covered by `LabFoodNameLayoutTest` and `QuizQuestionLayoutTest` at 1.35, which check every bundled food and question; both pass) Open questions from the copy review (long names now have a Robolectric test; the rest is in `docs/PHONE_TEST.md`): check that long food names and pills fit at 1.35, and that "Ispod noktiju" fits the 2×2 answer grid. (S, during the phone test)
 
 ## From the owner's phone test (2026-12-03)
 

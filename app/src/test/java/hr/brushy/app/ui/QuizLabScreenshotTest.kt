@@ -1,5 +1,8 @@
 package hr.brushy.app.ui
 
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -129,6 +132,14 @@ class QuizLabScreenshotTest {
     @Test fun labMisspelt() = lab(typed("jabka"))
 
     @Test fun labNotFound() = lab(typed("xqzw"))
+
+    /** Brushy's empty-state line on the owner's phone at large text. */
+    @Config(qualifiers = "w360dp-h806dp-xhdpi")
+    @Test fun labNotFoundLargeText() = shot {
+        CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 1.35f)) {
+            WithNav(BottomTab.Lab) { LabSearchContent(typed("xqzw"), { DashboardHeader(3, 360) }, {}, {}, {}, {}, {}) }
+        }
+    }
 
     @Test fun labResultApple() = shot { WithNav(BottomTab.Lab) { LabResultContent(foods.food("apple")!!, { DashboardHeader(3, 360) }, {}, animate = false) } }
 
