@@ -75,4 +75,29 @@ class MascotGalleryScreenshotTest {
         }
         compose.onRoot().captureRoboImage()
     }
+
+    /** Every form mid-blink (0.65 s into its life cycle), full and in the dashboard circle, bare and dressed. */
+    @Test fun mascotBlink() {
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            BrushyTheme {
+                Column(Modifier.background(Color.White)) {
+                    listOf(loadouts[0], loadouts[1]).forEach { loadout ->
+                        Row {
+                            forms.forEach { form ->
+                                Column {
+                                    MascotRenderer(form, Modifier.size(110.dp, 120.dp), loadout)
+                                    Box(Modifier.size(110.dp).clip(CircleShape).background(BrushyColors.CyanLight)) {
+                                        MascotRenderer(form, Modifier.size(110.dp), loadout, crop = MascotCrop.Avatar)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        compose.mainClock.advanceTimeBy(650)
+        compose.onRoot().captureRoboImage()
+    }
 }

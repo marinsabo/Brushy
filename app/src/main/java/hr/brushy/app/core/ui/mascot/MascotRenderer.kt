@@ -27,6 +27,10 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
@@ -46,7 +50,6 @@ import hr.brushy.app.domain.mascot.Loadout
 import hr.brushy.app.domain.mascot.MascotForm
 import hr.brushy.app.domain.mascot.MascotMood
 import kotlin.math.PI
-import kotlin.math.hypot
 import kotlin.math.sin
 
 /**
@@ -241,11 +244,6 @@ fun MascotRenderer(
     val formAnchors = compositor.anchors.form(form).takeIf { pose == null }
     val art = pose ?: formAnchors?.drawable ?: formArt(form)
 
-    if (crop == MascotCrop.Avatar && items.isEmpty() && pose == null) {
-        Image(painterResource(catalog.mascotAvatar(form)), contentDescription, modifier, contentScale = ContentScale.Crop)
-        return
-    }
-
     val description = if (items.isEmpty()) contentDescription else stringResource(
         R.string.cd_mascot_outfit,
         contentDescription ?: stringResource(R.string.cd_avatar),
@@ -256,14 +254,20 @@ fun MascotRenderer(
         val missing = items.filterNot(rig::supports)
         val supportedLoadout = missing.fold(loadout) { outfit, item -> outfit.unequip(item.category) }
         val layer = decorate(BaseMascot(), supportedLoadout, formAnchors, compositor.anchors)
+        val baked = compositor.bake(bakeKey(art, supportedLoadout), layer, rig)
+        val eyes = MascotEyes.get(context).forms[(pose ?: formArt(form)).removePrefix("mascot_")]?.eyes
         Baked(
-            compositor.bake(bakeKey(art, supportedLoadout), layer, rig).asImageBitmap(),
+            baked.asImageBitmap(),
             layer.effects().map { fx ->
                 compositor.bitmap(fx.back)?.asImageBitmap() to compositor.bitmap(fx.front)?.asImageBitmap()
             },
-            region(crop, layer.effects().isNotEmpty(), compositor.anchors, rig.width, rig.height),
+            region(crop, layer.effects().isNotEmpty(), compositor.anchors, rig.width, rig.height, formAnchors, form, supportedLoadout,
+                supportedLoadout.slot(CosmeticCategory.CROWN).item?.id?.let { compositor.bitmap("layer_$it") }?.let {
+                    it.height.toFloat() / it.width * (formAnchors?.headTop?.width ?: 0f) * rig.width
+                } ?: 0f),
             compositor.anchors.fxBounds,
             missing.map { it.id },
+            eyes?.let { eyelids(baked, it) }.orEmpty(),
         )
     }
     val painter = if (result == null) {
@@ -277,7 +281,16 @@ fun MascotRenderer(
         } else {
             remember { mutableFloatStateOf(0f) }
         }
-        remember(result, phase) { MascotPainter(result, phase) }
+        // Life: a slow breath and irregular blinks (not under reduced motion or a frozen preview).
+        val life: State<Float> = if (animateEffects && !systemRemovesAnimations()) {
+            rememberInfiniteTransition(label = "mascot-life").animateFloat(
+                0f, LIFE_SECONDS, infiniteRepeatable(tween((LIFE_SECONDS * 1000).toInt(), easing = LinearEasing), RepeatMode.Restart),
+                label = "life",
+            )
+        } else {
+            remember { mutableFloatStateOf(0f) }
+        }
+        remember(result, phase, life) { MascotPainter(result, phase, life) }
     }
     val missing = result?.missing ?: items.map { it.id }
     val placeholders = missing.map { painterResource(catalog.item(it)) }
@@ -315,17 +328,31 @@ private fun moodArt(mood: MascotMood) = when (mood) {
     MascotMood.DOCTOR -> "mascot_doctor"
 }
 
-/** Visible region in canvas pixels. */
-private fun region(crop: MascotCrop, hasEffect: Boolean, anchors: MascotAnchors, w: Int, h: Int): Rect {
+/**
+ * Visible region in canvas pixels. The avatar is a head-and-shoulders square on the painted head,
+ * taller when a crown is worn or painted, so outfits and effects never shrink Brushy in the circle.
+ */
+private fun region(
+    crop: MascotCrop, hasEffect: Boolean, anchors: MascotAnchors, w: Int, h: Int,
+    formAnchors: MascotAnchors.FormAnchors?, form: MascotForm, loadout: Loadout,
+    crownHeight: Float,
+): Rect {
+    if (crop == MascotCrop.Avatar) {
+        val head = formAnchors?.headTop
+        val crowned = form == MascotForm.Golden || (form is MascotForm.Level && form.level >= 7) || loadout.slot(CosmeticCategory.CROWN).item != null
+        val side = w * if (crowned) .64f else .57f
+        val x = (head?.x ?: .52f) * w
+        val headY = (head?.y ?: .28f) * h
+        val defaultTop = headY - if (crowned) 172f else 70f
+        val y = if (crownHeight > 0) minOf(defaultTop, headY - crownHeight * anchors.crownPivotY - 12f) else defaultTop
+        return Rect(x - side / 2, y, x + side / 2, y + side)
+    }
     val bounds = if (crop != MascotCrop.Full || hasEffect) {
         anchors.fxBounds.let { b -> Rect(b[0] * w, b[1] * h, b[2] * w, b[3] * h) }
     } else {
         Rect(0f, 0f, w.toFloat(), h.toFloat())
     }
-    val framed = if (hasEffect) bounds.inflate(bounds.size.maxDimension * FX_PULSE / 2) else bounds
-    if (crop != MascotCrop.Avatar) return framed
-    val half = if (hasEffect) hypot(framed.width, framed.height) / 2 else framed.size.maxDimension * 0.56f
-    return Rect(bounds.center.x - half, bounds.center.y - half, bounds.center.x + half, bounds.center.y + half)
+    return if (hasEffect) bounds.inflate(bounds.size.maxDimension * FX_PULSE / 2) else bounds
 }
 
 private const val FX_PULSE = 0.015f
@@ -336,10 +363,15 @@ private class Baked(
     val region: Rect,
     val fxBounds: List<Float>,
     val missing: List<String>,
+    val eyelids: List<Eyelid>,
 )
 
-/** Paints effect backs, the baked body and effect fronts into [Baked.region], scaled to fit. */
-private class MascotPainter(private val baked: Baked, private val phase: State<Float>) : Painter() {
+/**
+ * Paints effect backs, the baked body and effect fronts into [Baked.region], scaled to fit. [life]
+ * (seconds into [LIFE_SECONDS]) lets the body breathe from its feet and the painted eyes blink.
+ */
+private class MascotPainter(private val baked: Baked, private val phase: State<Float>, private val life: State<Float>) : Painter() {
+    private val lidPath = Path()
     override val intrinsicSize: Size get() = baked.region.size
 
     override fun DrawScope.onDraw() {
@@ -354,7 +386,12 @@ private class MascotPainter(private val baked: Baked, private val phase: State<F
             scale(s, s, pivot = Offset.Zero) {
                 translate(-r.left, -r.top) {
                     baked.effects.forEach { (back, _) -> back?.let { draw(it, fx, 0.88f + 0.12f * sin(t)) } }
-                    draw(baked.body, Rect(0f, 0f, w, h), 1f)
+                    val breath = breathAt(life.value)
+                    scale(1f + .006f * breath, 1f + .014f * breath, pivot = Offset(w / 2, h * .96f)) {
+                        draw(baked.body, Rect(0f, 0f, w, h), 1f)
+                        val closure = blinkAt(life.value)
+                        if (closure > 0f) baked.eyelids.forEach { blink(it, closure) }
+                    }
                     baked.effects.forEach { (_, front) ->
                         front?.let {
                             // Subtle shimmer: the front sparkles breathe a little around the centre.
@@ -364,6 +401,27 @@ private class MascotPainter(private val baked: Baked, private val phase: State<F
                     }
                 }
             }
+        }
+    }
+
+    /** A lid in the enamel's colour slides down over the painted eye; its edge is a lash line. */
+    private fun DrawScope.blink(eye: Eyelid, closure: Float) {
+        val ew = eye.right - eye.left
+        val eh = eye.bottom - eye.top
+        val oval = Rect(eye.left - ew * .06f, eye.top - eh * .06f, eye.right + ew * .06f, eye.bottom + eh * .06f)
+        val edge = oval.top + oval.height * closure
+        lidPath.reset()
+        lidPath.addOval(oval)
+        clipPath(lidPath) {
+            drawRect(Color(eye.lid), oval.topLeft, Size(oval.width, edge - oval.top + 1))
+        }
+        if (closure > .5f) {
+            val y = minOf(edge, oval.bottom - eh * .18f)
+            val sag = eh * .12f * closure
+            lidPath.reset()
+            lidPath.moveTo(oval.left + ew * .04f, y - sag * .5f)
+            lidPath.quadraticTo(oval.center.x, y + sag, oval.right - ew * .04f, y - sag * .5f)
+            drawPath(lidPath, Color(eye.lash), alpha = (closure - .5f) * 2, style = Stroke(ew * .07f, cap = StrokeCap.Round))
         }
     }
 
