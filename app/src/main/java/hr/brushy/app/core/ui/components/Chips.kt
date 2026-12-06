@@ -66,19 +66,20 @@ fun ValueChip(
     contentDescription: String? = null,
     onClick: (() -> Unit)? = null,
 ) {
+    // A long value tightens the pill so the number keeps clear of its rounded end.
     val compact = value.length >= 3
     PillChip(
         modifier,
         onClick = onClick,
-        padding = if (compact) PaddingValues(4.dp) else PaddingValues(start = 12.dp, end = 18.dp, top = 4.dp, bottom = 4.dp),
-        spacing = if (compact) 4.dp else 10.dp,
+        padding = if (compact) PaddingValues(start = 2.dp, end = 10.dp, top = 4.dp, bottom = 4.dp) else PaddingValues(start = 12.dp, end = 18.dp, top = 4.dp, bottom = 4.dp),
+        spacing = if (compact) 2.dp else 10.dp,
     ) {
         BrushyIcon(iconKey, Modifier.size(38.dp), contentDescription)
         val density = LocalDensity.current
         CompositionLocalProvider(LocalDensity provides Density(density.density, minOf(density.fontScale, 1.3f))) {
             Text(
                 value,
-                style = BrushyType.Label.copy(fontSize = (if (compact) minOf(18, 72 / value.length) else 21).sp),
+                style = BrushyType.Label.copy(fontSize = (if (compact) minOf(18, 60 / value.length) else 21).sp),
                 color = valueColor,
                 maxLines = 1,
                 softWrap = false,
