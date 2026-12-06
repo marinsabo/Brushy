@@ -2,6 +2,7 @@
 
 Settled questions, newest first, so they are not reopened. Details live in the linked docs.
 
+- 2026-12-06 · v1 is tested first by people close to the owner, sent as an APK; Play comes at least a month later.
 - 2026-12-06 · Story art for the comic quiz is generated with AI by the owner's partner, who also writes the stories ([AFTER_V1](AFTER_V1.md)).
 - 2026-12-06 · Timer music is always free: never a shop reward ([AFTER_V1](AFTER_V1.md)).
 - 2026-12-06 · v1 ships without timer music; it comes after v1 once the ZAMP and choir licence exists.

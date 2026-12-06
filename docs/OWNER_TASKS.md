@@ -4,31 +4,42 @@ The owner ticks these in the project dashboard (`python3 -I tools/dashboard.py`)
 here. Claude reads this file to know what is done. Each task is one short line (the title the dashboard
 shows) ending in ` — *who*`. Indented lines under a task are details, shown when it is expanded.
 
-## Road to Play
+## Internal test
 
 - [ ] Create the upload key — *you*
+  - Sign the test builds with it from the start, so every later build (and the Play version) installs over the old one without wiping the testers' progress.
   - `keytool -genkeypair -v -keystore ~/keys/brushy-upload.jks -keyalg RSA -keysize 4096 -validity 10000 -alias upload`
   - Add `brushyUploadStoreFile`, `brushyUploadStorePassword`, `brushyUploadKeyAlias` and `brushyUploadKeyPassword` to `~/.gradle/gradle.properties`.
+- [ ] Decide: terms of use in v1? — *you*
+  - The triage said drop them for v1; they are still in onboarding.
+- [ ] Decide: device transfer and "Provjerite sami" in v1? — *you*
+  - Triage items #7A and #10; both are small.
+- [ ] Lektor pass on the new copy — *Claude*
+  - Ready screen, streak wording, repair confirmation, voice lines.
+- [ ] "Hitno i pasta" content check — *dentist*
+- [ ] Tune the haptics on your phone — *you*
+- [ ] TalkBack and large-font check — *you*
+  - Font size 1.35 in Android settings.
+- [ ] Walk every screen in the release build — *you*
+- [ ] Pick the testers — *you*
+  - Families with children aged 7–11 and an Android phone.
+- [ ] Send the test build — *you*
+  - Build: `./gradlew assembleRelease`, then send `app/build/outputs/apk/release/app-release.apk`.
+  - Testers allow "Install unknown apps" for the app they open it from (Files, Viber, WhatsApp…).
+  - Raise `versionCode` in `app/build.gradle.kts` for every new build you send.
+- [ ] Collect the testers' feedback — *you*
+
+## Before Play (later)
+
 - [ ] Create the app in Play Console — *you*
-  - Turn on Play App Signing.
+  - Turn on Play App Signing and use the same upload key.
 - [ ] Host the privacy policy online — *you*
   - Any public HTTPS address; enter it in Play Console and in the Data safety form.
 - [ ] Store listing graphics and text — *you*
   - Feature graphic 1024×500, 2–8 phone screenshots, Croatian short (80 characters) and full description.
 - [ ] Play Console forms — *you*
   - Content rating questionnaire, Data safety form, target audience (Families).
-- [ ] Decide: terms of use in v1? — *you*
-  - The triage said drop them for v1; they are still in onboarding.
-- [ ] Decide: device transfer and "Provjerite sami" in v1? — *you*
-  - Triage items #7A and #10; both are small.
-- [ ] "Hitno i pasta" content check — *dentist*
-- [ ] Lektor pass on the new copy — *Claude*
-  - Ready screen, streak wording, repair confirmation, voice lines.
-- [ ] Tune the haptics on your phone — *you*
-- [ ] TalkBack and large-font check — *you*
-  - Font size 1.35 in Android settings.
-- [ ] Walk every screen in the release build — *you*
-- [ ] Upload to internal testing — *you*
+- [ ] Upload to Play — *you*
   - `./gradlew bundleRelease`, then upload the `.aab` in Play Console.
 
 ## My tasks

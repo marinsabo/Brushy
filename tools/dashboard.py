@@ -149,6 +149,9 @@ def screens() -> list[tuple[str, str]]:
 # anything longer sits in a row's expandable details.
 
 NEXT_UP = 5
+FOCUS = "Internal test"  # the milestone shown on Now
+LATER = "Before Play (later)"  # kept out of Now and folded away in Tasks
+WAITING = "Waiting on others"
 
 
 def inline(text: str) -> str:
@@ -214,12 +217,12 @@ def page() -> str:
     t, l, a, v = tests(), lint(), apk(), version()
     dirty = [line for line in git("status", "--porcelain").splitlines() if line.strip()]
     log = [line.split("\x1f") for line in git("log", "-10", "--format=%h\x1f%cr\x1f%s").splitlines()]
-    road = [i for i in tasks if i["section"] == "Road to Play"]
-    waiting = [i for i in tasks if i["section"] == "Waiting on others"]
+    road = [i for i in tasks if i["section"] == FOCUS]
+    waiting = [i for i in tasks if i["section"] == WAITING]
     rec_done = sum(n in have for n in names)
 
-    # Now: the next few open tasks that are yours, in file order (Road to Play first).
-    mine_open = [i for i in tasks if not i["checked"] and owner_kind(who(i["text"])[1]) == "you" and i["section"] != "Waiting on others"]
+    # Now: the next few open tasks that are yours, in file order; "later" work stays out of the way.
+    mine_open = [i for i in tasks if not i["checked"] and owner_kind(who(i["text"])[1]) == "you" and i["section"] not in (WAITING, LATER)]
     next_html = "".join(task_row(i, i["section"]) for i in mine_open[:NEXT_UP]) or "<li class='empty'>Nothing left for you. 🎉</li>"
     more_mine = len(mine_open) - NEXT_UP
     waiting_open = [i for i in waiting if not i["checked"]]
@@ -237,7 +240,7 @@ def page() -> str:
     pills_html = "".join(f"<span class='pill {c}'>{html.escape(x)}</span>" for c, x in pills)
 
     now_tab = f"""
-<div class='tiles'>{ring(sum(i['checked'] for i in road), len(road), 'Road to Play', '#tasks')}
+<div class='tiles'>{ring(sum(i['checked'] for i in road), len(road), FOCUS, '#tasks')}
 {ring(rec_done, len(names), 'Voice lines recorded', '#tasks')}
 <a class='tile' href='#tasks'><div class='big'>{len(waiting_open)}</div><div><div class='tv'>waiting</div><div class='tl'>on other people</div></div></a></div>
 <div class='card'><h2>Next up for you</h2><ul class='rows'>{next_html}</ul>
@@ -247,8 +250,11 @@ def page() -> str:
     def task_group(section: str) -> str:
         rows = [i for i in tasks if i["section"] == section]
         done = sum(i["checked"] for i in rows)
-        return (f"<div class='card'><h2>{html.escape(section)} <span class='count'>{done}/{len(rows)}</span></h2>"
-                f"<ul class='rows'>{''.join(task_row(i) for i in rows)}</ul></div>")
+        head = f"{html.escape(section)} <span class='count'>{done}/{len(rows)}</span>"
+        body = f"<ul class='rows'>{''.join(task_row(i) for i in rows)}</ul>"
+        if section == LATER:
+            return f"<details class='card later'><summary><h2>{head}</h2></summary>{body}</details>"
+        return f"<div class='card'><h2>{head}</h2>{body}</div>"
 
     groups = {}
     for name in names:
@@ -266,7 +272,7 @@ def page() -> str:
 <div class='toolbar'><div class='seg' data-filter>
 <button data-f='all' class='on'>All</button><button data-f='you'>Mine</button><button data-f='others'>Others</button><button data-f='claude'>Claude</button></div>
 <label class='toggle'><input type='checkbox' data-showdone> Show done</label></div>
-{''.join(task_group(s) for s in dict.fromkeys(i['section'] for i in tasks))}
+{''.join(task_group(s) for s in sorted(dict.fromkeys(i['section'] for i in tasks), key=lambda x: x == LATER))}
 <div class='card'><h2>Voice recordings <span class='count'>{rec_done}/{len(names)}</span></h2>
 <p class='hint'>Counted from the files in the app. Import: <code>python3 -I docs/content/audio/import_voice.py &lt;folder&gt;</code></p>
 <details><summary>Show all 31 lines</summary>{rec_rows}</details></div>"""
@@ -348,6 +354,8 @@ body:not(.showdone) .row.done{display:none}.empty{padding:10px 0;color:var(--mut
 .pill.ok{background:#e4f5d8;color:#2e6d00}.pill.warn{background:#fff1c9;color:#7a5600}.pill.bad{background:#fde1e1;color:#a01f1f}
 .link{font-size:13px;font-weight:600;color:#0b7486;text-decoration:none;display:inline-block;margin-top:6px}
 .hint{font-size:13px;color:var(--muted);margin:4px 0 8px}code{font:12.5px ui-monospace,monospace;background:#eef2f4;padding:1px 5px;border-radius:5px}
+details.later>summary{list-style:none;cursor:pointer}details.later>summary h2{margin:0;color:var(--muted)}
+details.later>summary h2::before{content:"▸ ";}details.later[open]>summary h2::before{content:"▾ ";}details.later[open]>summary{margin-bottom:8px}
 details summary{cursor:pointer;font-size:13px;font-weight:600;color:#0b7486;margin:4px 0}summary.warn{color:var(--warn)}
 .recrow{display:grid;grid-template-columns:150px 50px 1fr;gap:8px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
 .recname{font-size:13px;font-weight:600}.chips{display:flex;flex-wrap:wrap;gap:4px}
