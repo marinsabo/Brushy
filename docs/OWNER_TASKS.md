@@ -1,35 +1,49 @@
 # Owner tasks
 
-The owner ticks these in the project dashboard (`python3 tools/dashboard.py`), which writes the tick back
-here. Claude reads this file to know what is done. Keep one task per line. The italic name at the end of a
-line says who it is waiting on.
+The owner ticks these in the project dashboard (`python3 -I tools/dashboard.py`), which writes the tick back
+here. Claude reads this file to know what is done. Each task is one short line (the title the dashboard
+shows) ending in ` — *who*`. Indented lines under a task are details, shown when it is expanded.
 
 ## Road to Play
 
-- [ ] Create the upload key (`keytool -genkeypair -v -keystore ~/keys/brushy-upload.jks -keyalg RSA -keysize 4096 -validity 10000 -alias upload`) and add the four `brushyUpload…` lines to `~/.gradle/gradle.properties` — *you*
-- [ ] Create the app in Play Console and turn on Play App Signing — *you*
-- [ ] Host the privacy policy at a public HTTPS address and put it in Play Console — *you*
-- [ ] Store listing: feature graphic 1024×500, 2–8 phone screenshots, Croatian short and full description — *you*
-- [ ] Fill in the content rating questionnaire, Data safety form and target audience (Families) — *you*
-- [ ] Decide: remove the terms of use from onboarding for v1, or keep them — *you*
-- [ ] Decide: device transfer (#7A) and "Provjerite sami" (#10) in v1 or after — *you*
-- [ ] Dentist checks the "Hitno i pasta" content — *dentist*
-- [ ] Lektor pass on the new copy (ready screen, streak wording, repair confirmation, voice lines) — *Claude*
+- [ ] Create the upload key — *you*
+  - `keytool -genkeypair -v -keystore ~/keys/brushy-upload.jks -keyalg RSA -keysize 4096 -validity 10000 -alias upload`
+  - Add `brushyUploadStoreFile`, `brushyUploadStorePassword`, `brushyUploadKeyAlias` and `brushyUploadKeyPassword` to `~/.gradle/gradle.properties`.
+- [ ] Create the app in Play Console — *you*
+  - Turn on Play App Signing.
+- [ ] Host the privacy policy online — *you*
+  - Any public HTTPS address; enter it in Play Console and in the Data safety form.
+- [ ] Store listing graphics and text — *you*
+  - Feature graphic 1024×500, 2–8 phone screenshots, Croatian short (80 characters) and full description.
+- [ ] Play Console forms — *you*
+  - Content rating questionnaire, Data safety form, target audience (Families).
+- [ ] Decide: terms of use in v1? — *you*
+  - The triage said drop them for v1; they are still in onboarding.
+- [ ] Decide: device transfer and "Provjerite sami" in v1? — *you*
+  - Triage items #7A and #10; both are small.
+- [ ] "Hitno i pasta" content check — *dentist*
+- [ ] Lektor pass on the new copy — *Claude*
+  - Ready screen, streak wording, repair confirmation, voice lines.
 - [ ] Tune the haptics on your phone — *you*
-- [ ] Phone check with TalkBack and font size 1.35 — *you*
-- [ ] Walk every screen once in the signed release build on your phone — *you*
-- [ ] Build the bundle with `./gradlew bundleRelease` and upload it to internal testing — *you*
+- [ ] TalkBack and large-font check — *you*
+  - Font size 1.35 in Android settings.
+- [ ] Walk every screen in the release build — *you*
+- [ ] Upload to internal testing — *you*
+  - `./gradlew bundleRelease`, then upload the `.aab` in Play Console.
 
 ## My tasks
 
-- [ ] Install ffmpeg for the voice import: `sudo apt install ffmpeg` — *you*
-- [ ] Record the 31 voice lines (`docs/content/audio/RECORDING_LIST.md`); the dashboard counts the imported ones — *you*
-- [ ] Ask ZAMP what in-app, offline, free use of the choir songs costs — *you*
-- [ ] Pick one brand finalist in `docs/branding/redo/FINALISTS.md` (after v1) — *you*
+- [ ] Install ffmpeg — *you*
+  - `sudo apt install ffmpeg` (needed to import the voice recordings).
+- [ ] Record the 31 voice lines — *you*
+  - The list is in `docs/content/audio/RECORDING_LIST.md`; the dashboard counts the imported ones.
+- [ ] Ask ZAMP about the choir songs — *you*
+  - What in-app, offline, free use costs.
+- [ ] Pick a brand finalist (after v1) — *you*
+  - `docs/branding/redo/FINALISTS.md`
 
 ## Waiting on others
 
-- [ ] Choir and ZAMP: written licence and the WAV files for the timer music — *choir / ZAMP*
-- [ ] Story chapters and characters for the comic quiz (after v1) — *partner*
-- [ ] Review of "Hitno i pasta" — *dentist*
-- [ ] Review of the terms of use — *lawyer*
+- [ ] Music licence and WAV files — *choir / ZAMP*
+- [ ] Comic quiz stories and characters (after v1) — *partner*
+- [ ] Terms of use review — *lawyer*

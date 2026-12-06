@@ -145,6 +145,11 @@ def screens() -> list[tuple[str, str]]:
 
 
 # ---------- rendering ----------
+# One tab at a time: Now (what to do next), Tasks, After v1, Decisions, App. Rows are one short line;
+# anything longer sits in a row's expandable details.
+
+NEXT_UP = 5
+
 
 def inline(text: str) -> str:
     t = html.escape(text)
@@ -160,20 +165,47 @@ def who(text: str) -> tuple[str, str]:
     return (text[: m.start()], m.group(1)) if m else (text, "")
 
 
-def item_html(it: dict, show_who: bool = True) -> str:
-    text, owner = who(it["text"])
+def owner_kind(owner: str) -> str:
+    o = owner.lower()
+    return "you" if o == "you" else "claude" if o == "claude" else "others"
+
+
+def headline(text: str) -> tuple[str, str]:
+    """An idea's short title (its bold part) and the rest of the line."""
+    m = re.match(r"\*\*(.+?)\*\*:?\s*(.*)$", text)
+    if m:
+        return m.group(1).rstrip(":"), m.group(2)
+    return text.rstrip(".,"), ""
+
+
+def row(it: dict, title: str, extra: list[str], badge: str = "", kind: str = "", place: str = "") -> str:
     data = html.escape(json.dumps({k: it[k] for k in ("file", "line", "text")}), quote=True)
-    tag = f'<span class="who who-{html.escape(owner.split()[0].lower())}">{html.escape(owner)}</span>' if owner and show_who else ""
-    details = ""
-    if it["details"]:
-        details = "<details><summary>details</summary><ul>" + "".join(f"<li>{inline(d)}</li>" for d in it["details"]) + "</ul></details>"
-    return (f'<li class="task{" done" if it["checked"] else ""}"><label><input type="checkbox" data-item="{data}"'
-            f'{" checked" if it["checked"] else ""}><span>{inline(text)} {tag}</span></label>{details}</li>')
+    details = [d for d in extra if d]
+    body = ("<div class='more'><ul>" + "".join(f"<li>{inline(d)}</li>" for d in details) + "</ul></div>") if details else ""
+    place_html = f"<span class='place'>{html.escape(place)}</span>" if place else ""
+    badge_html = f"<span class='badge b-{kind}'>{html.escape(badge)}</span>" if badge else ""
+    caret = "<button class='caret' aria-label='Details'>›</button>" if details else "<span class='caret-gap'></span>"
+    return (f"<li class='row{' done' if it['checked'] else ''}' data-kind='{kind}'>"
+            f"<div class='line'><input type='checkbox' data-item=\"{data}\"{' checked' if it['checked'] else ''}>"
+            f"<span class='title'>{inline(title)}</span>{place_html}{badge_html}{caret}</div>{body}</li>")
 
 
-def bar(done: int, total: int) -> str:
+def task_row(it: dict, place: str = "") -> str:
+    title, owner = who(it["text"])
+    return row(it, title, it["details"], owner, owner_kind(owner), place)
+
+
+def idea_row(it: dict) -> str:
+    title, rest = headline(it["text"])
+    title = title.rstrip(".,")
+    size = next((m.group(1) for d in [rest, *it["details"]] if (m := re.search(r"Size: about ([^.]+?)(?: of code)?\.", d))), "")
+    return row(it, title, [rest, *it["details"]], size, "size")
+
+
+def ring(done: int, total: int, label: str, href: str) -> str:
     pct = round(100 * done / total) if total else 0
-    return f'<div class="bar"><div style="width:{pct}%"></div></div><div class="barlabel">{done}/{total} · {pct}%</div>'
+    return (f"<a class='tile' href='{href}'><div class='ring' style='--p:{pct}'><span>{pct}%</span></div>"
+            f"<div><div class='tv'>{done}<small>/{total}</small></div><div class='tl'>{label}</div></div></a>")
 
 
 def page() -> str:
@@ -181,135 +213,187 @@ def page() -> str:
     names, have = recordings()
     t, l, a, v = tests(), lint(), apk(), version()
     dirty = [line for line in git("status", "--porcelain").splitlines() if line.strip()]
-    log = [line.split("\x1f") for line in git("log", "-12", "--format=%h\x1f%cr\x1f%s").splitlines()]
-    last_commit = git("log", "-1", "--format=%cr").strip()
+    log = [line.split("\x1f") for line in git("log", "-10", "--format=%h\x1f%cr\x1f%s").splitlines()]
     road = [i for i in tasks if i["section"] == "Road to Play"]
-    road_done = sum(i["checked"] for i in road)
+    waiting = [i for i in tasks if i["section"] == "Waiting on others"]
     rec_done = sum(n in have for n in names)
 
-    kpis = [
-        ("Road to Play", f"{road_done}/{len(road)}", "#road", "ok" if road and road_done == len(road) else "warn"),
-        ("Recordings", f"{rec_done}/{len(names)}", "#tasks", "ok" if rec_done == len(names) else "warn"),
-        ("Unit tests", "not run" if not t else (f"{t['failed']} failing" if t["failed"] else f"{t['total']} pass"), "#health",
-         "bad" if t and t["failed"] else ("ok" if t else "warn")),
-        ("Uncommitted", f"{len(dirty)} file{'s' if len(dirty) != 1 else ''}", "#health", "warn" if dirty else "ok"),
-        ("Last commit", last_commit or "?", "#changes", ""),
-    ]
-    kpi_html = "".join(f'<a class="kpi {c}" href="{h}"><div class="kv">{html.escape(val)}</div><div class="kl">{k}</div></a>'
-                       for k, val, h, c in kpis)
+    # Now: the next few open tasks that are yours, in file order (Road to Play first).
+    mine_open = [i for i in tasks if not i["checked"] and owner_kind(who(i["text"])[1]) == "you" and i["section"] != "Waiting on others"]
+    next_html = "".join(task_row(i, i["section"]) for i in mine_open[:NEXT_UP]) or "<li class='empty'>Nothing left for you. 🎉</li>"
+    more_mine = len(mine_open) - NEXT_UP
+    waiting_open = [i for i in waiting if not i["checked"]]
 
-    def section_list(items, section, show_who=True):
-        rows = [i for i in items if i["section"] == section]
-        return "<ul class='tasks'>" + "".join(item_html(i, show_who) for i in rows) + "</ul>"
+    pills = []
+    if t:
+        pills.append(("bad", f"{t['failed']} tests failing") if t["failed"] else ("ok", f"{t['total']} tests pass"))
+    else:
+        pills.append(("warn", "tests not run"))
+    if l:
+        pills.append(("bad" if l["errors"] else "ok", f"{l['errors']} lint errors"))
+    if a:
+        pills.append(("", f"APK {a['mb']:.1f} MB"))
+    pills.append(("warn", f"{len(dirty)} uncommitted") if dirty else ("ok", "all committed"))
+    pills_html = "".join(f"<span class='pill {c}'>{html.escape(x)}</span>" for c, x in pills)
+
+    now_tab = f"""
+<div class='tiles'>{ring(sum(i['checked'] for i in road), len(road), 'Road to Play', '#tasks')}
+{ring(rec_done, len(names), 'Voice lines recorded', '#tasks')}
+<a class='tile' href='#tasks'><div class='big'>{len(waiting_open)}</div><div><div class='tv'>waiting</div><div class='tl'>on other people</div></div></a></div>
+<div class='card'><h2>Next up for you</h2><ul class='rows'>{next_html}</ul>
+{f"<a class='link' href='#tasks'>+ {more_mine} more in Tasks →</a>" if more_mine > 0 else ""}</div>
+<div class='card slim'><h2>App</h2><div class='pills'>{pills_html}</div><a class='link' href='#app'>Details →</a></div>"""
+
+    def task_group(section: str) -> str:
+        rows = [i for i in tasks if i["section"] == section]
+        done = sum(i["checked"] for i in rows)
+        return (f"<div class='card'><h2>{html.escape(section)} <span class='count'>{done}/{len(rows)}</span></h2>"
+                f"<ul class='rows'>{''.join(task_row(i) for i in rows)}</ul></div>")
 
     groups = {}
     for name in names:
-        key = "During brushing · day" if "_day_" in name else "During brushing · evening" if "_evening_" in name \
-            else "Tutorial" if "_tutorial_" in name else "Before and after brushing"
+        key = "Brushing · day" if "_day_" in name else "Brushing · evening" if "_evening_" in name \
+            else "Tutorial" if "_tutorial_" in name else "Before and after"
         groups.setdefault(key, []).append(name)
-    rec_html = "".join(
-        f"<div class='recgroup'><h4>{g} <span class='muted'>{sum(n in have for n in ns)}/{len(ns)}</span></h4>"
-        + "".join(f"<span class='chip {'have' if n in have else ''}'>{n.removeprefix('brushy_voice_')}</span>" for n in ns)
-        + "</div>" for g, ns in groups.items())
+    def chip(name: str) -> str:
+        return f"<span class='chip{' have' if name in have else ''}'>{name.removeprefix('brushy_voice_')}</span>"
+
+    rec_rows = "".join(
+        f"<div class='recrow'><span class='recname'>{g}</span><span class='count'>{sum(n in have for n in ns)}/{len(ns)}</span>"
+        f"<span class='chips'>{''.join(chip(n) for n in ns)}</span></div>"
+        for g, ns in groups.items())
+    tasks_tab = f"""
+<div class='toolbar'><div class='seg' data-filter>
+<button data-f='all' class='on'>All</button><button data-f='you'>Mine</button><button data-f='others'>Others</button><button data-f='claude'>Claude</button></div>
+<label class='toggle'><input type='checkbox' data-showdone> Show done</label></div>
+{''.join(task_group(s) for s in dict.fromkeys(i['section'] for i in tasks))}
+<div class='card'><h2>Voice recordings <span class='count'>{rec_done}/{len(names)}</span></h2>
+<p class='hint'>Counted from the files in the app. Import: <code>python3 -I docs/content/audio/import_voice.py &lt;folder&gt;</code></p>
+<details><summary>Show all 31 lines</summary>{rec_rows}</details></div>"""
+
+    idea_sections = list(dict.fromkeys(i["section"] for i in ideas))
+    ideas_tab = "<div class='toolbar'><span class='hint'>Click a row to see details. Tick when it ships.</span>" \
+        "<label class='toggle'><input type='checkbox' data-showdone> Show done</label></div>" + "".join(
+        f"<div class='card'><h2>{html.escape(re.sub(r'\s*\(.*\)$', '', s))} <span class='count'>{sum(i['section'] == s for i in ideas)}</span></h2>"
+        f"<ul class='rows'>{''.join(idea_row(i) for i in ideas if i['section'] == s)}</ul></div>" for s in idea_sections)
+
+    decisions = [line[2:] for line in (ROOT / "docs/DECISIONS.md").read_text(encoding="utf-8").splitlines() if line.startswith("- ")]
+    decisions_tab = "<div class='card'><h2>Decisions</h2><ul class='plain'>" + "".join(
+        f"<li><span class='date'>{html.escape(d.split(' · ', 1)[0])}</span>{inline(d.split(' · ', 1)[-1])}</li>" for d in decisions) + "</ul></div>"
 
     health = [
-        ("Version", f"{v['name']} (code {v['code']}) · targetSdk {v['target']}"),
-        ("Unit tests", "not run yet" if not t else f"{t['total']} tests, {t['failed']} failing, {t['skipped']} skipped · {ago(t['at'])}"),
+        ("Version", f"{v['name']} (code {v['code']}), targetSdk {v['target']}"),
+        ("Unit tests", "not run yet" if not t else f"{t['total']} tests, {t['failed']} failing · {ago(t['at'])}"),
         ("Lint", "not run yet" if not l else f"{l['errors']} errors, {l['warnings']} warnings · {ago(l['at'])}"),
         ("Release APK", "not built yet" if not a else f"{a['mb']:.1f} MB · built {ago(a['at'])}"),
         ("Branch", git("branch", "--show-current").strip()),
     ]
-    health_html = "".join(f"<tr><th>{k}</th><td>{html.escape(val)}</td></tr>" for k, val in health)
-    dirty_html = ("<p class='warn-text'>Uncommitted changes:</p><ul class='files'>"
-                  + "".join(f"<li><code>{html.escape(d)}</code></li>" for d in dirty) + "</ul>") if dirty else "<p class='muted'>Working tree clean.</p>"
-
-    log_html = "".join(f"<li><span class='muted'>{html.escape(when)}</span> {html.escape(subj)}</li>" for _, when, subj in log)
-
-    idea_sections = list(dict.fromkeys(i["section"] for i in ideas))
-    ideas_html = "".join(
-        f"<div class='card'><h3>{html.escape(s)} <span class='muted'>{sum(i['checked'] for i in ideas if i['section'] == s)}/"
-        f"{sum(i['section'] == s for i in ideas)}</span></h3>{section_list(ideas, s, False)}</div>" for s in idea_sections)
-
-    decisions = [line[2:] for line in (ROOT / "docs/DECISIONS.md").read_text(encoding="utf-8").splitlines() if line.startswith("- ")]
-    decisions_html = "".join(f"<li>{inline(d)}</li>" for d in decisions)
-
+    stats = content() + [("Voice lines", rec_done)]
     shots = screens()
-    shots_html = "".join(f"<figure><img loading='lazy' src='/shots/{html.escape(n)}'><figcaption>{c}</figcaption></figure>" for n, c in shots) \
-        or "<p class='muted'>No screenshots yet. Run <code>./gradlew recordRoborazziDebug</code>.</p>"
-    content_html = "".join(f"<div class='stat'><div class='kv'>{n}</div><div class='kl'>{k}</div></div>" for k, n in content()) \
-        + f"<div class='stat'><div class='kv'>{rec_done}/{len(names)}</div><div class='kl'>Voice lines recorded</div></div>"
+    app_tab = f"""
+<div class='card'><h2>Health</h2><table>{''.join(f'<tr><th>{k}</th><td>{html.escape(val)}</td></tr>' for k, val in health)}</table>
+{f"<details><summary class='warn'>{len(dirty)} uncommitted files</summary><ul class='plain mono'>{''.join(f'<li>{html.escape(d)}</li>' for d in dirty)}</ul></details>" if dirty else "<p class='hint'>Everything is committed.</p>"}
+<p class='hint'>Refresh tests and lint: <code>./gradlew testDebugUnitTest lintDebug</code></p></div>
+<div class='card'><h2>Recent changes</h2><ul class='plain'>{''.join(f"<li><span class='date'>{html.escape(w)}</span>{html.escape(s)}</li>" for _, w, s in log)}</ul></div>
+<div class='card'><h2>Content</h2><div class='stats'>{''.join(f"<div><b>{n}</b><span>{k}</span></div>" for k, n in stats)}</div></div>
+<div class='card'><h2>Screens</h2><div class='shots'>{''.join(f"<figure><img loading='lazy' src='/shots/{html.escape(n)}'><figcaption>{c}</figcaption></figure>" for n, c in shots) or "<p class='hint'>No screenshots yet: <code>./gradlew recordRoborazziDebug</code></p>"}</div></div>"""
 
-    nav = [("road", "Road to Play"), ("tasks", "My tasks"), ("waiting", "Waiting on others"), ("health", "App health"),
-           ("changes", "Recent changes"), ("ideas", "After v1"), ("decisions", "Decisions"), ("screens", "Screens"),
-           ("content", "Content")]
-    nav_html = "".join(f"<a href='#{a}'>{b}</a>" for a, b in nav)
+    open_ideas = sum(not i["checked"] for i in ideas)
+    tabs = [("now", "Now", ""), ("tasks", "Tasks", str(len(mine_open))), ("ideas", "After v1", str(open_ideas)),
+            ("decisions", "Decisions", ""), ("app", "App", "!" if dirty or (t and t["failed"]) else "")]
+    tabs_html = "".join(f"<a href='#{k}' data-tab='{k}'>{n}{f'<span class=n>{c}</span>' if c else ''}</a>" for k, n, c in tabs)
+    panels = {"now": now_tab, "tasks": tasks_tab, "ideas": ideas_tab, "decisions": decisions_tab, "app": app_tab}
+    panels_html = "".join(f"<section class='panel' id='p-{k}'>{p}</section>" for k, p in panels.items())
 
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Brushy dashboard</title>
-<style>{CSS}</style></head><body>
-<nav><div class="brand">🦷 Brushy</div>{nav_html}<div class="muted small">Built {time.strftime('%d.%m.%Y %H:%M')}<br>Reload to refresh</div></nav>
-<main>
-<header><h1>Brushy dashboard</h1><div class="kpis">{kpi_html}</div></header>
-<section id="road" class="card"><h2>Road to Play</h2>{bar(road_done, len(road))}{section_list(tasks, "Road to Play")}</section>
-<section id="tasks" class="card"><h2>My tasks</h2>{section_list(tasks, "My tasks")}
-<h3>Voice recordings {bar(rec_done, len(names))}</h3><p class="muted small">Counted from the files in the app. Import a folder with
-<code>python3 -I docs/content/audio/import_voice.py &lt;folder&gt;</code>. Lines: <code>docs/content/audio/RECORDING_LIST.md</code>.</p>{rec_html}</section>
-<section id="waiting" class="card"><h2>Waiting on others</h2>{section_list(tasks, "Waiting on others")}</section>
-<section id="health" class="card"><h2>App health</h2><table>{health_html}</table>{dirty_html}
-<p class="muted small">Refresh tests and lint: <code>./gradlew testDebugUnitTest lintDebug</code></p></section>
-<section id="changes" class="card"><h2>Recent changes</h2><ul class="log">{log_html}</ul></section>
-<section id="ideas"><h2>After v1</h2><div class="grid">{ideas_html}</div></section>
-<section id="decisions" class="card"><h2>Decisions</h2><ul class="decisions">{decisions_html}</ul></section>
-<section id="screens" class="card"><h2>Screens</h2><p class="muted small">Latest Roborazzi screenshots.</p><div class="shots">{shots_html}</div></section>
-<section id="content" class="card"><h2>Content</h2><div class="stats">{content_html}</div></section>
-</main><div id="toast"></div><script>{JS}</script></body></html>"""
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Brushy</title><style>{CSS}</style></head><body>
+<header><div class='brand'>🦷 Brushy</div><nav>{tabs_html}</nav><div class='stamp'>{time.strftime('%H:%M')} · reload to refresh</div></header>
+<main>{panels_html}</main><div id="toast"></div><script>{JS}</script></body></html>"""
 
 
 CSS = """
-:root{--cyan:#13D5F3;--blue:#2B72C9;--ink:#26323a;--muted:#6b7780;--bg:#f3f7f9;--card:#fff;--ok:#3fa600;--warn:#d68a00;--bad:#d13b3b}
-*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);display:flex}
-nav{position:sticky;top:0;height:100vh;width:200px;flex:none;padding:20px 14px;background:#fff;border-right:1px solid #e3e9ec;display:flex;flex-direction:column;gap:4px}
-nav a{color:var(--ink);text-decoration:none;padding:6px 10px;border-radius:8px}nav a:hover{background:#e8f9fd}
-.brand{font-weight:800;font-size:20px;margin:0 10px 14px}nav .small{margin-top:auto;padding:0 10px}
-main{flex:1;max-width:1100px;padding:24px 32px 80px}h1{margin:0 0 14px;font-size:26px}h2{margin:0 0 12px;font-size:19px}h3{font-size:15px;margin:16px 0 8px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
-.kpi{background:#fff;border-radius:14px;padding:14px 16px;text-decoration:none;color:inherit;border-left:5px solid #c9d3d8}
-.kpi.ok{border-color:var(--ok)}.kpi.warn{border-color:var(--warn)}.kpi.bad{border-color:var(--bad)}
-.kv{font-size:22px;font-weight:800}.kl{color:var(--muted);font-size:13px}
-.card,section>.grid .card{background:var(--card);border-radius:16px;padding:20px 22px;margin-bottom:18px;box-shadow:0 1px 3px #0001}
-section{scroll-margin-top:16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
-ul.tasks{list-style:none;padding:0;margin:0}li.task{padding:7px 0;border-bottom:1px solid #eef2f4}li.task:last-child{border:0}
-li.task label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}li.task input{width:18px;height:18px;margin-top:2px;flex:none;accent-color:var(--ok)}
-li.task.done>label>span{color:var(--muted);text-decoration:line-through}
-details{margin:4px 0 0 28px;font-size:13px;color:var(--muted)}details ul{margin:4px 0;padding-left:18px}summary{cursor:pointer}
-.who{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:10px;background:#e8eef1;color:#4a5963;margin-left:4px;text-decoration:none}
-.who-you{background:#fff3cf;color:#7a5600}.who-claude{background:#e2f0ff;color:#1d58a3}
-.bar{height:10px;background:#e8eef1;border-radius:6px;overflow:hidden;margin:4px 0}.bar div{height:100%;background:linear-gradient(90deg,var(--cyan),var(--ok))}
-.barlabel{font-size:12px;color:var(--muted);margin-bottom:10px}h3 .bar,h3 .barlabel{font-weight:400}
-.recgroup{margin:10px 0}.recgroup h4{margin:0 0 6px;font-size:13px}
-.chip{display:inline-block;font:12px ui-monospace,monospace;padding:3px 8px;margin:2px;border-radius:8px;background:#f1f3f5;color:#8a959c}
-.chip.have{background:#dff5cf;color:#2f6b00}.chip.have::before{content:"✓ "}
-table{border-collapse:collapse;margin-bottom:10px}th{text-align:left;padding:4px 18px 4px 0;color:var(--muted);font-weight:600}td{padding:4px 0}
-code{font:13px ui-monospace,monospace;background:#eef2f4;padding:1px 5px;border-radius:5px}
-ul.files,ul.log,ul.decisions{margin:0;padding-left:18px}ul.log li,ul.decisions li{margin:4px 0}
-.muted{color:var(--muted)}.small{font-size:12px}.warn-text{color:var(--warn);font-weight:700;margin:8px 0 4px}
-.shots{display:flex;gap:14px;overflow-x:auto;padding-bottom:8px}figure{margin:0;flex:none;text-align:center}
-figure img{height:380px;border-radius:14px;box-shadow:0 2px 8px #0002;background:#fff}figcaption{font-size:13px;color:var(--muted);margin-top:6px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.stat{background:var(--bg);border-radius:12px;padding:12px 14px}
-#toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s}
+:root{--cyan:#13D5F3;--ink:#1f2a31;--muted:#74818a;--line:#edf1f3;--bg:#f4f7f9;--ok:#3a9a00;--warn:#c27c00;--bad:#cc3333}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:24px;padding:0 28px;height:60px;background:#fff;border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:18px}nav{display:flex;gap:4px;height:100%}
+nav a{display:flex;align-items:center;gap:6px;padding:0 14px;color:var(--muted);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+nav a:hover{color:var(--ink)}nav a.on{color:var(--ink);border-color:var(--cyan)}
+nav .n{font-size:11px;background:#e9eef1;color:var(--muted);border-radius:9px;padding:0 7px;line-height:18px}
+.stamp{margin-left:auto;color:var(--muted);font-size:12px}
+main{max-width:860px;margin:0 auto;padding:24px 20px 80px}.panel{display:none}.panel.on{display:block}
+.card{background:#fff;border-radius:14px;padding:16px 20px;margin-bottom:16px;box-shadow:0 1px 2px #0000000d}
+.card.slim{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.card.slim h2{margin:0}
+h2{font-size:15px;margin:0 0 8px;display:flex;align-items:center;gap:8px}.count{font-size:12px;color:var(--muted);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+.tile{display:flex;align-items:center;gap:14px;background:#fff;border-radius:14px;padding:14px 16px;text-decoration:none;color:inherit;box-shadow:0 1px 2px #0000000d}
+.ring{--p:0;width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--cyan) calc(var(--p)*1%),#e8eef1 0)}
+.ring span{width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:11px;font-weight:700}
+.big{width:52px;height:52px;border-radius:50%;background:#fff4d8;color:#8a5a00;display:grid;place-items:center;font-weight:800;font-size:20px;flex:none}
+.tv{font-size:20px;font-weight:800}.tv small{font-size:13px;color:var(--muted);font-weight:600}.tl{font-size:12px;color:var(--muted)}
+ul.rows{list-style:none;margin:0;padding:0}.row{border-top:1px solid var(--line)}.row:first-child{border-top:0}
+.line{display:flex;align-items:center;gap:10px;padding:9px 0;cursor:pointer}
+.line input{width:18px;height:18px;flex:none;margin:0;accent-color:var(--ok);cursor:pointer}
+.title{flex:1;min-width:0}.row.done .title{color:var(--muted);text-decoration:line-through}
+.place{font-size:11px;color:var(--muted);white-space:nowrap}
+.badge{font-size:11px;font-weight:700;border-radius:9px;padding:1px 8px;white-space:nowrap;background:#eef1f3;color:#56646d}
+.b-you{background:#fff1c9;color:#7a5600}.b-claude{background:#e0edff;color:#1d58a3}.b-size{background:#e6f8fb;color:#0b7486}
+.caret{border:0;background:none;color:var(--muted);font-size:18px;width:20px;cursor:pointer;transition:transform .15s;padding:0}
+.caret-gap{width:20px;flex:none}.row.open .caret{transform:rotate(90deg)}
+.more{display:none;padding:0 0 10px 28px;color:#4b5861;font-size:13.5px}.row.open .more{display:block}.more ul{margin:0;padding-left:16px}.more li{margin:2px 0}
+body:not(.showdone) .row.done{display:none}.empty{padding:10px 0;color:var(--muted)}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.seg{display:flex;background:#e8eef1;border-radius:10px;padding:3px}.seg button{border:0;background:none;padding:5px 14px;border-radius:8px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px #0002}.toggle{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center;cursor:pointer}
+.pills{display:flex;gap:8px;flex-wrap:wrap;flex:1}.pill{font-size:13px;font-weight:600;padding:3px 10px;border-radius:9px;background:#eef1f3}
+.pill.ok{background:#e4f5d8;color:#2e6d00}.pill.warn{background:#fff1c9;color:#7a5600}.pill.bad{background:#fde1e1;color:#a01f1f}
+.link{font-size:13px;font-weight:600;color:#0b7486;text-decoration:none;display:inline-block;margin-top:6px}
+.hint{font-size:13px;color:var(--muted);margin:4px 0 8px}code{font:12.5px ui-monospace,monospace;background:#eef2f4;padding:1px 5px;border-radius:5px}
+details summary{cursor:pointer;font-size:13px;font-weight:600;color:#0b7486;margin:4px 0}summary.warn{color:var(--warn)}
+.recrow{display:grid;grid-template-columns:150px 50px 1fr;gap:8px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
+.recname{font-size:13px;font-weight:600}.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font:11.5px ui-monospace,monospace;padding:2px 7px;border-radius:7px;background:#f1f3f5;color:#909ba2}.chip.have{background:#e4f5d8;color:#2e6d00}
+ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top:1px solid var(--line);display:flex;gap:12px}ul.plain li:first-child{border:0}
+.date{flex:none;width:110px;font-size:12.5px;color:var(--muted)}.mono li{font:12.5px ui-monospace,monospace}
+table{border-collapse:collapse;margin-bottom:6px}th{text-align:left;padding:4px 20px 4px 0;color:var(--muted);font-weight:600;font-size:13px}td{padding:4px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.stats div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.stats b{display:block;font-size:20px}.stats span{font-size:12px;color:var(--muted)}
+.shots{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px}figure{margin:0;flex:none;text-align:center}
+figure img{height:340px;border-radius:12px;box-shadow:0 1px 6px #0002}figcaption{font-size:12px;color:var(--muted);margin-top:4px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.show{opacity:.95}
-@media(max-width:760px){nav{display:none}main{padding:16px}}
+@media(max-width:700px){header{gap:10px;padding:0 12px}.stamp{display:none}nav a{padding:0 8px}.tiles{grid-template-columns:1fr}.recrow{grid-template-columns:1fr}}
 """
 
 JS = """
-const toast = (msg) => { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
-  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2200); };
+const toast = (m) => { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1800); };
+function show() {
+  const tab = (location.hash || '#now').slice(1);
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + tab));
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
+  window.scrollTo(0, 0);
+}
+addEventListener('hashchange', show); show();
+document.querySelectorAll('.line').forEach(line => line.addEventListener('click', e => {
+  if (e.target.matches('input')) return;
+  const row = line.closest('.row'); if (row.querySelector('.more')) row.classList.toggle('open');
+}));
 document.querySelectorAll('input[data-item]').forEach(box => box.addEventListener('change', async () => {
-  const item = JSON.parse(box.dataset.item);
   const res = await fetch('/api/toggle', {method: 'POST', headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({...item, checked: box.checked})});
-  if (res.ok) { box.closest('li').classList.toggle('done', box.checked); toast(box.checked ? 'Done ✓' : 'Reopened'); }
-  else { box.checked = !box.checked; toast('The file changed. Reloading…'); setTimeout(() => location.reload(), 900); }
+    body: JSON.stringify({...JSON.parse(box.dataset.item), checked: box.checked})});
+  if (!res.ok) { box.checked = !box.checked; toast('The file changed. Reloading…'); setTimeout(() => location.reload(), 900); return; }
+  toast(box.checked ? 'Done ✓' : 'Reopened');
+  const row = box.closest('.row');
+  setTimeout(() => row.classList.toggle('done', box.checked), box.checked ? 600 : 0);
+}));
+const showDone = localStorage.getItem('showDone') === '1';
+document.body.classList.toggle('showdone', showDone);
+document.querySelectorAll('[data-showdone]').forEach(b => { b.checked = showDone; b.addEventListener('change', () => {
+  localStorage.setItem('showDone', b.checked ? '1' : '0'); document.body.classList.toggle('showdone', b.checked);
+  document.querySelectorAll('[data-showdone]').forEach(o => o.checked = b.checked); }); });
+document.querySelectorAll('[data-filter] button').forEach(btn => btn.addEventListener('click', () => {
+  btn.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === btn));
+  document.querySelectorAll('#p-tasks .row').forEach(r => r.style.display = btn.dataset.f === 'all' || r.dataset.kind === btn.dataset.f ? '' : 'none');
 }));
 """
 
