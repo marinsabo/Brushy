@@ -1,0 +1,17 @@
+# Owner decisions
+
+Settled questions, newest first, so they are not reopened. Details live in the linked docs.
+
+- 2026-12-06 · Story art for the comic quiz is generated with AI by the owner's partner, who also writes the stories ([AFTER_V1](AFTER_V1.md)).
+- 2026-12-06 · Timer music is always free: never a shop reward ([AFTER_V1](AFTER_V1.md)).
+- 2026-12-06 · v1 ships without timer music; it comes after v1 once the ZAMP and choir licence exists.
+- 2026-12-06 · The quiz becomes comic stories after v1, piloting one chapter first.
+- 2026-12-06 · After buying an item the shop offers "OBUCI ODMAH" (PRODUCT_SPEC §10).
+- 2026-12-06 · A paid streak repair asks for confirmation before spending.
+- 2026-12-06 · KRENI unlocks only after the child taps both the brush and the pea-sized paste card.
+- 2026-12-06 · App sounds are about twice as loud; evenings stay calmer.
+- 2026-12-02 · The Figma mockups are history; the built app is the design (CLAUDE.md).
+- 2026-12-04 · One child profile in v1; multiple profiles after v1 ([TRIAGE](TRIAGE_2026-12-04.md)).
+- 2026-12-04 · `BRAND_FOUNDATION.md` is the binding brand source; brand redo and decks are parked until after v1.
+- Always · Offline only: no network, no analytics, no ads, no accounts (CLAUDE.md).
+- Always · All art is AI-generated; there is no designer.
