@@ -23,7 +23,7 @@ shows) ending in ` — *who*`. Indented lines under a task are details, shown wh
 - [ ] TalkBack and large-font check — *you*
   - Font size 1.35 in Android settings.
 - [ ] Walk every screen in the release build — *you*
-- [ ] Pick the testers — *you*
+- [x] Pick the testers — *you*
   - Families with children aged 7–11 and an Android phone.
 - [ ] Send the test build — *you*
   - Build: `./gradlew assembleRelease`, then send `app/build/outputs/apk/release/app-release.apk`.

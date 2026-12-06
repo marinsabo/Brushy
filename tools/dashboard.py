@@ -205,6 +205,22 @@ def idea_row(it: dict) -> str:
     return row(it, title, [rest, *it["details"]], size, "size")
 
 
+WHO = ["you", "Claude", "dentist", "partner", "lawyer", "choir / ZAMP"]
+
+
+def add_form(rel: str, section: str, kind: str) -> str:
+    """A one-line "add" field at the bottom of a card; details and owner appear once you start typing."""
+    who = ""
+    if kind == "task":
+        default = "" if section == WAITING else "you"
+        who = (f"<input name='who' list='who-list' placeholder='Who' value='{default}' maxlength='40' required>")
+    note = "Note (optional)" if kind == "idea" else "Details (optional)"
+    return (f"<form class='add' data-file='{html.escape(rel)}' data-section=\"{html.escape(section, quote=True)}\" data-kind='{kind}'>"
+            f"<input name='title' placeholder='+ Add {'an idea' if kind == 'idea' else 'a task'}' maxlength='200' required autocomplete='off'>"
+            f"<div class='extra'><input name='note' placeholder='{note}' maxlength='400' autocomplete='off'>{who}"
+            f"<button>Add</button></div></form>")
+
+
 def ring(done: int, total: int, label: str, href: str) -> str:
     pct = round(100 * done / total) if total else 0
     return (f"<a class='tile' href='{href}'><div class='ring' style='--p:{pct}'><span>{pct}%</span></div>"
@@ -251,7 +267,7 @@ def page() -> str:
         rows = [i for i in tasks if i["section"] == section]
         done = sum(i["checked"] for i in rows)
         head = f"{html.escape(section)} <span class='count'>{done}/{len(rows)}</span>"
-        body = f"<ul class='rows'>{''.join(task_row(i) for i in rows)}</ul>"
+        body = f"<ul class='rows'>{''.join(task_row(i) for i in rows)}</ul>{add_form(TASKS, section, 'task')}"
         if section == LATER:
             return f"<details class='card later'><summary><h2>{head}</h2></summary>{body}</details>"
         return f"<div class='card'><h2>{head}</h2>{body}</div>"
@@ -281,7 +297,8 @@ def page() -> str:
     ideas_tab = "<div class='toolbar'><span class='hint'>Click a row to see details. Tick when it ships.</span>" \
         "<label class='toggle'><input type='checkbox' data-showdone> Show done</label></div>" + "".join(
         f"<div class='card'><h2>{html.escape(re.sub(r'\s*\(.*\)$', '', s))} <span class='count'>{sum(i['section'] == s for i in ideas)}</span></h2>"
-        f"<ul class='rows'>{''.join(idea_row(i) for i in ideas if i['section'] == s)}</ul></div>" for s in idea_sections)
+        f"<ul class='rows'>{''.join(idea_row(i) for i in ideas if i['section'] == s)}</ul>{add_form(IDEAS, s, 'idea')}</div>"
+        for s in idea_sections)
 
     decisions = [line[2:] for line in (ROOT / "docs/DECISIONS.md").read_text(encoding="utf-8").splitlines() if line.startswith("- ")]
     decisions_tab = "<div class='card'><h2>Decisions</h2><ul class='plain'>" + "".join(
@@ -314,7 +331,7 @@ def page() -> str:
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Brushy</title><style>{CSS}</style></head><body>
 <header><div class='brand'>🦷 Brushy</div><nav>{tabs_html}</nav><div class='stamp'>{time.strftime('%H:%M')} · reload to refresh</div></header>
-<main>{panels_html}</main><div id="toast"></div><script>{JS}</script></body></html>"""
+<main>{panels_html}</main><datalist id='who-list'>{''.join(f"<option value='{html.escape(w)}'>" for w in WHO)}</datalist><div id="toast"></div><script>{JS}</script></body></html>"""
 
 
 CSS = """
@@ -367,6 +384,13 @@ table{border-collapse:collapse;margin-bottom:6px}th{text-align:left;padding:4px 
 .stats b{display:block;font-size:20px}.stats span{font-size:12px;color:var(--muted)}
 .shots{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px}figure{margin:0;flex:none;text-align:center}
 figure img{height:340px;border-radius:12px;box-shadow:0 1px 6px #0002}figcaption{font-size:12px;color:var(--muted);margin-top:4px}
+.add{border-top:1px solid var(--line);padding-top:8px;margin-top:2px}
+.add input{font:inherit;border:1px solid transparent;border-radius:8px;padding:6px 8px;background:none;width:100%}
+.add input[name=title]{color:#0b7486}.add input[name=title]::placeholder{color:#0b7486;font-weight:600}
+.add input:focus{outline:none;border-color:#bfe9f1;background:#f7fdfe}
+.add .extra{display:none;gap:8px;margin-top:6px}.add.typing .extra{display:flex}
+.add input[name=who]{width:130px;flex:none;border-color:var(--line)}.add input[name=note]{border-color:var(--line)}
+.add button{border:0;background:var(--cyan);color:#06323b;font:inherit;font-weight:700;border-radius:8px;padding:6px 16px;cursor:pointer}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.show{opacity:.95}
 @media(max-width:700px){header{gap:10px;padding:0 12px}.stamp{display:none}nav a{padding:0 8px}.tiles{grid-template-columns:1fr}.recrow{grid-template-columns:1fr}}
@@ -399,6 +423,22 @@ document.body.classList.toggle('showdone', showDone);
 document.querySelectorAll('[data-showdone]').forEach(b => { b.checked = showDone; b.addEventListener('change', () => {
   localStorage.setItem('showDone', b.checked ? '1' : '0'); document.body.classList.toggle('showdone', b.checked);
   document.querySelectorAll('[data-showdone]').forEach(o => o.checked = b.checked); }); });
+document.querySelectorAll('form.add').forEach(form => {
+  const title = form.elements.title;
+  const sync = () => form.classList.toggle('typing', title.value.trim() !== '');
+  title.addEventListener('input', sync);
+  form.addEventListener('keydown', e => { if (e.key === 'Escape') { form.reset(); sync(); title.blur(); } });
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = form.elements;
+    const res = await fetch('/api/add', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({file: form.dataset.file, section: form.dataset.section, title: f.title.value,
+        note: f.note.value, who: f.who ? f.who.value : ''})});
+    if (!res.ok) { toast('Could not add: ' + await res.text()); return; }
+    sessionStorage.setItem('toast', 'Added ✓'); location.reload();
+  });
+});
+if (sessionStorage.getItem('toast')) { toast(sessionStorage.getItem('toast')); sessionStorage.removeItem('toast'); }
 document.querySelectorAll('[data-filter] button').forEach(btn => btn.addEventListener('click', () => {
   btn.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === btn));
   document.querySelectorAll('#p-tasks .row').forEach(r => r.style.display = btn.dataset.f === 'all' || r.dataset.kind === btn.dataset.f ? '' : 'none');
@@ -422,6 +462,42 @@ def toggle(body: dict) -> bool:
     lines[line] = f"- [{'x' if checked else ' '}] {text}"
     path.write_text("\n".join(lines), encoding="utf-8")
     return True
+
+
+def one_line(value, limit: int) -> str:
+    return " ".join(str(value or "").split())[:limit]
+
+
+def add(body: dict) -> str | None:
+    """Appends a new item to the end of a section. Returns an error message, or None when it was added."""
+    rel, section = body.get("file"), body.get("section")
+    title, note, owner = one_line(body.get("title"), 200), one_line(body.get("note"), 400), one_line(body.get("who"), 40)
+    owner = owner.replace("*", "")
+    if rel not in TICKABLE or not isinstance(section, str):
+        return "unknown list"
+    if not title:
+        return "the title is empty"
+    if rel == TASKS and not owner:
+        return "say who it is for"
+    path = ROOT / rel
+    lines = path.read_text(encoding="utf-8").split("\n")
+    try:
+        start = lines.index(f"## {section}")
+    except ValueError:
+        return "the section is gone; reload"
+    end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
+    at = end
+    while at > start + 1 and not lines[at - 1].strip():
+        at -= 1
+    if rel == TASKS:
+        new = [f"- [ ] {title} — *{owner}*"] + ([f"  - {note}"] if note else [])
+    else:
+        new = [f"- [ ] **{title}:** {note}" if note else f"- [ ] **{title}**"]
+    if at == start + 1:  # empty section: keep a blank line under the heading
+        new = [""] + new
+    lines[at:at] = new
+    path.write_text("\n".join(lines), encoding="utf-8")
+    return None
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -452,12 +528,23 @@ class Handler(BaseHTTPRequestHandler):
             self.send(404, b"not found", "text/plain")
 
     def do_POST(self):
-        if self.path != "/api/toggle":
+        if self.path not in ("/api/toggle", "/api/add"):
             return self.send(404, b"not found", "text/plain")
+        # Only this page may write: other websites can't send JSON here without a preflight we never answer,
+        # and a browser always names the page that sent the request.
+        origin = self.headers.get("Origin")
+        local = (f"http://127.0.0.1:{self.server.server_port}", f"http://localhost:{self.server.server_port}")
+        if self.headers.get("Content-Type", "").split(";")[0] != "application/json" or (origin and origin not in local):
+            return self.send(403, b"forbidden", "text/plain")
         try:
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
         except (ValueError, TypeError):
             return self.send(400, b"bad request", "text/plain")
+        if not isinstance(body, dict):
+            return self.send(400, b"bad request", "text/plain")
+        if self.path == "/api/add":
+            error = add(body)
+            return self.send(409 if error else 200, (error or "ok").encode(), "text/plain")
         ok = toggle(body)
         self.send(200 if ok else 409, b"ok" if ok else b"changed", "text/plain")
 
