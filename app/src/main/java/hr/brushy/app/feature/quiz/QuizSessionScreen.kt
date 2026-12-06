@@ -195,15 +195,17 @@ fun QuizSessionContent(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
                 ) {
-                    // The question stays while Brushy cheers, so the answers don't jump; the wrong-answer sheet needs the room.
-                    if (state.phase != AnswerPhase.WRONG) {
-                        Text(
-                            question?.text.orEmpty(),
-                            modifier = Modifier.fillMaxWidth(),
-                            style = BrushyType.QuizQuestion.copy(fontSize = 21.sp, lineHeight = 27.sp),
-                            textAlign = TextAlign.Center,
-                        )
-                    }
+                    // The question stays during the wrong-answer sheet too (smaller, to leave it room), so the
+                    // explanation is read next to what was asked.
+                    val wrong = state.phase == AnswerPhase.WRONG
+                    Text(
+                        question?.text.orEmpty(),
+                        modifier = Modifier.fillMaxWidth(),
+                        style = BrushyType.QuizQuestion.copy(
+                            fontSize = if (wrong) 17.sp else 21.sp, lineHeight = if (wrong) 22.sp else 27.sp,
+                        ),
+                        textAlign = TextAlign.Center,
+                    )
                     if (question != null) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             question.answers.chunked(2).forEach { row ->
@@ -356,7 +358,8 @@ private fun RewardPill(amount: Int) {
 @Composable
 private fun FadedRoundButton(onClick: () -> Unit, variant: ButtonVariant, icon: String, description: String) {
     BrushyRoundButton(onClick, Modifier.alpha(0.6f), variant = variant, diameter = 48.dp) {
-        BrushyIcon(icon, Modifier.size(28.dp), description, tint = BrushyColors.White)
+        val tint = if (variant == ButtonVariant.Yellow) BrushyColors.OnYellow else BrushyColors.White
+        BrushyIcon(icon, Modifier.size(28.dp), description, tint = tint)
     }
 }
 
@@ -364,7 +367,7 @@ private fun FadedRoundButton(onClick: () -> Unit, variant: ButtonVariant, icon: 
 private fun WrongSheet(explanation: String, onNext: () -> Unit) {
     Column(
         Modifier.fillMaxWidth()
-            .background(BrushyColors.Red, BrushyShapes.Sheet)
+            .background(BrushyColors.ErrorText, BrushyShapes.Sheet)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

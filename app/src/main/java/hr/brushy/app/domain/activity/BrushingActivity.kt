@@ -6,7 +6,9 @@ import hr.brushy.app.domain.events.ActivityEvent
 import hr.brushy.app.domain.events.ActivityEventBus
 import hr.brushy.app.domain.model.BrushingRecord
 import hr.brushy.app.domain.timer.TimerResult
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 
 /** Brushing-session persistence (implemented by `BrushingRepository`). */
 interface BrushingLog {
@@ -38,7 +40,13 @@ class BrushingActivity(
     private val log: BrushingLog,
     private val clock: Clock,
     bus: ActivityEventBus,
-) : RewardableActivity<TimerResult, BrushingRecord, BrushingEvaluation, BrushingOutcome>(bus) {
+    transactor: Transactor = Transactor.Direct,
+) : RewardableActivity<TimerResult, BrushingRecord, BrushingEvaluation, BrushingOutcome>(bus, transactor) {
+
+    /** Whether a session finished now, started at [at], would still earn this slot's Zubići. */
+    suspend fun rewardAvailable(at: Instant, zone: ZoneId): Boolean = computeReward(
+        evaluate(BrushingRecord.create(at, at, zone, durationSec = 0, completedQuadrants = 0, completed = true)),
+    ) > 0
 
     override suspend fun canStart(input: TimerResult): String? =
         if (input.endedAt < input.startedAt) "ended before start" else null

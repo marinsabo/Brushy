@@ -31,9 +31,9 @@ data class RewardFeedback(val event: RewardEvent, val bedtime: Boolean = false) 
     }
     val volume: Float get() = when {
         event.intensity == RewardIntensity.LIGHT -> 0f
-        bedtime -> 0.14f
-        event.intensity == RewardIntensity.MILESTONE -> 0.48f
-        else -> 0.4f
+        bedtime -> 0.3f
+        event.intensity == RewardIntensity.MILESTONE -> 1f
+        else -> 0.85f
     }
 
     fun animate(removeAnimations: Boolean) = !removeAnimations

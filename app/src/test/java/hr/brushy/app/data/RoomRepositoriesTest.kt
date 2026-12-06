@@ -126,6 +126,18 @@ class RoomRepositoriesTest {
         return (c.brushingActivity.execute(TimerResult(start, start.plusSeconds(120), 120, 4, true)) as ActivityResult.Done).outcome
     }
 
+    @Test fun sessionAndItsCoinsCommitTogether() = runBlocking {
+        val failing = hr.brushy.app.domain.events.ActivityObserver { error("disk full") }
+        c.eventBus.subscribe(failing)
+        val failed = runCatching { brush("2026-12-01T08:00") }
+        c.eventBus.unsubscribe(failing)
+        assertTrue(failed.isFailure)
+        // Nothing half-stored: no "rewarded" session without its coins, so the next try still pays.
+        assertTrue(c.brushingRepository.sessionsBetween(LocalDate.parse("2026-12-01"), LocalDate.parse("2026-12-01")).isEmpty())
+        assertEquals(100, brush("2026-12-01T08:05").reward)
+        assertEquals(100, c.economyRepository.balance())
+    }
+
     @Test fun ledgerIsIdempotentAndNeverNegative() = runBlocking {
         val ledger = c.economyRepository
         assertTrue(ledger.post(100, LedgerReason.BRUSHING, "a"))
@@ -588,6 +600,9 @@ class RoomRepositoriesTest {
         assertEquals(before + 10, c.economyRepository.balance())
         assertTrue(c.quizRepository.dailyPlayed(today).first())
         assertNull(c.quizRepository.dailyLevel(today))
+        // Started before midnight: still paid, once, for yesterday. Older days pay nothing.
+        assertEquals(15, c.quizRepository.finishDaily(today.minusDays(1), 3, c.economyRepository))
         assertEquals(0, c.quizRepository.finishDaily(today.minusDays(1), 3, c.economyRepository))
+        assertEquals(0, c.quizRepository.finishDaily(today.minusDays(2), 3, c.economyRepository))
     }
 }

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Some OEM "dark mode for all apps" settings (ColorOS, MIUI) would otherwise invert the paintings. -->
+    <style name="Theme.Brushy" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/brushy_screen_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+</resources>

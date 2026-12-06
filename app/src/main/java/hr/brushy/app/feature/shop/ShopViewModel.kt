@@ -84,6 +84,12 @@ class ShopViewModel(
         viewModelScope.launch { saveGoal(next) }
     }
 
+    /** "OBUCI ODMAH": a child who just bought something wants to see Brushy wearing it now. */
+    fun wear() {
+        val item = selected.value ?: return
+        viewModelScope.launch { shop.equip(item) }
+    }
+
     /** KUPI on the selected item. Purchase is one transaction in the repository. */
     fun act() {
         val item = selected.value ?: return

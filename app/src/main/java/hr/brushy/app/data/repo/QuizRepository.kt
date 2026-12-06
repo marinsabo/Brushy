@@ -64,7 +64,9 @@ class QuizRepository(
 
     /** +5 per correct answer, once per day (the refKey makes it idempotent). Returns the Zubići paid. */
     suspend fun finishDaily(day: LocalDate, correct: Int, economy: EconomyRepository): Int {
-        if (day != clock.today()) return 0
+        // A quiz started just before midnight still pays for the day it was started; the ref key pays each day once.
+        val today = clock.today()
+        if (day != today && day != today.minusDays(1)) return 0
         val coins = correct.coerceIn(0, DAILY_QUESTIONS) * RewardRules.DAILY_QUESTION
         return if (economy.post(coins, LedgerReason.DAILY_QUIZ, dailyId(day))) coins else 0
     }

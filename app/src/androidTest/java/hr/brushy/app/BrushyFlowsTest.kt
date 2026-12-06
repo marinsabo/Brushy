@@ -397,6 +397,8 @@ class BrushyFlowsTest {
         launch(waitForDashboard = false)
         awaitText(R.string.dashboard_streak_fresh_start)
         click(R.string.dashboard_repair, "utorak", 200)
+        awaitText(R.string.repair_confirm_yes)
+        click(R.string.repair_confirm_yes)
         compose.waitUntil(5_000) { runBlocking { container.brushingRepository.repairs().isNotEmpty() } }
         assertEquals(0, runBlocking { container.economyRepository.balance() })
         assertEquals(2, runBlocking { container.brushingRepository.streak.first().current })
@@ -426,6 +428,8 @@ class BrushyFlowsTest {
 
     private fun startReadyTimer() {
         awaitReadyTimer()
+        click(R.string.timer_ready_brush)
+        click(R.string.timer_ready_paste)
         click(R.string.timer_ready_start)
     }
 

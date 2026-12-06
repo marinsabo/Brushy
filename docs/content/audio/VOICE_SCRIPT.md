@@ -1,8 +1,21 @@
 # Brushy govori – upute za snimanje
 
-Snimite svaku rečenicu kao zasebnu datoteku u `app/src/main/res/raw/`. Koristite
-nazive iz tablice i izvezite mono OGG (Vorbis) ili PCM WAV. Za WAV zadržite isti
-naziv i zamijenite nastavak s `.wav`. Za svaki naziv dodajte samo jednu datoteku.
+Ukupno **31 snimka**: 18 za vrijeme pranja (9 dnevnih i 9 večernjih) i 13 za ekrane prije i nakon
+pranja te za uvodni vodič. Brushy naglas čita ono što piše na ekranu, za djecu koja još ne čitaju.
+Snimke koje nedostaju aplikacija preskače, pa ih možete dodavati postupno.
+
+## Kako predati snimke
+
+1. Svaku rečenicu snimite kao zasebnu datoteku. Format nije važan (m4a s mobitela, wav, mp3, ogg).
+2. Datoteku nazovite kao u tablici, bez nastavka ili s njim: `day_start.m4a`,
+   `brushy_voice_day_start.wav` i `brushy_voice_day_start.ogg` su sve u redu.
+3. Sve stavite u jednu mapu i predajte je Claudeu, ili sami pokrenite iz korijena projekta:
+   `python3 -I docs/content/audio/import_voice.py ~/putanja/do/mape`
+
+Skripta provjeri nazive, skrati tišinu na početku i kraju, ujednači glasnoću svih snimaka,
+pretvori ih u mono OGG i spremi u `app/src/main/res/raw/`. Na kraju ispiše koje snimke još
+nedostaju. Treba joj `ffmpeg` (`sudo apt install ffmpeg`). Stanje bez uvoza:
+`python3 -I docs/content/audio/import_voice.py --check`
 
 ## Dnevne snimke
 
@@ -32,6 +45,29 @@ naziv i zamijenite nastavak s `.wav`. Za svaki naziv dodajte samo jednu datoteku
 | `brushy_voice_evening_pro_finish.ogg` | Pro pranje: zadnjih deset sekundi | Još žvačne plohe i jezik. | 1,6–2,0 s |
 | `brushy_voice_evening_spit.ogg` | Na kartici nakon završnog zvuka | Ispljuni pjenu, ne ispiri vodom! | 1,7–1,9 s |
 
+## Snimke izvan pranja
+
+Ove snimke nemaju večernju inačicu. Večernje rečenice (`bravo_evening`, `goodnight`) recite tiho i
+mirno, ostale vedro.
+
+| Datoteka | Kada se čuje | Rečenica | Ciljano trajanje |
+|---|---|---|---|
+| `brushy_voice_ready.ogg` | Ekran „Imaš li četkicu i pastu?” prije pranja | Imaš li četkicu i pastu? Stavi malo paste, kao zrno graška. Dodirni obje kartice! | 4,5–6 s |
+| `brushy_voice_bravo_morning.ogg` | BRAVO nakon jutarnjeg pranja | Bravo! Super jutro! Vidimo se večeras. | 2,5–3,5 s |
+| `brushy_voice_bravo_afternoon.ogg` | BRAVO nakon pranja poslijepodne | Bravo! Zubi blistaju! Vidimo se sutra ujutro. | 2,5–3,5 s |
+| `brushy_voice_bravo_evening.ogg` | BRAVO nakon večernjeg pranja | Bravo! Zubi blistaju. Do jutra samo voda. | 3–4 s |
+| `brushy_voice_goodnight.ogg` | Tamni ekran „Brushy spava” | Laku noć! Vidimo se ujutro. | 2–3 s |
+| `brushy_voice_tutorial_hello.ogg` | Vodič, 1. korak | Bok! Ja sam Brushy. Kad skupljaš Zubiće, rastem s tobom! | 3,5–4,5 s |
+| `brushy_voice_tutorial_today.ogg` | Vodič, 2. korak (Danas) | Svaki dan operi zube ujutro i navečer. | 2,5–3,5 s |
+| `brushy_voice_tutorial_week.ogg` | Vodič, 3. korak (Ovaj tjedan) | Svaki krug ima jutro i večer. Munja na vrhu pokazuje tvoj niz. | 4–5 s |
+| `brushy_voice_tutorial_tasks.ogg` | Vodič, 4. korak (Tjedne misije) | Završi misije. Za svaku dobivaš četrdeset Zubića! | 3–4 s |
+| `brushy_voice_tutorial_zubici.ogg` | Vodič, 5. korak (Zubići) | Zubiće dobivaš za pranje zuba, kvizove i misije. Njima kupuješ nove stvari u Trgovini! | 5–6,5 s |
+| `brushy_voice_tutorial_brush.ogg` | Vodič, zadnji korak kad je vrijeme za pranje | Operimo zube sada! | 1,2–1,8 s |
+| `brushy_voice_tutorial_quiz_tonight.ogg` | Vodič, zadnji korak ujutro kad je pranje već obavljeno | Vidimo se večeras! Dotad istraži Kviz. | 2,5–3,5 s |
+| `brushy_voice_tutorial_quiz_morning.ogg` | Vodič, zadnji korak navečer kad je pranje već obavljeno | Vidimo se ujutro! Dotad istraži Kviz. | 2,5–3,5 s |
+
+Prvi korak vodiča na ekranu piše djetetovo ime („Bok, Mia!”), a snimka ga ne izgovara.
+
 U Pro pranju vanjska strana svake zone koristi iste snimke kao obično pranje
 („Kreni gore desno!”, „Sad četkaj gore lijevo!” …). Snimka „Još deset sekundi!” tada se ne
 čuje jer zadnjih deset sekundi najavljuje snimka za žvačne plohe.
@@ -40,8 +76,8 @@ U Pro pranju vanjska strana svake zone koristi iste snimke kao obično pranje
 
 - Govorite razgovijetno, kao da ste uz dijete pred ogledalom. Dnevne upute recite vedro,
   a večernje mirnim i toplim glasom. Zadržite jasan izgovor uz manji naglasak.
-- Snimajte u tihoj prostoriji, s mikrofonom 15–20 cm od usta. Ujednačite glasnoću snimaka
-  i skratite tišinu na početku i kraju. Ciljajte na vrhove oko −6 dBFS.
+- Snimajte u tihoj prostoriji, s mikrofonom 15–20 cm od usta. Između rečenica ostavite kratku
+  stanku. Glasnoću i tišinu na rubovima ujednačuje skripta za uvoz.
 - Provjerite upute na zvučniku mobitela. Posebno poslušajte čuju li se jasno riječi
   „gore”, „dolje”, „lijevo” i „desno”. Na kartici nakon pranja prvo se čuje kratki zvuk,
   a zatim završna uputa koja traje do dvije sekunde.

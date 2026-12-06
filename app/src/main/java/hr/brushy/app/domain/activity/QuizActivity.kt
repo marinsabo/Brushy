@@ -25,7 +25,8 @@ class QuizActivity(
     private val store: QuizProgressStore,
     private val clock: Clock,
     bus: ActivityEventBus,
-) : RewardableActivity<QuizInput, QuizAttemptRecord, QuizScore, QuizScore>(bus) {
+    transactor: Transactor = Transactor.Direct,
+) : RewardableActivity<QuizInput, QuizAttemptRecord, QuizScore, QuizScore>(bus, transactor) {
 
     override suspend fun canStart(input: QuizInput): String? {
         if (input.total <= 0 || input.correct !in 0..input.total) return "invalid score"

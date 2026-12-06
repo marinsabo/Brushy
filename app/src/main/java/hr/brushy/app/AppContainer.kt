@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.room.withTransaction
 import hr.brushy.app.core.audio.SoundPoolUiSounds
 import hr.brushy.app.core.audio.UiSounds
 import hr.brushy.app.core.haptics.AndroidHaptics
@@ -33,6 +34,7 @@ import hr.brushy.app.data.repo.ShopRepository
 import hr.brushy.app.data.repo.WeeklyTaskRepository
 import hr.brushy.app.domain.activity.BrushingActivity
 import hr.brushy.app.domain.activity.QuizActivity
+import hr.brushy.app.domain.activity.Transactor
 import hr.brushy.app.domain.activity.WeeklyTaskActivity
 import hr.brushy.app.domain.events.ActivityEventBus
 import hr.brushy.app.domain.events.ParentAnalyticsObserver
@@ -117,9 +119,12 @@ class AppContainer(
     }
 
     // Template Method activities for brushing, quizzes and weekly tasks.
-    val brushingActivity = BrushingActivity(brushingRepository, clock, eventBus)
-    val quizActivity = QuizActivity(quizRepository, clock, eventBus)
-    val weeklyTaskActivity = WeeklyTaskActivity(weeklyTaskRepository, clock, eventBus)
+    private val transactor = object : Transactor {
+        override suspend fun <T> run(block: suspend () -> T): T = database.withTransaction { block() }
+    }
+    val brushingActivity = BrushingActivity(brushingRepository, clock, eventBus, transactor)
+    val quizActivity = QuizActivity(quizRepository, clock, eventBus, transactor)
+    val weeklyTaskActivity = WeeklyTaskActivity(weeklyTaskRepository, clock, eventBus, transactor)
     val streakRepair = StreakRepairService(brushingRepository, economyRepository, eventBus, clock)
 
     /** PIN-guarded parent settings (Proxy). Call `unlock(pin)` on the gate, `endSession()` on leaving. */

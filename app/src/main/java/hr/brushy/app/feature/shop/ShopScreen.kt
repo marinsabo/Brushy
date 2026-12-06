@@ -102,7 +102,7 @@ fun ShopScreen(header: @Composable () -> Unit, onOpenWardrobe: () -> Unit = {}) 
     val animatePurchase = if (state.purchased != null) rememberRewardAnimation(RewardFeedback(RewardEvent.PURCHASE)) else false
     ShopContent(
         state, header = header, onSelect = vm::select, onDismiss = vm::dismiss, onAct = vm::act,
-        onToggleGoal = vm::toggleGoal, onOpenWardrobe = onOpenWardrobe, animatePurchase = animatePurchase,
+        onToggleGoal = vm::toggleGoal, onOpenWardrobe = onOpenWardrobe, animatePurchase = animatePurchase, onWear = vm::wear,
     )
 }
 
@@ -126,6 +126,7 @@ fun ShopContent(
     onToggleGoal: () -> Unit = {},
     onOpenWardrobe: () -> Unit = {},
     animatePurchase: Boolean = false,
+    onWear: () -> Unit = {},
 ) {
     Box(Modifier.fillMaxSize().background(BrushyColors.White)) {
         Column(Modifier.fillMaxSize()) {
@@ -134,7 +135,7 @@ fun ShopContent(
                 sections.forEach { (title, category) -> ShopSection(title, ShopCatalog.byCategory(category), state, onSelect) }
             }
         }
-        state.selected?.let { item -> PreviewSheet(item, state, onDismiss, onAct, animateEffects, onToggleGoal, onOpenWardrobe, animatePurchase) }
+        state.selected?.let { item -> PreviewSheet(item, state, onDismiss, onAct, animateEffects, onToggleGoal, onOpenWardrobe, animatePurchase, onWear) }
     }
 }
 
@@ -209,6 +210,7 @@ private fun PreviewSheet(
     onToggleGoal: () -> Unit,
     onOpenWardrobe: () -> Unit,
     animatePurchase: Boolean,
+    onWear: () -> Unit,
 ) {
     var drag by remember(item) { mutableFloatStateOf(0f) }
     val dismissPx = with(LocalDensity.current) { 90.dp.toPx() }
@@ -247,7 +249,10 @@ private fun PreviewSheet(
                 animateEffects = animateEffects,
             )
             Text(item.name, style = BrushyType.Title.copy(fontSize = 24.sp), textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp, bottom = 14.dp))
-            SheetAction(state.action(item), onAct, state.purchasing != null, state.purchased == item.id, onOpenWardrobe, animatePurchase)
+            SheetAction(
+                state.action(item), onAct, state.purchasing != null, state.purchased == item.id, onOpenWardrobe, animatePurchase,
+                equipped = state.isEquipped(item), onWear = onWear,
+            )
             if (!state.isOwned(item)) {
                 Spacer(Modifier.height(10.dp))
                 if (state.goal == item.id) {
@@ -275,6 +280,8 @@ private fun SheetAction(
     purchased: Boolean,
     onOpenWardrobe: () -> Unit,
     animatePurchase: Boolean,
+    equipped: Boolean,
+    onWear: () -> Unit,
 ) {
     val modifier = Modifier.fillMaxWidth(0.85f)
     if (purchased) {
@@ -316,7 +323,11 @@ private fun SheetAction(
             }
         }
         ItemAction.Owned -> {
-            Text(stringResource(R.string.shop_wear_in_brushy), style = BrushyType.Body, textAlign = TextAlign.Center)
+            if (equipped) {
+                Text(stringResource(R.string.shop_already_wearing), style = BrushyType.Body, textAlign = TextAlign.Center)
+            } else {
+                BrushyButton(stringResource(R.string.shop_wear_now), onWear, modifier)
+            }
             Spacer(Modifier.height(10.dp))
             BrushyButton(stringResource(R.string.shop_open_brushy), onOpenWardrobe, modifier, variant = ButtonVariant.Blue)
         }

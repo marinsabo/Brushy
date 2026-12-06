@@ -1,5 +1,6 @@
 package hr.brushy.app.feature.timer
 
+import android.util.Log
 import androidx.annotation.Keep
 
 import androidx.lifecycle.SavedStateHandle
@@ -17,6 +18,7 @@ import hr.brushy.app.domain.timer.Quadrant
 import hr.brushy.app.domain.timer.TimerEngine
 import hr.brushy.app.domain.timer.TimerResult
 import hr.brushy.app.domain.timer.TimerState
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -27,6 +29,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -45,6 +48,8 @@ data class TimerUiState(
     /** 0..1 elapsed fraction of the whole session (countdown ring). */
     val progress: Float = 0f,
     val pendingZubici: Int = 0,
+    /** This slot's Zubići were already earned, so the chip shows a tick instead of counting coins. */
+    val rewardTaken: Boolean = false,
     val paused: Boolean = false,
     val confirmQuit: Boolean = false,
     val showSideHint: Boolean = false,
@@ -95,6 +100,7 @@ class TimerViewModel(
     private val restartedStreakOn: suspend (LocalDate) -> Boolean = { false },
     private val proBrushing: suspend () -> Boolean = { false },
     private val rewardEventFor: suspend (LocalDate) -> RewardEvent = { RewardEvent.FINISHED_BRUSHING },
+    private val rewardAvailable: suspend (Instant, ZoneId) -> Boolean = { _, _ -> true },
 ) : ViewModel() {
     private val engine = engineFactory(viewModelScope)
 
@@ -112,6 +118,7 @@ class TimerViewModel(
     private var previousActive: TimerState.Active? = null
     private var backgrounded = false
     private var finishing = false
+    private var restartAfterAbandon = false
     private var wasRunningBeforeDialog = false
 
     private var countdownJob: Job? = null
@@ -124,7 +131,7 @@ class TimerViewModel(
             val zone = saved.get<String>(KEY_ZONE)?.let(ZoneId::of) ?: clock.zone()
             saved[KEY_ZONE] = zone.id
             engine.restore(minutes, elapsedMs.milliseconds, Instant.ofEpochMilli(startedAt), zone, saved[KEY_PRO] ?: false)
-            _ui.value = _ui.value.copy(ready = false)
+            _ui.value = _ui.value.copy(ready = false, rewardTaken = saved[KEY_REWARD_TAKEN] ?: false)
         }
         viewModelScope.launch { engine.state.collect(::onState) }
     }
@@ -139,13 +146,17 @@ class TimerViewModel(
             val minutes = durationMin()
             val pro = proBrushing()
             val showHint = claimSideHint()
+            val rewardTaken = !rewardAvailable(clock.now(), clock.zone())
+            saved[KEY_REWARD_TAKEN] = rewardTaken
             saved[KEY_PRO] = pro
             saved[KEY_SIDE_HINT] = showHint
             saved[KEY_MINUTES] = minutes
             saved[KEY_STARTED_AT] = clock.now().toEpochMilli()
             saved[KEY_ZONE] = clock.zone().id
             saved[KEY_ELAPSED_MS] = 0L
-            _ui.value = _ui.value.copy(ready = false, countdown = null, remainingSec = minutes * 60, showSideHint = showHint)
+            _ui.value = _ui.value.copy(
+                ready = false, countdown = null, remainingSec = minutes * 60, showSideHint = showHint, rewardTaken = rewardTaken,
+            )
             startCuePending = true
             engine.start(minutes, paused = backgrounded, pro = pro)
             countdownJob = null
@@ -161,7 +172,7 @@ class TimerViewModel(
     fun togglePause() {
         if (_ui.value.confirmQuit) return
         if (engine.state.value is TimerState.Running) audioJob?.cancel()
-        engine.togglePause()
+        if (engine.state.value is TimerState.Paused) resume() else engine.pause()
     }
 
     /** App to background / screen off (PRODUCT_SPEC §3). Resuming is left to the child. */
@@ -189,7 +200,29 @@ class TimerViewModel(
     /** "Nastavi pranje". */
     fun dismissQuit() {
         _ui.value = _ui.value.copy(confirmQuit = false)
-        if (wasRunningBeforeDialog) engine.resume()
+        if (wasRunningBeforeDialog) resume()
+    }
+
+    /**
+     * A session left paused for long, or into another reward slot (last night's brush resumed in the
+     * morning), would be credited to the wrong time: it is recorded as abandoned and the child starts
+     * a fresh one from the ready screen instead.
+     */
+    private fun resume() {
+        val now = clock.now()
+        val pausedAt = saved.get<Long>(KEY_PAUSED_AT)?.let(Instant::ofEpochMilli)
+        val startedAt = saved.get<Long>(KEY_STARTED_AT)?.let(Instant::ofEpochMilli)
+        val zone = saved.get<String>(KEY_ZONE)?.let(ZoneId::of) ?: clock.zone()
+        val stale = (pausedAt != null && Duration.between(pausedAt, now) > MAX_PAUSE) ||
+            // Both in the session's zone, so travelling across zones mid-brush is not "another slot".
+            (startedAt != null && (DayRules.slotDate(startedAt, zone) != DayRules.slotDate(now, zone) ||
+                DayRules.slot(startedAt, zone) != DayRules.slot(now, zone)))
+        if (!stale) {
+            engine.resume()
+            return
+        }
+        restartAfterAbandon = true
+        engine.abandon()
     }
 
     /** "Prekini": recorded as abandoned (no rewards, no streak). */
@@ -201,6 +234,9 @@ class TimerViewModel(
     private suspend fun onState(state: TimerState) {
         when (state) {
             is TimerState.Active -> {
+                if (state is TimerState.Paused) {
+                    if (saved.get<Long>(KEY_PAUSED_AT) == null) saved[KEY_PAUSED_AT] = clock.now().toEpochMilli()
+                } else saved.remove<Long>(KEY_PAUSED_AT)
                 updateAudio(state)
                 saved[KEY_ELAPSED_MS] = (state.total - state.remaining).inWholeMilliseconds
                 _ui.value = _ui.value.copy(
@@ -210,7 +246,7 @@ class TimerViewModel(
                     quadrantProgress = state.quadrantProgress,
                     remainingSec = state.remaining.inWholeMilliseconds.let { ((it + 999) / 1000).toInt() },
                     progress = state.progress,
-                    pendingZubici = state.pendingZubici,
+                    pendingZubici = if (_ui.value.rewardTaken) 0 else state.pendingZubici,
                     paused = state is TimerState.Paused,
                     showSideHint = saved.get<Boolean>(KEY_SIDE_HINT) == true && state.quadrant == Quadrant.UPPER_RIGHT,
                 )
@@ -265,8 +301,25 @@ class TimerViewModel(
         if (finishing) return
         finishing = true
         audioJob?.cancel()
+        // Cleared only once the session is stored, so a crash before that restores it instead of losing it.
+        val r = try {
+            brushingActivity.execute(result)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Could not store the brushing session", e)
+            ActivityResult.Refused("storage failed")
+        }
         clearSaved()
-        when (val r = brushingActivity.execute(result)) {
+        if (restartAfterAbandon) {
+            restartAfterAbandon = false
+            finishing = false
+            previousActive = null
+            engine.reset()
+            _ui.value = TimerUiState()
+            return
+        }
+        when (r) {
             is ActivityResult.Done -> _outcome.send(outcome(r.outcome))
             is ActivityResult.Refused -> _outcome.send(if (result.completed) TimerOutcome.Finished(0, false) else TimerOutcome.Abandoned)
         }
@@ -279,9 +332,15 @@ class TimerViewModel(
         saved.remove<Long>(KEY_STARTED_AT)
         saved.remove<String>(KEY_ZONE)
         saved.remove<Boolean>(KEY_SIDE_HINT)
+        saved.remove<Boolean>(KEY_REWARD_TAKEN)
+        saved.remove<Long>(KEY_PAUSED_AT)
     }
 
     private companion object {
+        const val TAG = "TimerViewModel"
+        val MAX_PAUSE: Duration = Duration.ofMinutes(10)
+        const val KEY_REWARD_TAKEN = "timer_reward_taken"
+        const val KEY_PAUSED_AT = "timer_paused_at"
         const val KEY_SIDE_HINT = "timer_side_hint"
         const val KEY_ZONE = "timer_zone"
         const val KEY_PRO = "timer_pro"

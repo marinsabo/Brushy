@@ -1,5 +1,9 @@
 package hr.brushy.app.feature.streak
 
+import hr.brushy.app.core.ui.components.BrushyButton
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import hr.brushy.app.core.haptics.LocalHaptics
 import hr.brushy.app.core.haptics.hapticTap
 import hr.brushy.app.core.haptics.HapticPattern
@@ -242,7 +246,13 @@ fun StreakBrokenContent(
                 Spacer(Modifier.height(12.dp))
                 val dayName = stringArrayResource(R.array.streak_repair_weekdays)[missedDay.value - 1]
                 val cost = (option as? RepairOption.Available)?.cost ?: RewardRules.STREAK_REPAIR_COST
-                RepairButton(dayName, cost, onRepair, enabled = enabled && option is RepairOption.Available)
+                // About a day's Zubići: a second tap confirms.
+                var confirming by rememberSaveable { mutableStateOf(false) }
+                if (confirming && option is RepairOption.Available) {
+                    RepairConfirm(cost, onYes = { confirming = false; onRepair() }, onNo = { confirming = false }, textColor = BrushyColors.OnCyan)
+                } else {
+                    RepairButton(dayName, cost, { confirming = true }, enabled = enabled && option is RepairOption.Available)
+                }
                 if (option is RepairOption.NeedMore) {
                     Spacer(Modifier.height(6.dp))
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -373,6 +383,22 @@ private fun RepairButton(day: String, cost: Int, onClick: () -> Unit, enabled: B
                 BrushyIcon(AssetKeys.TOOTH, Modifier.size(18.dp), tint = BrushyColors.TextPrimary)
                 Text(")", style = style)
             }
+        }
+    }
+}
+
+/** "Potrošit ćeš 200 Zubića. Sigurno?" with DA, POPRAVI / NE, shown in place of a repair button. */
+@Composable
+fun RepairConfirm(cost: Int, onYes: () -> Unit, onNo: () -> Unit, textColor: Color = BrushyColors.TextPrimary) {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            pluralStringResource(R.plurals.repair_confirm_question, cost, cost),
+            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            style = BrushyType.Label, color = textColor, textAlign = TextAlign.Center,
+        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            BrushyButton(stringResource(R.string.repair_confirm_no), onNo, Modifier.weight(1f).heightIn(min = 48.dp), ButtonVariant.White, ButtonSize.Medium)
+            BrushyButton(stringResource(R.string.repair_confirm_yes), onYes, Modifier.weight(1f).heightIn(min = 48.dp), ButtonVariant.Yellow, ButtonSize.Medium)
         }
     }
 }

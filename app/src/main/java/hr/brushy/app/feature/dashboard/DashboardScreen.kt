@@ -1,5 +1,6 @@
 package hr.brushy.app.feature.dashboard
 
+import hr.brushy.app.feature.streak.RepairConfirm
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -366,11 +367,17 @@ private fun StreakBreakCard(state: DashboardUiState, onRepair: () -> Unit, modif
             val price = RewardRules.STREAK_REPAIR_COST
             val day = stringArrayResource(R.array.streak_repair_weekdays)[streakBreak.firstMissedDay.dayOfWeek.value - 1]
             Spacer(Modifier.height(8.dp))
-            BrushyButton(
-                stringResource(R.string.dashboard_repair, day, price), onRepair,
-                Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                variant = ButtonVariant.Blue, size = ButtonSize.Medium, enabled = state.balance >= price,
-            )
+            // About a day's Zubići: a second tap confirms, so a tap to get rid of the card can't spend them.
+            var confirming by rememberSaveable { mutableStateOf(false) }
+            if (confirming && state.balance >= price) {
+                RepairConfirm(price, onYes = { confirming = false; onRepair() }, onNo = { confirming = false })
+            } else {
+                BrushyButton(
+                    stringResource(R.string.dashboard_repair, day, price), { confirming = true },
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    variant = ButtonVariant.Blue, size = ButtonSize.Medium, enabled = state.balance >= price,
+                )
+            }
             if (state.balance < price) {
                 val missing = price - state.balance
                 Text(pluralStringResource(R.plurals.dashboard_repair_missing, missing, missing), style = BrushyType.Caption)
@@ -451,8 +458,10 @@ private fun TaskRow(number: Int, task: WeeklyTaskState, onClick: () -> Unit, onC
             TaskStatus.COMPLETED -> BrushyButton(
                 stringResource(R.string.dashboard_claim),
                 onClaim,
+                // A full-size target: a near miss would open the task's description instead.
+                Modifier.heightIn(min = 48.dp),
                 variant = ButtonVariant.Green,
-                size = ButtonSize.Small,
+                size = ButtonSize.Medium,
             )
             TaskStatus.CLAIMED -> CheckMark(Modifier.size(36.dp), BrushyColors.Green, strokeFraction = 0.2f)
         }

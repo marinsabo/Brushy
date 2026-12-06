@@ -18,7 +18,8 @@ class WeeklyTaskActivity(
     private val history: TaskHistory,
     private val clock: Clock,
     bus: ActivityEventBus,
-) : RewardableActivity<WeeklyTaskType, TaskClaim, TaskClaim, Int>(bus) {
+    transactor: Transactor = Transactor.Direct,
+) : RewardableActivity<WeeklyTaskType, TaskClaim, TaskClaim, Int>(bus, transactor) {
 
     override suspend fun canStart(input: WeeklyTaskType): String? {
         val today = clock.today()

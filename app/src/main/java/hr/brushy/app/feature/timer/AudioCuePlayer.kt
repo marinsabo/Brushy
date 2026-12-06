@@ -27,6 +27,26 @@ enum class AudioCue(val voiceName: String, val sound: Int = 0) {
     SPIT("spit"),
 }
 
+/**
+ * Brushy's spoken lines outside the brushing zones (docs/content/audio/VOICE_SCRIPT.md). Each one reads
+ * aloud what the screen shows, for children who can't read it yet. A missing recording is skipped.
+ */
+enum class VoiceLine(val fileName: String) {
+    READY("ready"),
+    BRAVO_MORNING("bravo_morning"),
+    BRAVO_AFTERNOON("bravo_afternoon"),
+    BRAVO_EVENING("bravo_evening"),
+    GOODNIGHT("goodnight"),
+    TUTORIAL_HELLO("tutorial_hello"),
+    TUTORIAL_TODAY("tutorial_today"),
+    TUTORIAL_WEEK("tutorial_week"),
+    TUTORIAL_TASKS("tutorial_tasks"),
+    TUTORIAL_ZUBICI("tutorial_zubici"),
+    TUTORIAL_BRUSH("tutorial_brush"),
+    TUTORIAL_QUIZ_TONIGHT("tutorial_quiz_tonight"),
+    TUTORIAL_QUIZ_MORNING("tutorial_quiz_morning"),
+}
+
 /** Plays cues in order. Cancelling the caller releases the active player and drops queued clips. */
 internal class AudioCuePlayer(
     context: Context,
@@ -38,8 +58,8 @@ internal class AudioCuePlayer(
     suspend fun play(cues: List<AudioCue>) {
         val prefs = settings.current()
         if (!prefs.brushingSound || !deviceAllowsAudio()) return
-        val evening = clock.now().atZone(clock.zone()).hour >= 21
-        val volume = if (evening) 0.22f else 0.45f
+        val evening = isEvening()
+        val volume = volume(evening)
         for (cue in cues) {
             if (cue.sound != 0) playClip(cue.sound, volume, AudioAttributes.CONTENT_TYPE_SONIFICATION)
             if (prefs.brushingVoice) {
@@ -48,6 +68,18 @@ internal class AudioCuePlayer(
             }
         }
     }
+
+    /** One [VoiceLine], if sound and Brushy's voice are on and the recording exists. */
+    suspend fun say(line: VoiceLine) {
+        val prefs = settings.current()
+        if (!prefs.brushingSound || !prefs.brushingVoice || !deviceAllowsAudio()) return
+        val resource = rawVoice("brushy_voice_${line.fileName}")
+        if (resource != 0) playClip(resource, volume(isEvening()), AudioAttributes.CONTENT_TYPE_SPEECH)
+    }
+
+    private fun isEvening() = clock.now().atZone(clock.zone()).hour >= 21
+
+    private fun volume(evening: Boolean) = if (evening) 0.45f else 0.9f
 
     suspend fun playReward(feedback: RewardFeedback) {
         if (feedback.volume == 0f || !settings.current().brushingSound) return
@@ -61,11 +93,13 @@ internal class AudioCuePlayer(
 
     internal fun deviceAllowsAudio(): Boolean = app.deviceAllowsAppAudio()
 
-    @SuppressLint("DiscouragedApi") // Recordings can be added to res/raw without a code change.
     private fun voiceResource(cue: AudioCue, evening: Boolean): Int {
         val set = if (evening) "evening" else "day"
-        return app.resources.getIdentifier("brushy_voice_${set}_${cue.voiceName}", "raw", app.packageName)
+        return rawVoice("brushy_voice_${set}_${cue.voiceName}")
     }
+
+    @SuppressLint("DiscouragedApi") // Recordings can be added to res/raw without a code change.
+    private fun rawVoice(name: String): Int = app.resources.getIdentifier(name, "raw", app.packageName)
 
     private suspend fun playClip(resource: Int, volume: Float, contentType: Int) {
         if (!deviceAllowsAudio()) return

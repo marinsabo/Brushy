@@ -256,7 +256,7 @@ fun PinStep(
             Spacer(Modifier.height(118.dp))
             PinDots(filled, Modifier.offset { IntOffset(shake.value.dp.roundToPx(), 0) }, error = error != null && filled == 0)
             Spacer(Modifier.height(18.dp))
-            Text(error ?: "", style = BrushyType.Body, color = BrushyColors.Red, textAlign = TextAlign.Center)
+            Text(error ?: "", style = BrushyType.Body, color = BrushyColors.ErrorText, textAlign = TextAlign.Center)
         }
         PinPad(onDigit, onBackspace)
     }
@@ -373,7 +373,7 @@ private fun FieldLabel(text: String) {
 @Composable
 private fun FieldError(text: String?) {
     Box(Modifier.fillMaxWidth().heightIn(min = 36.dp).padding(start = 16.dp, top = 4.dp)) {
-        if (text != null) Text(text, style = BrushyType.Caption, color = BrushyColors.Red)
+        if (text != null) Text(text, style = BrushyType.Caption, color = BrushyColors.ErrorText)
     }
 }
 

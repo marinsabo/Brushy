@@ -17,8 +17,11 @@
     <string name="cd_timer_teeth">Zubi</string>
     <string name="timer_paused">Pauza</string>
     <string name="timer_ready_title">Imaš li četkicu i pastu?</string>
-    <string name="timer_ready_brush">✓ Četkica</string>
-    <string name="timer_ready_paste">✓ Pasta (veličine zrna graška)</string>
+    <string name="timer_ready_brush">Četkica</string>
+    <string name="timer_ready_paste">Malo paste, kao zrno graška</string>
+    <string name="timer_ready_tap_hint">Dodirni obje kartice pa kreni!</string>
+    <string name="cd_ready_checked">spremno</string>
+    <string name="cd_ready_unchecked">još nije spremno</string>
     <string name="timer_ready_start">KRENI!</string>
     <plurals name="timer_new_streak">
         <item quantity="one">Novi niz: %d dan!</item>

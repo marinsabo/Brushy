@@ -1,5 +1,12 @@
 package hr.brushy.app.feature.timer
 
+import kotlinx.coroutines.withTimeoutOrNull
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
+import hr.brushy.app.core.ui.components.Brushy3DSurface
+import hr.brushy.app.core.ui.components.CheckMark
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
@@ -22,6 +29,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
@@ -191,6 +199,7 @@ fun TimerScreen(
                     playAudio = AudioCuePlayer(context, container.clock, container.settingsRepository)::play,
                     proBrushing = { container.settingsRepository.current().proBrushing },
                     restartedStreakOn = container.streakRepair::restartedOn,
+                    rewardAvailable = container.brushingActivity::rewardAvailable,
                     rewardEventFor = { date ->
                         val history = container.brushingRepository
                         when {
@@ -255,6 +264,7 @@ fun TimerScreen(
     }
 
     if (ui.ready) {
+        SayOnce(VoiceLine.READY)
         val look by container.mascotRepository.look.collectAsStateWithLifecycle(initialValue = null)
         TimerReadyContent(ui.countdown, look, vm::startCountdown, requestReadyExit)
         if (confirmReadyExit) QuitDialog(onContinue = { confirmReadyExit = false }, onQuit = onAbandoned, ready = true)
@@ -289,15 +299,17 @@ fun TimerEndScreen(
         BackHandler(onBack = advance)
         LaunchedEffect(lifecycle) {
             lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                if (!cueStarted) {
+                val cue = if (!cueStarted) {
                     cueStarted = true
                     launch {
                         val player = AudioCuePlayer(context, container.clock, container.settingsRepository)
                         player.playReward(feedback)
                         player.play(listOf(AudioCue.SPIT))
                     }
-                }
+                } else null
                 delay(3_000)
+                // A recorded reminder is heard to the end before BRAVO, but never holds the card for long.
+                withTimeoutOrNull(4_000) { cue?.join() }
                 advance()
             }
         }
@@ -315,6 +327,13 @@ fun TimerEndScreen(
         }
     }
     BackHandler { proceed() }
+    SayOnce(
+        when (ending) {
+            BrushingEnding.MORNING -> VoiceLine.BRAVO_MORNING
+            BrushingEnding.AFTERNOON -> VoiceLine.BRAVO_AFTERNOON
+            BrushingEnding.BEDTIME -> VoiceLine.BRAVO_EVENING
+        },
+    )
     val slotsFlow = remember(container) { container.brushingRepository.observeSlots() }
     val slots by slotsFlow.collectAsStateWithLifecycle(initialValue = null)
     val streak by container.brushingRepository.streak.collectAsStateWithLifecycle(initialValue = null)
@@ -391,6 +410,7 @@ fun BedtimeScreen() {
     val child by container.profileRepository.profile.collectAsStateWithLifecycle(initialValue = null)
     val close = { context.findActivity()?.finish(); Unit }
     BackHandler(onBack = close)
+    SayOnce(VoiceLine.GOODNIGHT)
     BedtimeContent(child?.name.orEmpty(), close)
 }
 
@@ -443,7 +463,55 @@ private tailrec fun Context.findActivity(): Activity? = when (this) {
 }
 
 @Composable
-private fun TimerReadyContent(countdown: Int?, look: MascotLook?, onStart: () -> Unit, onQuit: () -> Unit) {
+private fun ReadyCard(label: String, checked: Boolean, onToggle: () -> Unit, modifier: Modifier, picture: @Composable () -> Unit) {
+    val state = stringResource(if (checked) R.string.cd_ready_checked else R.string.cd_ready_unchecked)
+    Brushy3DSurface(
+        onToggle,
+        if (checked) BrushyColors.GreenLight else BrushyColors.White,
+        if (checked) BrushyColors.GreenShadow else BrushyColors.CyanShadow,
+        modifier.semantics(mergeDescendants = true) { stateDescription = state },
+        shape = RoundedCornerShape(20.dp),
+        edge = 4.dp,
+        minHeight = 150.dp,
+    ) {
+        Column(Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Box(Modifier.fillMaxWidth().height(72.dp)) {
+                Box(Modifier.align(Alignment.Center)) { picture() }
+                Box(
+                    Modifier.align(Alignment.TopEnd).size(28.dp)
+                        .background(if (checked) BrushyColors.Green else BrushyColors.DayEmpty, CircleShape)
+                        .padding(6.dp),
+                ) { if (checked) CheckMark(Modifier.fillMaxSize(), BrushyColors.White, strokeFraction = 0.22f) }
+            }
+            Text(label, style = BrushyType.Label.copy(fontSize = 16.sp, lineHeight = 20.sp), color = BrushyColors.TextPrimary, textAlign = TextAlign.Center)
+        }
+    }
+}
+
+/** A toothbrush head with a pea-sized dab of paste, next to a pea for scale (fluoride dose, PRODUCT_SPEC §3). */
+@Composable
+private fun PeaSizedPaste(modifier: Modifier) {
+    Canvas(modifier) {
+        val u = size.height / 64f
+        // Handle and head of the brush, bristles up.
+        drawRoundRect(BrushyColors.Cyan, Offset(0f, 45 * u), Size(34 * u, 8 * u), CornerRadius(4 * u))
+        drawRoundRect(BrushyColors.Cyan, Offset(24 * u, 40 * u), Size(44 * u, 14 * u), CornerRadius(7 * u))
+        for (i in 0 until 5) {
+            drawRoundRect(Color.White, Offset((29 + i * 7.5f) * u, 27 * u), Size(5 * u, 15 * u), CornerRadius(2.5f * u))
+            drawRoundRect(BrushyColors.CyanShadow, Offset((29 + i * 7.5f) * u, 27 * u), Size(5 * u, 15 * u), CornerRadius(2.5f * u), style = Stroke(1f * u))
+        }
+        // The dab of paste sitting on the bristles: about the size of the pea beside it.
+        drawCircle(Color.White, 9 * u, Offset(46 * u, 20 * u))
+        drawCircle(BrushyColors.Cyan, 9 * u, Offset(46 * u, 20 * u), style = Stroke(2f * u))
+        drawCircle(BrushyColors.CyanLight, 3 * u, Offset(43 * u, 17 * u))
+        // The pea.
+        drawCircle(BrushyColors.Green, 9 * u, Offset(82 * u, 45 * u))
+        drawCircle(Color.White.copy(alpha = 0.6f), 2.5f * u, Offset(79 * u, 42 * u))
+    }
+}
+
+@Composable
+internal fun TimerReadyContent(countdown: Int?, look: MascotLook?, onStart: () -> Unit, onQuit: () -> Unit) {
     Column(
         Modifier.fillMaxSize().background(BrushyColors.Cyan).statusBarsPadding().navigationBarsPadding()
             .verticalScroll(rememberScrollState()).padding(24.dp),
@@ -468,10 +536,22 @@ private fun TimerReadyContent(countdown: Int?, look: MascotLook?, onStart: () ->
             mood = MascotMood.ENCOURAGING.takeIf { countdown != null },
             animateEffects = animate,
         )
-        Text(stringResource(R.string.timer_ready_brush), style = BrushyType.Label)
-        Text(stringResource(R.string.timer_ready_paste), style = BrushyType.Label, textAlign = TextAlign.Center)
+        // The child ticks off both things in the hand; the paste card shows how little paste is enough.
+        var brushReady by rememberSaveable { mutableStateOf(false) }
+        var pasteReady by rememberSaveable { mutableStateOf(false) }
+        // Same height for both cards, whichever label wraps to more lines.
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            ReadyCard(stringResource(R.string.timer_ready_brush), brushReady, { brushReady = !brushReady }, Modifier.weight(1f).fillMaxHeight()) {
+                BrushyIcon(AssetKeys.NAV_TIMER, Modifier.size(64.dp))
+            }
+            ReadyCard(stringResource(R.string.timer_ready_paste), pasteReady, { pasteReady = !pasteReady }, Modifier.weight(1f).fillMaxHeight()) {
+                PeaSizedPaste(Modifier.size(width = 96.dp, height = 64.dp))
+            }
+        }
         if (countdown == null) {
-            BrushyButton(stringResource(R.string.timer_ready_start), onStart, Modifier.fillMaxWidth())
+            val bothReady = brushReady && pasteReady
+            BrushyButton(stringResource(R.string.timer_ready_start), onStart, Modifier.fillMaxWidth(), enabled = bothReady)
+            if (!bothReady) Text(stringResource(R.string.timer_ready_tap_hint), style = BrushyType.Body, color = BrushyColors.OnCyan, textAlign = TextAlign.Center)
         } else {
             Text(
                 countdown.toString(), Modifier.semantics { liveRegion = LiveRegionMode.Polite },
@@ -503,7 +583,7 @@ fun TimerRunningContent(ui: TimerUiState, onQuit: () -> Unit, onTogglePause: () 
             null -> stringResource(ui.quadrant.title())
         },
         proTitle = ui.surface != null,
-        chipAmount = ui.pendingZubici,
+        chipAmount = ui.pendingZubici.takeUnless { ui.rewardTaken },
         teeth = { modifier ->
             Teeth(
                 dirt = { q ->
@@ -561,7 +641,8 @@ private val BackgroundCentre = Color(0xFFCBFFFF)
 @Composable
 private fun TimerLayout(
     title: String,
-    chipAmount: Int,
+    /** Null when this slot's Zubići are already earned: the chip shows a tick and no coins fly. */
+    chipAmount: Int?,
     teeth: @Composable (Modifier) -> Unit,
     remainingSec: Int,
     progress: Float,
@@ -575,6 +656,7 @@ private fun TimerLayout(
     onContinue: (() -> Unit)? = null,
 ) {
     BoxWithConstraints(Modifier.fillMaxSize().background(BrushyColors.Cyan)) {
+        val shortScreen = maxHeight < 720.dp
         // Lighter centre behind the teeth (radial gradient of the design).
         val radius = with(LocalDensity.current) { (maxWidth * 0.49f).toPx() }
         Canvas(Modifier.fillMaxSize()) {
@@ -593,7 +675,7 @@ private fun TimerLayout(
         Bubbles(Modifier.fillMaxSize(), count = 16, animate = animate && !paused)
 
         // A finished zone's Zubići fly from the teeth into the chip, which counts them when they land.
-        var shownChip by remember { mutableIntStateOf(chipAmount) }
+        var shownChip by remember { mutableIntStateOf(chipAmount ?: 0) }
         var flying by remember { mutableIntStateOf(0) }
         val flight = remember { Animatable(0f) }
         val chipBounce = remember { Animatable(1f) }
@@ -601,6 +683,7 @@ private fun TimerLayout(
         var chipCentre by remember { mutableStateOf(Offset.Zero) }
         var teethCentre by remember { mutableStateOf(Offset.Zero) }
         LaunchedEffect(chipAmount) {
+            if (chipAmount == null) return@LaunchedEffect
             val gained = chipAmount - shownChip
             if (!animate || gained <= 0) {
                 shownChip = chipAmount
@@ -651,9 +734,10 @@ private fun TimerLayout(
                 borderColor = Color.White.copy(alpha = 0.8f),
             ) {
                 BrushyIcon(AssetKeys.ZUBICI, Modifier.size(40.dp))
-                Text("+$shownChip", style = BrushyType.Label.copy(fontSize = 30.sp, lineHeight = 34.sp), color = BrushyColors.RewardText)
+                Text(if (chipAmount == null) "✓" else "+$shownChip", style = BrushyType.Label.copy(fontSize = 30.sp, lineHeight = 34.sp), color = BrushyColors.RewardText)
             }
-            Spacer(Modifier.height(TimerDimens.ChipToTitle))
+            // Short phones (360×640) give the space to the teeth instead.
+            Spacer(Modifier.height(if (shortScreen) 16.dp else TimerDimens.ChipToTitle))
             val titleText: @Composable (String) -> Unit = { text ->
                 if (proTitle) {
                     Text(
@@ -690,17 +774,19 @@ private fun TimerLayout(
                     textAlign = TextAlign.Center,
                 )
             }
-            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                // Never larger than the space left, so the circle stays round and the teeth stay inside it.
+                val circle = minOf(TimerDimens.Circle, maxWidth - 32.dp, maxHeight - 10.dp).coerceAtLeast(120.dp)
                 Box(
                     Modifier
                         .offset(y = (-5).dp)
-                        .size(TimerDimens.Circle)
+                        .size(circle)
                         .shadow(14.dp, CircleShape, ambientColor = Color(0xFF0A8FB0), spotColor = Color(0xFF0A8FB0))
                         .background(BrushyColors.White, CircleShape)
                         .onGloballyPositioned { teethCentre = it.boundsInRoot().center },
                     contentAlignment = Alignment.Center,
                 ) {
-                    teeth(Modifier.width(TimerDimens.TeethWidth))
+                    teeth(Modifier.width(circle * (TimerDimens.TeethWidth / TimerDimens.Circle)))
                     if (paused) Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.3f), CircleShape))
                 }
                 if (note != null) {
@@ -792,7 +878,7 @@ private fun TimerLayout(
                 BrushyRoundButton(onTogglePause, Modifier.scale(playScale), variant = ButtonVariant.Yellow) {
                     BrushyIcon(
                         if (paused) AssetKeys.PLAY else AssetKeys.PAUSE, Modifier.size(24.dp),
-                        stringResource(if (paused) R.string.cd_timer_play else R.string.cd_timer_pause), tint = Color.White,
+                        stringResource(if (paused) R.string.cd_timer_play else R.string.cd_timer_pause), tint = BrushyColors.OnYellow,
                     )
                 }
             }
@@ -1019,6 +1105,8 @@ private fun Teeth(
     }
     val reflectionClock = rememberMotionClock(animate && sparkled.isNotEmpty()) { 1f }
     val enamel = Quadrant.entries.map { ImageBitmap.imageResource(catalog.teeth("focus_enamel_q${it.ordinal + 1}")) }
+    val art = ImageBitmap.imageResource(catalog.teeth("clean"))
+    val haloClock = rememberMotionClock(animate && highlight != null) { 1f }
 
     BoxWithConstraints(modifier.aspectRatio(TEETH_ASPECT)) {
         val w = maxWidth
@@ -1031,6 +1119,18 @@ private fun Teeth(
             }
         }
         if (highlight != null) {
+            // Spotlight: the teeth still to brush and the gums step back so the zone being brushed stands
+            // out with its dirt fully visible while it fades. Clean teeth keep their shine; the final bite
+            // and tongue zone covers the whole mouth, so nothing dims there.
+            if (surface != BrushingSurface.FINISH) {
+                val lit = sparkled + highlight
+                Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+                    val bounds = IntSize(size.width.roundToInt(), size.height.roundToInt())
+                    drawImage(art, dstSize = bounds, colorFilter = ColorFilter.tint(SpotlightDim, BlendMode.SrcIn))
+                    lit.forEach { drawImage(enamel[it.ordinal], dstSize = bounds, blendMode = BlendMode.DstOut) }
+                }
+            }
+            // A sticker outline around the zone (only its outer or inner side in Pro pranje) that breathes.
             val quadrant = "q${highlight.ordinal + 1}"
             val focus = when (surface) {
                 BrushingSurface.OUTER -> "outer_$quadrant"
@@ -1041,7 +1141,9 @@ private fun Teeth(
             Image(
                 painterResource(catalog.teeth("focus_$focus")),
                 null,
-                Modifier.fillMaxSize(),
+                Modifier.fillMaxSize().graphicsLayer {
+                    alpha = if (animate) 0.775f + 0.225f * cos(haloClock.value * 2f * PI.toFloat() / HaloPeriod) else 1f
+                },
                 contentScale = ContentScale.Fit,
             )
         }
@@ -1105,6 +1207,12 @@ private fun Quadrant.zoneRect(surface: BrushingSurface?): FRect {
 }
 
 private const val TeethTilt = 5f
+
+/** Veil over the teeth that are not being brushed: a deep sea blue, light enough that their dirt still shows. */
+private val SpotlightDim = Color(0x47083A5C)
+
+/** Seconds for one breath of the zone's outline. */
+private const val HaloPeriod = 1.6f
 
 private data class FRect(val left: Float, val top: Float, val right: Float, val bottom: Float)
 

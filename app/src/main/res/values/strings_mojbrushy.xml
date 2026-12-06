@@ -31,7 +31,8 @@
     <string name="brushy_shop">TRGOVINA</string>
     <string name="shop_set_goal">ŽELIM OVO</string>
     <string name="shop_remove_goal">Ne štedim više za ovo</string>
-    <string name="shop_wear_in_brushy">Isprobaj to na Brushyju!</string>
+    <string name="shop_wear_now">OBUCI ODMAH</string>
+    <string name="shop_already_wearing">Brushy to sad nosi!</string>
     <string name="shop_open_brushy">MOJ BRUSHY</string>
 
     <!-- Put od 66 dana (PRODUCT_SPEC §9a). -->

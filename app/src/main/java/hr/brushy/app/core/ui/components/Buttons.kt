@@ -41,8 +41,8 @@ enum class ButtonVariant(val face: Color, val edge: Color, val content: Color) {
     Blue(BrushyColors.BrushyBlue, BrushyColors.BrushyBlueShadow, BrushyColors.White),
     /** Tutorial "Dalje", quick-search pills. */
     Cyan(BrushyColors.Cyan, BrushyColors.CyanShadow, BrushyColors.OnCyan),
-    /** "Preuzmi" (success only). */
-    Green(BrushyColors.Green, BrushyColors.GreenShadow, BrushyColors.White),
+    /** "Preuzmi" (success only). Dark label: white on this green is only 2:1. */
+    Green(BrushyColors.Green, BrushyColors.GreenShadow, BrushyColors.TextPrimary),
     /** "DALJE" on the red panel, "POČNI" in the quiz preview. */
     White(BrushyColors.White, Color(0xFFCFD8DC), BrushyColors.BrushyBlue),
 }

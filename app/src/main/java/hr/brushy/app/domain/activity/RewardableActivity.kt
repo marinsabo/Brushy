@@ -5,6 +5,16 @@ import hr.brushy.app.domain.events.ActivityEventBus
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
+/** Runs a block atomically (a Room transaction in the app), so a record never lands without its coins. */
+interface Transactor {
+    suspend fun <T> run(block: suspend () -> T): T
+
+    /** No transaction: for tests and in-memory fakes. */
+    object Direct : Transactor {
+        override suspend fun <T> run(block: suspend () -> T): T = block()
+    }
+}
+
 /** Result of [RewardableActivity.execute]. */
 sealed interface ActivityResult<out O> {
     data class Done<O>(val outcome: O) : ActivityResult<O>
@@ -18,7 +28,10 @@ sealed interface ActivityResult<out O> {
  *
  * @param I input, @param P performed record, @param E evaluation, @param O outcome returned to the UI.
  */
-abstract class RewardableActivity<I, P, E, O>(private val bus: ActivityEventBus) {
+abstract class RewardableActivity<I, P, E, O>(
+    private val bus: ActivityEventBus,
+    private val transactor: Transactor = Transactor.Direct,
+) {
 
     private val execution = Mutex()
 
@@ -27,8 +40,12 @@ abstract class RewardableActivity<I, P, E, O>(private val bus: ActivityEventBus)
         val performed = perform(input)
         val evaluation = evaluate(performed)
         val reward = computeReward(evaluation)
-        val (outcome, event) = record(performed, evaluation, reward)
-        bus.publish(event)
+        // The record and the observers' ledger posts commit together or not at all.
+        val outcome = transactor.run {
+            val (outcome, event) = record(performed, evaluation, reward)
+            bus.publish(event)
+            outcome
+        }
         return ActivityResult.Done(outcome)
     }
 

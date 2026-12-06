@@ -7,7 +7,7 @@
         <item quantity="other">dana zaredom!</item>
     </plurals>
     <string name="streak_extended_coins">Zubići</string>
-    <string name="streak_broken_title">Ups, niz je stao!</string>
+    <string name="streak_broken_title">Niz je stao. Nema veze!</string>
     <plurals name="streak_days">
         <item quantity="one">DAN</item>
         <item quantity="few">DANA</item>
@@ -19,8 +19,15 @@
     <string name="streak_repair_cost">(%1$d</string>
     <!-- Followed by the tooth icon. -->
     <string name="streak_need_more">Treba ti još %1$d</string>
-    <string name="streak_start_over">Kreni ispočetka. Danas je novi dan!</string>
+    <string name="streak_start_over">Počni novi niz. Danas je dobar dan!</string>
     <string name="streak_repaired">Niz je popravljen!</string>
+    <plurals name="repair_confirm_question">
+        <item quantity="one">Potrošit ćeš %d Zubić. Sigurno?</item>
+        <item quantity="few">Potrošit ćeš %d Zubića. Sigurno?</item>
+        <item quantity="other">Potrošit ćeš %d Zubića. Sigurno?</item>
+    </plurals>
+    <string name="repair_confirm_yes">DA, POPRAVI</string>
+    <string name="repair_confirm_no">NE</string>
     <plurals name="cd_streak_repair">
         <item quantity="one">Popravi %1$s za %2$d Zubić</item>
         <item quantity="few">Popravi %1$s za %2$d Zubića</item>

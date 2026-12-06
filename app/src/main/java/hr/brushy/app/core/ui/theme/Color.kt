@@ -27,6 +27,8 @@ object BrushyColors {
     val GreenLight = Color(0xFFBDEAB4)
     val Red = Color(0xFFF96161)
     val RedLight = Color(0xFFEAD5DA)
+    /** Error text and the wrong-answer sheet: [Red] is too light for reading (3:1); this is 5.6:1 with white. */
+    val ErrorText = Color(0xFFC62828)
     val CalendarYellow = Color(0xFFF5C542)
     val TextPrimary = Color(0xFF404040)
     val OnYellow = TextPrimary

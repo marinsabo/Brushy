@@ -1,5 +1,6 @@
 package hr.brushy.app.navigation
 
+import hr.brushy.app.feature.timer.SayOnce
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.AlertDialog
@@ -41,6 +42,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -158,26 +160,26 @@ fun BrushyNavHost(
                 WelcomeScreen(onParent = { navController.navigate(Route.PinSetup) }, onChild = { navController.navigate(Route.AskParent) })
             }
             composable<Route.AskParent> {
-                AskParentScreen(onParentHere = { navController.navigate(Route.PinSetup) }, onBack = navController::popBackStack)
+                AskParentScreen(onParentHere = { navController.navigate(Route.PinSetup) }, onBack = dropUnlessResumed { navController.popBackStack() })
             }
             composable<Route.PinSetup> { entry ->
                 SecureWindow()
-                PinSetupScreen(onboardingViewModel(navController, entry), onNext = { navController.navigate(Route.PinConfirm) }, onBack = navController::popBackStack)
+                PinSetupScreen(onboardingViewModel(navController, entry), onNext = { navController.navigate(Route.PinConfirm) }, onBack = dropUnlessResumed { navController.popBackStack() })
             }
             composable<Route.PinConfirm> { entry ->
                 SecureWindow()
-                PinConfirmScreen(onboardingViewModel(navController, entry), onConfirmed = { navController.navigate(Route.AddChild) { popUpTo<Route.PinConfirm> { inclusive = true } } }, onBack = navController::popBackStack)
+                PinConfirmScreen(onboardingViewModel(navController, entry), onConfirmed = { navController.navigate(Route.AddChild) { popUpTo<Route.PinConfirm> { inclusive = true } } }, onBack = dropUnlessResumed { navController.popBackStack() })
             }
             composable<Route.AddChild> { entry ->
                 AddChildScreen(
                     onboardingViewModel(navController, entry),
                     onSaved = { navController.navigate(Route.NotificationPermission) },
                     onOpenConsentDocuments = { navController.navigate(Route.ConsentDocuments) },
-                    onBack = navController::popBackStack,
+                    onBack = dropUnlessResumed { navController.popBackStack() },
                 )
             }
             composable<Route.ConsentDocuments> {
-                TermsOfUseScreen(onBack = navController::popBackStack, includePrivacyPolicy = true)
+                TermsOfUseScreen(onBack = dropUnlessResumed { navController.popBackStack() }, includePrivacyPolicy = true)
             }
             composable<Route.NotificationPermission> { entry ->
                 NotificationPermissionScreen(onboardingViewModel(navController, entry), onDone = {
@@ -257,6 +259,7 @@ fun BrushyNavHost(
                         childName = child?.name,
                         canBrushNow = slots.canBrushNow,
                         slot = slots.current,
+                        voice = { SayOnce(it) },
                         onFirstAction = {
                             scope.launch {
                                 container.settingsRepository.setTutorialDone()
@@ -267,7 +270,7 @@ fun BrushyNavHost(
                 }
             }
         }
-        composable<Route.DentistStory> { DentistStoryScreen(onClose = navController::popBackStack) }
+        composable<Route.DentistStory> { DentistStoryScreen(onClose = dropUnlessResumed { navController.popBackStack() }) }
         composable<Route.StreakExtended> { entry ->
             val route = entry.toRoute<Route.StreakExtended>()
             LaunchedEffect(entry) {
@@ -319,6 +322,7 @@ fun BrushyNavHost(
         composable<Route.Diploma> { entry ->
             val route = entry.toRoute<Route.Diploma>()
             DiplomaScreen(replay = route.replay, calm = route.calm, onContinue = {
+                if (navController.currentBackStackEntry != entry) return@DiplomaScreen
                 if (route.replay) navController.popBackStack() else continueAfterBravo(route.golden, route.bedtime, route.calm)
             })
         }
@@ -356,11 +360,12 @@ fun BrushyNavHost(
                 }
             }
         }
-        composable<Route.QuizMap> {
+        composable<Route.QuizMap> { entry ->
             ChildArea(BottomTab.Quiz, navController, container) { onOpenStreak, onOpenShop ->
                 QuizMapScreen(
                     header = { ChildTabHeader(container, onOpenStreak, onOpenShop) },
-                    onStartLevel = { navController.navigate(Route.QuizSession(it)) },
+                    // A double tap must not open two quiz sessions.
+                    onStartLevel = { if (navController.currentBackStackEntry == entry) navController.navigate(Route.QuizSession(it)) },
                 )
             }
         }
@@ -400,14 +405,14 @@ fun BrushyNavHost(
             SecureWindow()
             ParentPinGateScreen(
                 onUnlocked = { navController.navigate(Route.ParentPanel) { popUpTo(Route.ParentPinGate) { inclusive = true } } },
-                onBack = navController::popBackStack,
+                onBack = dropUnlessResumed { navController.popBackStack() },
             )
         }
         composable<Route.ParentPanel> { entry ->
             ParentSession(entry, container)
             ParentOnly(container.parentSettings, navController) {
                 ParentPanelScreen(
-                    onBack = navController::popBackStack,
+                    onBack = dropUnlessResumed { navController.popBackStack() },
                     onChangePin = { navController.navigate(Route.ChangePin) },
                     onStoredData = { navController.navigate(Route.StoredData) },
                     onTermsOfUse = { navController.navigate(Route.TermsOfUse) },
@@ -419,17 +424,17 @@ fun BrushyNavHost(
             }
         }
         composable<Route.ChangePin> {
-            ParentOnly(container.parentSettings, navController) { ChangePinScreen(onDone = navController::popBackStack) }
+            ParentOnly(container.parentSettings, navController) { ChangePinScreen(onDone = dropUnlessResumed { navController.popBackStack() }) }
         }
         composable<Route.StoredData> {
-            ParentOnly(container.parentSettings, navController) { StoredDataScreen(onBack = navController::popBackStack) }
+            ParentOnly(container.parentSettings, navController) { StoredDataScreen(onBack = dropUnlessResumed { navController.popBackStack() }) }
         }
         composable<Route.TermsOfUse> {
             ParentOnly(container.parentSettings, navController) {
-                TermsOfUseScreen(onBack = navController::popBackStack)
+                TermsOfUseScreen(onBack = dropUnlessResumed { navController.popBackStack() })
             }
         }
-        composable<Route.PrivacyPolicy> { PrivacyPolicyScreen(onBack = navController::popBackStack) }
+        composable<Route.PrivacyPolicy> { PrivacyPolicyScreen(onBack = dropUnlessResumed { navController.popBackStack() }) }
     }
 }
 

@@ -45,11 +45,12 @@ class TimerViewModelTest {
         playAudio: suspend (List<AudioCue>) -> Unit = {},
         start: Boolean = true,
         pro: Boolean = false,
+        rewardAvailable: Boolean = true,
     ): TimerViewModel {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         return TimerViewModel(
             saved, { scope -> TimerEngine(scope, clock, testScheduler.timeSource) }, world.brushing, { minutes }, clock, claimSideHint, playAudio = playAudio,
-            proBrushing = { pro },
+            proBrushing = { pro }, rewardAvailable = { _, _ -> rewardAvailable },
         ).also {
             runCurrent()
             if (start && it.ui.value.ready) {
@@ -317,5 +318,41 @@ class TimerViewModelTest {
         assertEquals(startZone, world.sessions.single().zoneId)
         assertEquals(Slot.MORNING, world.sessions.single().slot)
         assertEquals(100, world.balance())
+    }
+
+    @Test fun repeatSessionShowsATickInsteadOfCoins() = runTest {
+        val vm = vm(rewardAvailable = false)
+        assertTrue(vm.ui.value.rewardTaken)
+        advance(31)
+        assertEquals(1, vm.ui.value.completedQuadrants)
+        assertEquals(0, vm.ui.value.pendingZubici)
+    }
+
+    @Test fun pausedSessionResumedNextMorningIsAbandonedAndStartsOver() = runTest {
+        clock.setLocal(LocalDateTime.parse("2026-12-01T20:00"))
+        val vm = vm()
+        advance(40)
+        vm.onBackground()
+        runCurrent()
+        clock.setLocal(LocalDateTime.parse("2026-12-02T07:00"))
+        vm.onForeground()
+        vm.togglePause()
+        runCurrent()
+        assertTrue(vm.ui.value.ready)
+        assertEquals(0, world.balance())
+        assertFalse(world.sessions.single().completed)
+        assertTrue(world.streakDays().isEmpty())
+    }
+
+    @Test fun longPauseInTheSameSlotAlsoStartsOver() = runTest {
+        val vm = vm()
+        advance(40)
+        vm.togglePause()
+        runCurrent()
+        advance(11 * 60)
+        vm.togglePause()
+        runCurrent()
+        assertTrue(vm.ui.value.ready)
+        assertFalse(world.sessions.single().completed)
     }
 }

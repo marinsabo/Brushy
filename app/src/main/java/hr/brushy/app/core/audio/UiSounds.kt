@@ -85,7 +85,7 @@ internal class SoundPoolUiSounds(context: Context, private val settings: Setting
     override fun play(sound: UiSound, bedtime: Boolean, pitch: Float) {
         scope.launch {
             if (!settings.current().brushingSound || !app.deviceAllowsAppAudio()) return@launch
-            val volume = if (bedtime) 0.14f else 0.4f
+            val volume = if (bedtime) 0.3f else 0.85f
             pool.play(ids.getValue(sound), volume, volume, 1, 0, pitch)
         }
     }

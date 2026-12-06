@@ -2,6 +2,7 @@
 
 package hr.brushy.app.feature.tutorial
 
+import hr.brushy.app.feature.timer.VoiceLine
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -96,6 +97,12 @@ private val STEPS = listOf(
     TutorialStep(TutorialAnchor.TIMER_BUTTON, null, R.string.tutorial_brush_body, BubblePlacement.Above, BubbleTail.BottomCenter, Peek.None),
 )
 
+/** Brushy reads each step's bubble aloud, in [STEPS] order. */
+private val STEP_VOICES = listOf(
+    VoiceLine.TUTORIAL_HELLO, VoiceLine.TUTORIAL_TODAY, VoiceLine.TUTORIAL_WEEK,
+    VoiceLine.TUTORIAL_TASKS, VoiceLine.TUTORIAL_ZUBICI, VoiceLine.TUTORIAL_BRUSH,
+)
+
 const val TUTORIAL_STEP_COUNT = 6
 
 /**
@@ -113,6 +120,8 @@ fun TutorialOverlay(
     canBrushNow: Boolean = true,
     slot: Slot = Slot.MORNING,
     onFirstAction: (() -> Unit)? = null,
+    /** Reads the step aloud (Brushy's voice); screenshot tests leave it silent. */
+    voice: @Composable (VoiceLine) -> Unit = {},
 ) {
     var index by rememberSaveable { mutableIntStateOf(initialStep) }
     val last = index == STEPS.lastIndex
@@ -123,6 +132,12 @@ fun TutorialOverlay(
             tail = null,
         ) else it
     }
+    voice(
+        when {
+            last && !canBrushNow -> if (slot == Slot.MORNING) VoiceLine.TUTORIAL_QUIZ_TONIGHT else VoiceLine.TUTORIAL_QUIZ_MORNING
+            else -> STEP_VOICES[index.coerceIn(STEP_VOICES.indices)]
+        },
+    )
     val isScrollTarget = !last
     LaunchedEffect(step.anchor) {
         if (isScrollTarget) anchors.scrollTargets.getValue(step.anchor).bringIntoView()

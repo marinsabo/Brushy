@@ -195,7 +195,7 @@ fun PinScreen(
             Text(
                 error.orEmpty(),
                 style = BrushyType.Caption.copy(fontSize = 14.sp),
-                color = BrushyColors.Red,
+                color = BrushyColors.ErrorText,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 32.dp, vertical = 16.dp),
             )
@@ -731,7 +731,7 @@ private fun RepairMessageText(message: RepairMessage) {
         RepairMessage.WeeklyLimit -> stringResource(R.string.parent_repair_weekly_limit)
         RepairMessage.NotAllowed -> stringResource(R.string.parent_repair_not_allowed)
     }
-    val color = if (message is RepairMessage.Repaired) BrushyColors.Green else BrushyColors.Red
+    val color = if (message is RepairMessage.Repaired) BrushyColors.Green else BrushyColors.ErrorText
     Text(text, style = BrushyType.Caption.copy(fontSize = 13.sp), color = color, modifier = Modifier.padding(top = 10.dp))
 }
 

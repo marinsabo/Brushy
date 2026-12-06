@@ -75,7 +75,9 @@ Quiz map ─► level preview ─► QuizSession ─► QuizEnd ─► [LevelUp]
 - Each finished quadrant: +25 shown in the top chip (pending), sparkle animation, haptic tick.
 - The running timer feels alive (owner, 2026-12-04): a finished zone flashes gold, its +25 flies
   into the chip, which counts it on landing, the next zone's name slides in and the teeth lean
-  toward it; clean quadrants shine now and then. The ring's arc warms from blue through violet to
+  toward it; clean quadrants shine now and then. The zone being brushed wears a breathing white and
+  blue outline (only its outer or inner side in Pro pranje) and the teeth still to brush and the
+  gums dim, so its dirt fading stays the brightest thing on screen. The ring's arc warms from blue through violet to
   pink with a light running along it and a glowing head, the halo breathes (faster in the last
   10 s), changed digits drop in, and passing halfway lights a star on the ring with "Pola puta!".
   Pausing freezes all of it; with system animations off the screen stays still.
@@ -283,8 +285,9 @@ profile and does not change the balance or lifetime earnings.
 | Četkice | Električna | Ledena | Vatrena | Rainbow |
 
 - Tap card → preview sheet with Brushy wearing it → "KUPI (price 🦷)". Not enough → disabled
-  grey "KUPI" + "Treba ti još N 🦷". Owned card shows ✓ instead of price. The store only sells:
-  wearing and taking off happen in Moj Brushy's wardrobe, and an owned item's sheet links there.
+  grey "KUPI" + "Treba ti još N 🦷". Owned card shows ✓ instead of price. An owned item's sheet
+  offers "OBUCI ODMAH" (so a child sees a new purchase on Brushy at once) and links to Moj Brushy's
+  wardrobe, where taking off and swapping happen (owner, 2026-12-06).
 - "ŽELIM OVO" in the sheet sets the one savings goal ("Štedim za…"). Moj Brushy and a thin line
   under the Dom header show its progress. A bought goal ends by itself.
 
