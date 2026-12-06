@@ -192,7 +192,8 @@ private fun LevelCard(state: MojBrushyUiState, animateEffects: Boolean) {
         MascotRenderer(
             state.look?.form ?: MascotForm.Level(1),
             Modifier.fillMaxWidth().height(200.dp)
-                .hapticClickable(onClickLabel = stringResource(R.string.cd_poke_brushy), role = Role.Button) {
+                // No ripple: the grey wash covered the whole card; the squish and boop are the feedback.
+                .hapticClickable(null, null, onClickLabel = stringResource(R.string.cd_poke_brushy), role = Role.Button) {
                     sounds.play(UiSound.BRUSHY_BOOP)
                     pokes++
                 }
