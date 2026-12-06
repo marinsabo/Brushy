@@ -1,5 +1,14 @@
 package hr.brushy.app.feature.parent
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import hr.brushy.app.core.ui.theme.BrushyMotion
 import android.app.NotificationManager
 import hr.brushy.app.core.haptics.hapticToggleable
 import android.app.TimePickerDialog
@@ -18,6 +27,8 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -61,6 +72,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
@@ -405,6 +417,9 @@ fun ParentPanelContent(
     ) {
         BackLink(actions.onBack)
         Text(stringResource(R.string.parent_panel_title), style = BrushyType.Title, modifier = Modifier.padding(horizontal = 12.dp))
+        // Three tab labels share one row; above 1.25× font scale they would break mid-word, so they stop growing there.
+        val fontScale = LocalDensity.current.fontScale
+        val tabStyle = BrushyType.Label.copy(fontSize = BrushyType.Label.fontSize * (minOf(fontScale, 1.25f) / fontScale))
         Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 8.dp).selectableGroup()) {
             ParentTab.entries.forEach { item ->
                 Text(
@@ -413,7 +428,8 @@ fun ParentPanelContent(
                         .background(if (item == tab) DayFill else Color.Transparent)
                         .hapticSelectable(item == tab, role = Role.Tab) { onTab(item) }
                         .heightIn(min = 48.dp).padding(vertical = 12.dp),
-                    style = BrushyType.Label,
+                    style = tabStyle,
+                    maxLines = 1,
                     textAlign = TextAlign.Center,
                 )
             }
@@ -423,14 +439,19 @@ fun ParentPanelContent(
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                 when (tab) {
                     ParentTab.OVERVIEW -> {
-                        state.week?.let { ParentWeekCard(it) }
+                        state.week?.let { ParentWeekOverview(it, state.streak) }
                         Column(Modifier.padding(horizontal = 12.dp)) {
                             GroupLabel(R.string.parent_analytics)
                             MonthRow(state, actions)
                         }
                         CalendarCard(state, actions.onDay)
-                        Column(Modifier.padding(12.dp)) {
-                            Text(stringResource(R.string.parent_repair_text), style = ParentText)
+                        BrushyCard(
+                            Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(top = 16.dp),
+                            shape = BrushyShapes.Bubble,
+                            elevation = 4.dp,
+                        ) {
+                            Text(stringResource(R.string.parent_repair_title), style = BrushyType.Title.copy(fontSize = 19.sp), modifier = Modifier.semantics { heading() })
+                            Text(stringResource(R.string.parent_repair_text), style = SupportingText.copy(fontSize = 14.sp, lineHeight = 20.sp), modifier = Modifier.padding(top = 6.dp))
                             BrushyButton(
                                 stringResource(R.string.parent_repair_button),
                                 actions.onRepair,
@@ -672,8 +693,40 @@ internal fun CalendarCard(state: ParentPanelState, onDay: (CalendarDay) -> Unit)
                 }
             }
         }
+        CalendarLegend()
     }
 }
+
+/** What the ring colours mean; the screen reader already hears the status on every day. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CalendarLegend() {
+    FlowRow(
+        Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, top = 10.dp).clearAndSetSemantics {},
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        LegendItem(R.string.parent_legend_two) { LegendRing(BrushyColors.Green) }
+        LegendItem(R.string.parent_legend_one) { LegendRing(BrushyColors.CalendarYellow) }
+        LegendItem(R.string.parent_legend_none) { LegendRing(BrushyColors.Red) }
+        LegendItem(R.string.parent_legend_repaired) {
+            Box(Modifier.size(14.dp).background(BrushyColors.Green, CircleShape), contentAlignment = Alignment.Center) {
+                BrushyIcon(AssetKeys.CHECK, Modifier.size(8.dp), tint = BrushyColors.White)
+            }
+        }
+    }
+}
+
+@Composable
+private fun LegendItem(@StringRes label: Int, mark: @Composable () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        mark()
+        Text(stringResource(label), style = BrushyType.Caption, color = BrushyColors.TextSecondary, modifier = Modifier.padding(start = 6.dp))
+    }
+}
+
+@Composable
+private fun LegendRing(color: Color) = Box(Modifier.size(14.dp).background(DayFill, CircleShape).border(2.dp, color, CircleShape))
 
 @Composable
 private fun DayCircle(day: CalendarDay, selected: Boolean, canOpen: Boolean, onDay: (CalendarDay) -> Unit) {
@@ -988,21 +1041,11 @@ fun StoredDataContent(state: StoredDataState, onBack: () -> Unit) {
 @Composable
 private fun StoredGroupCard(group: StoredGroup) {
     var expanded by rememberSaveable { mutableStateOf(false) }
-    val stateText = stringResource(if (expanded) R.string.stored_state_open else R.string.stored_state_closed)
-    BrushyCard(Modifier.fillMaxWidth(), shape = BrushyShapes.Bubble, elevation = 4.dp, contentPadding = PaddingValues(0.dp)) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = 72.dp)
-                .clip(BrushyShapes.Bubble)
-                .hapticClickable(
-                    onClickLabel = stringResource(if (expanded) R.string.stored_action_close else R.string.stored_action_open),
-                    role = Role.Button,
-                ) { expanded = !expanded }
-                .semantics { stateDescription = stateText }
-                .padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+    CollapsibleCard(
+        expanded,
+        onToggle = { expanded = !expanded },
+        minHeight = 72.dp,
+        header = {
             Box(Modifier.size(44.dp).background(BrushyColors.CyanLight.copy(alpha = 0.5f), CircleShape), contentAlignment = Alignment.Center) {
                 BrushyIcon(group.icon, Modifier.size(28.dp))
             }
@@ -1013,17 +1056,58 @@ private fun StoredGroupCard(group: StoredGroup) {
                     Text(it, style = SupportingText.copy(fontWeight = FontWeight.ExtraBold, color = BrushyColors.BrushyBlue), modifier = Modifier.padding(top = 4.dp))
                 }
             }
+        },
+    ) {
+        Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 10.dp)) { group.items.forEach { Bullet(it) } }
+    }
+}
+
+/**
+ * A card whose header opens and closes [body]. Spremljeni podaci and the legal documents share it so the parent
+ * area reads as one system. The expand animation follows the system animation scale (reduced motion).
+ */
+@Composable
+private fun CollapsibleCard(
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    minHeight: Dp,
+    header: @Composable RowScope.() -> Unit,
+    body: @Composable ColumnScope.() -> Unit,
+) {
+    val stateText = stringResource(if (expanded) R.string.stored_state_open else R.string.stored_state_closed)
+    BrushyCard(Modifier.fillMaxWidth(), shape = BrushyShapes.Bubble, elevation = 4.dp, contentPadding = PaddingValues(0.dp)) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = minHeight)
+                .clip(BrushyShapes.Bubble)
+                .hapticClickable(
+                    onClickLabel = stringResource(if (expanded) R.string.stored_action_close else R.string.stored_action_open),
+                    role = Role.Button,
+                    onClick = onToggle,
+                )
+                .semantics { stateDescription = stateText }
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            header()
             BrushyIcon(AssetKeys.BACK, Modifier.size(14.dp).rotate(if (expanded) 90f else 270f), tint = BrushyColors.TextSecondary)
         }
-        if (expanded) {
-            RowDivider()
-            Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 10.dp)) { group.items.forEach { Bullet(it) } }
+        AnimatedVisibility(
+            expanded,
+            enter = expandVertically(BrushyMotion.screen()) + fadeIn(BrushyMotion.screen()),
+            exit = shrinkVertically(BrushyMotion.screen()) + fadeOut(BrushyMotion.screen()),
+        ) {
+            Column {
+                RowDivider()
+                body()
+            }
         }
     }
 }
 
+// The summary and contact of each document are shown outside the collapsible sections.
 private val TermsSections = listOf(
-    R.string.terms_h_summary to R.string.terms_p_summary,
     R.string.terms_h_provider to R.string.terms_p_provider,
     R.string.terms_h_acceptance to R.string.terms_p_acceptance,
     R.string.terms_h_app to R.string.terms_p_app,
@@ -1037,8 +1121,10 @@ private val TermsSections = listOf(
     R.string.terms_h_liability to R.string.terms_p_liability,
     R.string.terms_h_changes to R.string.terms_p_changes,
     R.string.terms_h_law to R.string.terms_p_law,
-    R.string.terms_h_contact to R.string.terms_p_contact,
 )
+
+/** One icon per "Ukratko" point, in the order of the points in the string. */
+private val TermsSummaryIcons = listOf(AssetKeys.CHECK, AssetKeys.TOOTH, AssetKeys.SHIELD, AssetKeys.NAV_PARENT)
 
 private val PrivacySections = listOf(
     R.string.privacy_h_summary to R.string.privacy_p_summary,
@@ -1055,39 +1141,45 @@ private val PrivacySections = listOf(
     R.string.privacy_h_changes to R.string.privacy_p_changes,
 )
 
+private val PrivacySummaryIcons = listOf(AssetKeys.SHIELD, AssetKeys.USER, AssetKeys.NAV_PARENT)
+
 @Composable
 fun TermsOfUseScreen(onBack: () -> Unit, includePrivacyPolicy: Boolean = false) {
+    // One section open at a time, across both documents during onboarding.
+    var open by rememberSaveable { mutableStateOf<Int?>(null) }
+    val toggle = { section: Int -> open = if (open == section) null else section }
     TextScreen(R.string.terms_document_title, onBack) {
         Text(stringResource(R.string.terms_version), style = BrushyType.Caption, color = BrushyColors.TextSecondary)
-        TermsSections.forEach { (h, p) ->
-            Heading(stringResource(h))
-            Paragraph(stringResource(p))
-        }
+        SummaryCard(R.string.terms_h_summary, stringResource(R.string.terms_p_summary), TermsSummaryIcons)
+        LegalSections(TermsSections, open, toggle)
+        ContactCard(stringResource(R.string.terms_h_contact), stringResource(R.string.terms_p_contact))
         if (includePrivacyPolicy) {
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(36.dp))
             DocumentTitle(R.string.privacy_title)
-            PrivacyPolicyContent()
+            PrivacyPolicyContent(open, toggle)
         }
     }
 }
 
 @Composable
 fun PrivacyPolicyScreen(onBack: () -> Unit) {
-    TextScreen(R.string.privacy_title, onBack) { PrivacyPolicyContent() }
+    var open by rememberSaveable { mutableStateOf<Int?>(null) }
+    TextScreen(R.string.privacy_title, onBack) { PrivacyPolicyContent(open) { section -> open = if (open == section) null else section } }
 }
 
 @Composable
-private fun PrivacyPolicyContent() {
+private fun PrivacyPolicyContent(open: Int?, onToggle: (Int) -> Unit) {
     Text(stringResource(R.string.privacy_updated), style = BrushyType.Caption, color = BrushyColors.TextSecondary)
-    PrivacySections.forEach { (h, p) ->
-        Heading(stringResource(h))
-        Paragraph(stringResource(p))
+    SummaryCard(R.string.privacy_h_parent_summary, stringResource(R.string.privacy_p_parent_summary), PrivacySummaryIcons)
+    LegalSections(PrivacySections, open, onToggle) {
+        LegalSection(R.string.credits_title, open == R.string.credits_title, { onToggle(R.string.credits_title) }) {
+            Heading(stringResource(R.string.credits_h_art))
+            LegalText(stringResource(R.string.credits_p_art))
+            Heading(stringResource(R.string.credits_h_font))
+            LegalText(stringResource(R.string.credits_p_font))
+        }
     }
-    Text(stringResource(R.string.credits_title), style = BrushyType.Title.copy(fontSize = 20.sp), modifier = Modifier.padding(top = 28.dp))
-    Heading(stringResource(R.string.credits_h_art))
-    Paragraph(stringResource(R.string.credits_p_art))
-    Heading(stringResource(R.string.credits_h_font))
-    Paragraph(stringResource(R.string.credits_p_font))
+    ContactCard(stringResource(R.string.privacy_h_contact), stringResource(R.string.privacy_p_contact))
 }
 
 @Composable
@@ -1097,6 +1189,94 @@ private fun DocumentTitle(@StringRes title: Int) {
         style = BrushyType.Headline.copy(fontSize = 26.sp),
         modifier = Modifier.padding(top = 8.dp, bottom = 12.dp).semantics { heading() },
     )
+}
+
+/** "Ukratko": the key points of a document, one icon each, always visible above the full text. */
+@Composable
+private fun SummaryCard(@StringRes title: Int, points: String, icons: List<String>) {
+    Column(
+        Modifier.fillMaxWidth().padding(top = 14.dp)
+            .background(BrushyColors.CyanLight.copy(alpha = 0.5f), BrushyShapes.Card).padding(16.dp),
+    ) {
+        Text(stringResource(title), style = BrushyType.Title.copy(fontSize = 19.sp), modifier = Modifier.semantics { heading() })
+        points.lines().map { it.removePrefix("• ").trim() }.filter { it.isNotEmpty() }.forEachIndexed { i, point ->
+            Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(40.dp).background(BrushyColors.White, CircleShape), contentAlignment = Alignment.Center) {
+                    BrushyIcon(icons.getOrElse(i) { AssetKeys.CHECK }, Modifier.size(24.dp))
+                }
+                Text(point, style = LegalBody, modifier = Modifier.padding(start = 12.dp))
+            }
+        }
+    }
+}
+
+/** The full text of a document as collapsed sections, opened one at a time. */
+@Composable
+private fun LegalSections(
+    sections: List<Pair<Int, Int>>,
+    open: Int?,
+    onToggle: (Int) -> Unit,
+    more: @Composable ColumnScope.() -> Unit = {},
+) {
+    Text(
+        stringResource(R.string.legal_full_text).uppercase(),
+        style = GroupLabelText,
+        modifier = Modifier.padding(top = 24.dp).semantics { heading() },
+    )
+    Text(stringResource(R.string.legal_sections_hint), style = SupportingText, modifier = Modifier.padding(top = 4.dp, bottom = 10.dp))
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        sections.forEach { (h, p) ->
+            LegalSection(h, open == h, { onToggle(h) }) { LegalText(stringResource(p)) }
+        }
+        more()
+    }
+}
+
+@Composable
+private fun LegalSection(@StringRes title: Int, expanded: Boolean, onToggle: () -> Unit, body: @Composable ColumnScope.() -> Unit) {
+    CollapsibleCard(
+        expanded,
+        onToggle,
+        minHeight = 56.dp,
+        header = {
+            Text(
+                stringResource(title),
+                style = RowText.copy(fontWeight = FontWeight.ExtraBold),
+                modifier = Modifier.weight(1f).padding(end = 12.dp).semantics { heading() },
+            )
+        },
+    ) {
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 14.dp), content = body)
+    }
+}
+
+/** Renders a legal string: every line is a paragraph, and lines starting with "• " are bullets. */
+@Composable
+private fun LegalText(text: String) {
+    text.lines().filter { it.isNotBlank() }.forEach { line ->
+        if (line.startsWith("• ")) Bullet(line.removePrefix("• ")) else Paragraph(line)
+    }
+}
+
+/** Contact at the end of a document. Plain, selectable text: the app has no external links (COMPLIANCE.md). */
+@Composable
+private fun ContactCard(title: String, text: String) {
+    BrushyCard(Modifier.fillMaxWidth().padding(top = 18.dp), shape = BrushyShapes.Bubble, elevation = 4.dp) {
+        Text(title, style = BrushyType.Title.copy(fontSize = 19.sp), modifier = Modifier.semantics { heading() })
+        SelectionContainer {
+            Text(contactText(text), style = LegalBody, modifier = Modifier.padding(top = 8.dp))
+        }
+    }
+}
+
+private val ContactHighlight = Regex("""[\w.+-]+@[\w-]+\.[\w.]*\w|„Brushy:”""")
+
+/** Emphasises the e-mail address and the "Brushy:" subject rule. */
+private fun contactText(text: String) = buildAnnotatedString {
+    append(text)
+    ContactHighlight.findAll(text).forEach {
+        addStyle(SpanStyle(color = BrushyColors.BrushyBlue, fontWeight = FontWeight.ExtraBold), it.range.first, it.range.last + 1)
+    }
 }
 
 @Composable
@@ -1112,18 +1292,20 @@ internal fun TextScreen(@StringRes title: Int, onBack: () -> Unit, content: @Com
     }
 }
 
+private val LegalBody = BrushyType.Body.copy(fontWeight = FontWeight.SemiBold, lineHeight = 22.sp, color = BrushyColors.TextPrimary)
+
 @Composable
 private fun Heading(text: String) = Text(text, style = BrushyType.Label.copy(fontSize = 17.sp), modifier = Modifier.padding(top = 18.dp, bottom = 4.dp).semantics { heading() })
 
 @Composable
 private fun Paragraph(text: String) =
-    Text(text, style = BrushyType.Body.copy(fontWeight = FontWeight.SemiBold, lineHeight = 21.sp), color = BrushyColors.TextPrimary, modifier = Modifier.padding(vertical = 4.dp))
+    Text(text, style = LegalBody, modifier = Modifier.padding(vertical = 5.dp))
 
 @Composable
 private fun Bullet(text: String) {
     Row(Modifier.padding(vertical = 4.dp)) {
         Box(Modifier.padding(top = 8.dp, end = 10.dp).size(6.dp).background(BrushyColors.BrushyBlue, CircleShape))
-        Text(text, style = BrushyType.Body.copy(fontWeight = FontWeight.SemiBold, lineHeight = 21.sp))
+        Text(text, style = LegalBody)
     }
 }
 

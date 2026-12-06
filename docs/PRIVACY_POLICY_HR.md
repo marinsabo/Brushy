@@ -11,7 +11,7 @@ Brushy pamti tvoje ime, koliko puta pereš zube i tvoje Zubiće. Sve to ostaje s
 ## Ukratko (za roditelje)
 
 - Brushy radi 100 % na uređaju. Nema dopuštenja za internet, računa, analitike, oglasa ni usluga trećih strana.
-- Spremamo ime i godinu rođenja djeteta, napredak u aplikaciji i podatke o pregledima koje unesete. Ništa se ne šalje razvijateljima niti bilo kome drugome.
+- Spremamo ime i godinu rođenja djeteta, napredak u aplikaciji i podatke o pregledima koje unesete. Ništa se ne šalje razvijateljima ni bilo kome drugome.
 - Sve podatke možete vidjeti i trajno obrisati u Roditeljskom panelu. Brisanjem aplikacije podaci nestaju.
 
 ## 1. Tko je odgovoran
@@ -69,3 +69,7 @@ Imate pravo podnijeti pritužbu Agenciji za zaštitu osobnih podataka (AZOP), Se
 ## 9. Izmjene
 
 Ako se politika promijeni, nova verzija bit će objavljena na ovoj stranici i u aplikaciji, s novim datumom i brojem verzije.
+
+## 10. Kontakt
+
+Pitanja o privatnosti pošaljite na marin.sabo.development@gmail.com. Naslov poruke započnite s „Brushy:” da je ne propustimo.

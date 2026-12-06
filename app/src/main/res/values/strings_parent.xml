@@ -113,6 +113,8 @@
     <!-- Politika privatnosti -->
     <string name="privacy_title">Politika privatnosti</string>
     <string name="privacy_updated">Verzija 1.2, posljednja izmjena: prosinac 2026.</string>
+    <string name="privacy_h_parent_summary">Ukratko, za roditelje</string>
+    <string name="privacy_p_parent_summary" formatted="false">• Brushy radi 100 % na uređaju. Nema dopuštenja za internet, računa, analitike, oglasa ni usluga trećih strana.\n• Spremamo ime i godinu rođenja djeteta, napredak u aplikaciji i podatke o pregledima koje unesete. Ništa se ne šalje razvijateljima ni bilo kome drugome.\n• Sve podatke možete vidjeti i trajno obrisati u Roditeljskom panelu. Brisanjem aplikacije podaci nestaju.</string>
     <string name="privacy_h_summary">Ukratko, za djecu</string>
     <string name="privacy_p_summary">Brushy pamti tvoje ime, koliko puta pereš zube i tvoje Zubiće. Sve to ostaje samo na ovom telefonu ili tabletu. Brushy ne može ništa poslati nikome jer nema interneta. Roditelj može sve obrisati kad god želi.</string>
     <string name="privacy_h_who">Za koga je Brushy</string>
@@ -137,6 +139,9 @@
     <string name="privacy_p_children">Aplikacija ne sadrži oglase, kupnje pravim novcem, poveznice na vanjske stranice ni mogućnost komunikacije s drugim osobama. „Zubići” su bodovi unutar aplikacije i nemaju novčanu vrijednost; ne mogu se kupiti, a njima se ne može kupiti ništa izvan aplikacije.</string>
     <string name="privacy_h_changes">Izmjene</string>
     <string name="privacy_p_changes">Ako se ova politika promijeni, nova verzija bit će dostupna u aplikaciji i na javnoj stranici politike privatnosti.</string>
+
+    <string name="privacy_h_contact">Kontakt</string>
+    <string name="privacy_p_contact">Pitanja o privatnosti pošaljite na marin.sabo.development@gmail.com. Naslov poruke započnite s „Brushy:” da je ne propustimo.</string>
 
     <string name="credits_title">Autori i licence</string>
     <string name="credits_h_art">Ilustracije i ikone</string>
@@ -164,8 +169,22 @@
     <string name="parent_notifications_blocked">Obavijesti za podsjetnike su isključene.</string>
     <string name="parent_notification_settings">Otvori postavke obavijesti</string>
     <string name="parent_week">Ovaj tjedan</string>
-    <string name="parent_week_total">Pranja: %1$d od 14</string>
-    <string name="parent_week_slots">Jutro: %1$d/7 · Večer: %2$d/7</string>
+    <plurals name="parent_hero_streak">
+        <item quantity="one">dan zaredom</item>
+        <item quantity="few">dana zaredom</item>
+        <item quantity="other">dana zaredom</item>
+    </plurals>
+    <string name="parent_hero_week">pranja ovaj tjedan</string>
+    <string name="parent_hero_week_of">/14</string>
+    <string name="parent_hero_average">prosječno trajanje</string>
+    <string name="parent_week_morning">Jutro</string>
+    <string name="parent_week_evening">Večer</string>
+    <string name="parent_week_slot_cd">%1$s: %2$d od 7 dana</string>
+    <string name="parent_legend_two">2 pranja</string>
+    <string name="parent_legend_one">1 pranje</string>
+    <string name="parent_legend_none">Bez pranja</string>
+    <string name="parent_legend_repaired">Popravljen dan</string>
+    <string name="parent_repair_title">Propušten dan?</string>
     <string name="parent_week_same">Jednako kao u istim danima prošlog tjedna.</string>
     <plurals name="parent_week_more">
         <item quantity="one">%d pranje više nego u istim danima prošlog tjedna.</item>

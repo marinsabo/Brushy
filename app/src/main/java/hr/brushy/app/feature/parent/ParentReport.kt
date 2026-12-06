@@ -1,6 +1,31 @@
 package hr.brushy.app.feature.parent
 
 import androidx.compose.foundation.layout.Arrangement
+import hr.brushy.app.core.ui.theme.BrushyShapes
+import hr.brushy.app.core.ui.components.BrushyIcon
+import hr.brushy.app.core.assets.AssetKeys
+import androidx.annotation.StringRes
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -61,30 +86,113 @@ data class ParentWeek(
 
 data class DayDetail(val date: LocalDate, val sessions: List<BrushingRecord>)
 
+/** Pregled header: the numbers a parent checks first, then the week in more detail. */
 @Composable
-internal fun ParentWeekCard(week: ParentWeek) {
-    BrushyCard(Modifier.fillMaxWidth().padding(12.dp)) {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(stringResource(R.string.parent_week), style = BrushyType.Title)
-            Text(stringResource(R.string.parent_week_total, week.total), style = BrushyType.Body)
-            Text(stringResource(R.string.parent_week_slots, week.morning, week.evening), style = BrushyType.Body)
-            val difference = week.total - week.previous
-            Text(
-                if (difference == 0) stringResource(R.string.parent_week_same) else {
-                    val resource = if (difference > 0) R.plurals.parent_week_more else R.plurals.parent_week_less
-                    pluralStringResource(resource, abs(difference), abs(difference))
-                },
-                style = BrushyType.Body,
-            )
-            Text(
-                stringResource(R.string.parent_week_average, week.averageSeconds?.let(::durationText) ?: stringResource(R.string.stored_empty)),
-                style = BrushyType.Body,
-            )
-            Text(pluralStringResource(R.plurals.parent_week_abandoned, week.abandoned, week.abandoned), style = BrushyType.Body)
-            when {
-                week.morning < week.evening -> Text(stringResource(R.string.parent_week_tip_morning), style = BrushyType.Body)
-                week.evening < week.morning -> Text(stringResource(R.string.parent_week_tip_evening), style = BrushyType.Body)
+internal fun ParentWeekOverview(week: ParentWeek, streak: Int) {
+    val heroes = listOf(
+        Hero(AssetKeys.STREAK, AnnotatedString(streak.toString()), pluralStringResource(R.plurals.parent_hero_streak, streak), BrushyColors.DashboardMorning),
+        Hero(
+            AssetKeys.CALENDAR,
+            buildAnnotatedString {
+                append(week.total.toString())
+                withStyle(SpanStyle(fontSize = 18.sp, color = BrushyColors.TextSecondary)) { append(stringResource(R.string.parent_hero_week_of)) }
+            },
+            stringResource(R.string.parent_hero_week),
+            BrushyColors.CyanLight.copy(alpha = 0.5f),
+        ),
+        Hero(
+            AssetKeys.NAV_TIMER,
+            AnnotatedString(week.averageSeconds?.let(::durationText) ?: "–"),
+            stringResource(R.string.parent_hero_average),
+            BrushyColors.GreenLight.copy(alpha = 0.5f),
+        ),
+    )
+    // Three tiles side by side stop fitting at large font sizes; there each tile gets its own row.
+    val wide = LocalDensity.current.fontScale >= 1.3f
+    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(top = 16.dp)) {
+        if (wide) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { heroes.forEach { HeroTile(it, wide = true, Modifier.fillMaxWidth()) } }
+        } else {
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                heroes.forEach { HeroTile(it, wide = false, Modifier.weight(1f).fillMaxHeight()) }
             }
+        }
+        val difference = week.total - week.previous
+        Text(
+            if (difference == 0) stringResource(R.string.parent_week_same) else {
+                val resource = if (difference > 0) R.plurals.parent_week_more else R.plurals.parent_week_less
+                pluralStringResource(resource, abs(difference), abs(difference))
+            },
+            style = BrushyType.Caption.copy(fontWeight = FontWeight.Bold, lineHeight = 18.sp),
+            color = BrushyColors.TextPrimary,
+            modifier = Modifier.padding(start = 4.dp, top = 10.dp),
+        )
+        BrushyCard(Modifier.fillMaxWidth().padding(top = 14.dp), shape = BrushyShapes.Bubble, elevation = 4.dp) {
+            Text(stringResource(R.string.parent_week), style = BrushyType.Title.copy(fontSize = 19.sp), modifier = Modifier.semantics { heading() })
+            SlotBar(R.string.parent_week_morning, week.morning, BrushyColors.Yellow)
+            SlotBar(R.string.parent_week_evening, week.evening, BrushyColors.BrushyBlue)
+            Text(
+                pluralStringResource(R.plurals.parent_week_abandoned, week.abandoned, week.abandoned),
+                style = BrushyType.Caption.copy(lineHeight = 18.sp),
+                color = BrushyColors.TextSecondary,
+                modifier = Modifier.padding(top = 12.dp),
+            )
+            val tip = when {
+                week.morning < week.evening -> R.string.parent_week_tip_morning
+                week.evening < week.morning -> R.string.parent_week_tip_evening
+                else -> null
+            }
+            tip?.let {
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 12.dp).background(BrushyColors.DashboardMorning, BrushyShapes.Card).padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    BrushyIcon(AssetKeys.BULB, Modifier.size(24.dp))
+                    Text(stringResource(it), style = BrushyType.Body.copy(fontWeight = FontWeight.SemiBold, lineHeight = 20.sp), modifier = Modifier.padding(start = 10.dp))
+                }
+            }
+        }
+    }
+}
+
+private class Hero(val icon: String, val value: AnnotatedString, val label: String, val color: Color)
+
+@Composable
+private fun HeroTile(hero: Hero, wide: Boolean, modifier: Modifier) {
+    val value = @Composable {
+        Text(hero.value, style = BrushyType.Display.copy(fontSize = 30.sp, lineHeight = 34.sp), color = BrushyColors.TextPrimary, maxLines = 1)
+    }
+    val label = @Composable { m: Modifier ->
+        Text(hero.label, style = BrushyType.Caption.copy(fontWeight = FontWeight.ExtraBold, lineHeight = 16.sp), color = BrushyColors.TextPrimary, modifier = m)
+    }
+    val base = modifier.clip(BrushyShapes.Bubble).background(hero.color).semantics(mergeDescendants = true) {}
+    if (wide) {
+        Row(base.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            BrushyIcon(hero.icon, Modifier.size(28.dp))
+            Box(Modifier.padding(horizontal = 12.dp)) { value() }
+            label(Modifier.weight(1f))
+        }
+    } else {
+        Column(base.padding(horizontal = 12.dp, vertical = 12.dp)) {
+            BrushyIcon(hero.icon, Modifier.size(26.dp))
+            Box(Modifier.padding(top = 6.dp)) { value() }
+            label(Modifier)
+        }
+    }
+}
+
+/** "Jutro 4/7" with a bar, one per daily slot. */
+@Composable
+private fun SlotBar(@StringRes label: Int, count: Int, color: Color) {
+    val name = stringResource(label)
+    val description = stringResource(R.string.parent_week_slot_cd, name, count)
+    Column(Modifier.padding(top = 12.dp).clearAndSetSemantics { contentDescription = description }) {
+        Row(Modifier.fillMaxWidth()) {
+            Text(name, style = BrushyType.Body, modifier = Modifier.weight(1f))
+            Text("$count/7", style = BrushyType.Label)
+        }
+        Box(Modifier.padding(top = 6.dp).fillMaxWidth().height(10.dp).clip(BrushyShapes.Pill).background(BrushyColors.DayEmpty)) {
+            if (count > 0) Box(Modifier.fillMaxWidth(count.coerceAtMost(7) / 7f).fillMaxHeight().clip(BrushyShapes.Pill).background(color))
         }
     }
 }

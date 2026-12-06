@@ -23,6 +23,7 @@ import hr.brushy.app.domain.parent.ParentCalendar
 import hr.brushy.app.domain.parent.ParentSettingsProxy
 import hr.brushy.app.domain.parent.PinRules
 import hr.brushy.app.domain.streak.RepairResult
+import hr.brushy.app.domain.streak.StreakCalculator
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.YearMonth
@@ -126,6 +127,8 @@ data class ParentPanelState(
     val child: ChildProfile? = null,
     val today: LocalDate = month.atEndOfMonth(),
     val week: ParentWeek? = null,
+    /** Current streak in days, repairs included (§4). */
+    val streak: Int = 0,
     val detail: DayDetail? = null,
     val deleteStep: DeleteStep = DeleteStep.NONE,
     val brushingSound: Boolean = true,
@@ -188,6 +191,7 @@ class ParentPanelViewModel(
             _state.update { it.copy(week = ParentWeek.from(today, records)) }
         }
         guarded { profile.profile.collect { child -> _state.update { it.copy(child = child) } } }
+        guarded { brushing.streakDaysFlow.collect { days -> _state.update { it.copy(streak = StreakCalculator(days).current(today)) } } }
         guarded { level.collect { level -> _state.update { it.copy(brushyLevel = level) } } }
         viewModelScope.launch {
             brushing.brushedDays.collect { days -> _state.update { it.copy(diplomaEarned = Journey.progress(days).diplomaEarned) } }

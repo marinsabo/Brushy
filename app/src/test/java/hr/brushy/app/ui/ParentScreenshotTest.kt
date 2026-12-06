@@ -32,6 +32,7 @@ import hr.brushy.app.feature.parent.ParentPanelActions
 import hr.brushy.app.feature.parent.ParentPanelContent
 import hr.brushy.app.feature.parent.ParentTab
 import hr.brushy.app.feature.parent.ParentPanelState
+import hr.brushy.app.feature.parent.ParentWeek
 import hr.brushy.app.feature.parent.PinEntryState
 import hr.brushy.app.feature.parent.PinScreen
 import hr.brushy.app.feature.parent.PrivacyPolicyScreen
@@ -80,8 +81,29 @@ class ParentScreenshotTest {
         return ParentPanelState(month, YearMonth.of(2026, 3), YearMonth.of(2026, 5), days, selected, message)
     }
 
-    @Config(qualifiers = "w390dp-h885dp-xhdpi")
-    @Test fun panel() = shoot("panel") { ParentPanelContent(april(), ParentPanelActions()) }
+    @Config(qualifiers = "w390dp-h1900dp-xhdpi")
+    @Test fun panel() = shoot("panel") { ParentPanelContent(april().withWeek(), ParentPanelActions()) }
+
+    private fun ParentPanelState.withWeek() = copy(week = ParentWeek(morning = 4, evening = 6, previous = 8, averageSeconds = 124, abandoned = 1), streak = 12)
+
+    @Config(qualifiers = "w360dp-h2400dp-xhdpi")
+    @Test fun panelAtFontScaleTwo() {
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 2f)) {
+                BrushyTheme { ParentPanelContent(april().withWeek(), ParentPanelActions()) }
+            }
+        }
+        compose.onNodeWithText("12").assertIsDisplayed()
+        compose.onRoot().captureRoboImage("build/outputs/roborazzi/parent_panel_font2.png")
+    }
+
+    /** Small phone, normal font: Popravi niz stays reachable below the heroes and calendar. */
+    @Config(qualifiers = "w360dp-h640dp-xhdpi")
+    @Test fun panelRepairReachableOnSmallScreen() {
+        compose.setContent { BrushyTheme { ParentPanelContent(april().withWeek(), ParentPanelActions()) } }
+        compose.onNodeWithText("Popravi niz").performScrollTo().assertIsDisplayed()
+        compose.onRoot().captureRoboImage("build/outputs/roborazzi/parent_panel_small.png")
+    }
 
     /** A red day selected, an earlier one already repaired (✓), and the weekly-limit message. */
     @Config(qualifiers = "w390dp-h885dp-xhdpi")
@@ -196,5 +218,54 @@ class ParentScreenshotTest {
         heading.performScrollTo().assertIsDisplayed()
             .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
         compose.onNodeWithText(contactBody).performScrollTo().assertIsDisplayed()
+    }
+
+    @Config(qualifiers = "w390dp-h2000dp-xhdpi")
+    @Test fun termsOfUse() = shoot("terms") { TermsOfUseScreen(onBack = {}) }
+
+    @Config(qualifiers = "w390dp-h3600dp-xhdpi")
+    @Test fun consentDocuments() = shoot("consent_documents") { TermsOfUseScreen(onBack = {}, includePrivacyPolicy = true) }
+
+    /** Sections open one at a time and tell TalkBack whether they are open. */
+    @Config(qualifiers = "w390dp-h2200dp-xhdpi")
+    @Test fun termsSectionsOpenOneAtATime() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        compose.setContent { BrushyTheme { TermsOfUseScreen(onBack = {}) } }
+        val dental = compose.onNodeWithText(context.getString(R.string.terms_h_dental))
+        val data = compose.onNodeWithText(context.getString(R.string.terms_h_data))
+        dental.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Zatvoreno"))
+        dental.performClick()
+        dental.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Otvoreno"))
+        compose.onNodeWithText("Zubi Score u Laboratoriju", substring = true).assertIsDisplayed()
+        data.performClick()
+        dental.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Zatvoreno"))
+        data.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Otvoreno"))
+        compose.onRoot().captureRoboImage("build/outputs/roborazzi/parent_terms_open.png")
+    }
+
+    @Config(qualifiers = "w360dp-h640dp-xhdpi")
+    @Test fun privacyAtFontScaleTwoKeepsContactReachable() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 2f)) {
+                BrushyTheme { PrivacyPolicyScreen {} }
+            }
+        }
+        compose.onRoot().captureRoboImage("build/outputs/roborazzi/parent_privacy_font2_top.png")
+        val credits = compose.onNodeWithText(context.getString(R.string.credits_title))
+        credits.performScrollTo().performClick()
+        compose.onNodeWithText("Nunito", substring = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.privacy_p_contact)).performScrollTo().assertIsDisplayed()
+        compose.onRoot().captureRoboImage("build/outputs/roborazzi/parent_privacy_font2_end.png")
+    }
+
+    @Config(qualifiers = "w360dp-h3400dp-xhdpi")
+    @Test fun termsAtFontScaleTwo() {
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 2f)) {
+                BrushyTheme { TermsOfUseScreen(onBack = {}) }
+            }
+        }
+        compose.onRoot().captureRoboImage("build/outputs/roborazzi/parent_terms_font2.png")
     }
 }

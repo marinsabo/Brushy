@@ -69,3 +69,7 @@ You may lodge a complaint with the Croatian supervisory authority, Agencija za z
 ## 9. Changes
 
 If this policy changes, the new version will be published on this page and in the app, with a new date and version number.
+
+## 10. Contact
+
+Send questions about privacy to marin.sabo.development@gmail.com. Please start the subject line with "Brushy:" so we don't miss it.

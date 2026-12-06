@@ -33,4 +33,6 @@
     <string name="terms_p_law">Na ove uvjete primjenjuje se pravo Republike Hrvatske. Ako imate prigovor, pišite nam na adresu iz točke 1. i spor ćemo najprije pokušati riješiti dogovorom. Ako dogovor nije moguć, spor rješava mjesno nadležan sud u Osijeku, osim ako propisi o zaštiti potrošača ne određuju drugi sud.</string>
     <string name="terms_h_contact">14. Kontakt</string>
     <string name="terms_p_contact">Pitanja o aplikaciji ili ovim uvjetima pošaljite na marin.sabo.development@gmail.com. Naslov poruke započnite s „Brushy:”, da je ne propustimo.</string>
+    <string name="legal_full_text">Cijeli tekst</string>
+    <string name="legal_sections_hint">Dodirnite naslov da otvorite taj dio.</string>
 </resources>
