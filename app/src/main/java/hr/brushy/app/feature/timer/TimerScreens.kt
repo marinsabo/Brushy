@@ -19,10 +19,8 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.runtime.State
 import androidx.compose.runtime.key
@@ -544,21 +542,6 @@ private val ReadyActionHeight = 64.dp
 /** Stateless running timer (screenshot tests drive it directly). */
 @Composable
 fun TimerRunningContent(ui: TimerUiState, onQuit: () -> Unit, onTogglePause: () -> Unit, animate: Boolean = true) {
-    // The camera leans in a little toward the quadrant being brushed and drifts slowly to the next one,
-    // keeping the whole mouth in view. The outer and inner sides of one quadrant share a shot, and the
-    // bite and tongue zone shows the whole mouth.
-    val shot = ui.quadrant.takeIf { ui.surface != BrushingSurface.FINISH }
-    val zoom = remember { Animatable(if (animate) 1f else shot.zoom()) }
-    val pan = remember { Animatable(if (animate) Offset.Zero else shot.pan(), Offset.VectorConverter) }
-    LaunchedEffect(shot) {
-        if (!animate) {
-            zoom.snapTo(shot.zoom())
-            pan.snapTo(shot.pan())
-            return@LaunchedEffect
-        }
-        launch { zoom.animateTo(shot.zoom(), tween(DriftMs, easing = FastOutSlowInEasing)) }
-        launch { pan.animateTo(shot.pan(), tween(DriftMs, easing = FastOutSlowInEasing)) }
-    }
     TimerLayout(
         title = when (ui.surface) {
             BrushingSurface.OUTER -> stringResource(R.string.timer_pro_outer, stringResource(ui.quadrant.title()))
@@ -586,13 +569,7 @@ fun TimerRunningContent(ui: TimerUiState, onQuit: () -> Unit, onTogglePause: () 
                 surface = ui.surface,
                 zoneProgress = ui.quadrantProgress,
                 animate = animate && !ui.paused,
-                // The circle clips the teeth that the zoom pushes out of it.
-                modifier = modifier.graphicsLayer {
-                    scaleX = zoom.value
-                    scaleY = zoom.value
-                    translationX = pan.value.x * size.width * zoom.value
-                    translationY = pan.value.y * size.height * zoom.value
-                },
+                modifier = modifier,
             )
         },
         remainingSec = ui.remainingSec,
@@ -1296,19 +1273,6 @@ private fun Quadrant.zoneRect(surface: BrushingSurface?): FRect {
         BrushingSurface.FINISH -> FRect(0.06f, 0.34f, 0.94f, 0.66f)
         null -> quadrant
     }
-}
-
-/** How far the camera leans in toward the quadrant being brushed, and how much of the way it pans to it. */
-private const val ZoneZoom = 1.15f
-private const val ZonePanShare = 0.4f
-private const val DriftMs = 1_200
-
-private fun Quadrant?.zoom() = if (this == null) 1f else ZoneZoom
-
-/** Shift of the teeth, as fractions of their size, that moves this quadrant's centre part way to the middle. */
-private fun Quadrant?.pan(): Offset {
-    val r = this?.rect() ?: return Offset.Zero
-    return Offset(0.5f - (r.left + r.right) / 2, 0.5f - (r.top + r.bottom) / 2) * ZonePanShare
 }
 
 /**

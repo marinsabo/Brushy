@@ -77,10 +77,8 @@ Quiz map ─► level preview ─► QuizSession ─► QuizEnd ─► [LevelUp]
   into the chip, which counts it on landing, and the next zone's name slides in; clean quadrants
   shine now and then.
 - The zone must read from across the bathroom, with the phone leaned on the wall (owner,
-  2026-12-07). The camera leans in a little toward the quadrant being brushed (the whole mouth stays
-  in view) and drifts slowly to the next one while the new zone's outline pops in; no big zoom
-  (owner, 2026-12-07). Outer and inner sides of one quadrant share a shot; the bite and tongue
-  zone shows the whole mouth. With system animations off the shot snaps into place. The zone
+  2026-12-07). The teeth never zoom or move (owner, 2026-12-07): the highlight alone carries it.
+  At each zone change the new zone's outline pops in. The zone
   wears a thick yellow outline with a white inner band and a thin navy rim (only its outer or inner
   side in Pro pranje), and the teeth still to brush and the gums dim strongly (clean teeth less),
   so its dirt fading stays the brightest thing on screen. Toothpaste foam builds up on
