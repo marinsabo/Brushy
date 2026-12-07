@@ -82,7 +82,7 @@ Quiz map ─► level preview ─► QuizSession ─► QuizEnd ─► [LevelUp]
   Pro pranje) and a soft blue glow that breathes slowly (owner, 2026-12-07: blue reads as clean).
   At each zone change it draws itself on around the new zone. Two wide, soft swells of light drift
   slowly along it like water to hold attention; there is no single dot to chase, so nothing hurries
-  the brushing. The teeth still to brush and the gums dim to about half (clean teeth less),
+  the brushing. The teeth still to brush and the gums dim to about half; brushed teeth never dim (clean means shiny),
   so its dirt fading stays the brightest thing on screen. Toothpaste foam builds up on
   the zone as it is brushed and bursts when it finishes. The ring's arc warms from blue through violet to
   pink with a light running along it and a glowing head, the halo breathes (faster in the last
@@ -245,7 +245,8 @@ profile and does not change the balance or lifetime earnings.
   after the last answer, before the end screen. A level without a story plays as before.
 - Panels are static 3:4 pictures assembled in the app from layers: background, character pose cut-outs,
   narration caption, speech bubbles (text is never drawn into the art). DALJE goes to the next panel.
-  A panel can carry a recording that reads it aloud (follows the sound and Brushy-voice switches).
+  A panel can carry a recording that reads it aloud (follows the sound and Brushy-voice switches);
+  an ear button next to DALJE plays it again, and is hidden when the voice is off.
 - Story moments: **choice** (2 buttons; a wrong pick fades and gets a gentle reply, then the child picks
   again; two right options are a free decision) and **find** (tap 1–3 spots in the picture; they glow after
   two misses). They never pay Zubići, never count as answers, and never block. The ending is the same for
@@ -329,7 +330,7 @@ seasonal-only. 🎨 = new AI art worn on Brushy; everything else is drawn in cod
 |---|---|
 | Plaštevi | Plavi 200, Zeleni 200, Zvjezdani 500, Galaktički 1 000 · Gusarska zastava (black, tooth and two crossed brushes) 500, Dino plašt (stegosaur plates) 500, Nindža plašt (black, red stripe) 500, Kockasti plašt (red-white checks) 500 |
 | Krune i kape | Cvijeće 200, Klasična kruna 500, Dijamantna kruna 2 000 · 🎨 Gusarski šešir 500, Ljuska jajeta 500, Antene 500, Nindža traka 500, Pehar 1 000, Vrtlog paste (toothpaste swirl) 500 |
-| Četkice | Električna 200, Rainbow 1 000 · 🎨 Sablja 500, Kost 500, Raketa 1 000, Bambus 500, Kist 500 |
+| Četkice | Električna 200, Duga 1 000 · 🎨 Sablja 500, Kost 500, Raketa 1 000, Bambus 500, Kist 500 |
 | Efekti (code particles) | Iskrice, Zlatnici, Dino tragovi (footprints, ferns), Planeti (orbiting), Latice trešnje, Navijački konfeti, Pjena — 200 each |
 | Timer (code, on the countdown ring) | Potraga za blagom (ship → chest), Izlijeganje (egg cracks each 30 s, hatches), Let na Mjesec (rocket drops a stage each 30 s, lands), Bambus raste (a leaf each 30 s), Utakmica (goal at the end) — 1 000 each; Lov na plak (four plaque blobs wiped off the ring) 500 |
 | Proslave (BRAVO confetti, code) | Zvjezdice 500, Srca 500, Mjehurići od paste 500, Zlatni pljusak (coins and gems) 1 000, Navijačke trakice (two-colour streamers) 1 000 |
