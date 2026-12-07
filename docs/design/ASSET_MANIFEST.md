@@ -123,6 +123,25 @@ Android drawables live in `app/src/main/res/drawable-nodpi/`. Resource names bel
 | `item_brush_rainbow` | 256 × 256 | tools/make_store_items.py + tools/cosmetics.py | Standalone shop thumbnail |
 | `item_brush_vatrena` | 256 × 256 | tools/make_store_items.py + tools/cosmetics.py | Standalone shop thumbnail |
 | `item_cape_galakticki` | 256 × 256 | tools/make_store_items.py + tools/cosmetics.py | Standalone shop thumbnail |
+| `item_brush_sablja` | 256 × 256 | tools/make_brush_sprites.py + AI picture (SHOP_ITEMS_PROMPTS.md) | Standalone shop thumbnail |
+| `item_brush_kost` | 256 × 256 | tools/make_brush_sprites.py + AI picture (SHOP_ITEMS_PROMPTS.md) | Standalone shop thumbnail |
+| `item_brush_raketa` | 256 × 256 | tools/make_brush_sprites.py + AI picture (SHOP_ITEMS_PROMPTS.md) | Standalone shop thumbnail |
+| `item_brush_bambus` | 256 × 256 | tools/make_brush_sprites.py + AI picture (SHOP_ITEMS_PROMPTS.md) | Standalone shop thumbnail |
+| `item_brush_kist` | 256 × 256 | tools/make_brush_sprites.py + AI picture (SHOP_ITEMS_PROMPTS.md) | Standalone shop thumbnail |
+| `layer_brush_sablja` | 1024 wide | tools/make_brush_sprites.py | Worn brush, horizontal, drawn along the form's `brush_sprite` axis |
+| `layer_brush_kost` | 1024 wide | tools/make_brush_sprites.py | Worn brush, horizontal, drawn along the form's `brush_sprite` axis |
+| `layer_brush_raketa` | 1024 wide | tools/make_brush_sprites.py | Worn brush, horizontal, drawn along the form's `brush_sprite` axis |
+| `layer_brush_bambus` | 1024 wide | tools/make_brush_sprites.py | Worn brush, horizontal, drawn along the form's `brush_sprite` axis |
+| `layer_brush_kist` | 1024 wide | tools/make_brush_sprites.py | Worn brush, horizontal, drawn along the form's `brush_sprite` axis |
+| `nobrush_level_1` | brush bbox | tools/make_brush_axes.py | Base art with the brush inpainted out (brush pictures) |
+| `nobrush_level_2` | brush bbox | tools/make_brush_axes.py | Base art with the brush inpainted out (brush pictures) |
+| `nobrush_level_3` | brush bbox | tools/make_brush_axes.py | Base art with the brush inpainted out (brush pictures) |
+| `nobrush_level_4` | brush bbox | tools/make_brush_axes.py | Base art with the brush inpainted out (brush pictures) |
+| `nobrush_level_5` | brush bbox | tools/make_brush_axes.py | Base art with the brush inpainted out (brush pictures) |
+| `nobrush_level_6` | brush bbox | tools/make_brush_axes.py | Base art with the brush inpainted out (brush pictures) |
+| `nobrush_level_7` | brush bbox | tools/make_brush_axes.py | Base art with the brush inpainted out (brush pictures) |
+| `nobrush_level_8` | brush bbox | tools/make_brush_axes.py | Base art with the brush inpainted out (brush pictures) |
+| `nobrush_golden` | brush bbox | tools/make_brush_axes.py | Base art with the brush inpainted out (brush pictures) |
 | `item_cape_gusarski` | 256 × 256 | tools/make_store_items.py + tools/cosmetics.py | Standalone shop thumbnail |
 | `item_cape_dino` | 256 × 256 | tools/make_store_items.py + tools/cosmetics.py | Standalone shop thumbnail |
 | `item_cape_nindza` | 256 × 256 | tools/make_store_items.py + tools/cosmetics.py | Standalone shop thumbnail |

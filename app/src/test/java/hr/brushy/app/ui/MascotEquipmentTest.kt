@@ -125,6 +125,29 @@ class MascotEquipmentTest {
         }
     }
 
+    @Test fun brushPicturesReplaceThePaintedBrushAndLeaveTheFaceAlone() {
+        val compositor = MascotCompositor.get(context)
+        // The bristles and the face (same points as the recolour test) on bare and golden art.
+        val points = mapOf(
+            MascotForm.Level(1) to (237 to 136 to (187 to 152)),
+            MascotForm.Golden to (262 to 115 to (170 to 107)),
+        )
+        points.forEach { (form, sample) ->
+            val anchors = checkNotNull(compositor.anchors.form(form))
+            val rig = checkNotNull(compositor.rig(anchors.drawable, anchors))
+            val (bristle, face) = sample.first to sample.second
+            ShopCatalog.items.filter { it.category == CosmeticCategory.BRUSH && it.id !in compositor.anchors.tints }.forEach { item ->
+                assertTrue(item.id, rig.supports(item))
+                val equipped = decorate(BaseMascot(), Loadout().preview(item), anchors, compositor.anchors).bake(rig)
+                val (fx, fy) = face.first * rig.width / 320 to face.second * rig.height / 281
+                val (bx, by) = bristle.first * rig.width / 320 to bristle.second * rig.height / 281
+                assertEquals("${item.id} face", rig.base.getPixel(fx, fy), equipped.getPixel(fx, fy))
+                assertNotEquals("${item.id} bristles", rig.base.getPixel(bx, by), equipped.getPixel(bx, by))
+                equipped.recycle()
+            }
+        }
+    }
+
     @Test fun beltsCoverTheCapeGapAndStayWithinTheTorsoEdges() {
         val compositor = MascotCompositor.get(context)
         // Sample the ends of each belt and the cape behind the bottom of each buckle.
@@ -175,7 +198,8 @@ class MascotEquipmentTest {
             setOf(
                 "cape_plavi", "cape_zeleni", "cape_zvjezdani", "cape_galakticki", "cape_gusarski", "cape_dino", "cape_nindza",
                 "cape_kockasti", "crown_cvijece", "crown_klasicna",
-                "crown_dijamantna", "brush_elektricna", "brush_rainbow", "fx_iskrice",
+                "crown_dijamantna", "brush_elektricna", "brush_rainbow", "brush_sablja", "brush_kost", "brush_raketa",
+                "brush_bambus", "brush_kist", "fx_iskrice",
             ),
             drawn.map { it.id }.toSet(),
         )

@@ -37,8 +37,13 @@ class MascotRig internal constructor(
         CosmeticCategory.BELT -> form?.waist?.clipMask?.let(::bitmap) != null && bitmap("layer_${item.id}") != null
         CosmeticCategory.CROWN -> form != null && bitmap("layer_${item.id}") != null
         CosmeticCategory.CAPE -> supportsRecolour(form?.cape, item.id)
-        CosmeticCategory.BRUSH -> supportsRecolour(form?.brush, item.id)
+        CosmeticCategory.BRUSH -> supportsRecolour(form?.brush, item.id) || supportsBrushSprite(item.id)
         CosmeticCategory.TIMER, CosmeticCategory.CELEBRATION, CosmeticCategory.FRAME -> false
+    }
+
+    private fun supportsBrushSprite(itemId: String): Boolean {
+        val sprite = form?.brushSprite ?: return false
+        return form.brush?.mask?.let(::bitmap) != null && bitmap(sprite.patch) != null && bitmap("layer_$itemId") != null
     }
 
     private fun supportsRecolour(target: MascotAnchors.Recolour?, itemId: String): Boolean {

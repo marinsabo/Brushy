@@ -41,7 +41,7 @@ import org.robolectric.annotation.GraphicsMode
 /** Every form × the Art department's proof loadouts (cf. assets-source/processed/proof_cosmetics.png). */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w1000dp-h1360dp-mdpi")
+@Config(qualifiers = "w1500dp-h1360dp-mdpi")
 class MascotGalleryScreenshotTest {
     @get:Rule val compose = createComposeRule()
 
@@ -54,6 +54,10 @@ class MascotGalleryScreenshotTest {
         Loadout(mapOf(CAPE to "cape_galakticki", CROWN to "crown_dijamantna", BRUSH to "brush_rainbow")),
         // Items still without art show the missing-art badge.
         Loadout(mapOf(CAPE to "cape_zeleni", BELT to "belt_zuti", CROWN to "crown_gusarski_sesir")),
+        // Brush pictures drawn along each form's brush axis.
+        Loadout(mapOf(CAPE to "cape_gusarski", BRUSH to "brush_sablja")),
+        Loadout(mapOf(CAPE to "cape_dino", BRUSH to "brush_kost", EFFECT to "fx_dino_tragovi")),
+        Loadout(mapOf(BRUSH to "brush_raketa", EFFECT to "fx_planeti")),
     )
 
     @Test fun mascotGallery() {

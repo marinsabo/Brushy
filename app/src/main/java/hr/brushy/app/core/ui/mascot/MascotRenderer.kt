@@ -111,6 +111,62 @@ internal class BrushLayer(
 }
 
 /**
+ * Decorator: a brush picture in place of the painted brush. The painted brush is replaced by the
+ * base with it painted out ([MascotAnchors.BrushSprite.patch]), the picture is drawn along the
+ * brush axis, then the gripping fingers (`mask_front_*` without the brush) go back on top.
+ */
+internal class BrushSpriteLayer(
+    private val inner: MascotLayer,
+    private val target: MascotAnchors.Recolour,
+    private val sprite: MascotAnchors.BrushSprite,
+    private val art: String,
+    private val front: String?,
+) : MascotLayer by inner {
+    override fun bake(rig: MascotRig): Bitmap {
+        val body = inner.bake(rig)
+        val mask = rig.bitmap(target.mask) ?: return body
+        val picture = rig.bitmap(art) ?: return body
+        val patch = rig.bitmap(sprite.patch) ?: return body
+        val w = rig.width
+        val h = rig.height
+        val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
+        val fingers = front?.let(rig::bitmap)?.let { frontMask ->
+            body.copy(Bitmap.Config.ARGB_8888, true).also {
+                val c = Canvas(it)
+                Recolour.clipTo(c, frontMask, w, h)
+                Recolour.remove(c, mask, w, h)
+            }
+        }
+        val fill = rig.newCanvasBitmap()
+        val b = sprite.patchBbox
+        Canvas(fill).apply {
+            drawBitmap(patch, null, android.graphics.RectF(b[0] * w, b[1] * h, b[2] * w, b[3] * h), paint)
+            Recolour.clipTo(this, mask, w, h)
+        }
+        val canvas = Canvas(body)
+        Recolour.remove(canvas, mask, w, h)
+        canvas.drawBitmap(fill, 0f, 0f, null)
+        fill.recycle()
+        val fx = sprite.from[0] * w
+        val fy = sprite.from[1] * h
+        val tx = sprite.to[0] * w
+        val ty = sprite.to[1] * h
+        val s = kotlin.math.hypot(tx - fx, ty - fy) / picture.width
+        canvas.save()
+        canvas.translate((fx + tx) / 2, (fy + ty) / 2)
+        canvas.rotate(Math.toDegrees(kotlin.math.atan2((ty - fy).toDouble(), (tx - fx).toDouble())).toFloat())
+        canvas.scale(s, if (sprite.flip) -s else s)
+        canvas.drawBitmap(picture, -picture.width / 2f, -picture.height / 2f, paint)
+        canvas.restore()
+        fingers?.let {
+            canvas.drawBitmap(it, 0f, 0f, null)
+            it.recycle()
+        }
+        return body
+    }
+}
+
+/**
  * Decorator: the belt sprite on the waist anchor, clipped to the torso mask, then
  * the brush and gripping hands (`mask_front_*`) redrawn on top so he still holds the brush.
  */
@@ -188,7 +244,13 @@ fun decorate(base: MascotLayer, loadout: Loadout, form: MascotAnchors.FormAnchor
             LayerPosition.BELT -> {
                 val brush = form?.brush
                 val tint = id(CosmeticCategory.BRUSH)?.let { anchors.tints[it] }
-                val withBrush = if (brush != null && tint != null) BrushLayer(inner, brush, tint) else inner
+                val brushId = id(CosmeticCategory.BRUSH)
+                val sprite = form?.brushSprite
+                val withBrush = when {
+                    brush != null && tint != null -> BrushLayer(inner, brush, tint)
+                    brush != null && sprite != null && brushId != null -> BrushSpriteLayer(inner, brush, sprite, "layer_$brushId", form.front?.mask)
+                    else -> inner
+                }
                 id(CosmeticCategory.BELT)?.let { BeltLayer(withBrush, "layer_$it") } ?: withBrush
             }
             LayerPosition.BRUSH -> EmptyLayer(inner) // swapped before the belt foreground redraw

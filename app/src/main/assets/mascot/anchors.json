@@ -139,6 +139,25 @@
    },
    "front": {
     "mask": "mask_front_level_1"
+   },
+   "brush_sprite": {
+    "from": [
+     0.4467,
+     0.8516
+    ],
+    "to": [
+     0.7911,
+     0.4618
+    ],
+    "flip": false,
+    "thickness": 0.0713,
+    "patch": "nobrush_level_1",
+    "patch_bbox": [
+     0.4219,
+     0.4205,
+     0.8037,
+     0.8509
+    ]
    }
   },
   "level_2": {
@@ -178,6 +197,25 @@
    },
    "front": {
     "mask": "mask_front_level_2"
+   },
+   "brush_sprite": {
+    "from": [
+     0.2335,
+     0.9067
+    ],
+    "to": [
+     0.9224,
+     0.4562
+    ],
+    "flip": false,
+    "thickness": 0.0856,
+    "patch": "nobrush_level_2",
+    "patch_bbox": [
+     0.2256,
+     0.4027,
+     0.9473,
+     0.9444
+    ]
    }
   },
   "level_3": {
@@ -217,6 +255,25 @@
    },
    "front": {
     "mask": "mask_front_level_3"
+   },
+   "brush_sprite": {
+    "from": [
+     0.195,
+     0.8945
+    ],
+    "to": [
+     0.9575,
+     0.3907
+    ],
+    "flip": false,
+    "thickness": 0.0906,
+    "patch": "nobrush_level_3",
+    "patch_bbox": [
+     0.1748,
+     0.3348,
+     0.9785,
+     0.9221
+    ]
    }
   },
   "level_4": {
@@ -256,6 +313,25 @@
    },
    "front": {
     "mask": "mask_front_level_4"
+   },
+   "brush_sprite": {
+    "from": [
+     0.193,
+     0.8952
+    ],
+    "to": [
+     0.9431,
+     0.4038
+    ],
+    "flip": false,
+    "thickness": 0.0914,
+    "patch": "nobrush_level_4",
+    "patch_bbox": [
+     0.1748,
+     0.3493,
+     0.9727,
+     0.9221
+    ]
    }
   },
   "level_5": {
@@ -295,6 +371,25 @@
    },
    "front": {
     "mask": "mask_front_level_5"
+   },
+   "brush_sprite": {
+    "from": [
+     0.1889,
+     0.8964
+    ],
+    "to": [
+     0.9442,
+     0.4004
+    ],
+    "flip": false,
+    "thickness": 0.0924,
+    "patch": "nobrush_level_5",
+    "patch_bbox": [
+     0.1689,
+     0.3382,
+     0.9727,
+     0.9221
+    ]
    }
   },
   "level_6": {
@@ -334,6 +429,25 @@
    },
    "front": {
     "mask": "mask_front_level_6"
+   },
+   "brush_sprite": {
+    "from": [
+     0.1973,
+     0.8992
+    ],
+    "to": [
+     0.9416,
+     0.4227
+    ],
+    "flip": false,
+    "thickness": 0.0931,
+    "patch": "nobrush_level_6",
+    "patch_bbox": [
+     0.1846,
+     0.3637,
+     0.9668,
+     0.9299
+    ]
    }
   },
   "level_7": {
@@ -373,6 +487,25 @@
    },
    "front": {
     "mask": "mask_front_level_7"
+   },
+   "brush_sprite": {
+    "from": [
+     0.1969,
+     0.8955
+    ],
+    "to": [
+     0.9443,
+     0.4092
+    ],
+    "flip": false,
+    "thickness": 0.094,
+    "patch": "nobrush_level_7",
+    "patch_bbox": [
+     0.1816,
+     0.3493,
+     0.9697,
+     0.9266
+    ]
    }
   },
   "level_8": {
@@ -412,6 +545,25 @@
    },
    "front": {
     "mask": "mask_front_level_8"
+   },
+   "brush_sprite": {
+    "from": [
+     0.1966,
+     0.8986
+    ],
+    "to": [
+     0.9417,
+     0.4089
+    ],
+    "flip": false,
+    "thickness": 0.0951,
+    "patch": "nobrush_level_8",
+    "patch_bbox": [
+     0.1816,
+     0.3459,
+     0.9727,
+     0.9266
+    ]
    }
   },
   "golden": {
@@ -451,6 +603,25 @@
    },
    "front": {
     "mask": "mask_front_golden"
+   },
+   "brush_sprite": {
+    "from": [
+     0.1563,
+     0.8671
+    ],
+    "to": [
+     0.9054,
+     0.3929
+    ],
+    "flip": false,
+    "thickness": 0.0996,
+    "patch": "nobrush_golden",
+    "patch_bbox": [
+     0.1436,
+     0.3382,
+     0.9258,
+     0.8977
+    ]
    }
   }
  }

@@ -34,6 +34,7 @@ data class MascotAnchors(
         val cape: Recolour? = null,
         val brush: Recolour? = null,
         val front: Front? = null,
+        @SerialName("brush_sprite") val brushSprite: BrushSprite? = null,
     )
 
     /** Centre x / y of the crown base and the crown width. */
@@ -52,6 +53,20 @@ data class MascotAnchors(
     @Serializable data class Recolour(val mask: String, val bbox: List<Float>, @SerialName("ref_luma") val refLuma: Float)
 
     @Serializable data class Front(val mask: String)
+
+    /**
+     * Where a brush picture (`layer_brush_<id>`, horizontal, handle left) is drawn: the painted
+     * brush's axis [from] handle [to] bristle tip, normalized; [flip] when the bristles face the
+     * other side. [patch] is the base art with the brush painted out, over [patchBbox].
+     */
+    @Serializable data class BrushSprite(
+        val from: List<Float>,
+        val to: List<Float>,
+        val flip: Boolean = false,
+        val thickness: Float = 0f,
+        val patch: String,
+        @SerialName("patch_bbox") val patchBbox: List<Float>,
+    )
 
     fun form(form: MascotForm): FormAnchors? = forms[form.key]
 
