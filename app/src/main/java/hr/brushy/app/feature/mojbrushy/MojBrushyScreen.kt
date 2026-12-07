@@ -47,6 +47,7 @@ import androidx.compose.runtime.key
 import hr.brushy.app.core.ui.components.Confetti
 import hr.brushy.app.domain.reward.RewardEvent
 import hr.brushy.app.domain.reward.RewardFeedback
+import hr.brushy.app.feature.shop.ShopItemThumbnail
 import hr.brushy.app.feature.timer.rememberRewardAnimation
 import hr.brushy.app.LocalAppContainer
 import hr.brushy.app.R
@@ -59,7 +60,6 @@ import hr.brushy.app.core.ui.components.ButtonSize
 import hr.brushy.app.core.ui.components.ButtonVariant
 import hr.brushy.app.core.ui.components.bottomBarContentPadding
 import hr.brushy.app.core.ui.mascot.MascotCrop
-import hr.brushy.app.core.ui.mascot.ItemThumbnail
 import hr.brushy.app.core.ui.mascot.MascotRenderer
 import hr.brushy.app.core.ui.components.SpeechBubble
 import hr.brushy.app.core.audio.LocalUiSounds
@@ -423,7 +423,7 @@ private fun WardrobeCard(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Box(contentAlignment = Alignment.TopEnd) {
-                        ItemThumbnail(item.id, Modifier.size(52.dp))
+                        ShopItemThumbnail(item.id, Modifier.size(52.dp))
                         if (worn && equipped == item) {
                             val feedback = RewardFeedback(RewardEvent.EQUIP)
                             Confetti(Modifier.size(42.dp), count = feedback.particles,

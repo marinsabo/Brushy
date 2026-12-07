@@ -32,8 +32,15 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import hr.brushy.app.core.haptics.HapticTextButton
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -59,6 +66,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import hr.brushy.app.core.ui.components.Confetti
 import hr.brushy.app.domain.reward.RewardEvent
 import hr.brushy.app.domain.reward.RewardFeedback
+import hr.brushy.app.feature.streak.BravoCelebration
+import hr.brushy.app.feature.timer.TimerStyleScene
 import hr.brushy.app.feature.timer.rememberRewardAnimation
 import hr.brushy.app.LocalAppContainer
 import hr.brushy.app.R
@@ -72,7 +81,6 @@ import hr.brushy.app.core.ui.components.ButtonSize
 import hr.brushy.app.core.ui.components.ButtonVariant
 import hr.brushy.app.core.ui.components.bottomBarContentPadding
 import hr.brushy.app.core.ui.mascot.MascotCrop
-import hr.brushy.app.core.ui.mascot.ItemThumbnail
 import hr.brushy.app.core.ui.mascot.MascotRenderer
 import hr.brushy.app.core.ui.theme.BrushyColors
 import hr.brushy.app.core.ui.theme.BrushyShapes
@@ -176,7 +184,7 @@ private fun ShopCard(item: CosmeticItem, state: ShopUiState, selected: Boolean, 
             .padding(top = 16.dp, bottom = 14.dp, start = 8.dp, end = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        ItemThumbnail(item.id, Modifier.size(52.dp))
+        ShopItemThumbnail(item.id, Modifier.size(52.dp))
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             Text(item.name, style = BrushyType.Label.copy(fontSize = 15.sp, lineHeight = 18.sp), textAlign = TextAlign.Center, maxLines = 2)
         }
@@ -241,7 +249,23 @@ private fun PreviewSheet(
                     ),
                 contentAlignment = Alignment.Center,
             ) { Box(Modifier.size(52.dp, 6.dp).background(Color(0xFF9E9E9E), BrushyShapes.Pill)) }
-            if (item.category == CosmeticCategory.FRAME) {
+            if (item.category == CosmeticCategory.TIMER) {
+                // The whole two-minute story, looped in a few seconds.
+                val progress = if (animateEffects) {
+                    rememberInfiniteTransition(label = "timer-style-preview").animateFloat(
+                        0f, 1f, infiniteRepeatable(tween(6_000, easing = LinearEasing), RepeatMode.Restart), label = "progress",
+                    ).value
+                } else {
+                    1f
+                }
+                TimerStyleScene(item.id, progress, Modifier.fillMaxWidth().height(246.dp), animate = animateEffects)
+            } else if (item.category == CosmeticCategory.CELEBRATION) {
+                key(item.id) {
+                    BravoCelebration(item.id, Modifier.fillMaxWidth().height(246.dp), animate = animateEffects) {
+                        MascotRenderer(state.form, Modifier.fillMaxSize(), state.loadout, animateEffects = animateEffects)
+                    }
+                }
+            } else if (item.category == CosmeticCategory.FRAME) {
                 // Frames are worn by the Dom avatar, so the preview is that circle.
                 Box(Modifier.fillMaxWidth().height(246.dp), contentAlignment = Alignment.Center) {
                     AvatarCircle(size = 200.dp, frame = item.id) {

@@ -108,6 +108,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
@@ -170,10 +171,12 @@ import hr.brushy.app.core.ui.theme.LargeTextAsIs
 import hr.brushy.app.domain.timer.BrushingSurface
 import hr.brushy.app.domain.timer.Quadrant
 import hr.brushy.app.core.ui.mascot.MascotGesture
+import hr.brushy.app.core.ui.mascot.LocalMascotLook
 import hr.brushy.app.core.ui.mascot.MascotRenderer
 import hr.brushy.app.core.ui.mascot.mascotGesture
 import hr.brushy.app.core.ui.mascot.systemRemovesAnimations
 import hr.brushy.app.data.repo.MascotLook
+import hr.brushy.app.domain.mascot.CosmeticCategory
 import hr.brushy.app.domain.mascot.Loadout
 import hr.brushy.app.domain.mascot.MascotForm
 import hr.brushy.app.domain.mascot.MascotMood
@@ -955,7 +958,20 @@ private fun CountdownRing(
             drawPath(star, if (starLit) BrushyColors.Yellow else Color.White)
             drawPath(star, if (starLit) Color.White else BrushyColors.YellowShadow, style = Stroke(2.dp.toPx()))
         }
-        CountdownText(remainingSec, animate)
+        // An equipped timer style plays its story inside the white disc, with the time on a soft plate.
+        val styleId = LocalMascotLook.current?.loadout?.slot(CosmeticCategory.TIMER)?.item?.id?.takeIf(TimerStyles::has)
+        if (styleId == null) {
+            CountdownText(remainingSec, animate)
+        } else {
+            TimerStyleScene(
+                styleId, progress,
+                Modifier.size(TimerDimens.Ring - TimerDimens.RingStroke * 2).clip(CircleShape),
+                animate = running,
+            )
+            Box(Modifier.background(Color.White.copy(alpha = 0.8f), RoundedCornerShape(16.dp)).padding(horizontal = 10.dp)) {
+                CountdownText(remainingSec, animate)
+            }
+        }
         if (paused) Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.3f), CircleShape))
     }
 }

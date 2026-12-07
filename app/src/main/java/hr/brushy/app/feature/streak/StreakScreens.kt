@@ -70,6 +70,7 @@ import hr.brushy.app.core.ui.components.ButtonSize
 import hr.brushy.app.core.ui.components.ButtonVariant
 import hr.brushy.app.core.ui.components.Confetti
 import hr.brushy.app.core.ui.components.WeekDayCircles
+import hr.brushy.app.core.ui.mascot.LocalMascotLook
 import hr.brushy.app.core.ui.mascot.MascotRenderer
 import hr.brushy.app.core.ui.theme.BrushyColors
 import hr.brushy.app.core.ui.theme.BrushyType
@@ -77,6 +78,7 @@ import hr.brushy.app.core.ui.theme.LargeTextAsIs
 import hr.brushy.app.core.ui.theme.rememberCountUp
 import hr.brushy.app.core.ui.theme.rememberPopIn
 import hr.brushy.app.domain.economy.RewardRules
+import hr.brushy.app.domain.mascot.CosmeticCategory
 import hr.brushy.app.domain.mascot.MascotContext
 import hr.brushy.app.domain.mascot.MascotMood
 import hr.brushy.app.domain.mascot.MascotMoodResolver
@@ -139,19 +141,27 @@ fun BravoContent(
                 style = BrushyType.Display.copy(fontSize = 44.sp, lineHeight = 52.sp), color = BrushyColors.OnCyan, maxLines = 1,
             )
         }
+        val celebration = LocalMascotLook.current?.loadout?.slot(CosmeticCategory.CELEBRATION)?.item?.id?.takeIf(BravoCelebrations::has)
         Box(Modifier.fillMaxWidth().height(170.dp), contentAlignment = Alignment.Center) {
-            Confetti(Modifier.fillMaxWidth(0.87f).fillMaxHeight(), count = feedback.particles, animate = animate, burstMillis = feedback.durationMillis)
-            val pop = rememberPopIn(animate)
-            MascotRenderer(
-                mood = MascotMoodResolver.resolve(MascotContext.REWARD),
-                modifier = Modifier.fillMaxHeight().graphicsLayer {
-                    val scale = if (feedback.bedtime) 0.9f + 0.1f * pop else 0.65f + 0.35f * pop
-                    scaleX = scale
-                    scaleY = scale
-                    translationY = -size.height * (if (feedback.bedtime) 0.05f else 0.22f) * (pop - 1f)
-                },
-                animateEffects = animate && !feedback.bedtime,
-            )
+            val mascot: @Composable () -> Unit = {
+                val pop = rememberPopIn(animate)
+                MascotRenderer(
+                    mood = MascotMoodResolver.resolve(MascotContext.REWARD),
+                    modifier = Modifier.fillMaxHeight().graphicsLayer {
+                        val scale = if (feedback.bedtime) 0.9f + 0.1f * pop else 0.65f + 0.35f * pop
+                        scaleX = scale
+                        scaleY = scale
+                        translationY = -size.height * (if (feedback.bedtime) 0.05f else 0.22f) * (pop - 1f)
+                    },
+                    animateEffects = animate && !feedback.bedtime,
+                )
+            }
+            if (celebration != null) {
+                BravoCelebration(celebration, Modifier.fillMaxSize(), animate, feedback.bedtime, mascot)
+            } else {
+                Confetti(Modifier.fillMaxWidth(0.87f).fillMaxHeight(), count = feedback.particles, animate = animate, burstMillis = feedback.durationMillis)
+                mascot()
+            }
         }
         today()
         Spacer(Modifier.height(14.dp))
