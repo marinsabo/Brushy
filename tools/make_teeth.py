@@ -224,24 +224,31 @@ def focus_layers(teeth, shape, tongue):
         if q <= 2 and tooth["cy"] > shape[0] * 0.44:
             q += 2
         masks[q] |= tooth["mask"]
-    blue = np.array([43, 114, 201]) / 255
+    # Warm yellow reads from across the bathroom against the blue screen and the dimmed gums.
+    yellow = np.array([255, 200, 0]) / 255
+    navy = np.array([8, 58, 92]) / 255
     white = np.ones(3)
     all_teeth = np.logical_or.reduce(list(masks.values()))
     gap = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (61, 61))
-    band = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (17, 17))
-    line = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (45, 45))
+    band = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (19, 19))
+    line = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (71, 71))
+    rim = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (81, 81))
 
     def halo(region, keep=None):
         # A sticker outline around the zone, drawn outside the teeth so the dirt fading under it stays
-        # visible: a white band hugging the teeth and a blue line around it. [keep] limits it to one side.
+        # visible: a white band hugging the teeth, a thick yellow line and a thin navy rim that keeps it
+        # crisp on any background. [keep] limits it to one side.
         blob = cv2.morphologyEx(region.astype(np.uint8), cv2.MORPH_CLOSE, gap)
         inner = cv2.dilate(blob, band).astype(bool)
-        outer = cv2.dilate(blob, line).astype(bool)
+        middle = cv2.dilate(blob, line).astype(bool)
+        outer = cv2.dilate(blob, rim).astype(bool)
         if keep is not None:
             inner &= keep
+            middle &= keep
             outer &= keep
         overlay = np.zeros((*shape, 4), np.float32)
-        over(overlay, blue, soft(outer & ~all_teeth & ~region, 1.6))
+        over(overlay, navy, soft(outer & ~all_teeth & ~region, 1.6))
+        over(overlay, yellow, soft(middle & ~all_teeth & ~region, 1.6))
         over(overlay, white, soft(inner & ~all_teeth & ~region, 1.6))
         return overlay
 
@@ -263,10 +270,10 @@ def focus_layers(teeth, shape, tongue):
         yield f"inner_q{q}", halo(mask, side(mask, top=q > 2))
     upper = masks[1] | masks[2]
     lower = masks[3] | masks[4]
-    bite = (cv2.dilate(upper.astype(np.uint8), line).astype(bool) & side(upper, top=False)) | (
-        cv2.dilate(lower.astype(np.uint8), line).astype(bool) & side(lower, top=True))
+    bite = (cv2.dilate(upper.astype(np.uint8), rim).astype(bool) & side(upper, top=False)) | (
+        cv2.dilate(lower.astype(np.uint8), rim).astype(bool) & side(lower, top=True))
     # the last Pro zone is the biting edges and the tongue
-    tongue_ring = cv2.dilate(tongue.astype(np.uint8), line).astype(bool) & side(tongue, top=True)
+    tongue_ring = cv2.dilate(tongue.astype(np.uint8), rim).astype(bool) & side(tongue, top=True)
     yield "finish", halo(all_teeth | tongue, bite | tongue_ring)
 
 

@@ -19,6 +19,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -47,7 +48,6 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.IntSize
 import kotlin.math.PI
-import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -115,6 +115,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.layout.ContentScale
@@ -140,6 +141,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import hr.brushy.app.domain.reward.RewardEvent
 import hr.brushy.app.domain.reward.RewardFeedback
 import hr.brushy.app.domain.streak.StreakCalculator
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -543,17 +545,27 @@ private val ReadyActionHeight = 64.dp
 /** Stateless running timer (screenshot tests drive it directly). */
 @Composable
 fun TimerRunningContent(ui: TimerUiState, onQuit: () -> Unit, onTogglePause: () -> Unit, animate: Boolean = true) {
-    // The teeth lean toward the zone being brushed and wobble into the next one.
-    val lean = when {
-        !animate || ui.surface == BrushingSurface.FINISH -> Offset.Zero
-        else -> Offset(
-            if (ui.quadrant == Quadrant.UPPER_RIGHT || ui.quadrant == Quadrant.LOWER_RIGHT) 1f else -1f,
-            if (ui.quadrant == Quadrant.UPPER_RIGHT || ui.quadrant == Quadrant.UPPER_LEFT) -1f else 1f,
-        )
+    // The camera zooms in on the quadrant being brushed, so it fills the circle when the phone leans on
+    // the wall. Between quadrants it pulls back to the whole mouth and flies into the next one; the
+    // outer and inner sides of one quadrant share a shot, and the bite and tongue zone shows the whole mouth.
+    val shot = ui.quadrant.takeIf { ui.surface != BrushingSurface.FINISH }
+    val zoom = remember { Animatable(if (animate) 1f else shot.zoom()) }
+    val pan = remember { Animatable(if (animate) Offset.Zero else shot.pan(), Offset.VectorConverter) }
+    LaunchedEffect(shot) {
+        if (!animate) {
+            zoom.snapTo(shot.zoom())
+            pan.snapTo(shot.pan())
+            return@LaunchedEffect
+        }
+        if (zoom.value > 1f && pan.value != shot.pan()) coroutineScope {
+            launch { zoom.animateTo(1f, tween(ZoomOutMs, easing = FastOutSlowInEasing)) }
+            launch { pan.animateTo(Offset.Zero, tween(ZoomOutMs, easing = FastOutSlowInEasing)) }
+        }
+        coroutineScope {
+            launch { zoom.animateTo(shot.zoom(), tween(ZoomInMs, easing = FastOutSlowInEasing)) }
+            launch { pan.animateTo(shot.pan(), tween(ZoomInMs, easing = FastOutSlowInEasing)) }
+        }
     }
-    val leanSpring = spring<Float>(dampingRatio = 0.4f, stiffness = Spring.StiffnessVeryLow)
-    val leanX by animateFloatAsState(lean.x, leanSpring, label = "leanX")
-    val leanY by animateFloatAsState(lean.y, leanSpring, label = "leanY")
     TimerLayout(
         title = when (ui.surface) {
             BrushingSurface.OUTER -> stringResource(R.string.timer_pro_outer, stringResource(ui.quadrant.title()))
@@ -581,13 +593,12 @@ fun TimerRunningContent(ui: TimerUiState, onQuit: () -> Unit, onTogglePause: () 
                 surface = ui.surface,
                 zoneProgress = ui.quadrantProgress,
                 animate = animate && !ui.paused,
+                // The circle clips the teeth that the zoom pushes out of it.
                 modifier = modifier.graphicsLayer {
-                    rotationY = -leanX * TeethTilt
-                    rotationX = leanY * TeethTilt
-                    // The circle clips its content, so the teeth shrink a little to keep the near corner inside it.
-                    val shrink = 1f - 0.04f * maxOf(abs(leanX), abs(leanY))
-                    scaleX = shrink
-                    scaleY = shrink
+                    scaleX = zoom.value
+                    scaleY = zoom.value
+                    translationX = pan.value.x * size.width * zoom.value
+                    translationY = pan.value.y * size.height * zoom.value
                 },
             )
         },
@@ -1082,6 +1093,17 @@ private fun Teeth(
         flash.snapTo(1f)
         flash.animateTo(0f, tween(900))
     }
+    // The new zone's outline pops in once the camera has pulled back from the last quadrant.
+    val outlinePop = remember { Animatable(1f) }
+    var poppedZone by remember { mutableStateOf(zone) }
+    LaunchedEffect(zone) {
+        val previous = poppedZone
+        poppedZone = zone
+        if (!animate || previous == zone || highlight == null) return@LaunchedEffect
+        outlinePop.snapTo(0f)
+        if (previous.first != highlight && surface != BrushingSurface.FINISH) delay(ZoomOutMs.toLong())
+        outlinePop.animateTo(1f, spring(dampingRatio = 0.4f, stiffness = Spring.StiffnessMediumLow))
+    }
     // A newly clean quadrant's stars pop in.
     var shownSparkles by remember { mutableStateOf(sparkled) }
     var popping by remember { mutableStateOf<Quadrant?>(null) }
@@ -1118,14 +1140,14 @@ private fun Teeth(
         }
         if (highlight != null) {
             // Spotlight: the teeth still to brush and the gums step back so the zone being brushed stands
-            // out with its dirt fully visible while it fades. Clean teeth keep their shine; the final bite
-            // and tongue zone covers the whole mouth, so nothing dims there.
+            // out with its dirt fully visible while it fades. Clean teeth keep most of their shine; the final
+            // bite and tongue zone covers the whole mouth, so nothing dims there.
             if (surface != BrushingSurface.FINISH) {
-                val lit = sparkled + highlight
                 Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
                     val bounds = IntSize(size.width.roundToInt(), size.height.roundToInt())
                     drawImage(art, dstSize = bounds, colorFilter = ColorFilter.tint(SpotlightDim, BlendMode.SrcIn))
-                    lit.forEach { drawImage(enamel[it.ordinal], dstSize = bounds, blendMode = BlendMode.DstOut) }
+                    sparkled.forEach { drawImage(enamel[it.ordinal], dstSize = bounds, alpha = CleanLift, blendMode = BlendMode.DstOut) }
+                    drawImage(enamel[highlight.ordinal], dstSize = bounds, blendMode = BlendMode.DstOut)
                 }
             }
             // A sticker outline around the zone (only its outer or inner side in Pro pranje) that breathes.
@@ -1136,11 +1158,17 @@ private fun Teeth(
                 BrushingSurface.FINISH -> "finish"
                 null -> quadrant
             }
+            val rect = highlight.zoneRect(surface)
             Image(
                 painterResource(catalog.teeth("focus_$focus")),
                 null,
                 Modifier.fillMaxSize().graphicsLayer {
-                    alpha = if (animate) 0.775f + 0.225f * cos(haloClock.value * 2f * PI.toFloat() / HaloPeriod) else 1f
+                    val breath = if (animate) 0.9f + 0.1f * cos(haloClock.value * 2f * PI.toFloat() / HaloPeriod) else 1f
+                    alpha = breath * outlinePop.value.coerceIn(0f, 1f)
+                    val grow = 1f + OutlinePopScale * (1f - outlinePop.value)
+                    scaleX = grow
+                    scaleY = grow
+                    transformOrigin = TransformOrigin((rect.left + rect.right) / 2, (rect.top + rect.bottom) / 2)
                 },
                 contentScale = ContentScale.Fit,
             )
@@ -1278,13 +1306,31 @@ private fun Quadrant.zoneRect(surface: BrushingSurface?): FRect {
     }
 }
 
-private const val TeethTilt = 5f
+/** How far the camera zooms in on the quadrant being brushed: its outline still fits inside the circle. */
+private const val ZoneZoom = 1.45f
+private const val ZoomOutMs = 450
+private const val ZoomInMs = 650
 
-/** Veil over the teeth that are not being brushed: a deep sea blue, light enough that their dirt still shows. */
-private val SpotlightDim = Color(0x47083A5C)
+private fun Quadrant?.zoom() = if (this == null) 1f else ZoneZoom
+
+/** Shift of the teeth, as fractions of their size, that brings this quadrant's centre to the middle. */
+private fun Quadrant?.pan(): Offset {
+    val r = this?.rect() ?: return Offset.Zero
+    return Offset(0.5f - (r.left + r.right) / 2, 0.5f - (r.top + r.bottom) / 2)
+}
+
+/**
+ * Veil over the teeth still to brush and the gums: a deep sea blue, dark enough that the zone being
+ * brushed is the one bright patch from across the bathroom. Clean teeth keep part of their light.
+ */
+private val SpotlightDim = Color(0xA6083A5C)
+private const val CleanLift = 0.6f
 
 /** Seconds for one breath of the zone's outline. */
 private const val HaloPeriod = 1.6f
+
+/** How much larger the outline starts when it pops in around a new zone. */
+private const val OutlinePopScale = 0.25f
 
 private data class FRect(val left: Float, val top: Float, val right: Float, val bottom: Float)
 

@@ -74,10 +74,16 @@ Quiz map ─► level preview ─► QuizSession ─► QuizEnd ─► [LevelUp]
   order: **GORNJI DESNI → GORNJI LIJEVI → DONJI DESNI → DONJI LIJEVI** (research order).
 - Each finished quadrant: +25 shown in the top chip (pending), sparkle animation, haptic tick.
 - The running timer feels alive (owner, 2026-12-04): a finished zone flashes gold, its +25 flies
-  into the chip, which counts it on landing, the next zone's name slides in and the teeth lean
-  toward it; clean quadrants shine now and then. The zone being brushed wears a breathing white and
-  blue outline (only its outer or inner side in Pro pranje) and the teeth still to brush and the
-  gums dim, so its dirt fading stays the brightest thing on screen. Toothpaste foam builds up on
+  into the chip, which counts it on landing, and the next zone's name slides in; clean quadrants
+  shine now and then.
+- The zone must read from across the bathroom, with the phone leaned on the wall (owner,
+  2026-12-07). The camera zooms in on the quadrant being brushed so it fills the circle; at each
+  quadrant change it pulls back to the whole mouth, the new zone's outline pops in, and it zooms
+  into the next quadrant (outer and inner sides of one quadrant share a shot; the bite and tongue
+  zone shows the whole mouth). With system animations off the shot snaps into place. The zone
+  wears a thick yellow outline with a white inner band and a thin navy rim (only its outer or inner
+  side in Pro pranje), and the teeth still to brush and the gums dim strongly (clean teeth less),
+  so its dirt fading stays the brightest thing on screen. Toothpaste foam builds up on
   the zone as it is brushed and bursts when it finishes. The ring's arc warms from blue through violet to
   pink with a light running along it and a glowing head, the halo breathes (faster in the last
   10 s), changed digits drop in, and passing halfway lights a star on the ring with "Pola puta!".
