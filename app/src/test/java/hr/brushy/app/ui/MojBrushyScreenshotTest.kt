@@ -8,6 +8,8 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import org.junit.Assert.assertTrue
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
@@ -72,7 +74,26 @@ class MojBrushyScreenshotTest {
         assertEquals(cape.id, toggled)
     }
 
-    /** The whole scroll: Brushy, wardrobe with goal and shop tile, streak dots, the trip. */
+    /** A full wardrobe shows one category at a time; the tabs switch it and the shop stays in reach. */
+    @Test fun fullWardrobeShowsOneCategoryAtATime() {
+        var shop = false
+        shoot("full_wardrobe") {
+            MojBrushyContent(
+                state.copy(owned = ShopCatalog.items), header = {}, onOpenShop = { shop = true }, onOpenDiploma = {}, onToggle = {},
+                animateEffects = false,
+            )
+        }
+        compose.mainClock.autoAdvance = true
+        compose.onNodeWithContentDescription("Plavi, obučeno. Dodirni da skineš.").performScrollTo().assertIsDisplayed()
+        compose.onAllNodesWithContentDescription("Klasična kruna", substring = true).assertCountEquals(0)
+        compose.onNodeWithText("Krune i kape").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Klasična kruna", substring = true).performScrollTo().assertIsDisplayed()
+        compose.onAllNodesWithContentDescription("Plavi,", substring = true).assertCountEquals(0)
+        compose.onNodeWithText("TRGOVINA").performClick()
+        assertTrue(shop)
+    }
+
+    /** The whole scroll: Brushy, wardrobe with goal and shop button, streak dots, the trip. */
     @Config(qualifiers = "w360dp-h2400dp-xhdpi")
     @Test fun wholeScreen() = shoot("full") {
         MojBrushyContent(state, header = { DashboardHeader(9, 620) }, onOpenShop = {}, onOpenDiploma = {}, onToggle = {}, animateEffects = false)

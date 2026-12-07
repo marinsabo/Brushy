@@ -248,8 +248,7 @@ class BrushyNavigationTest {
         compose.onNodeWithContentDescription(compose.activity.getString(R.string.cd_avatar)).performClick()
         awaitRoute<Route.MojBrushy>()
         compose.onNodeWithContentDescription(compose.activity.getString(R.string.brushy_title)).assertIsSelected()
-        // The shop tile ends the wardrobe row: scroll the page to the card below it, then the row.
-        compose.onNodeWithText(compose.activity.getString(R.string.brushy_golden_title)).performScrollTo()
+        // The shop button heads the wardrobe card, however many items the child owns.
         compose.onNodeWithText(compose.activity.getString(R.string.brushy_shop)).performScrollTo().performClick()
         awaitRoute<Route.Shop>()
         compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }

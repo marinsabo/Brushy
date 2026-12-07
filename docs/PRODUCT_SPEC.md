@@ -333,9 +333,10 @@ seasonal-only. 🎨 = new AI art worn on Brushy; everything else is drawn in cod
 - Timer styles change only the countdown ring, never the middle of the timer (owner, 2026-12-07): the arc
   takes the theme, the dot that leads it becomes a small object, each 30-second quarter leaves a mark on
   the ring and the end of the ring shows a small payoff (a 4-beat story).
-- Celebrations change only what the BRAVO confetti burst is made of: same size and length as the default
-  confetti (about a second), no scenes or large objects (owner, 2026-12-07).
-- **No combination may overwhelm** (owner, 2026-12-07). One loud thing at a time: while the BRAVO burst
+- Celebrations change only what the big reward confetti bursts are made of (BRAVO, quiz end, streak and
+  level-up screens): same size and length as the default confetti (about a second), no scenes or large
+  objects (owner, 2026-12-07). Small bursts (correct answer, purchase) keep the default confetti.
+- **No combination may overwhelm** (owner, 2026-12-07). One loud thing at a time: while a reward burst
   plays, Brushy's effect waits; on the timer only the ring's dot moves. Effects are quiet background: about
   six small pieces, slow (one cycle in about 10 s), semi-transparent, at most one piece in front of Brushy
   and never over his face; planets stay small and behind him. A screenshot test renders the loudest outfit

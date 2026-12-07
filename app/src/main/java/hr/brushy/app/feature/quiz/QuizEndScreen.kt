@@ -48,6 +48,8 @@ import hr.brushy.app.core.ui.components.Brushy3DSurface
 import hr.brushy.app.core.ui.components.BrushyIcon
 import hr.brushy.app.core.ui.components.CheckMark
 import hr.brushy.app.core.ui.components.Confetti
+import hr.brushy.app.feature.streak.rememberBurstDone
+import hr.brushy.app.feature.streak.wornCelebrationPiece
 import hr.brushy.app.core.ui.components.DashboardHeader
 import hr.brushy.app.core.ui.mascot.MascotRenderer
 import hr.brushy.app.core.ui.theme.BrushyColors
@@ -83,8 +85,16 @@ fun QuizEndContent(correct: Int, total: Int, coinsEarned: Int, streak: Int, bala
         Column(Modifier.verticalScroll(rememberScrollState()).heightIn(min = maxHeight), horizontalAlignment = Alignment.CenterHorizontally) {
             DashboardHeader(streak = streak, balance = balance)
             Box(Modifier.fillMaxWidth().height(270.dp), contentAlignment = Alignment.Center) {
-                if (bravo || feedback != null) Confetti(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 30.dp), count = feedback?.particles ?: 32, animate = animate, burstMillis = feedback?.durationMillis)
-                MascotRenderer(modifier = Modifier.size(width = 336.dp, height = 248.dp), mood = if (bravo) MascotMood.EXCITED else MascotMood.ENCOURAGING, animateEffects = animate)
+                val confetti = bravo || feedback != null
+                if (confetti) {
+                    Confetti(
+                        Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 30.dp), count = feedback?.particles ?: 32,
+                        animate = animate, burstMillis = feedback?.durationMillis, piece = wornCelebrationPiece(),
+                    )
+                }
+                // One loud thing at a time: Brushy's effect waits until the burst is over (PRODUCT_SPEC §10).
+                val burstDone = rememberBurstDone(animate, if (confetti) feedback?.durationMillis else null)
+                MascotRenderer(modifier = Modifier.size(width = 336.dp, height = 248.dp), mood = if (bravo) MascotMood.EXCITED else MascotMood.ENCOURAGING, animateEffects = animate && burstDone)
             }
             Spacer(Modifier.height(48.dp))
             LargeTextAsIs {

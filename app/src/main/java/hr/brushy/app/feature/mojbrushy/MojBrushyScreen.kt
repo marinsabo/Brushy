@@ -1,6 +1,11 @@
 package hr.brushy.app.feature.mojbrushy
 
 import android.os.SystemClock
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.selection.selectable
+import hr.brushy.app.feature.shop.ShopSections
+import hr.brushy.app.domain.mascot.CosmeticCategory
 import hr.brushy.app.core.ui.theme.rememberProgressFill
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -375,9 +380,11 @@ fun SavingsBar(goal: SavingsGoal, modifier: Modifier = Modifier, compact: Boolea
 }
 
 /**
- * Right under Brushy so a tap visibly dresses him: the savings goal, owned items (a tap wears or
- * takes off, one item per category, §9) and the shop as the last tile.
+ * Right under Brushy so a tap visibly dresses him: the savings goal, the shop button, then owned items
+ * one category at a time (a tap wears or takes off, one item per category, §9). Tabs show only the
+ * categories the child owns, so a full wardrobe never means a long scroll.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun WardrobeCard(
     owned: List<CosmeticItem>,
@@ -389,10 +396,22 @@ private fun WardrobeCard(
     animateSparkle: Boolean,
 ) {
     BrushyCard(Modifier.fillMaxWidth(), elevation = 4.dp, contentPadding = PaddingValues(vertical = 16.dp)) {
-        Text(
-            stringResource(R.string.brushy_wardrobe_title), Modifier.padding(horizontal = 16.dp),
-            style = BrushyType.Title, color = BrushyColors.TextPrimary,
-        )
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(R.string.brushy_wardrobe_title), Modifier.weight(1f),
+                style = BrushyType.Title, color = BrushyColors.TextPrimary,
+            )
+            Row(
+                Modifier.heightIn(min = 48.dp).clip(BrushyShapes.Pill).background(BrushyColors.Yellow)
+                    .hapticClickable(role = Role.Button, onClick = onOpenShop)
+                    .padding(start = 8.dp, end = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                BrushyIcon(AssetKeys.NAV_SHOP, Modifier.size(34.dp))
+                Text(stringResource(R.string.brushy_shop), style = BrushyType.Caption.copy(fontWeight = FontWeight.ExtraBold), color = BrushyColors.OnYellow, maxLines = 1)
+            }
+        }
         if (goal != null) {
             Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp)) {
                 Text(stringResource(R.string.brushy_savings_title), style = BrushyType.Caption, color = BrushyColors.TextSecondary)
@@ -405,12 +424,40 @@ private fun WardrobeCard(
             SpeechBubble(null, Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp)) {
                 Text(stringResource(R.string.brushy_wardrobe_empty), style = BrushyType.Body, textAlign = TextAlign.Center)
             }
+            return@BrushyCard
         }
+        val tabs = WardrobeTabs.filter { (_, category) -> owned.any { it.category == category } }
+        // Opens on the category just worn (back from the shop), else the first one.
+        var picked by rememberSaveable { mutableStateOf(equipped?.category) }
+        val category = picked?.takeIf { c -> tabs.any { it.second == c } } ?: tabs.first().second
         Row(
             Modifier.fillMaxWidth().padding(top = 12.dp).horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            owned.forEach { item ->
+            tabs.forEach { (title, c) ->
+                val selected = c == category
+                val worn = loadout.slot(c).item != null
+                Row(
+                    Modifier.heightIn(min = 44.dp).clip(BrushyShapes.Pill)
+                        .background(if (selected) BrushyColors.Cyan else BrushyColors.White)
+                        .border(2.dp, if (selected) BrushyColors.Cyan else BrushyColors.DayEmpty, BrushyShapes.Pill)
+                        .selectable(selected, role = Role.Tab) { picked = c }
+                        .padding(horizontal = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(stringResource(title), style = BrushyType.Label, color = if (selected) BrushyColors.OnCyan else BrushyColors.TextPrimary, maxLines = 1)
+                    // Something from this tab is on Brushy.
+                    if (worn) Box(Modifier.size(8.dp).background(BrushyColors.Green, CircleShape))
+                }
+            }
+        }
+        FlowRow(
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            owned.filter { it.category == category }.forEach { item ->
                 val worn = loadout.slot(item.category).item?.id == item.id
                 val label = stringResource(if (worn) R.string.cd_brushy_take_off else R.string.cd_brushy_wear, item.name)
                 Column(
@@ -434,23 +481,12 @@ private fun WardrobeCard(
                     Text(item.name, style = BrushyType.Caption, textAlign = TextAlign.Center, maxLines = 2)
                 }
             }
-            Column(
-                Modifier.width(112.dp).heightIn(min = 104.dp)
-                    .clip(BrushyShapes.ShopCard)
-                    .background(BrushyColors.Yellow)
-                    .hapticClickable(role = Role.Button, onClick = onOpenShop)
-                    .padding(6.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                BrushyIcon(AssetKeys.NAV_SHOP, Modifier.size(44.dp))
-                Text(stringResource(R.string.brushy_shop), Modifier.padding(top = 4.dp), style = BrushyType.Caption.copy(fontWeight = FontWeight.ExtraBold), color = BrushyColors.OnYellow, maxLines = 1)
-            }
         }
     }
 }
 
-/** Thin "Štedim za…" line under the Dom header; nothing when no goal is set. */
+private val WardrobeTabs = ShopSections + (R.string.shop_section_belts to CosmeticCategory.BELT)
+
 @Composable
 fun SavingsLine(onClick: (() -> Unit)?, modifier: Modifier = Modifier) {
     val container = LocalAppContainer.current

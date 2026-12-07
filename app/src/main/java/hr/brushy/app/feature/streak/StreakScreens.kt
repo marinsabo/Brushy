@@ -38,7 +38,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -71,7 +70,6 @@ import hr.brushy.app.core.ui.components.ButtonSize
 import hr.brushy.app.core.ui.components.ButtonVariant
 import hr.brushy.app.core.ui.components.Confetti
 import hr.brushy.app.core.ui.components.WeekDayCircles
-import hr.brushy.app.core.ui.mascot.LocalMascotLook
 import hr.brushy.app.core.ui.mascot.MascotRenderer
 import hr.brushy.app.core.ui.theme.BrushyColors
 import hr.brushy.app.core.ui.theme.BrushyType
@@ -79,14 +77,12 @@ import hr.brushy.app.core.ui.theme.LargeTextAsIs
 import hr.brushy.app.core.ui.theme.rememberCountUp
 import hr.brushy.app.core.ui.theme.rememberPopIn
 import hr.brushy.app.domain.economy.RewardRules
-import hr.brushy.app.domain.mascot.CosmeticCategory
 import hr.brushy.app.domain.mascot.MascotContext
 import hr.brushy.app.domain.mascot.MascotMood
 import hr.brushy.app.domain.mascot.MascotMoodResolver
 import hr.brushy.app.domain.streak.DayMark
 import hr.brushy.app.domain.streak.RepairOption
 import java.time.DayOfWeek
-import kotlinx.coroutines.delay
 
 /** Acknowledge the streak break or repair a single missed day, then [onDone]. */
 @Composable
@@ -143,18 +139,12 @@ fun BravoContent(
                 style = BrushyType.Display.copy(fontSize = 44.sp, lineHeight = 52.sp), color = BrushyColors.OnCyan, maxLines = 1,
             )
         }
-        // A worn celebration only changes the burst's pieces (PRODUCT_SPEC §10).
-        val celebration = LocalMascotLook.current?.loadout?.slot(CosmeticCategory.CELEBRATION)?.item?.id
-        // One loud thing at a time: Brushy's effect waits until the burst is over.
-        var burstDone by remember { mutableStateOf(!animate) }
-        LaunchedEffect(Unit) {
-            delay(feedback.durationMillis.toLong())
-            burstDone = true
-        }
+        // One loud thing at a time: Brushy's effect waits until the burst is over (PRODUCT_SPEC §10).
+        val burstDone = rememberBurstDone(animate, feedback.durationMillis)
         Box(Modifier.fillMaxWidth().height(170.dp), contentAlignment = Alignment.Center) {
             Confetti(
                 Modifier.fillMaxWidth(0.87f).fillMaxHeight(), count = feedback.particles, animate = animate,
-                burstMillis = feedback.durationMillis, piece = BravoCelebrations.piece(celebration),
+                burstMillis = feedback.durationMillis, piece = wornCelebrationPiece(),
             )
             val pop = rememberPopIn(animate)
             MascotRenderer(
@@ -311,7 +301,7 @@ fun CelebrationLayout(
         val size = if (title.length > 13) 36 else 44
         LargeTextAsIs { Text(title, titleModifier, style = BrushyType.Display.copy(fontSize = size.sp, lineHeight = 52.sp), color = BrushyColors.OnCyan, textAlign = TextAlign.Center, maxLines = 1) }
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-            if (confetti) Confetti(Modifier.fillMaxWidth(0.87f).fillMaxHeight(0.62f), count = feedback?.particles ?: 22, animate = animate, burstMillis = feedback?.durationMillis)
+            if (confetti) Confetti(Modifier.fillMaxWidth(0.87f).fillMaxHeight(0.62f), count = feedback?.particles ?: 22, animate = animate, burstMillis = feedback?.durationMillis, piece = wornCelebrationPiece())
             val pop = rememberPopIn(animate)
             mascot(Modifier.fillMaxHeight(0.88f).fillMaxWidth(if (confetti) 0.9f else 0.68f).graphicsLayer { scaleX = 0.5f + 0.5f * pop; scaleY = 0.5f + 0.5f * pop; alpha = pop.coerceIn(0f, 1f) })
         }

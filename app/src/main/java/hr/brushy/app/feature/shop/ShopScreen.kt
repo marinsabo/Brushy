@@ -116,7 +116,8 @@ fun ShopScreen(header: @Composable () -> Unit, onOpenWardrobe: () -> Unit = {}) 
     )
 }
 
-private val sections = listOf(
+/** The sold tabs, in shop order; the wardrobe adds earned belts after them. */
+internal val ShopSections = listOf(
     R.string.shop_section_capes to CosmeticCategory.CAPE,
     R.string.shop_section_crowns to CosmeticCategory.CROWN,
     R.string.shop_section_brushes to CosmeticCategory.BRUSH,
@@ -144,7 +145,7 @@ fun ShopContent(
         Column(Modifier.fillMaxSize()) {
             header()
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 26.dp, bottom = bottomBarContentPadding + 24.dp)) {
-                sections.forEach { (title, category) -> ShopSection(title, ShopCatalog.byCategory(category), state, onSelect) }
+                ShopSections.forEach { (title, category) -> ShopSection(title, ShopCatalog.byCategory(category), state, onSelect) }
             }
         }
         state.selected?.let { item -> PreviewSheet(item, state, onDismiss, onAct, animateEffects, onToggleGoal, onOpenWardrobe, animatePurchase, onWear) }

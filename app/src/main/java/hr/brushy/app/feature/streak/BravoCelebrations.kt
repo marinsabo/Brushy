@@ -4,6 +4,11 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -12,14 +17,18 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import hr.brushy.app.core.ui.mascot.LocalMascotLook
 import hr.brushy.app.core.ui.theme.BrushyColors
+import hr.brushy.app.domain.mascot.CosmeticCategory
+import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * BRAVO celebrations (PRODUCT_SPEC §10): each one only changes what the BRAVO confetti burst is made
- * of. Same size, same length (about a second) as the default confetti; nothing else on screen.
+ * Celebrations (PRODUCT_SPEC §10): each one only changes what the big reward confetti bursts are made
+ * of (BRAVO, quiz end, streak and level-up screens). Same size, same length (about a second) as the
+ * default confetti; nothing else on screen.
  */
 object BravoCelebrations {
     private val pieces: Map<String, DrawScope.(Int, Offset, Float) -> Unit> = mapOf(
@@ -34,6 +43,24 @@ object BravoCelebrations {
 
     /** The burst piece for [id], for `Confetti(piece = …)`; null for the default confetti. */
     fun piece(id: String?): (DrawScope.(Int, Offset, Float) -> Unit)? = id?.let(pieces::get)
+}
+
+/** The worn celebration's burst piece, or null for the default confetti. */
+@Composable
+fun wornCelebrationPiece() = BravoCelebrations.piece(LocalMascotLook.current?.loadout?.slot(CosmeticCategory.CELEBRATION)?.item?.id)
+
+/**
+ * One loud thing at a time (PRODUCT_SPEC §10): false while a reward burst of [burstMillis] plays,
+ * so Brushy's effect waits for it.
+ */
+@Composable
+fun rememberBurstDone(animate: Boolean, burstMillis: Int?): Boolean {
+    var done by remember { mutableStateOf(!animate || burstMillis == null) }
+    LaunchedEffect(Unit) {
+        delay((burstMillis ?: 0).toLong())
+        done = true
+    }
+    return done
 }
 
 /** Card picture: a few of the celebration's pieces on a soft circle. */

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Shop brushes drawn by AI (docs/design/art-prompts/SHOP_ITEMS_PROMPTS.md) → app sprites.
 
-Input: horizontal brush pictures (handle left, bristles up) on a dark background with a soft glow.
+Input: horizontal brush pictures (handle left, bristles up) on a black background with a soft grey-blue glow.
 Output, in res/drawable-nodpi:
   layer_<id>.webp  the cut-out brush, horizontal, 1024 px wide (worn: drawn along the form's brush axis)
   item_<id>.webp   256 px card picture, the brush turned 45° like the other brush cards
@@ -17,22 +17,27 @@ from cosmetics import DRAW
 
 
 def cut_out(rgb):
-    """Alpha for the object: its bright fill plus the dark-blue outline, without the dark glow."""
-    # The glow around the brush reaches V ≈ 115 next to the outline; every fill colour is brighter.
-    fill = (cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)[..., 2] > 135).astype(np.uint8)
-    fill = cv2.morphologyEx(fill, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+    """Alpha for the object: its fill grown by the outline's width, without the soft glow around it.
+
+    Every fill colour is brighter than V 155; the glow tops out near V 140 next to the outline. The
+    dark-blue outline is about 10 px wide at the 1536 px source, so the fill is grown by that much.
+    """
+    v = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)[..., 2]
+    fill = (v > 155).astype(np.uint8)
+    fill = cv2.morphologyEx(fill, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
     n, labels, stats, _ = cv2.connectedComponentsWithStats(fill)
     keep = np.zeros_like(fill)
     big = stats[1:, cv2.CC_STAT_AREA].max()
     for i in range(1, n):
         if stats[i, cv2.CC_STAT_AREA] > big * 0.01:
             keep[labels == i] = 1
-    # Fill holes (dark details inside the brush), then grow over the outline.
+    # Close the gaps the outline leaves between parts (ring, stripes), then fill holes (dark details).
+    keep = cv2.morphologyEx(keep, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (25, 25)))
     flood = keep.copy()
     h, w = flood.shape
     cv2.floodFill(flood, np.zeros((h + 2, w + 2), np.uint8), (0, 0), 1)
     keep = keep | (1 - flood)
-    keep = cv2.dilate(keep, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11)))
+    keep = cv2.dilate(keep, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (19, 19)))
     return cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 1.2)
 
 
