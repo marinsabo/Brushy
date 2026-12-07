@@ -1222,8 +1222,9 @@ private fun rememberTeethOutlines(): Map<String, List<OutlineLine>> {
 }
 
 /**
- * The zone's outline: a soft yellow glow that breathes slowly on the [clock] and a navy-rimmed yellow
- * line, drawn on as [drawn] goes 0→1. Nothing runs along it: a moving light hurried the brushing.
+ * The zone's outline: a clean blue line with a white core and a soft blue glow that breathes slowly
+ * on the [clock], drawn on as [drawn] goes 0→1. Two wide, soft swells of light drift along it like
+ * water: slow and spread out, so there is no dot to chase and nothing hurries the brushing.
  * With [animate] off it holds still.
  */
 @Composable
@@ -1252,17 +1253,39 @@ private fun ZoneOutline(
             val t = drawn().coerceIn(0f, 1f)
             val time = clock()
             val inhale = if (animate) 0.5f - 0.5f * cos(time * 2f * PI.toFloat() / OutlineBreathSec) else 0.5f
-            measures.forEach { (_, measure) ->
+            measures.forEach { (line, measure) ->
                 val length = measure.length
                 if (length <= 0f || t <= 0f) return@forEach
                 segment.reset()
                 measure.getSegment(0f, length * t, segment, true)
                 OutlineGlow.forEach { (width, alpha) ->
-                    drawPath(segment, BrushyColors.YellowLight.copy(alpha = alpha * (0.6f + 0.4f * inhale)), style = round(width * (1f + 0.3f * inhale)))
+                    drawPath(segment, OutlineGlowColor.copy(alpha = alpha * (0.6f + 0.4f * inhale)), style = round(width * (1f + 0.3f * inhale)))
                 }
-                drawPath(segment, OutlineRim, style = round(5f))
-                drawPath(segment, BrushyColors.Yellow, style = round(3.2f))
-                drawPath(segment, Color.White.copy(alpha = 0.5f), style = round(0.9f))
+                drawPath(segment, OutlineBlue, style = round(4.2f))
+                drawPath(segment, Color.White, style = round(1.8f))
+                if (!animate || t < 1f) return@forEach
+                // The swells: each a run of short pieces whose light rises and falls along the line.
+                val span = length * OutlineSwellSpan
+                val loop = if (line.closed) length else length + span
+                repeat(OutlineSwells) { k ->
+                    val centre = (time / OutlineSwellSec + k.toFloat() / OutlineSwells) % 1f * loop - (if (line.closed) 0f else span / 2)
+                    for (i in 0 until OutlineSwellPieces) {
+                        val from = centre - span / 2 + span * i / OutlineSwellPieces
+                        val to = from + span / OutlineSwellPieces
+                        val light = sin(PI.toFloat() * (i + 0.5f) / OutlineSwellPieces).let { it * it }
+                        segment.reset()
+                        if (line.closed) {
+                            val a = ((from % length) + length) % length
+                            val b = a + (to - from)
+                            measure.getSegment(a, minOf(b, length), segment, true)
+                            if (b > length) measure.getSegment(0f, b - length, segment, true)
+                        } else if (to > 0f && from < length) {
+                            measure.getSegment(from.coerceAtLeast(0f), to.coerceAtMost(length), segment, true)
+                        }
+                        drawPath(segment, Color.White.copy(alpha = 0.35f * light), style = round(9f))
+                        drawPath(segment, Color.White.copy(alpha = 0.9f * light), style = round(4.2f))
+                    }
+                }
             }
         }
     })
@@ -1339,7 +1362,7 @@ private fun Quadrant.zoneRect(surface: BrushingSurface?): FRect {
  * Veil over the teeth still to brush and the gums: a deep sea blue, dark enough that the zone being
  * brushed is the one bright patch from across the bathroom. Clean teeth keep part of their light.
  */
-private val SpotlightDim = Color(0xA6083A5C)
+private val SpotlightDim = Color(0x80083A5C)
 private const val CleanLift = 0.6f
 
 
@@ -1350,9 +1373,16 @@ private const val OutlineDrawMs = 1_000
 private const val OutlineBreathSec = 3.5f
 
 /** The outline's glow: (stroke width in design dp, alpha), widest first. */
-private val OutlineGlow = listOf(14f to 0.10f, 10f to 0.14f, 7f to 0.2f)
+private val OutlineGlow = listOf(16f to 0.12f, 11f to 0.18f, 7.5f to 0.26f)
 
-private val OutlineRim = Color(0xD9083A5C)
+private val OutlineBlue = Color(0xFF29B6F6)
+private val OutlineGlowColor = Color(0xFF7FDBFF)
+
+/** The light swells drifting along the outline: how many, the share of the line each covers, and seconds per lap. */
+private const val OutlineSwells = 2
+private const val OutlineSwellSpan = 0.3f
+private const val OutlineSwellSec = 9f
+private const val OutlineSwellPieces = 12
 
 private data class FRect(val left: Float, val top: Float, val right: Float, val bottom: Float)
 
