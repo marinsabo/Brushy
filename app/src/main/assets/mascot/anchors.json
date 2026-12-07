@@ -34,6 +34,22 @@
    "kind": "pattern",
    "pattern": "galaxy"
   },
+  "cape_gusarski": {
+   "kind": "pattern",
+   "pattern": "pirate"
+  },
+  "cape_dino": {
+   "kind": "pattern",
+   "pattern": "dino"
+  },
+  "cape_nindza": {
+   "kind": "pattern",
+   "pattern": "ninja"
+  },
+  "cape_kockasti": {
+   "kind": "pattern",
+   "pattern": "checks"
+  },
   "brush_elektricna": {
    "kind": "pattern",
    "pattern": "electric"

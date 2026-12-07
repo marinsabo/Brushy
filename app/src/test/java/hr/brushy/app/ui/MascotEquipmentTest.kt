@@ -173,7 +173,8 @@ class MascotEquipmentTest {
         val drawn = ShopCatalog.items.filter { catalog.drawableOrZero("item_${it.id}") != 0 }
         assertEquals(
             setOf(
-                "cape_plavi", "cape_zeleni", "cape_zvjezdani", "cape_galakticki", "crown_cvijece", "crown_klasicna",
+                "cape_plavi", "cape_zeleni", "cape_zvjezdani", "cape_galakticki", "cape_gusarski", "cape_dino", "cape_nindza",
+                "cape_kockasti", "crown_cvijece", "crown_klasicna",
                 "crown_dijamantna", "brush_elektricna", "brush_rainbow", "fx_iskrice",
             ),
             drawn.map { it.id }.toSet(),

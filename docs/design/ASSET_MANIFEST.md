@@ -84,6 +84,10 @@ Android drawables live in `app/src/main/res/drawable-nodpi/`. Resource names bel
 | `pattern_ice` | 512 × 512 | tools/cosmetics.py | Opaque sRGB texture stretched to the tint bounds |
 | `pattern_rainbow` | 512 × 512 | tools/cosmetics.py | Opaque sRGB texture stretched to the tint bounds |
 | `pattern_stars` | 512 × 512 | tools/cosmetics.py | Opaque sRGB texture stretched to the tint bounds |
+| `pattern_pirate` | 512 × 512 | tools/cosmetics.py | Opaque sRGB texture stretched to the tint bounds |
+| `pattern_dino` | 512 × 512 | tools/cosmetics.py | Opaque sRGB texture stretched to the tint bounds |
+| `pattern_ninja` | 512 × 512 | tools/cosmetics.py | Opaque sRGB texture stretched to the tint bounds |
+| `pattern_checks` | 512 × 512 | tools/cosmetics.py | Opaque sRGB texture stretched to the tint bounds |
 
 ### `layer_*`
 
@@ -119,6 +123,10 @@ Android drawables live in `app/src/main/res/drawable-nodpi/`. Resource names bel
 | `item_brush_rainbow` | 256 × 256 | tools/make_store_items.py + tools/cosmetics.py | Standalone shop thumbnail |
 | `item_brush_vatrena` | 256 × 256 | tools/make_store_items.py + tools/cosmetics.py | Standalone shop thumbnail |
 | `item_cape_galakticki` | 256 × 256 | tools/make_store_items.py + tools/cosmetics.py | Standalone shop thumbnail |
+| `item_cape_gusarski` | 256 × 256 | tools/make_store_items.py + tools/cosmetics.py | Standalone shop thumbnail |
+| `item_cape_dino` | 256 × 256 | tools/make_store_items.py + tools/cosmetics.py | Standalone shop thumbnail |
+| `item_cape_nindza` | 256 × 256 | tools/make_store_items.py + tools/cosmetics.py | Standalone shop thumbnail |
+| `item_cape_kockasti` | 256 × 256 | tools/make_store_items.py + tools/cosmetics.py | Standalone shop thumbnail |
 | `item_cape_plavi` | 256 × 256 | tools/make_store_items.py + tools/cosmetics.py | Standalone shop thumbnail |
 | `item_cape_vatreni` | 256 × 256 | tools/make_store_items.py + tools/cosmetics.py | Standalone shop thumbnail |
 | `item_cape_zeleni` | 256 × 256 | tools/make_store_items.py + tools/cosmetics.py | Standalone shop thumbnail |

@@ -29,6 +29,7 @@ RARITY = {
     "crown_cvijece": "common", "crown_klasicna": "rare", "crown_ledena": "epic", "crown_dijamantna": "legendary",
     "cape_plavi": "common", "cape_zeleni": "common", "cape_zvjezdani": "rare", "cape_vatreni": "epic",
     "cape_galakticki": "legendary",
+    "cape_gusarski": "rare", "cape_dino": "rare", "cape_nindza": "rare", "cape_kockasti": "rare",
     "brush_elektricna": "common", "brush_ledena": "rare", "brush_vatrena": "epic", "brush_rainbow": "legendary",
 }
 

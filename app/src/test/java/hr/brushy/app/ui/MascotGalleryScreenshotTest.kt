@@ -110,6 +110,7 @@ class MascotGalleryScreenshotTest {
         compose.mainClock.autoAdvance = false
         val effects = ShopCatalog.items.filter { it.category == CosmeticCategory.EFFECT && it.id != "fx_iskrice" }
         val frames = ShopCatalog.byCategory(CosmeticCategory.FRAME)
+        val capes = listOf("cape_gusarski", "cape_dino", "cape_nindza", "cape_kockasti").map { ShopCatalog.item(it)!! }
         compose.setContent {
             BrushyTheme {
                 Column(Modifier.background(Color.White)) {
@@ -133,7 +134,14 @@ class MascotGalleryScreenshotTest {
                             }
                         }
                     }
-                    Row { (effects + frames).forEach { ItemThumbnail(it.id, Modifier.size(52.dp)) } }
+                    Row {
+                        capes.forEach { item ->
+                            listOf(MascotForm.Level(1), MascotForm.Level(6), MascotForm.Golden).forEach { form ->
+                                MascotRenderer(form, Modifier.size(80.dp, 86.dp), Loadout().equip(item), animateEffects = false)
+                            }
+                        }
+                    }
+                    Row { (effects + frames + capes).forEach { ItemThumbnail(it.id, Modifier.size(52.dp)) } }
                 }
             }
         }
