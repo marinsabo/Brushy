@@ -141,7 +141,6 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import hr.brushy.app.domain.reward.RewardEvent
 import hr.brushy.app.domain.reward.RewardFeedback
 import hr.brushy.app.domain.streak.StreakCalculator
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -545,9 +544,9 @@ private val ReadyActionHeight = 64.dp
 /** Stateless running timer (screenshot tests drive it directly). */
 @Composable
 fun TimerRunningContent(ui: TimerUiState, onQuit: () -> Unit, onTogglePause: () -> Unit, animate: Boolean = true) {
-    // The camera zooms in on the quadrant being brushed, so it fills the circle when the phone leans on
-    // the wall. Between quadrants it pulls back to the whole mouth and flies into the next one; the
-    // outer and inner sides of one quadrant share a shot, and the bite and tongue zone shows the whole mouth.
+    // The camera leans in a little toward the quadrant being brushed and drifts slowly to the next one,
+    // keeping the whole mouth in view. The outer and inner sides of one quadrant share a shot, and the
+    // bite and tongue zone shows the whole mouth.
     val shot = ui.quadrant.takeIf { ui.surface != BrushingSurface.FINISH }
     val zoom = remember { Animatable(if (animate) 1f else shot.zoom()) }
     val pan = remember { Animatable(if (animate) Offset.Zero else shot.pan(), Offset.VectorConverter) }
@@ -557,14 +556,8 @@ fun TimerRunningContent(ui: TimerUiState, onQuit: () -> Unit, onTogglePause: () 
             pan.snapTo(shot.pan())
             return@LaunchedEffect
         }
-        if (zoom.value > 1f && pan.value != shot.pan()) coroutineScope {
-            launch { zoom.animateTo(1f, tween(ZoomOutMs, easing = FastOutSlowInEasing)) }
-            launch { pan.animateTo(Offset.Zero, tween(ZoomOutMs, easing = FastOutSlowInEasing)) }
-        }
-        coroutineScope {
-            launch { zoom.animateTo(shot.zoom(), tween(ZoomInMs, easing = FastOutSlowInEasing)) }
-            launch { pan.animateTo(shot.pan(), tween(ZoomInMs, easing = FastOutSlowInEasing)) }
-        }
+        launch { zoom.animateTo(shot.zoom(), tween(DriftMs, easing = FastOutSlowInEasing)) }
+        launch { pan.animateTo(shot.pan(), tween(DriftMs, easing = FastOutSlowInEasing)) }
     }
     TimerLayout(
         title = when (ui.surface) {
@@ -1093,7 +1086,7 @@ private fun Teeth(
         flash.snapTo(1f)
         flash.animateTo(0f, tween(900))
     }
-    // The new zone's outline pops in once the camera has pulled back from the last quadrant.
+    // The new zone's outline pops in.
     val outlinePop = remember { Animatable(1f) }
     var poppedZone by remember { mutableStateOf(zone) }
     LaunchedEffect(zone) {
@@ -1101,7 +1094,6 @@ private fun Teeth(
         poppedZone = zone
         if (!animate || previous == zone || highlight == null) return@LaunchedEffect
         outlinePop.snapTo(0f)
-        if (previous.first != highlight && surface != BrushingSurface.FINISH) delay(ZoomOutMs.toLong())
         outlinePop.animateTo(1f, spring(dampingRatio = 0.4f, stiffness = Spring.StiffnessMediumLow))
     }
     // A newly clean quadrant's stars pop in.
@@ -1306,17 +1298,17 @@ private fun Quadrant.zoneRect(surface: BrushingSurface?): FRect {
     }
 }
 
-/** How far the camera zooms in on the quadrant being brushed: its outline still fits inside the circle. */
-private const val ZoneZoom = 1.45f
-private const val ZoomOutMs = 450
-private const val ZoomInMs = 650
+/** How far the camera leans in toward the quadrant being brushed, and how much of the way it pans to it. */
+private const val ZoneZoom = 1.15f
+private const val ZonePanShare = 0.4f
+private const val DriftMs = 1_200
 
 private fun Quadrant?.zoom() = if (this == null) 1f else ZoneZoom
 
-/** Shift of the teeth, as fractions of their size, that brings this quadrant's centre to the middle. */
+/** Shift of the teeth, as fractions of their size, that moves this quadrant's centre part way to the middle. */
 private fun Quadrant?.pan(): Offset {
     val r = this?.rect() ?: return Offset.Zero
-    return Offset(0.5f - (r.left + r.right) / 2, 0.5f - (r.top + r.bottom) / 2)
+    return Offset(0.5f - (r.left + r.right) / 2, 0.5f - (r.top + r.bottom) / 2) * ZonePanShare
 }
 
 /**
