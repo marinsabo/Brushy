@@ -270,18 +270,28 @@ fun MascotRenderer(
             compositor.anchors.fxBounds,
             missing.map { it.id },
             eyes?.let { eyelids(baked, it) }.orEmpty(),
+            supportedLoadout.slot(CosmeticCategory.EFFECT).item?.id?.takeIf(CodeEffects::has),
         )
     }
     val painter = if (result == null) {
         val fallback = if (pose != null && mood != null) catalog.mascot(mood) else catalog.mascot(form)
         painterResource(fallback)
     } else {
-        val phase: State<Float> = if (animateEffects && result.effects.isNotEmpty()) {
+        // Effects move; reduced motion makes them still (PRODUCT_SPEC §10).
+        val moving = animateEffects && !systemRemovesAnimations()
+        val phase: State<Float> = if (moving && result.effects.isNotEmpty()) {
             rememberInfiniteTransition(label = "mascot-fx").animateFloat(
                 0f, 1f, infiniteRepeatable(tween(2400, easing = LinearEasing), RepeatMode.Restart), label = "phase",
             )
         } else {
             remember { mutableFloatStateOf(0f) }
+        }
+        val drift: State<Float> = if (moving && result.codeFx != null) {
+            rememberInfiniteTransition(label = "mascot-code-fx").animateFloat(
+                0f, 1f, infiniteRepeatable(tween(CodeEffects.LOOP_MS, easing = LinearEasing), RepeatMode.Restart), label = "drift",
+            )
+        } else {
+            remember { mutableFloatStateOf(CodeEffects.STILL) }
         }
         // Life: a slow breath and irregular blinks (not under reduced motion or a frozen preview).
         val life: State<Float> = if (animateEffects && !systemRemovesAnimations()) {
@@ -292,7 +302,7 @@ fun MascotRenderer(
         } else {
             remember { mutableFloatStateOf(0f) }
         }
-        remember(result, phase, life, sleepy) { MascotPainter(result, phase, life, sleepy) }
+        remember(result, phase, life, sleepy, drift) { MascotPainter(result, phase, life, sleepy, drift) }
     }
     val missing = result?.missing ?: items.map { it.id }
     val placeholders = missing.map { painterResource(catalog.item(it)) }
@@ -366,6 +376,8 @@ private class Baked(
     val fxBounds: List<Float>,
     val missing: List<String>,
     val eyelids: List<Eyelid>,
+    /** An effect drawn in code ([CodeEffects]), if one is worn. */
+    val codeFx: String?,
 )
 
 /**
@@ -377,6 +389,7 @@ private class MascotPainter(
     private val phase: State<Float>,
     private val life: State<Float>,
     private val sleepy: Boolean = false,
+    private val drift: State<Float>,
 ) : Painter() {
     private val lidPath = Path()
     override val intrinsicSize: Size get() = baked.region.size
@@ -393,6 +406,8 @@ private class MascotPainter(
             scale(s, s, pivot = Offset.Zero) {
                 translate(-r.left, -r.top) {
                     baked.effects.forEach { (back, _) -> back?.let { draw(it, fx, 0.88f + 0.12f * sin(t)) } }
+                    val body = Rect(0f, 0f, w, h)
+                    baked.codeFx?.let { with(CodeEffects) { drawEffect(it, fx, body, drift.value, front = false) } }
                     val breath = breathAt(life.value)
                     scale(1f + .006f * breath, 1f + .014f * breath, pivot = Offset(w / 2, h * .96f)) {
                         draw(baked.body, Rect(0f, 0f, w, h), 1f)
@@ -406,6 +421,7 @@ private class MascotPainter(
                             scale(k, k, pivot = fx.center) { draw(it, fx, 0.8f + 0.2f * sin(t + PI.toFloat())) }
                         }
                     }
+                    baked.codeFx?.let { with(CodeEffects) { drawEffect(it, fx, body, drift.value, front = true) } }
                 }
             }
         }

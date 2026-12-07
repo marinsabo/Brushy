@@ -59,6 +59,7 @@ import hr.brushy.app.core.ui.components.ButtonSize
 import hr.brushy.app.core.ui.components.ButtonVariant
 import hr.brushy.app.core.ui.components.bottomBarContentPadding
 import hr.brushy.app.core.ui.mascot.MascotCrop
+import hr.brushy.app.core.ui.mascot.ItemThumbnail
 import hr.brushy.app.core.ui.mascot.MascotRenderer
 import hr.brushy.app.core.ui.components.SpeechBubble
 import hr.brushy.app.core.audio.LocalUiSounds
@@ -405,7 +406,6 @@ private fun WardrobeCard(
                 Text(stringResource(R.string.brushy_wardrobe_empty), style = BrushyType.Body, textAlign = TextAlign.Center)
             }
         }
-        val catalog = rememberAssetCatalog()
         Row(
             Modifier.fillMaxWidth().padding(top = 12.dp).horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -423,7 +423,7 @@ private fun WardrobeCard(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Box(contentAlignment = Alignment.TopEnd) {
-                        Image(painterResource(catalog.item(item.id)), null, Modifier.size(52.dp), contentScale = ContentScale.Fit)
+                        ItemThumbnail(item.id, Modifier.size(52.dp))
                         if (worn && equipped == item) {
                             val feedback = RewardFeedback(RewardEvent.EQUIP)
                             Confetti(Modifier.size(42.dp), count = feedback.particles,

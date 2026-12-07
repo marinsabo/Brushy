@@ -93,6 +93,7 @@ import hr.brushy.app.core.ui.components.ProgressRing
 import hr.brushy.app.core.ui.components.RewardAmount
 import hr.brushy.app.core.ui.components.SpeechBubble
 import hr.brushy.app.core.ui.components.bottomBarContentPadding
+import hr.brushy.app.core.ui.mascot.LocalMascotLook
 import hr.brushy.app.core.ui.mascot.MascotCrop
 import hr.brushy.app.core.ui.mascot.MascotGesture
 import hr.brushy.app.core.ui.mascot.MascotRenderer
@@ -101,6 +102,7 @@ import hr.brushy.app.core.ui.mascot.systemRemovesAnimations
 import hr.brushy.app.core.ui.theme.BrushyColors
 import hr.brushy.app.core.ui.theme.BrushyType
 import hr.brushy.app.domain.economy.RewardRules
+import hr.brushy.app.domain.mascot.CosmeticCategory
 import hr.brushy.app.domain.tasks.TaskStatus
 import hr.brushy.app.domain.tasks.WeeklyTaskState
 import hr.brushy.app.domain.tasks.WeeklyTaskType
@@ -230,6 +232,7 @@ fun DashboardContent(
                 .then(avatarMotion),
             bandHeight = 82.dp,
             avatarSize = 148.dp,
+            avatarFrame = LocalMascotLook.current?.loadout?.slot(CosmeticCategory.FRAME)?.item?.id,
         ) {
             val cd = stringResource(R.string.cd_avatar)
             MascotRenderer(

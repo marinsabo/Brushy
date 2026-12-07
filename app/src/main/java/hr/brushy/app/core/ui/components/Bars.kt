@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
 import hr.brushy.app.R
 import hr.brushy.app.core.assets.AssetKeys
+import hr.brushy.app.core.ui.mascot.avatarFrame
 import hr.brushy.app.core.ui.theme.BrushyColors
 import hr.brushy.app.core.ui.theme.BrushyDimens
 import hr.brushy.app.core.ui.theme.BrushyType
@@ -69,6 +70,8 @@ fun DashboardHeader(
     avatarModifier: Modifier = Modifier,
     bandHeight: Dp = BrushyDimens.HeaderBandHeight + 8.dp,
     avatarSize: Dp = BrushyDimens.AvatarSize,
+    /** The worn Okvir (PRODUCT_SPEC §10), drawn around the avatar. */
+    avatarFrame: String? = null,
     avatar: (@Composable BoxScope.() -> Unit)? = null,
 ) {
     Box(modifier.fillMaxWidth()) {
@@ -85,7 +88,7 @@ fun DashboardHeader(
         }
         if (avatar != null) {
             Box(Modifier.align(Alignment.TopCenter).windowInsetsPadding(WindowInsets.statusBars).padding(top = 6.dp)) {
-                AvatarCircle(avatarModifier, size = avatarSize, content = avatar)
+                AvatarCircle(avatarModifier, size = avatarSize, frame = avatarFrame, content = avatar)
             }
             // Reserve the overlap so following content starts below the avatar.
             Box(Modifier.windowInsetsPadding(WindowInsets.statusBars).height(6.dp + avatarSize + 4.dp))
@@ -93,13 +96,19 @@ fun DashboardHeader(
     }
 }
 
-/** White ring + cyan outer ring around a mascot crop (dashboard avatar). */
+/** White ring + cyan outer ring around a mascot crop (dashboard avatar); a worn [frame] is drawn over them. */
 @Composable
-fun AvatarCircle(modifier: Modifier = Modifier, size: androidx.compose.ui.unit.Dp = BrushyDimens.AvatarSize, content: @Composable BoxScope.() -> Unit) {
+fun AvatarCircle(
+    modifier: Modifier = Modifier,
+    size: androidx.compose.ui.unit.Dp = BrushyDimens.AvatarSize,
+    frame: String? = null,
+    content: @Composable BoxScope.() -> Unit,
+) {
     Box(
         modifier
             .size(size)
             .shadow(6.dp, CircleShape)
+            .avatarFrame(frame)
             .background(BrushyColors.Cyan, CircleShape)
             .padding(3.dp)
             .background(BrushyColors.White, CircleShape)

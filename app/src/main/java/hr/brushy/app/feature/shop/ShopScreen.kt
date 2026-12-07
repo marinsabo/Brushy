@@ -5,7 +5,6 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import hr.brushy.app.core.haptics.hapticClickable
@@ -42,9 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -67,7 +64,7 @@ import hr.brushy.app.LocalAppContainer
 import hr.brushy.app.R
 import kotlinx.coroutines.flow.map
 import hr.brushy.app.core.assets.AssetKeys
-import hr.brushy.app.core.assets.rememberAssetCatalog
+import hr.brushy.app.core.ui.components.AvatarCircle
 import hr.brushy.app.core.ui.components.BrushyButton
 import hr.brushy.app.core.ui.components.BrushyIcon
 import hr.brushy.app.core.ui.components.BrushyPill
@@ -75,6 +72,7 @@ import hr.brushy.app.core.ui.components.ButtonSize
 import hr.brushy.app.core.ui.components.ButtonVariant
 import hr.brushy.app.core.ui.components.bottomBarContentPadding
 import hr.brushy.app.core.ui.mascot.MascotCrop
+import hr.brushy.app.core.ui.mascot.ItemThumbnail
 import hr.brushy.app.core.ui.mascot.MascotRenderer
 import hr.brushy.app.core.ui.theme.BrushyColors
 import hr.brushy.app.core.ui.theme.BrushyShapes
@@ -178,7 +176,7 @@ private fun ShopCard(item: CosmeticItem, state: ShopUiState, selected: Boolean, 
             .padding(top = 16.dp, bottom = 14.dp, start = 8.dp, end = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Image(painterResource(rememberAssetCatalog().item(item.id)), null, Modifier.size(52.dp), contentScale = ContentScale.Fit)
+        ItemThumbnail(item.id, Modifier.size(52.dp))
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             Text(item.name, style = BrushyType.Label.copy(fontSize = 15.sp, lineHeight = 18.sp), textAlign = TextAlign.Center, maxLines = 2)
         }
@@ -243,13 +241,22 @@ private fun PreviewSheet(
                     ),
                 contentAlignment = Alignment.Center,
             ) { Box(Modifier.size(52.dp, 6.dp).background(Color(0xFF9E9E9E), BrushyShapes.Pill)) }
-            MascotRenderer(
-                state.form,
-                Modifier.fillMaxWidth().height(246.dp),
-                state.previewLoadout,
-                crop = MascotCrop.WithEffects,
-                animateEffects = animateEffects,
-            )
+            if (item.category == CosmeticCategory.FRAME) {
+                // Frames are worn by the Dom avatar, so the preview is that circle.
+                Box(Modifier.fillMaxWidth().height(246.dp), contentAlignment = Alignment.Center) {
+                    AvatarCircle(size = 200.dp, frame = item.id) {
+                        MascotRenderer(state.form, Modifier.fillMaxSize(), state.loadout, crop = MascotCrop.Avatar, animateEffects = animateEffects)
+                    }
+                }
+            } else {
+                MascotRenderer(
+                    state.form,
+                    Modifier.fillMaxWidth().height(246.dp),
+                    state.previewLoadout,
+                    crop = MascotCrop.WithEffects,
+                    animateEffects = animateEffects,
+                )
+            }
             Text(item.name, style = BrushyType.Title.copy(fontSize = 24.sp), textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp, bottom = 14.dp))
             SheetAction(
                 state.action(item), onAct, state.purchasing != null, state.purchased == item.id, onOpenWardrobe, animatePurchase,

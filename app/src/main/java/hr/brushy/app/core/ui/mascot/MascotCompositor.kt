@@ -33,7 +33,7 @@ class MascotRig internal constructor(
     fun bitmap(name: String): Bitmap? = bitmaps.get(name)
 
     fun supports(item: CosmeticItem): Boolean = when (item.category) {
-        CosmeticCategory.EFFECT -> bitmap("layer_${item.id}_back") != null || bitmap("layer_${item.id}_front") != null
+        CosmeticCategory.EFFECT -> CodeEffects.has(item.id) || bitmap("layer_${item.id}_back") != null || bitmap("layer_${item.id}_front") != null
         CosmeticCategory.BELT -> form?.waist?.clipMask?.let(::bitmap) != null && bitmap("layer_${item.id}") != null
         CosmeticCategory.CROWN -> form != null && bitmap("layer_${item.id}") != null
         CosmeticCategory.CAPE -> supportsRecolour(form?.cape, item.id)

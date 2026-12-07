@@ -15,6 +15,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hr.brushy.app.R
 import hr.brushy.app.core.assets.AssetCatalog
+import hr.brushy.app.core.ui.mascot.AvatarFrames
 import hr.brushy.app.core.ui.mascot.BaseMascot
 import hr.brushy.app.core.ui.mascot.LocalMascotLook
 import hr.brushy.app.core.ui.mascot.MascotCompositor
@@ -177,11 +178,16 @@ class MascotEquipmentTest {
             ),
             drawn.map { it.id }.toSet(),
         )
+        assertTrue(ShopCatalog.byCategory(CosmeticCategory.FRAME).all { AvatarFrames.has(it.id) })
         val forms = (1..8).map { MascotForm.Level(it) } + MascotForm.Golden
         forms.forEach { form ->
             val anchors = checkNotNull(compositor.anchors.form(form))
             val rig = checkNotNull(compositor.rig(anchors.drawable, anchors))
             drawn.filter { it.category.wornOnBrushy }.forEach { item ->
+                assertTrue("${item.id} on ${anchors.drawable}", rig.supports(item))
+            }
+            // Every effect is drawn (art or code), so none falls back to the missing-art badge.
+            ShopCatalog.items.filter { it.category == CosmeticCategory.EFFECT }.forEach { item ->
                 assertTrue("${item.id} on ${anchors.drawable}", rig.supports(item))
             }
         }

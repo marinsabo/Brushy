@@ -17,6 +17,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
+import hr.brushy.app.core.ui.components.AvatarCircle
+import hr.brushy.app.core.ui.mascot.ItemThumbnail
 import hr.brushy.app.core.ui.mascot.MascotCrop
 import hr.brushy.app.core.ui.mascot.MascotRenderer
 import hr.brushy.app.core.ui.theme.BrushyColors
@@ -25,9 +27,11 @@ import hr.brushy.app.domain.mascot.CosmeticCategory.BELT
 import hr.brushy.app.domain.mascot.CosmeticCategory.BRUSH
 import hr.brushy.app.domain.mascot.CosmeticCategory.CAPE
 import hr.brushy.app.domain.mascot.CosmeticCategory.CROWN
+import hr.brushy.app.domain.mascot.CosmeticCategory
 import hr.brushy.app.domain.mascot.CosmeticCategory.EFFECT
 import hr.brushy.app.domain.mascot.Loadout
 import hr.brushy.app.domain.mascot.MascotForm
+import hr.brushy.app.domain.mascot.ShopCatalog
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -98,6 +102,41 @@ class MascotGalleryScreenshotTest {
             }
         }
         compose.mainClock.advanceTimeBy(650)
+        compose.onRoot().captureRoboImage()
+    }
+
+    /** Shop step 2: every code-drawn effect on L3 and Golden (back + front), and every Dom frame, with their card thumbnails. */
+    @Test fun codeEffectsAndFrames() {
+        compose.mainClock.autoAdvance = false
+        val effects = ShopCatalog.items.filter { it.category == CosmeticCategory.EFFECT && it.id != "fx_iskrice" }
+        val frames = ShopCatalog.byCategory(CosmeticCategory.FRAME)
+        compose.setContent {
+            BrushyTheme {
+                Column(Modifier.background(Color.White)) {
+                    listOf(MascotForm.Level(3), MascotForm.Golden).forEach { form ->
+                        Row {
+                            effects.forEach { item ->
+                                Column(Modifier.background(BrushyColors.SkyGradientBottom)) {
+                                    MascotRenderer(form, Modifier.size(140.dp, 150.dp), Loadout().equip(item), crop = MascotCrop.WithEffects, animateEffects = false)
+                                    Text(item.name, fontSize = 10.sp)
+                                }
+                            }
+                        }
+                    }
+                    Row {
+                        frames.forEach { item ->
+                            Column {
+                                AvatarCircle(size = 140.dp, frame = item.id) {
+                                    MascotRenderer(MascotForm.Level(3), Modifier.size(140.dp), Loadout(), crop = MascotCrop.Avatar, animateEffects = false)
+                                }
+                                Text(item.name, fontSize = 10.sp)
+                            }
+                        }
+                    }
+                    Row { (effects + frames).forEach { ItemThumbnail(it.id, Modifier.size(52.dp)) } }
+                }
+            }
+        }
         compose.onRoot().captureRoboImage()
     }
 }
