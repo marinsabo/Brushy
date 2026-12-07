@@ -12,3 +12,6 @@ __pycache__/
 # Signing keys never live in the repo
 *.jks
 *.keystore
+
+# Local Python venv (ffmpeg via imageio-ffmpeg)
+.venv/
