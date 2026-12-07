@@ -6,6 +6,8 @@ teeth_clean       trimmed 'Adobe Express - file.png' (AI-generated), 1024 px wid
 teeth_dirt_q1..q4 same canvas, transparent except dirt on that quadrant's teeth. Quadrants are
                   as seen by the viewer: q1 upper right, q2 upper left, q3 lower right,
                   q4 lower left. Draw on top of teeth_clean and fade alpha 1→0 while brushing.
+teeth_focus_enamel_q1..q4  white where that quadrant's teeth are: masks for the spotlight and the gleam.
+teeth_outlines.txt  (res/raw) each zone's outline as polylines; the app draws and animates the line.
 fx_sparkle        white 4-point star with a soft glow, 256 px.
 Dirt is procedural (seeded) so re-running gives identical output.
 """
@@ -18,6 +20,9 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "assets-source/icons/AI generated/Adobe Express - file.png"
 DRAW = ROOT / "app/src/main/res/drawable-nodpi"
+RAW = ROOT / "app/src/main/res/raw"
+# How far outside the teeth the zone outline runs, in px of the 1024 px art.
+OUTLINE_GAP = 14
 PROC = ROOT / "assets-source/processed"
 OUT_W = 1024
 
@@ -215,6 +220,7 @@ def sparkle(size=256):
 
 
 def focus_layers(teeth, shape, tongue):
+    """The enamel masks per quadrant (`enamel_q<n>` images) and the zone outlines the app draws as lines."""
     # The uppermost back molars in the lower arch sit above the mouth centroid.
     # Keep the original segmentation assignments for the dirt assets.
     rows = np.arange(shape[0])[:, None]
@@ -224,33 +230,45 @@ def focus_layers(teeth, shape, tongue):
         if q <= 2 and tooth["cy"] > shape[0] * 0.44:
             q += 2
         masks[q] |= tooth["mask"]
-    # Warm yellow reads from across the bathroom against the blue screen and the dimmed gums.
-    yellow = np.array([255, 200, 0]) / 255
-    navy = np.array([8, 58, 92]) / 255
-    white = np.ones(3)
     all_teeth = np.logical_or.reduce(list(masks.values()))
     gap = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (61, 61))
-    band = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (19, 19))
-    line = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (71, 71))
-    rim = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (81, 81))
+    # The line runs this far outside the teeth, so the dirt fading under it stays visible.
+    reach = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * OUTLINE_GAP + 1, 2 * OUTLINE_GAP + 1))
+    line = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (45, 45))
 
-    def halo(region, keep=None):
-        # A sticker outline around the zone, drawn outside the teeth so the dirt fading under it stays
-        # visible: a white band hugging the teeth, a thick yellow line and a thin navy rim that keeps it
-        # crisp on any background. [keep] limits it to one side.
+    def outline(region, keep=None):
+        # The edge of the zone, OUTLINE_GAP px out, as polylines. [keep] limits it to one side: the
+        # closed edge is cut into the runs that lie inside it.
         blob = cv2.morphologyEx(region.astype(np.uint8), cv2.MORPH_CLOSE, gap)
-        inner = cv2.dilate(blob, band).astype(bool)
-        middle = cv2.dilate(blob, line).astype(bool)
-        outer = cv2.dilate(blob, rim).astype(bool)
-        if keep is not None:
-            inner &= keep
-            middle &= keep
-            outer &= keep
-        overlay = np.zeros((*shape, 4), np.float32)
-        over(overlay, navy, soft(outer & ~all_teeth & ~region, 1.6))
-        over(overlay, yellow, soft(middle & ~all_teeth & ~region, 1.6))
-        over(overlay, white, soft(inner & ~all_teeth & ~region, 1.6))
-        return overlay
+        grown = cv2.dilate(blob, reach)
+        contours, _ = cv2.findContours(grown, cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
+        lines = []
+        for c in contours:
+            pts = c[:, 0, :]
+            if len(pts) < 120:
+                continue
+            if keep is None:
+                lines.append((np.vstack([pts, pts[:1]]), True))
+                continue
+            inside = bridge(keep[pts[:, 1], pts[:, 0]], 40)
+            if inside.all():
+                lines.append((np.vstack([pts, pts[:1]]), True))
+                continue
+            if not inside.any():
+                continue
+            # Start just after a dropped point so no run wraps around the end of the array.
+            shift = int(np.argmin(inside))
+            pts, inside = np.roll(pts, -shift, axis=0), np.roll(inside, -shift)
+            run = []
+            for p, k in zip(pts, inside):
+                if k:
+                    run.append(p)
+                elif run:
+                    lines.append((np.array(run), False))
+                    run = []
+            if run:
+                lines.append((np.array(run), False))
+        return [smooth(l, closed) for l, closed in lines if len(l) >= 150]
 
     def side(region, top):
         # Pixels above (or below) the middle of the zone in each column.
@@ -260,21 +278,72 @@ def focus_layers(teeth, shape, tongue):
         middle = np.where(cols, (upper_edge + lower_edge) / 2, shape[0] / 2)
         return rows < middle if top else rows > middle
 
+    outlines = {}
     for q, mask in masks.items():
         enamel = np.ones((*shape, 4), np.float32)
         enamel[..., 3] = soft(mask)
         yield f"enamel_q{q}", enamel
-        yield f"q{q}", halo(mask)
+        outlines[f"q{q}"] = outline(mask)
         # Upper teeth face out at the top (gumline) and in at the bottom (bite); lower teeth the reverse.
-        yield f"outer_q{q}", halo(mask, side(mask, top=q <= 2))
-        yield f"inner_q{q}", halo(mask, side(mask, top=q > 2))
+        outlines[f"outer_q{q}"] = outline(mask, side(mask, top=q <= 2))
+        outlines[f"inner_q{q}"] = outline(mask, side(mask, top=q > 2))
     upper = masks[1] | masks[2]
     lower = masks[3] | masks[4]
-    bite = (cv2.dilate(upper.astype(np.uint8), rim).astype(bool) & side(upper, top=False)) | (
-        cv2.dilate(lower.astype(np.uint8), rim).astype(bool) & side(lower, top=True))
+    bite = (cv2.dilate(upper.astype(np.uint8), line).astype(bool) & side(upper, top=False)) | (
+        cv2.dilate(lower.astype(np.uint8), line).astype(bool) & side(lower, top=True))
     # the last Pro zone is the biting edges and the tongue
-    tongue_ring = cv2.dilate(tongue.astype(np.uint8), rim).astype(bool) & side(tongue, top=True)
-    yield "finish", halo(all_teeth | tongue, bite | tongue_ring)
+    tongue_ring = cv2.dilate(tongue.astype(np.uint8), line).astype(bool) & side(tongue, top=True)
+    outlines["finish"] = outline(all_teeth | tongue, bite | tongue_ring)
+    write_outlines(outlines, shape)
+
+
+def bridge(inside, gap):
+    """Fills runs of False shorter than [gap] in a closed loop, so one side is not cut into crumbs."""
+    if inside.all() or not inside.any():
+        return inside
+    shift = int(np.argmax(inside))
+    out = np.roll(inside, -shift).copy()
+    i = 0
+    while i < len(out):
+        if out[i]:
+            i += 1
+            continue
+        j = i
+        while j < len(out) and not out[j]:
+            j += 1
+        if j - i < gap:
+            out[i:j] = True
+        i = j
+    return np.roll(out, shift)
+
+
+def smooth(pts, closed, step=6.0, window=7):
+    """Evens out the pixel staircase: resample every [step] px, then a moving average."""
+    pts = pts.astype(np.float64)
+    seg = np.linalg.norm(np.diff(pts, axis=0), axis=1)
+    at = np.concatenate([[0], np.cumsum(seg)])
+    n = max(int(at[-1] / step), 4)
+    even = np.linspace(0, at[-1], n)
+    pts = np.column_stack([np.interp(even, at, pts[:, 0]), np.interp(even, at, pts[:, 1])])
+    k = np.ones(window) / window
+    if closed:
+        pad = np.vstack([pts[-window:], pts, pts[:window]])
+        pts = np.column_stack([np.convolve(pad[:, i], k, "same")[window:-window] for i in (0, 1)])
+        pts[-1] = pts[0]
+    else:
+        pad = np.vstack([np.repeat(pts[:1], window, 0), pts, np.repeat(pts[-1:], window, 0)])
+        pts = np.column_stack([np.convolve(pad[:, i], k, "same")[window:-window] for i in (0, 1)])
+    return pts, closed
+
+
+def write_outlines(outlines, shape):
+    """res/raw/teeth_outlines.txt: one line per polyline, `zone closed|open x y x y ...` as fractions of the art."""
+    h, w = shape
+    with open(RAW / "teeth_outlines.txt", "w") as f:
+        for zone, lines in outlines.items():
+            for pts, closed in lines:
+                coords = " ".join(f"{x / w:.4f} {y / h:.4f}" for x, y in pts)
+                f.write(f"{zone} {'closed' if closed else 'open'} {coords}\n")
 
 
 def to_img(f):

@@ -78,9 +78,10 @@ Quiz map ─► level preview ─► QuizSession ─► QuizEnd ─► [LevelUp]
   shine now and then.
 - The zone must read from across the bathroom, with the phone leaned on the wall (owner,
   2026-12-07). The teeth never zoom or move (owner, 2026-12-07): the highlight alone carries it.
-  At each zone change the new zone's outline pops in. The zone
-  wears a thick yellow outline with a white inner band and a thin navy rim (only its outer or inner
-  side in Pro pranje), and the teeth still to brush and the gums dim strongly (clean teeth less),
+  The zone's outline is a thin navy-rimmed yellow line (only its outer or inner side in Pro
+  pranje) with a soft glow that breathes slowly. At each zone change it draws itself on around the
+  new zone. Nothing runs along it: a moving light felt nervous and could hurry the brushing (owner,
+  2026-12-07). The teeth still to brush and the gums dim strongly (clean teeth less),
   so its dirt fading stays the brightest thing on screen. Toothpaste foam builds up on
   the zone as it is brushed and bursts when it finishes. The ring's arc warms from blue through violet to
   pink with a light running along it and a glowing head, the halo breathes (faster in the last

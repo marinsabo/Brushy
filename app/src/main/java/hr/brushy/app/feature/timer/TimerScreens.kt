@@ -106,6 +106,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
@@ -113,7 +114,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.PathMeasure
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.layout.ContentScale
@@ -1063,15 +1065,17 @@ private fun Teeth(
         flash.snapTo(1f)
         flash.animateTo(0f, tween(900))
     }
-    // The new zone's outline pops in.
-    val outlinePop = remember { Animatable(1f) }
-    var poppedZone by remember { mutableStateOf(zone) }
+    val haloClock = rememberMotionClock(animate && highlight != null) { 1f }
+    val outlines = rememberTeethOutlines()
+    // The new zone's outline draws itself on.
+    val outlineDraw = remember { Animatable(if (animate) 0f else 1f) }
     LaunchedEffect(zone) {
-        val previous = poppedZone
-        poppedZone = zone
-        if (!animate || previous == zone || highlight == null) return@LaunchedEffect
-        outlinePop.snapTo(0f)
-        outlinePop.animateTo(1f, spring(dampingRatio = 0.4f, stiffness = Spring.StiffnessMediumLow))
+        if (!animate || highlight == null) {
+            outlineDraw.snapTo(1f)
+            return@LaunchedEffect
+        }
+        outlineDraw.snapTo(0f)
+        outlineDraw.animateTo(1f, tween(OutlineDrawMs, easing = FastOutSlowInEasing))
     }
     // A newly clean quadrant's stars pop in.
     var shownSparkles by remember { mutableStateOf(sparkled) }
@@ -1095,7 +1099,6 @@ private fun Teeth(
     }
     val foamClock = rememberMotionClock(animate && highlight != null) { 1f }
     val art = ImageBitmap.imageResource(catalog.teeth("clean"))
-    val haloClock = rememberMotionClock(animate && highlight != null) { 1f }
 
     BoxWithConstraints(modifier.aspectRatio(TEETH_ASPECT)) {
         val w = maxWidth
@@ -1119,7 +1122,7 @@ private fun Teeth(
                     drawImage(enamel[highlight.ordinal], dstSize = bounds, blendMode = BlendMode.DstOut)
                 }
             }
-            // A sticker outline around the zone (only its outer or inner side in Pro pranje) that breathes.
+            // A line around the zone (only its outer or inner side in Pro pranje) with a breathing glow.
             val quadrant = "q${highlight.ordinal + 1}"
             val focus = when (surface) {
                 BrushingSurface.OUTER -> "outer_$quadrant"
@@ -1127,19 +1130,12 @@ private fun Teeth(
                 BrushingSurface.FINISH -> "finish"
                 null -> quadrant
             }
-            val rect = highlight.zoneRect(surface)
-            Image(
-                painterResource(catalog.teeth("focus_$focus")),
-                null,
-                Modifier.fillMaxSize().graphicsLayer {
-                    val breath = if (animate) 0.9f + 0.1f * cos(haloClock.value * 2f * PI.toFloat() / HaloPeriod) else 1f
-                    alpha = breath * outlinePop.value.coerceIn(0f, 1f)
-                    val grow = 1f + OutlinePopScale * (1f - outlinePop.value)
-                    scaleX = grow
-                    scaleY = grow
-                    transformOrigin = TransformOrigin((rect.left + rect.right) / 2, (rect.top + rect.bottom) / 2)
-                },
-                contentScale = ContentScale.Fit,
+            ZoneOutline(
+                lines = outlines[focus].orEmpty(),
+                drawn = { outlineDraw.value },
+                clock = { haloClock.value },
+                animate = animate,
+                modifier = Modifier.fillMaxSize(),
             )
         }
         if (sparkled.isNotEmpty()) {
@@ -1207,6 +1203,70 @@ private data class FoamBubble(val x: Float, val y: Float, val r: Float, val appe
 private const val FoamGrow = 0.12f
 
 private val FoamRim = Color(0xFFA9E4F2)
+
+/** One stroke of a zone outline: points as fractions of the teeth art, x then y. */
+private class OutlineLine(val points: FloatArray, val closed: Boolean)
+
+/** The zone outlines from `res/raw/teeth_outlines.txt` (written by tools/make_teeth.py), by zone name. */
+@Composable
+private fun rememberTeethOutlines(): Map<String, List<OutlineLine>> {
+    val resources = LocalContext.current.resources
+    return remember(resources) {
+        resources.openRawResource(R.raw.teeth_outlines).bufferedReader().useLines { lines ->
+            lines.filter { it.isNotBlank() }.map { line ->
+                val parts = line.split(' ')
+                parts[0] to OutlineLine(FloatArray(parts.size - 2) { parts[it + 2].toFloat() }, parts[1] == "closed")
+            }.groupBy({ it.first }, { it.second })
+        }
+    }
+}
+
+/**
+ * The zone's outline: a soft yellow glow that breathes slowly on the [clock] and a navy-rimmed yellow
+ * line, drawn on as [drawn] goes 0→1. Nothing runs along it: a moving light hurried the brushing.
+ * With [animate] off it holds still.
+ */
+@Composable
+private fun ZoneOutline(
+    lines: List<OutlineLine>,
+    drawn: () -> Float,
+    clock: () -> Float,
+    animate: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Spacer(modifier.drawWithCache {
+        val measures = lines.map { line ->
+            val path = Path().apply {
+                val p = line.points
+                moveTo(p[0] * size.width, p[1] * size.height)
+                for (i in 2 until p.size step 2) lineTo(p[i] * size.width, p[i + 1] * size.height)
+                if (line.closed) close()
+            }
+            line to PathMeasure().apply { setPath(path, false) }
+        }
+        // Sizes are in dp of the 268 dp wide teeth of the design, so the line keeps its weight on any phone.
+        val u = size.width / TimerDimens.TeethWidth.value
+        val segment = Path()
+        val round = { width: Float -> Stroke(width * u, cap = StrokeCap.Round, join = StrokeJoin.Round) }
+        onDrawBehind {
+            val t = drawn().coerceIn(0f, 1f)
+            val time = clock()
+            val inhale = if (animate) 0.5f - 0.5f * cos(time * 2f * PI.toFloat() / OutlineBreathSec) else 0.5f
+            measures.forEach { (_, measure) ->
+                val length = measure.length
+                if (length <= 0f || t <= 0f) return@forEach
+                segment.reset()
+                measure.getSegment(0f, length * t, segment, true)
+                OutlineGlow.forEach { (width, alpha) ->
+                    drawPath(segment, BrushyColors.YellowLight.copy(alpha = alpha * (0.6f + 0.4f * inhale)), style = round(width * (1f + 0.3f * inhale)))
+                }
+                drawPath(segment, OutlineRim, style = round(5f))
+                drawPath(segment, BrushyColors.Yellow, style = round(3.2f))
+                drawPath(segment, Color.White.copy(alpha = 0.5f), style = round(0.9f))
+            }
+        }
+    })
+}
 
 /**
  * Foam for one zone: bubbles placed only on its teeth (read from the enamel masks), seeded by the zone
@@ -1282,11 +1342,17 @@ private fun Quadrant.zoneRect(surface: BrushingSurface?): FRect {
 private val SpotlightDim = Color(0xA6083A5C)
 private const val CleanLift = 0.6f
 
-/** Seconds for one breath of the zone's outline. */
-private const val HaloPeriod = 1.6f
 
-/** How much larger the outline starts when it pops in around a new zone. */
-private const val OutlinePopScale = 0.25f
+/** How long a new zone's outline takes to draw itself on. */
+private const val OutlineDrawMs = 1_000
+
+/** Seconds for one slow breath of the outline's glow. */
+private const val OutlineBreathSec = 3.5f
+
+/** The outline's glow: (stroke width in design dp, alpha), widest first. */
+private val OutlineGlow = listOf(14f to 0.10f, 10f to 0.14f, 7f to 0.2f)
+
+private val OutlineRim = Color(0xD9083A5C)
 
 private data class FRect(val left: Float, val top: Float, val right: Float, val bottom: Float)
 
