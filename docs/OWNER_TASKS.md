@@ -68,6 +68,9 @@ structured details (and drops the marker) when asked to "structure the drafts". 
 
 ## My tasks
 
+- [ ] Generate the 15 shop item pictures (hats, belts, brushes) — *you*
+  - Prompts and file sizes: `docs/design/art-prompts/SHOP_ITEMS_PROMPTS.md`. Hats and belts work as soon as
+    the files land; brushes also need the renderer's sprite mode (Claude).
 - [ ] Install ffmpeg — *you*
   - `sudo apt install ffmpeg` (needed to import the voice recordings).
 - [x] Record the 29 voice lines — *you*
