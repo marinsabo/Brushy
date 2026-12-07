@@ -101,7 +101,7 @@ class AppContainer(
     val profileRepository = ProfileRepository(database.profileDao(), clock)
     val economyRepository = EconomyRepository(database, clock)
     val brushingRepository = BrushingRepository(database, economyRepository, profileRepository, clock)
-    val quizRepository = QuizRepository(database, content, profileRepository, clock)
+    val quizRepository = QuizRepository(database, content, clock)
     val foodRepository = FoodRepository(content)
     val shopRepository = ShopRepository(database, economyRepository, clock)
     val weeklyTaskRepository = WeeklyTaskRepository(database, brushingRepository, clock)

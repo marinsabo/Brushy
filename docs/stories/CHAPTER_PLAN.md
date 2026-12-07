@@ -29,9 +29,8 @@ idu u novim poglavljima i koliko novih treba. Naslovi poglavlja su prijedlozi au
   - kratke priče po razini: uvod 2, jedan trenutak prije pitanja, kraj 1;
   - 2–4 pozadine po poglavlju, korištene više puta;
   - oko 35 poza ukupno (5 likova × 6–8 poza), crtanih jednom za cijelu igru.
-- **Redoslijed za mlađu djecu**: aplikacija danas mlađoj djeci (≤ 8 g.) stavlja "lakša" poglavlja naprijed.
-  Uz priču koja ide od 1. do 10. to bi pomiješalo priču. Prijedlog: ukinuti to premještanje kad priče
-  stignu (odluka vlasnika).
+- **Redoslijed je isti za svu djecu**: poglavlja idu od 1. do 10. bez obzira na dob (odluka vlasnika,
+  2026-12-07), pa priča uvijek ide redom. Zato poglavlja neka idu od lakšeg prema težem.
 
 ## Kad sadržaj stigne
 

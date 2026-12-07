@@ -57,7 +57,7 @@ class QuizLabScreenshotTest {
     /** Chapter 1 with levels 1–2 done (as in Quiz.webp), the rest open. */
     private val tree: QuizTree = QuizTree(
         content.quiz.chapters.map { c ->
-            ChapterNode(c.id, c.title, c.icon, c.young, c.levels.map { l ->
+            ChapterNode(c.id, c.title, c.icon, c.levels.map { l ->
                 val done = l.id == "ch1_l1" || l.id == "ch1_l2"
                 LevelNode.of(l.id, l.title, l.questions.map { it.id }, if (done) LevelResult(l.id, 5, true, Instant.EPOCH) else null)
             })

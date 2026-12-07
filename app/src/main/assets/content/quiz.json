@@ -4,12 +4,10 @@
       "id": "ch1",
       "title": "Napad Šećerne Vile",
       "icon": "ice_cream",
-      "young": true,
       "levels": [
         {
           "id": "ch1_l1",
           "title": "Upoznaj neprijatelja",
-          "young": true,
           "questions": [
             {
               "id": "ch1_l1_q4",
@@ -637,12 +635,10 @@
       "id": "ch2",
       "title": "Brushyjev trening",
       "icon": "toothbrush",
-      "young": true,
       "levels": [
         {
           "id": "ch2_l1",
           "title": "Četkica i pasta",
-          "young": true,
           "questions": [
             {
               "id": "ch2_l1_q1",
@@ -1274,7 +1270,6 @@
         {
           "id": "ch3_l1",
           "title": "Zubar je prijatelj",
-          "young": true,
           "questions": [
             {
               "id": "ch3_l1_q1",
@@ -1906,7 +1901,6 @@
         {
           "id": "ch4_l1",
           "title": "Mliječni i trajni",
-          "young": true,
           "questions": [
             {
               "id": "ch4_l1_q1",

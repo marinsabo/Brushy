@@ -52,7 +52,6 @@ data class ChapterNode(
     override val id: String,
     val title: String,
     val icon: String,
-    val young: Boolean,
     val levels: List<LevelNode>,
 ) : QuizNode {
     val completed: Boolean get() = levels.isNotEmpty() && levels.all { it.completed }
@@ -84,10 +83,4 @@ data class QuizTree(val chapters: List<ChapterNode>) : QuizNode {
 
     /** The node to highlight on the map (first not completed level), or null when all are done. */
     val currentLevel: LevelNode? get() = levels.firstOrNull { !it.completed }
-
-    companion object {
-        /** Age ≤ 8 → chapters flagged `young` first (stable order otherwise). */
-        fun ordered(chapters: List<ChapterNode>, young: Boolean) =
-            QuizTree(if (young) chapters.sortedByDescending { it.young } else chapters)
-    }
 }

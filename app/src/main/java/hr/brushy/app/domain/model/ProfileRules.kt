@@ -18,6 +18,6 @@ object ProfileRules {
         return year in MIN_BIRTH_YEAR..currentYear
     }
 
-    /** Age ≤ 8 puts `young` quiz chapters first. */
+    /** Age ≤ 8; the parent guide and the lab adapt to it. The quiz order does not (DECISIONS 2026-12-07). */
     fun isYoung(birthYear: Int, today: LocalDate): Boolean = today.year - birthYear <= 8
 }

@@ -12,15 +12,14 @@ import hr.brushy.app.data.db.BrushyDatabase
 import hr.brushy.app.data.db.QuizAttemptEntity
 import hr.brushy.app.data.db.QuizLevelResultEntity
 import hr.brushy.app.domain.activity.QuizProgressStore
-import hr.brushy.app.domain.model.ProfileRules
 import hr.brushy.app.domain.model.QuizAttemptRecord
 import hr.brushy.app.domain.quiz.ChapterNode
 import hr.brushy.app.domain.quiz.LevelNode
 import hr.brushy.app.domain.quiz.LevelResult
 import hr.brushy.app.domain.quiz.QuizTree
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import java.time.Instant
 import java.time.LocalDate
 import hr.brushy.app.domain.economy.LedgerReason
@@ -33,19 +32,17 @@ import hr.brushy.app.domain.economy.RewardRules
 class QuizRepository(
     private val db: BrushyDatabase,
     private val content: ContentLoader,
-    private val profile: ProfileRepository,
     private val clock: Clock,
 ) : QuizProgressStore {
     private val dao = db.quizDao()
 
-    val tree: Flow<QuizTree> = combine(dao.observeResults(), profile.profile) { results, child ->
+    /** Chapters in file order for every age, so the story runs from chapter 1 to 10 (DECISIONS 2026-12-07). */
+    val tree: Flow<QuizTree> = dao.observeResults().map { results ->
         val byId = results.associate { it.levelId to it.toModel() }
-        val young = child?.let { ProfileRules.isYoung(it.birthYear, clock.today()) } ?: false
-        QuizTree.ordered(
+        QuizTree(
             content.quiz.chapters.map { c ->
-                ChapterNode(c.id, c.title, c.icon, c.young, c.levels.map { l -> LevelNode.of(l.id, l.title, l.questions.map { it.id }, byId[l.id]) })
+                ChapterNode(c.id, c.title, c.icon, c.levels.map { l -> LevelNode.of(l.id, l.title, l.questions.map { it.id }, byId[l.id]) })
             },
-            young,
         )
     }
 

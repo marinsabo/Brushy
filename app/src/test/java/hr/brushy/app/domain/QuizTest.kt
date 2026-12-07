@@ -86,11 +86,11 @@ class QuizTest {
 
     private fun tree(results: Map<String, LevelResult>) = QuizTree(
         listOf(
-            ChapterNode("ch1", "Napad Šećerne Vile", "ice_cream", false, listOf(
+            ChapterNode("ch1", "Napad Šećerne Vile", "ice_cream", listOf(
                 LevelNode.of("ch1_l1", "A", List(5) { "q$it" }, results["ch1_l1"]),
                 LevelNode.of("ch1_l2", "B", List(5) { "q$it" }, results["ch1_l2"]),
             )),
-            ChapterNode("ch2", "Druga", "apple", true, listOf(LevelNode.of("ch2_l1", "C", List(5) { "q$it" }, results["ch2_l1"]))),
+            ChapterNode("ch2", "Druga", "apple", listOf(LevelNode.of("ch2_l1", "C", List(5) { "q$it" }, results["ch2_l1"]))),
         ),
     )
 
@@ -122,15 +122,9 @@ class QuizTest {
         assertNull(tree(mapOf("ch1_l1" to LevelResult("ch1_l1", 1, false, Instant.EPOCH), "ch1_l2" to LevelResult("ch1_l2", 2, false, Instant.EPOCH), "ch2_l1" to LevelResult("ch2_l1", 2, false, Instant.EPOCH))).currentLevel)
     }
 
-    @Test fun ageEightIsYoungAndAgeNineUsesNormalOrder() {
+    @Test fun ageEightIsYoungAndAgeNineIsNot() {
         val today = java.time.LocalDate.of(2026, 12, 1)
         assertTrue(hr.brushy.app.domain.model.ProfileRules.isYoung(2018, today))
         assertFalse(hr.brushy.app.domain.model.ProfileRules.isYoung(2017, today))
-    }
-
-    @Test fun youngChaptersFirst() {
-        val t = tree(emptyMap())
-        assertEquals(listOf("ch2", "ch1"), QuizTree.ordered(t.chapters, young = true).chapters.map { it.id })
-        assertEquals(listOf("ch1", "ch2"), QuizTree.ordered(t.chapters, young = false).chapters.map { it.id })
     }
 }

@@ -14,8 +14,6 @@ data class QuizChapter(
     val id: String,
     val title: String,
     val icon: String = "",
-    /** Optional: chapters for children aged ≤ 8 come first (PRODUCT_SPEC §2.3). */
-    val young: Boolean = false,
     val levels: List<QuizLevel> = emptyList(),
 )
 

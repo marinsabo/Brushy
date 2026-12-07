@@ -55,8 +55,8 @@ Quiz map ─► level preview ─► QuizSession ─► QuizEnd ─► [LevelUp]
 - The parent must accept the terms and privacy policy. One link opens the terms followed by the
   privacy policy. Then request notification permission (Android 13+) with a short
   parent-facing explanation, then schedule reminders (defaults 08:00 / 20:00).
-- Birth year drives quiz difficulty: age ≤ 8 → chapters flagged `young` first; otherwise normal
-  order. (Content is suitable for all 7–11; this only affects ordering/wording variants if present.)
+- Quiz chapters run in the same order (1 → 10) for every age, so the story stays in order (owner,
+  2026-12-07). Birth year (≤ 8) only adapts the parent guide and the lab.
 
 ### 2.4 Handoff and tutorial
 

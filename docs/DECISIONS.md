@@ -4,6 +4,7 @@ Settled questions, newest first, so they are not reopened. Details live in the l
 
 - 2026-12-07 · Dr. Zubić is Brushy's cousin, a separate character with his own art. The 10 story chapters stay as the writer proposed and change along the way.
 - 2026-12-07 · Quiz stories are a v1 feature: v1 is not published until they are in. The quiz grows to 10 chapters × 5 levels × 5 questions, each level with its own story ([PRODUCT_SPEC §7.1](PRODUCT_SPEC.md), [CHAPTER_PLAN](stories/CHAPTER_PLAN.md)).
+- 2026-12-07 · Quiz chapters run 1 → 10 for every age; the "young chapters first for children ≤ 8" ordering is dropped so the story stays in order.
 - 2026-12-07 · Story moments (choose 1 of 2, find and tap) never pay Zubići or count as answers; stories are woven between the questions (intro, beats before questions, ending).
 - 2026-12-06 · No advice on spitting or rinsing after brushing anywhere in the app until a dentist confirms it: the card after brushing, its 2 voice lines, a fact, a quiz question and the parent help sentence were removed.
 - 2026-12-06 · Dropped the after-v1 idea “Kome pripada mobitel; bedtime checklist”: Ne želim pretvoriti aplikaciju u to-do listu. Treba biti orijentirano na pranje zubi
