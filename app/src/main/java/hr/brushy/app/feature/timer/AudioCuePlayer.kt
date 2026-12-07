@@ -2,6 +2,7 @@ package hr.brushy.app.feature.timer
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.res.AssetFileDescriptor
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
@@ -79,7 +80,7 @@ internal class AudioCuePlayer(
             cue.sound?.let { sound(it, bedtime) }
             if (prefs.brushingVoice) {
                 val voice = voiceResource(cue, bedtime)
-                if (voice != 0) playClip(voice, volume, AudioAttributes.CONTENT_TYPE_SPEECH)
+                if (voice != 0) playClip({ app.resources.openRawResourceFd(voice) }, volume, AudioAttributes.CONTENT_TYPE_SPEECH)
             }
         }
     }
@@ -95,7 +96,14 @@ internal class AudioCuePlayer(
         val prefs = settings.current()
         if (!prefs.brushingSound || !prefs.brushingVoice || !deviceAllowsAudio()) return
         val resource = rawVoice("brushy_voice_${line.fileName}")
-        if (resource != 0) playClip(resource, volume(isBedtime()), AudioAttributes.CONTENT_TYPE_SPEECH)
+        if (resource != 0) playClip({ app.resources.openRawResourceFd(resource) }, volume(isBedtime()), AudioAttributes.CONTENT_TYPE_SPEECH)
+    }
+
+    /** A quiz story panel read aloud (`content/<path>`), under the same switches as Brushy's voice; silent when missing. */
+    suspend fun sayStory(path: String) {
+        val prefs = settings.current()
+        if (!prefs.brushingSound || !prefs.brushingVoice || !deviceAllowsAudio()) return
+        playClip({ app.assets.openFd("content/$path") }, volume(isBedtime()), AudioAttributes.CONTENT_TYPE_SPEECH)
     }
 
     /** [sound] first, then [line], so the two never talk over each other (the sleep screen). */
@@ -132,7 +140,7 @@ internal class AudioCuePlayer(
     @SuppressLint("DiscouragedApi") // Recordings can be added to res/raw without a code change.
     private fun rawVoice(name: String): Int = app.resources.getIdentifier(name, "raw", app.packageName)
 
-    private suspend fun playClip(resource: Int, volume: Float, contentType: Int) {
+    private suspend fun playClip(open: () -> AssetFileDescriptor, volume: Float, contentType: Int) {
         if (!deviceAllowsAudio()) return
         val attributes = AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_MEDIA)
@@ -147,7 +155,7 @@ internal class AudioCuePlayer(
         try {
             focus?.let { audio.requestAudioFocus(it) }
             player.setAudioAttributes(attributes)
-            app.resources.openRawResourceFd(resource).use { fd ->
+            open().use { fd ->
                 player.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length)
             }
             player.setVolume(volume, volume)

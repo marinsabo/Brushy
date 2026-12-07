@@ -7,6 +7,9 @@
     <string name="quiz_replay">PONOVI</string>
     <string name="quiz_wrong_title">Ups! Nije točno.</string>
     <string name="quiz_next">DALJE</string>
+    <string name="quiz_story_skip">Preskoči priču</string>
+    <string name="cd_quiz_story_listen">Poslušaj ponovno</string>
+    <string name="cd_quiz_story_panel">Slika priče</string>
     <string name="quiz_hint">Pomoć</string>
     <string name="quiz_hint_close">ZATVORI</string>
     <string name="quiz_pause_title">Pauza</string>

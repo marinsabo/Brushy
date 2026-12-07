@@ -79,6 +79,9 @@ import hr.brushy.app.core.ui.theme.BrushyShapes
 import hr.brushy.app.core.ui.theme.BrushyType
 import hr.brushy.app.core.ui.theme.pressScale
 import hr.brushy.app.data.content.QuizAnswer
+import hr.brushy.app.data.content.StoryCast
+import hr.brushy.app.feature.timer.AudioCuePlayer
+import androidx.compose.ui.platform.LocalContext
 
 /** Soft blue-white quiz background (DESIGN_SPEC §1.1 "quiz question"). */
 internal val QuizBackground = Brush.verticalGradient(listOf(Color(0xFFE1EDFA), Color(0xFFEEF9FF), Color(0xFFE6F6FE)))
@@ -95,10 +98,12 @@ fun QuizSessionScreen(levelId: String, onQuit: () -> Unit, onFinished: (correct:
         load = true to container.quizRepository.level(levelId)
     }
     if (!load.first) return
+    val story = remember(levelId) { container.quizRepository.story(levelId) }
+    val storyFolder = remember(levelId) { "stories/${container.quizRepository.chapterId(levelId)}" }
     val vm: QuizSessionViewModel = viewModel(
         key = "quiz-$levelId",
         factory = container.vmFactory {
-            QuizSessionViewModel(levelId, load.second, quizRepository, quizActivity)
+            QuizSessionViewModel(levelId, load.second, quizRepository, quizActivity, story = story)
         },
     )
     val state by vm.state.collectAsState()
@@ -114,6 +119,12 @@ fun QuizSessionScreen(levelId: String, onQuit: () -> Unit, onFinished: (correct:
     BackHandler { if (state.paused) resume() else requestExit() }
 
     val haptics = LocalHaptics.current
+    val context = LocalContext.current
+    // A panel's recording plays once when it appears; leaving the panel stops it.
+    LaunchedEffect(state.panel) {
+        val audio = state.panel?.audio.orEmpty()
+        if (audio.isNotBlank()) AudioCuePlayer(context, container.clock, container.settingsRepository, container.uiSounds).sayStory("$storyFolder/$audio")
+    }
     var wrongPlayed by rememberSaveable(state.question?.id, state.index) { mutableStateOf(false) }
     LaunchedEffect(state.question?.id, state.phase) {
         if (state.phase == AnswerPhase.WRONG && !wrongPlayed) {
@@ -146,6 +157,13 @@ fun QuizSessionScreen(levelId: String, onQuit: () -> Unit, onFinished: (correct:
         onRequestExit = requestExit,
         confirmExit = confirmExit,
         onQuit = { vm.quit(); onQuit() },
+        storyFolder = storyFolder,
+        cast = container.quizRepository.cast,
+        onStoryNext = vm::nextPanel,
+        onPick = vm::pick,
+        onFind = { haptics.play(HapticPattern.HINT); vm.find(it) },
+        onMiss = vm::miss,
+        onSkipStory = vm::skipStory,
     )
 }
 
@@ -163,17 +181,49 @@ fun QuizSessionContent(
     onRequestExit: () -> Unit = onPause,
     confirmExit: Boolean = false,
     animateSparkle: Boolean = false,
+    storyFolder: String = "",
+    cast: StoryCast = StoryCast(),
+    onStoryNext: () -> Unit = {},
+    onPick: (Int) -> Unit = {},
+    onFind: (Int) -> Unit = {},
+    onMiss: () -> Unit = {},
+    onSkipStory: () -> Unit = {},
 ) {
     val question = state.question
     val haptics = LocalHaptics.current
     val hint = question?.hint.orEmpty()
-    val canShowHint = state.phase == AnswerPhase.ANSWERING && hint.isNotBlank()
+    val panel = state.panel
+    val canShowHint = state.phase == AnswerPhase.ANSWERING && hint.isNotBlank() && panel == null
     var hintOpen by rememberSaveable(question?.id, state.index) { mutableStateOf(false) }
     val animateBrushy = !systemRemovesAnimations()
     Box(Modifier.fillMaxSize().background(QuizBackground)) {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars)) {
             DashboardHeader(streak = streak, balance = balance, bandHeight = 56.dp)
             QuizProgressBar(state.progress, Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
+            if (panel != null) {
+                Box(Modifier.weight(1f)) {
+                    QuizStoryPanel(panel, state.moment, storyFolder, cast, onPick, onFind, onMiss, Modifier.fillMaxSize().padding(top = 4.dp))
+                    if (state.canSkipStory) {
+                        BrushyButton(
+                            stringResource(R.string.quiz_story_skip), onSkipStory,
+                            Modifier.align(Alignment.TopEnd).padding(end = 20.dp, top = 12.dp).heightIn(min = 48.dp),
+                            variant = ButtonVariant.White, size = ButtonSize.Medium,
+                        )
+                    }
+                }
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    FadedRoundButton(onRequestExit, ButtonVariant.Blue, AssetKeys.CLOSE, stringResource(R.string.cd_close))
+                    BrushyButton(
+                        stringResource(R.string.quiz_next), onStoryNext, Modifier.heightIn(min = 48.dp),
+                        size = ButtonSize.Medium, enabled = state.moment.complete(panel),
+                    )
+                    FadedRoundButton(onPause, ButtonVariant.Yellow, AssetKeys.PAUSE, stringResource(R.string.cd_quiz_pause))
+                }
+            } else {
             BrushyOverQuestion(
                 Modifier.weight(1f),
                 brushy = { QuizBrushy(state, canShowHint, hintOpen, animateBrushy, Modifier.fillMaxSize()) },
@@ -233,6 +283,7 @@ fun QuizSessionContent(
                     }
                     FadedRoundButton(onPause, ButtonVariant.Yellow, AssetKeys.PAUSE, stringResource(R.string.cd_quiz_pause))
                 }
+            }
             }
         }
         if (canShowHint && hintOpen && !state.paused) {

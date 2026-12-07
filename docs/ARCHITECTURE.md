@@ -112,6 +112,15 @@ the accusative as written in `label`.)
 (`category`: fruit · vegetables · sweets · drinks · dairy · snacks · meals; the Lab picture tiles.)
 `facts.json` → `{ "facts": [ { "text": "...", "source": "..." } ] }`
 
+Quiz stories (PRODUCT_SPEC §7.1; models in `data/content/StoryModels.kt`, rules in `StoryRules`):
+`stories/cast.json` lists characters and their pose pictures (`<id>/<pose>.webp` under `stories/cast/`, or
+`res:<drawable>` for the app's own mascot art). `stories/<chapterId>/story.json` holds the chapter's level
+stories (`level`, `intro`, `beforeQuestion` keyed "1".."5", `ending`; panels with `background`,
+`characters`, `narration`, `bubbles`, `audio`, `interaction` choice|find), next to its backgrounds and
+recordings. The full format is in `docs/stories/AUTHORING_GUIDE.md`. Story art stays in assets (not
+`res/`), so a chapter is one self-contained folder; missing pictures draw a stand-in. A debug-only demo
+chapter lives in `src/debug/assets/content/stories/ch1/`.
+
 Icon keys are snake_case logical keys resolved by `AssetCatalog`; unknown keys fall back to a
 generic icon (never crash). The asset department publishes the list of available keys in
 `docs/design/ASSET_MANIFEST.md`.

@@ -230,6 +230,24 @@ profile and does not change the balance or lifetime earnings.
 - Preview button "POČNI +N" where N = the max Zubići still obtainable on that level
   (35 on first try); for fully-earned levels it says "PONOVI".
 
+### 7.1 Quiz stories (v1, owner 2026-12-07)
+
+- Target content: 10 chapters × 5 levels × 5 questions. Each level has a short comic story by the
+  owner's partner (plan: `docs/stories/CHAPTER_PLAN.md`, writer's guide: `docs/stories/AUTHORING_GUIDE.md`).
+  v1 is not published until the stories are in.
+- A level's story has an intro (before question 1), optional beats before any question, and an ending
+  after the last answer, before the end screen. A level without a story plays as before.
+- Panels are static 3:4 pictures assembled in the app from layers: background, character pose cut-outs,
+  narration caption, speech bubbles (text is never drawn into the art). DALJE goes to the next panel.
+  A panel can carry a recording that reads it aloud (follows the sound and Brushy-voice switches).
+- Story moments: **choice** (2 buttons; a wrong pick fades and gets a gentle reply, then the child picks
+  again; two right options are a free decision) and **find** (tap 1–3 spots in the picture; they glow after
+  two misses). They never pay Zubići, never count as answers, and never block. The ending is the same for
+  any score.
+- The first play of a level shows the whole story; a replay offers "Preskoči priču".
+- Text limits per panel (checked by `StoryContentTest`): bubble ≤ 8 words, ≤ 2 bubbles, narration ≤ 20
+  words, ≤ 3 characters; intro ≤ 5, beat ≤ 3, ending ≤ 4 panels.
+
 ## 8. Laboratorij
 
 - ≥ 80 foods (`foods.json`), each: name, aliases, Zubi Score 0–10, properties (good/bad),

@@ -1,0 +1,62 @@
+{
+  "characters": [
+    {
+      "id": "brushy", "name": "Brushy", "color": "#2B72C9",
+      "poses": {
+        "stand": "res:mascot_standing",
+        "happy": "res:mascot_celebrating",
+        "sad": "res:mascot_sad",
+        "wink": "res:mascot_winking",
+        "surprised": "brushy/surprised.webp",
+        "thinking": "brushy/thinking.webp",
+        "pointing": "brushy/pointing.webp",
+        "brave": "brushy/brave.webp"
+      }
+    },
+    {
+      "id": "vila", "name": "Šećerna vila", "color": "#D6408F",
+      "poses": {
+        "stand": "vila/stand.webp",
+        "sneaky": "vila/sneaky.webp",
+        "laugh": "vila/laugh.webp",
+        "angry": "vila/angry.webp",
+        "surprised": "vila/surprised.webp",
+        "flying": "vila/flying.webp",
+        "defeated": "vila/defeated.webp"
+      }
+    },
+    {
+      "id": "flosi", "name": "Flosi", "color": "#0E9FB5",
+      "poses": {
+        "stand": "flosi/stand.webp",
+        "happy": "flosi/happy.webp",
+        "stretch": "flosi/stretch.webp",
+        "pointing": "flosi/pointing.webp",
+        "worried": "flosi/worried.webp",
+        "cheer": "flosi/cheer.webp"
+      }
+    },
+    {
+      "id": "dr_zubic", "name": "Dr. Zubić", "color": "#2E8B57",
+      "poses": {
+        "stand": "res:mascot_doctor",
+        "thumbs": "res:mascot_doctor_thumbs",
+        "worried": "res:mascot_doctor_worried",
+        "cooking": "dr_zubic/cooking.webp",
+        "explaining": "dr_zubic/explaining.webp",
+        "happy": "dr_zubic/happy.webp"
+      }
+    },
+    {
+      "id": "kario", "name": "Kario", "color": "#7B4FB8",
+      "poses": {
+        "stand": "kario/stand.webp",
+        "sneaky": "kario/sneaky.webp",
+        "hiding": "kario/hiding.webp",
+        "laugh": "kario/laugh.webp",
+        "scared": "kario/scared.webp",
+        "defeated": "kario/defeated.webp"
+      }
+    }
+  ]
+}

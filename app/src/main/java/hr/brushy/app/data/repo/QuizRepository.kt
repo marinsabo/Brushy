@@ -6,6 +6,8 @@ import hr.brushy.app.core.time.today
 import hr.brushy.app.data.content.ContentLoader
 import hr.brushy.app.data.content.Food
 import hr.brushy.app.data.content.QuizLevel
+import hr.brushy.app.data.content.LevelStory
+import hr.brushy.app.data.content.StoryCast
 import hr.brushy.app.data.db.BrushyDatabase
 import hr.brushy.app.data.db.QuizAttemptEntity
 import hr.brushy.app.data.db.QuizLevelResultEntity
@@ -49,6 +51,14 @@ class QuizRepository(
 
     /** Questions of [levelId] for a session, or null if unknown. */
     fun level(levelId: String): QuizLevel? = content.quiz.chapters.flatMap { it.levels }.firstOrNull { it.id == levelId }
+
+    /** The chapter that holds [levelId]; its story files live in `content/stories/<chapterId>/`. */
+    fun chapterId(levelId: String): String? = content.quiz.chapters.firstOrNull { c -> c.levels.any { it.id == levelId } }?.id
+
+    /** The story around [levelId] (PRODUCT_SPEC §7.1), or null: the level then plays as a plain quiz. */
+    fun story(levelId: String): LevelStory? = chapterId(levelId)?.let { content.levelStory(it, levelId) }
+
+    val cast: StoryCast get() = content.cast
 
     /** "Pitanje dana" (PRODUCT_SPEC §7): played once [day] has its ledger row (even at +0). */
     fun dailyPlayed(day: LocalDate): Flow<Boolean> = db.ledgerDao().observeRefKey(dailyId(day))

@@ -144,7 +144,8 @@ class BrushyNavigationTest {
     @Test fun wrongQuizAnswerPlaysWrongOnce() = assertQuizAnswerFeedback(correct = false)
 
     private fun assertQuizAnswerFeedback(correct: Boolean) {
-        val level = container.content.quiz.chapters.first().levels.first()
+        // A level without a story opens on its first question (debug builds carry a demo story on ch1_l1).
+        val level = container.content.quiz.chapters.flatMap { c -> c.levels.filter { container.content.levelStory(c.id, it.id) == null } }.first()
         val question = level.questions.first()
         val answer = question.answers.first { (it.id == question.correct) == correct }
         val expected = if (correct) HapticPattern.CORRECT else HapticPattern.WRONG

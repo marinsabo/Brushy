@@ -23,23 +23,6 @@ Last updated: 2026-12-06. Each idea opens with one line saying what it is, then 
   - From the owner: the WAV files, and which songs go with the evening timer.
   - Size: about 2 sessions of code. Watch the app size: each song is about 4–5 MB in both lengths.
 
-- [ ] **Quiz chapters become comic stories** (owner, 2026-12-06)
-  - What: each of the 4 quiz chapters becomes a story in which the child helps Brushy by answering. It
-    is not animated: static pictures appear panel by panel, like a comic.
-  - Who:
-    - The owner's partner (co-author of the research) writes the stories, designs the characters and
-      generates the art with AI.
-    - Claude builds the story engine and connects it to the quiz.
-  - Decided:
-    - Every panel is assembled in the app from layers: a background, a character pose cut out on a
-      transparent background, and a speech bubble. That keeps the characters looking the same everywhere.
-    - Each character gets about 6–8 poses.
-    - Bubbles hold at most 3–6 words, or are read aloud, because 7-year-olds can't read much.
-    - Wrong answers never block or spoil the story.
-    - Pilot one chapter first ("Napad Šećerne Vile") with real kids, then do the other 3.
-  - Before building: a one-page art brief (panel size, pose list, cut-out rules, style), a scene template,
-    and which quiz facts each chapter must teach.
-  - Size: about 2–3 sessions of code. The writing and art take the longest.
 
 ## From the feature triage (`docs/TRIAGE_2026-12-04.md`)
 

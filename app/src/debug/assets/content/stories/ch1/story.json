@@ -1,0 +1,75 @@
+{
+  "chapter": "ch1",
+  "title": "DEMO – priča za probu motora (samo u debug buildu)",
+  "levels": [
+    {
+      "level": "ch1_l1",
+      "intro": [
+        {
+          "background": "kuhinja.webp",
+          "narration": "Jutro je. Brushy se budi s blistavim osmijehom.",
+          "characters": [ { "who": "brushy", "pose": "happy", "place": "center" } ],
+          "bubbles": [ { "who": "brushy", "text": "Bok! Ja sam Brushy!" } ]
+        },
+        {
+          "background": "kuhinja.webp",
+          "narration": "Ali tko to leti kroz kuhinju?",
+          "characters": [
+            { "who": "brushy", "pose": "surprised", "place": "left", "size": 0.45 },
+            { "who": "vila", "pose": "laugh", "place": "right", "y": 0.8, "size": 0.45, "flip": true }
+          ],
+          "bubbles": [ { "who": "vila", "text": "Hi-hi! Volim šećer!" } ]
+        },
+        {
+          "background": "kuhinja.webp",
+          "characters": [ { "who": "brushy", "pose": "thinking", "place": "center" } ],
+          "bubbles": [ { "who": "brushy", "text": "Što da napravim?" } ],
+          "interaction": {
+            "type": "choice",
+            "prompt": "Pomozi Brushyju!",
+            "options": [
+              { "text": "Pozovi pomoć", "icon": "toothbrush", "right": true, "reply": "Super ideja! Zajedno smo jači!" },
+              { "text": "Pojedi bombon", "icon": "candy_cane", "right": false, "reply": "Hmm, to Vila želi! Probaj drugo." }
+            ]
+          }
+        }
+      ],
+      "beforeQuestion": {
+        "1": [
+          {
+            "background": "#FFF3D6",
+            "characters": [ { "who": "brushy", "pose": "stand", "place": "center" } ],
+            "bubbles": [ { "who": "brushy", "text": "Joj, baš sam gladan!" } ]
+          }
+        ],
+        "3": [
+          {
+            "background": "kuhinja.webp",
+            "narration": "Kario se sakrio u kuhinji!",
+            "characters": [
+              { "who": "brushy", "pose": "pointing", "place": "left", "size": 0.45 },
+              { "who": "kario", "pose": "hiding", "x": 0.8, "y": 0.72, "size": 0.18 }
+            ],
+            "interaction": {
+              "type": "find",
+              "prompt": "Pronađi Karija i dodirni ga!",
+              "targets": [ { "x": 0.8, "y": 0.63, "r": 0.1 } ],
+              "found": "Evo ga! Ne možeš se sakriti!"
+            }
+          }
+        ]
+      },
+      "ending": [
+        {
+          "background": "kuhinja.webp",
+          "characters": [
+            { "who": "brushy", "pose": "happy", "place": "left", "size": 0.5 },
+            { "who": "vila", "pose": "defeated", "place": "right", "size": 0.4 }
+          ],
+          "bubbles": [ { "who": "brushy", "text": "Bravo! Vila je pobjegla!" } ],
+          "narration": "Zubi su sigurni. Za sada…"
+        }
+      ]
+    }
+  ]
+}
