@@ -94,7 +94,7 @@ Hitno i pasta lives behind the parent PIN.
   - **The owner picks.** Then the art brief, the economy rebalance, and the build.
   Cost: L. Run it after the shop art fix lands, so the renderer is solid.
   Status 2026-12-03: research, 6 catalogues and the judge are done (`docs/design/shop/FINALISTS.md`).
-  **Owner picked C "Put do mora" (2026-12-03), with two changes for AI-only art:** no new recurring character
+  **Dropped 2026-12-07:** the owner dropped "Put do mora"; the shop focuses on items. Was: owner picked C "Put do mora" (2026-12-03), with two changes for AI-only art:** no new recurring character
   (Vila Voćka only on one or two postcards, or dropped); the items Brushy wears stay as they are now, repriced
   to the real earn rate (~232 / 125 / 70 Zubići a day); every new reward is a standalone picture (postcards,
   souvenirs, stickers) or a title. Next: the AI art prompt list, the repricing, then the build. (M)

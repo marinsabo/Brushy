@@ -2,6 +2,8 @@
 
 Settled questions, newest first, so they are not reopened. Details live in the linked docs.
 
+- 2026-12-07 · Shop catalogue: six themes (Gusari, Dino, Svemir, Nindža, Navijač, Brushy) across the v1 tabs, prices 200–2 000; karate belts at 7/14/30, champion belt at 100, Zvjezdana aura (66 sparkles) at 66 ([PRODUCT_SPEC §10](PRODUCT_SPEC.md)). Scenes behind Brushy come after v1.
+- 2026-12-07 · Shop: "Put do mora" is dropped; the shop focuses on items. Belts and the Rainbow aura become free rewards for brushing (and get better art). No loot boxes or anything random.
 - 2026-12-07 · Dr. Zubić is Brushy's cousin, a separate character with his own art. The 10 story chapters stay as the writer proposed and change along the way.
 - 2026-12-07 · Quiz stories are a v1 feature: v1 is not published until they are in. The quiz grows to 10 chapters × 5 levels × 5 questions, each level with its own story ([PRODUCT_SPEC §7.1](PRODUCT_SPEC.md), [CHAPTER_PLAN](stories/CHAPTER_PLAN.md)).
 - 2026-12-07 · Quiz chapters run 1 → 10 for every age; the "young chapters first for children ≤ 8" ordering is dropped so the story stays in order.

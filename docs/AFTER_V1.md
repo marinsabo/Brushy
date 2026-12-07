@@ -8,6 +8,11 @@ Last updated: 2026-12-06. Each idea opens with one line saying what it is, then 
 
 ## Big features (owner's own plans)
 
+- [ ] **Pozadine: scenes behind Brushy** (owner, 2026-12-07)
+  - What: a new shop tab; one standalone AI painting each (Svemir, Podmorje, Dinosauri, Ledeni dvorac…),
+    shown behind Brushy on the timer and in Moj Brushy.
+  - Decided: after v1; fixed prices, never random or timed.
+
 - [ ] **Music in the timer (Vukovarski Golubići)** (owner, 2026-12-06)
   - What: instrumentals from the choir as an optional soundtrack to the brushing timer.
   - Decided:

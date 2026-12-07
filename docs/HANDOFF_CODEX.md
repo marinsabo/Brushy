@@ -53,7 +53,7 @@ his phone. The checklist for his phone test is `docs/PHONE_TEST.md`.
 3. Item #10: a manifest check, an onboarding privacy card and a Privatnost permissions page. (S)
 4. Remove the terms of use from the v1 build, but keep the code on a branch. (S)
 5. The privacy policy on GitHub Pages. This is a push, so the owner must approve it.
-6. Shop "Put do mora": art prompts in `docs/design/art-prompts/SHOP_C_PROMPTS.md`; the owner generates the art.
+6. Shop items: "Put do mora" was dropped (owner, 2026-12-07); the new catalogue is being designed.
 7. Journey art for six stops (the owner generates the AI art).
 8. Verification: a phone check at font 1.35, the instrumented journeys on the emulator `brushy_test`,
    a code review of today's merges, and Roborazzi screenshots.

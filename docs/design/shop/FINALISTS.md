@@ -1,4 +1,5 @@
-> **Owner decision 2026-12-03:** C "Put do mora", with no new recurring character and no new worn items;
+> **Dropped 2026-12-07:** the owner dropped C "Put do mora"; the shop now focuses on items, belts and the aura become free rewards for brushing.
+> Earlier owner decision 2026-12-03: C "Put do mora", with no new recurring character and no new worn items;
 > worn items are kept and repriced; new rewards are standalone pictures or titles (all art is AI-generated).
 
 # Shop and reward design: judge's verdict and three finalists

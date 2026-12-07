@@ -55,8 +55,7 @@ journeys pass on the emulator; debug APK installs. Ready for the owner's phone t
       plus a spit card screenshot test.
    After each: review the diff, merge, run the full check, tick the backlog, add it to `PHONE_TEST.md`.
 2. The owner's phone test, then fix what it finds.
-3. Shop C "Put do mora" build: art prompts are in `docs/design/art-prompts/SHOP_C_PROMPTS.md` (owner
-   generates the art); route after day 66 still to confirm (Šibenik/Mljet/Osijek vs Rijeka).
+3. Shop items: "Put do mora" was dropped (owner, 2026-12-07); the new catalogue is being designed.
 4. Not yet done from the overnight plan: a medium code review of the 2026-12-03 merges.
 
 ## Waiting on the owner
