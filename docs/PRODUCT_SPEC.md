@@ -339,7 +339,11 @@ seasonal-only. 🎨 = new AI art worn on Brushy; everything else is drawn in cod
 - Defaults stay free and unlisted: the plain timer ring, the current BRAVO screen, no frame.
 - Timer styles change only the countdown ring, never the middle of the timer (owner, 2026-12-07): the arc
   takes the theme, the dot that leads it becomes a small object, each 30-second quarter leaves a mark on
-  the ring and the end of the ring shows a small payoff (a 4-beat story).
+  the ring and the end of the ring shows a small payoff (a 4-beat story). Each style moves like the
+  default ring (owner, 2026-12-07): the arc runs from a light to its full colour with the same light
+  running along it, its details drift or twinkle, and the leading object glows and moves its own way
+  (the ship rocks, the egg wobbles harder each quarter, the flame flickers, the leaf flutters, the
+  ball rolls, the brush scrubs). With animations off or paused it holds still.
 - Celebrations change only what the big reward confetti bursts are made of (BRAVO, quiz end, streak and
   level-up screens): same size and length as the default confetti (about a second), no scenes or large
   objects (owner, 2026-12-07). Small bursts (correct answer, purchase) keep the default confetti.

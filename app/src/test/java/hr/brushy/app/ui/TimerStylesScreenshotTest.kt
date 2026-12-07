@@ -61,6 +61,21 @@ class TimerStylesScreenshotTest {
         compose.onRoot().captureRoboImage()
     }
 
+    /** Each style at 60 % across a second and a half of motion: the light, drifting details and leading object move. */
+    @Test fun timerStyleMotion() {
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            BrushyTheme {
+                Column(Modifier.background(BrushyColors.Cyan)) {
+                    styles.forEach { id ->
+                        Row { listOf(0.4f, 0.8f, 1.2f, 1.6f, 2.0f).forEach { t -> TimerStylePreview(id, 0.6f, Modifier.padding(4.dp).size(140.dp), time = t) } }
+                    }
+                }
+            }
+        }
+        compose.onRoot().captureRoboImage()
+    }
+
     /** The styled ring on the running timer, 0:50 left; the middle is unchanged. */
     @Test
     @Config(qualifiers = "w390dp-h847dp-xhdpi")
