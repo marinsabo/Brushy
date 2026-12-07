@@ -276,7 +276,7 @@ class RoomRepositoriesTest {
 
     @Test fun purchaseRequiresFundsAndAllowsEquippingOnlyOwnedItems() = runBlocking {
         val crown = ShopCatalog.item("crown_cvijece")!!
-        c.economyRepository.post(499, LedgerReason.QUIZ, "seed")
+        c.economyRepository.post(199, LedgerReason.QUIZ, "seed")
         assertEquals(PurchaseResult.NotEnough(1), c.shopRepository.purchase(crown))
         assertTrue(c.shopRepository.owned.first().isEmpty())
         assertEquals(1, db.ledgerDao().all().size)
@@ -288,7 +288,7 @@ class RoomRepositoriesTest {
         assertEquals(PurchaseResult.AlreadyOwned, c.shopRepository.purchase(crown))
         assertEquals(0, c.economyRepository.balance())
 
-        assertFalse(c.shopRepository.equip(ShopCatalog.item("crown_ledena")!!))
+        assertFalse(c.shopRepository.equip(ShopCatalog.item("crown_klasicna")!!))
         assertTrue(c.shopRepository.equip(crown))
         assertEquals(crown.id, c.shopRepository.loadout.first().slot(CosmeticCategory.CROWN).item?.id)
     }
@@ -417,7 +417,7 @@ class RoomRepositoriesTest {
     @Test fun seededEconomySequencesPreserveLedgerOwnershipAndRepairInvariants() = runBlocking {
         val random = Random(0xB205)
         val wallet = c.economyRepository
-        val items = c.shopRepository.catalog.filter { it.price <= 1500 }
+        val items = ShopCatalog.forSale.filter { it.price <= 1_000 }
         // Each cycle offers an actual one-day break. Shuffling operations varies the
         // available balance at repair/purchase time while retaining a reproducible trace.
         val expectedOwned = mutableSetOf<String>()
@@ -482,7 +482,7 @@ class RoomRepositoriesTest {
                     assertEquals(entries.sumOf { it.amount }, wallet.balance())
                     assertTrue(wallet.balance() >= 0)
                     assertEquals(entries.size, entries.map { it.refKey }.toSet().size)
-                    assertEquals(expectedOwned, c.shopRepository.owned.first())
+                    assertEquals(expectedOwned, c.shopRepository.owned.first() - ShopCatalog.earned.map { it.id }.toSet())
                     assertEquals(expectedCredits, entries.filter { it.refKey?.startsWith("generated-earn:") == true }
                         .associate { it.refKey!! to it.amount })
                 }
@@ -582,6 +582,27 @@ class RoomRepositoriesTest {
         c.brushingActivity.execute(TimerResult(start, start.plusSeconds(30), 30, 1, false))
         assertEquals(2, c.brushingRepository.brushedDays.first())
         assertEquals(2, Journey.progress(c.brushingRepository.brushedDays.first()).brushedDays)
+    }
+
+    @Test fun brushedDayRewardsAreGrantedOnceAtTheirThresholdAndNeverSold() = runBlocking {
+        val day = LocalDateTime.parse("2026-11-01T08:00")
+        repeat(6) { brush(day.plusDays(it.toLong()).toString()) }
+        assertTrue(c.shopRepository.owned.first().isEmpty())
+        brush(day.plusDays(6).toString()) // 7th brushed day: the observer grants Žuti pojas
+        assertEquals(setOf("belt_zuti"), c.shopRepository.owned.first())
+        assertEquals(PurchaseResult.AlreadyOwned, c.shopRepository.purchase(ShopCatalog.item("belt_zuti")!!))
+        c.economyRepository.post(5_000, LedgerReason.QUIZ, "seed")
+        val balance = c.economyRepository.balance()
+        assertEquals(PurchaseResult.NotForSale, c.shopRepository.purchase(ShopCatalog.item("belt_zeleni")!!))
+        assertEquals(balance, c.economyRepository.balance())
+
+        // App start and repeats are idempotent; every threshold reached is granted.
+        c.grantEarnedRewards()
+        c.shopRepository.grantEarnedRewards(66)
+        c.shopRepository.grantEarnedRewards(66)
+        assertEquals(setOf("belt_zuti", "belt_zeleni", "belt_plavi", "fx_zvjezdana_aura"), c.shopRepository.owned.first())
+        assertTrue(ShopCatalog.earned.none { it in ShopCatalog.forSale })
+        assertTrue(c.shopRepository.equip(ShopCatalog.item("belt_plavi")!!))
     }
 
     @Test fun dailySwipeNeedsASolvedLevelAndPaysOncePerDay() = runBlocking {

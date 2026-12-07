@@ -240,7 +240,7 @@ fun MascotRenderer(
     val context = LocalContext.current
     val catalog = rememberAssetCatalog()
     val compositor = remember(context) { MascotCompositor.get(context) }
-    val items = remember(loadout) { CosmeticCategory.entries.mapNotNull { loadout.slot(it).item } }
+    val items = remember(loadout) { CosmeticCategory.entries.filter { it.wornOnBrushy }.mapNotNull { loadout.slot(it).item } }
     // Standalone poses have no wearable anchors or recolour masks.
     val pose = (poseArt ?: mood?.let(::moodArt)).takeIf { items.isEmpty() }
     val formAnchors = compositor.anchors.form(form).takeIf { pose == null }

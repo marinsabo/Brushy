@@ -38,6 +38,7 @@ class MascotRig internal constructor(
         CosmeticCategory.CROWN -> form != null && bitmap("layer_${item.id}") != null
         CosmeticCategory.CAPE -> supportsRecolour(form?.cape, item.id)
         CosmeticCategory.BRUSH -> supportsRecolour(form?.brush, item.id)
+        CosmeticCategory.TIMER, CosmeticCategory.CELEBRATION, CosmeticCategory.FRAME -> false
     }
 
     private fun supportsRecolour(target: MascotAnchors.Recolour?, itemId: String): Boolean {

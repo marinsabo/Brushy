@@ -27,6 +27,7 @@ import hr.brushy.app.data.repo.MascotLook
 import hr.brushy.app.data.repo.PurchaseResult
 import hr.brushy.app.data.repo.ShopRepository
 import hr.brushy.app.domain.economy.LedgerReason
+import hr.brushy.app.domain.mascot.CosmeticCategory
 import hr.brushy.app.domain.mascot.Loadout
 import hr.brushy.app.domain.mascot.MascotForm
 import hr.brushy.app.domain.mascot.MascotMood
@@ -102,7 +103,8 @@ class MascotEquipmentTest {
             val rig = checkNotNull(compositor.rig(anchors.drawable, anchors))
             val pixels = samples.map { (x, y) -> x * rig.width / 320 to y * rig.height / 281 }
             val mask = checkNotNull(rig.bitmap(checkNotNull(anchors.brush).mask))
-            ShopCatalog.items.filter { it.id.startsWith("brush_") }.forEach { item ->
+            // Brushes with a recolour; the others wait for their art (missing-art badge).
+            ShopCatalog.items.filter { it.category == CosmeticCategory.BRUSH && it.id in compositor.anchors.tints }.forEach { item ->
                 val layer = decorate(BaseMascot(), Loadout().preview(item), anchors, compositor.anchors)
                 val equipped = layer.bake(rig)
                 pixels.forEachIndexed { index, (x, y) ->
@@ -138,7 +140,8 @@ class MascotEquipmentTest {
         changed.forEach { (level, waist) ->
             val anchors = checkNotNull(compositor.anchors.form(MascotForm.Level(level)))
             val rig = checkNotNull(compositor.rig(anchors.drawable, anchors))
-            ShopCatalog.items.filter { it.id.startsWith("belt_") }.forEach { item ->
+            // Belts with worn art (the brushed-day belts get theirs in shop step 4).
+            ShopCatalog.items.filter { it.category == CosmeticCategory.BELT && rig.supports(it) }.forEach { item ->
                 val layer = decorate(BaseMascot(), Loadout().preview(item), anchors, compositor.anchors)
                 val equipped = layer.bake(rig)
                 (waist + occluded.getValue(level)).forEach { point ->
@@ -163,15 +166,22 @@ class MascotEquipmentTest {
         }
     }
 
-    @Test fun eachCatalogItemHasAThumbnailAndWearableArtOnEveryForm() {
+    @Test fun eachWornItemWithAThumbnailIsWearableOnEveryForm() {
         val compositor = MascotCompositor.get(context)
         val catalog = AssetCatalog.get(context)
+        val drawn = ShopCatalog.items.filter { catalog.drawableOrZero("item_${it.id}") != 0 }
+        assertEquals(
+            setOf(
+                "cape_plavi", "cape_zeleni", "cape_zvjezdani", "cape_galakticki", "crown_cvijece", "crown_klasicna",
+                "crown_dijamantna", "brush_elektricna", "brush_rainbow", "fx_iskrice",
+            ),
+            drawn.map { it.id }.toSet(),
+        )
         val forms = (1..8).map { MascotForm.Level(it) } + MascotForm.Golden
         forms.forEach { form ->
             val anchors = checkNotNull(compositor.anchors.form(form))
             val rig = checkNotNull(compositor.rig(anchors.drawable, anchors))
-            ShopCatalog.items.forEach { item ->
-                assertNotEquals(item.id, 0, catalog.drawableOrZero("item_${item.id}"))
+            drawn.filter { it.category.wornOnBrushy }.forEach { item ->
                 assertTrue("${item.id} on ${anchors.drawable}", rig.supports(item))
             }
         }

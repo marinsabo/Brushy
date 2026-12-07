@@ -23,6 +23,8 @@ sealed interface PurchaseResult {
     data object AlreadyOwned : PurchaseResult
     /** "Treba ti još N 🦷". */
     data class NotEnough(val missing: Int) : PurchaseResult
+    /** Brushed-day rewards are earned, never bought (§10). */
+    data object NotForSale : PurchaseResult
 }
 
 /** Store: catalogue is `ShopCatalog`; ownership and equipment live in Room. */
@@ -43,6 +45,7 @@ class ShopRepository(
     suspend fun purchase(item: CosmeticItem): PurchaseResult = db.withTransaction {
         when {
             dao.owns(item.id) -> PurchaseResult.AlreadyOwned
+            !item.sold -> PurchaseResult.NotForSale
             !economy.postInTransaction(-item.price, LedgerReason.PURCHASE, RefKeys.purchase(item.id)) ->
                 PurchaseResult.NotEnough(item.price - economy.balance())
             else -> {
@@ -54,13 +57,13 @@ class ShopRepository(
 
     suspend fun firstDayGiftChoices(): List<CosmeticItem> = db.withTransaction {
         if (!isFirstDay() || db.ledgerDao().hasRefKey(RefKeys.FIRST_DAY_GIFT)) return@withTransaction emptyList()
-        catalog.filter { it.category == CosmeticCategory.CAPE && it.rarity == Rarity.COMMON && !dao.owns(it.id) }
+        catalog.filter { it.sold && it.category == CosmeticCategory.CAPE && it.rarity == Rarity.COMMON && !dao.owns(it.id) }
     }
 
     /** Claims and equips one cape in the same transaction as the zero-value ledger record. */
     suspend fun claimFirstDayGift(itemId: String): Boolean = db.withTransaction {
         val item = catalog.firstOrNull { it.id == itemId } ?: return@withTransaction false
-        if (item.category != CosmeticCategory.CAPE || item.rarity != Rarity.COMMON ||
+        if (!item.sold || item.category != CosmeticCategory.CAPE || item.rarity != Rarity.COMMON ||
             !isFirstDay() || dao.owns(itemId)
         ) return@withTransaction false
         if (!economy.postInTransaction(0, LedgerReason.FIRST_DAY_GIFT, RefKeys.FIRST_DAY_GIFT)) return@withTransaction false
@@ -72,6 +75,15 @@ class ShopRepository(
     private suspend fun isFirstDay(): Boolean {
         val createdAt = db.profileDao().get()?.createdAt ?: return false
         return DayRules.localDate(Instant.ofEpochMilli(createdAt), clock.zone()) == clock.today()
+    }
+
+    /**
+     * Grants every brushed-day reward reached by [brushedDays] (§10). Idempotent: owned items are
+     * skipped, so it is safe after each completed brushing and on every app start.
+     */
+    suspend fun grantEarnedRewards(brushedDays: Int) = db.withTransaction {
+        val at = clock.now().toEpochMilli()
+        ShopCatalog.earned.filter { brushedDays >= it.earnedAtDays!! }.forEach { dao.insertOwned(OwnedItemEntity(it.id, at)) }
     }
 
     /** Equips an owned item (replacing the category's current one). Returns false if not owned. */

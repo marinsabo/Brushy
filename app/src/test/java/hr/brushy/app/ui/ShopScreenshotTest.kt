@@ -57,15 +57,15 @@ class ShopScreenshotTest {
     /** Shop.webp: balance 350, nothing owned. */
     @Test fun store() = shoot("store", base)
 
-    /** Shop_active-item.webp: Iskrice selected, enough Zubići → yellow KUPI (500). */
+    /** Shop_active-item.webp: Iskrice selected, enough Zubići → yellow KUPI (200). */
     @Test fun previewIskrice() = shoot("preview_iskrice", base.copy(balance = 650, selected = iskrice))
 
     /** Not enough Zubići: grey KUPI + "Treba ti još 150 🦷". */
-    @Test fun previewInsufficient() = shoot("preview_insufficient", base.copy(selected = iskrice))
+    @Test fun previewInsufficient() = shoot("preview_insufficient", base.copy(balance = 50, selected = iskrice))
 
     @Config(qualifiers = "w360dp-h806dp-xhdpi")
     @Test fun previewInsufficientLargeText() {
-        shoot("preview_insufficient_large_text", base.copy(selected = iskrice), fontScale = 2f)
+        shoot("preview_insufficient_large_text", base.copy(balance = 50, selected = iskrice), fontScale = 2f)
         compose.onNodeWithText("Operi zube = +100", substring = true).assertIsDisplayed()
     }
 
@@ -73,8 +73,8 @@ class ShopScreenshotTest {
     @Test fun ownedEquipped() = shoot(
         "owned_equipped",
         base.copy(
-            owned = setOf("fx_iskrice", "belt_broncani", "crown_cvijece"),
-            loadout = Loadout(mapOf(CosmeticCategory.EFFECT to "fx_iskrice", CosmeticCategory.BELT to "belt_broncani")),
+            owned = setOf("fx_iskrice", "cape_plavi", "crown_cvijece"),
+            loadout = Loadout(mapOf(CosmeticCategory.EFFECT to "fx_iskrice", CosmeticCategory.CAPE to "cape_plavi")),
             selected = iskrice,
         ),
     )

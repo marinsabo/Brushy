@@ -23,6 +23,8 @@ class BrushyApp : Application() {
         container = AppContainer(this)
         // A level reached just before the app was killed is still celebrated.
         container.appScope.launch { container.progression.refresh() }
+        // Brushed-day rewards reached before this version (or before a crash) are granted.
+        container.appScope.launch { container.grantEarnedRewards() }
         // Reminders follow the settings (times, onboarding done / data wiped), observed once.
         container.appScope.launchReminderSync(container.settingsRepository.settings, container.reminderScheduler)
         // A lockout survives restarts; load it before the gate can be opened.

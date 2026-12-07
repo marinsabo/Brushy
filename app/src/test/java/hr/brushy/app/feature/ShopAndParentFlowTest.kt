@@ -105,7 +105,7 @@ class ShopAndParentFlowTest {
 
     @Test fun concurrentPurchasesNeverOverspend() = runBlocking {
         c.economyRepository.post(600, LedgerReason.QUIZ, "seed")
-        val commons = ShopCatalog.items.filter { it.price == 500 }
+        val commons = ShopCatalog.forSale.filter { it.price == 500 }
         val results = commons.map { item -> async(Dispatchers.IO) { c.shopRepository.purchase(item) } }.awaitAll()
         assertEquals(1, results.count { it == PurchaseResult.Purchased })
         assertTrue(results.filterNot { it == PurchaseResult.Purchased }.all { it is PurchaseResult.NotEnough })
@@ -115,8 +115,8 @@ class ShopAndParentFlowTest {
 
     @Test fun sheetActionFollowsBalanceAndOwnership() {
         val iskrice = ShopCatalog.item("fx_iskrice")!!
-        assertEquals(ItemAction.NeedMore(500, 150), ShopUiState(balance = 350).action(iskrice))
-        assertEquals(ItemAction.Buy(500), ShopUiState(balance = 500).action(iskrice))
+        assertEquals(ItemAction.NeedMore(200, 150), ShopUiState(balance = 50).action(iskrice))
+        assertEquals(ItemAction.Buy(200), ShopUiState(balance = 200).action(iskrice))
         assertEquals(ItemAction.Owned, ShopUiState(owned = setOf(iskrice.id)).action(iskrice))
         val worn = ShopUiState(owned = setOf(iskrice.id), loadout = hr.brushy.app.domain.mascot.Loadout().equip(iskrice))
         assertEquals(ItemAction.Owned, worn.action(iskrice))
@@ -128,13 +128,13 @@ class ShopAndParentFlowTest {
             c.shopRepository, c.mascotRepository, c.economyRepository.balance,
             goal = c.settingsRepository.settings.map { it.savingsGoal }, saveGoal = c.settingsRepository::setSavingsGoal,
         )
-        val cape = ShopCatalog.item("cape_zvjezdani")!!
+        val cape = ShopCatalog.item("cape_galakticki")!!
         vm.select(cape)
         vm.state.await { it.selected == cape }
         vm.toggleGoal()
         vm.state.await { it.goal == cape.id }
         val goal = SavingsGoal.of(c.settingsRepository.current().savingsGoal, emptySet(), 600)!!
-        assertEquals(900, goal.missing)
+        assertEquals(400, goal.missing)
         assertNull(SavingsGoal.of(cape.id, setOf(cape.id), 600))
         vm.toggleGoal()
         vm.state.await { it.goal == null }
@@ -158,7 +158,7 @@ class ShopAndParentFlowTest {
 
         vm.select(crown)
         vm.act() // KUPI
-        vm.state.await { crown.id in it.owned && it.balance == 200 && it.purchased == crown.id }
+        vm.state.await { crown.id in it.owned && it.balance == 500 && it.purchased == crown.id }
         vm.act() // a second tap during purchase feedback
         withTimeout(5_000) {
             while (vm.state.value.purchasing != null) {
@@ -182,11 +182,11 @@ class ShopAndParentFlowTest {
         withTimeout(5_000) { c.shopRepository.loadout.first { it.slot(CosmeticCategory.CROWN).item == null } }
 
         // Not enough Zubići: the button does nothing.
-        val rare = ShopCatalog.item("crown_klasicna")!!
+        val rare = ShopCatalog.item("crown_dijamantna")!!
         vm.select(rare)
-        assertEquals(ItemAction.NeedMore(1_500, 1_300), vm.state.await { it.selected == rare }.action(rare))
+        assertEquals(ItemAction.NeedMore(2_000, 1_500), vm.state.await { it.selected == rare }.action(rare))
         vm.act()
-        assertEquals(200, c.economyRepository.balance())
+        assertEquals(500, c.economyRepository.balance())
         assertFalse(rare.id in c.shopRepository.owned.first())
     }
 

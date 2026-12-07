@@ -45,11 +45,11 @@ class MascotGalleryScreenshotTest {
 
     private val loadouts = listOf(
         Loadout(),
-        Loadout(mapOf(CAPE to "cape_plavi", BELT to "belt_broncani", CROWN to "crown_cvijece", EFFECT to "fx_iskrice")),
-        Loadout(mapOf(CAPE to "cape_zvjezdani", BELT to "belt_srebrni", CROWN to "crown_klasicna", BRUSH to "brush_elektricna", EFFECT to "fx_ledeni_prah")),
-        Loadout(mapOf(CAPE to "cape_vatreni", BELT to "belt_zlatni", CROWN to "crown_ledena", BRUSH to "brush_vatrena", EFFECT to "fx_vatreni_prsten")),
-        Loadout(mapOf(CAPE to "cape_galakticki", BELT to "belt_dijamantni", CROWN to "crown_dijamantna", BRUSH to "brush_rainbow", EFFECT to "fx_rainbow_aura")),
-        Loadout(mapOf(CAPE to "cape_zeleni", BRUSH to "brush_ledena")),
+        Loadout(mapOf(CAPE to "cape_plavi", CROWN to "crown_cvijece", EFFECT to "fx_iskrice")),
+        Loadout(mapOf(CAPE to "cape_zvjezdani", CROWN to "crown_klasicna", BRUSH to "brush_elektricna", EFFECT to "fx_iskrice")),
+        Loadout(mapOf(CAPE to "cape_galakticki", CROWN to "crown_dijamantna", BRUSH to "brush_rainbow")),
+        // Items still without art show the missing-art badge.
+        Loadout(mapOf(CAPE to "cape_zeleni", BELT to "belt_zuti", CROWN to "crown_gusarski_sesir")),
     )
 
     @Test fun mascotGallery() {

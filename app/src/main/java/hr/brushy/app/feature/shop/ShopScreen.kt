@@ -107,11 +107,13 @@ fun ShopScreen(header: @Composable () -> Unit, onOpenWardrobe: () -> Unit = {}) 
 }
 
 private val sections = listOf(
-    R.string.shop_section_effects to CosmeticCategory.EFFECT,
-    R.string.shop_section_belts to CosmeticCategory.BELT,
-    R.string.shop_section_crowns to CosmeticCategory.CROWN,
     R.string.shop_section_capes to CosmeticCategory.CAPE,
+    R.string.shop_section_crowns to CosmeticCategory.CROWN,
     R.string.shop_section_brushes to CosmeticCategory.BRUSH,
+    R.string.shop_section_effects to CosmeticCategory.EFFECT,
+    R.string.shop_section_timers to CosmeticCategory.TIMER,
+    R.string.shop_section_celebrations to CosmeticCategory.CELEBRATION,
+    R.string.shop_section_frames to CosmeticCategory.FRAME,
 )
 
 /** Stateless store: sections of horizontal card rows and, with a selection, the preview sheet. */

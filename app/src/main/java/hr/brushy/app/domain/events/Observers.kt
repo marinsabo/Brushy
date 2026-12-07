@@ -57,6 +57,13 @@ class StreakObserver(
     }
 }
 
+/** Observer: grants the wardrobe items earned by brushed days (§10) after a completed brushing. */
+class EarnedRewardsObserver(private val grant: suspend () -> Unit) : ActivityObserver {
+    override suspend fun onEvent(event: ActivityEvent) {
+        if (event is ActivityEvent.BrushingCompleted) grant()
+    }
+}
+
 /**
  * Observer: feeds weekly tasks. Progress itself is derived from history (sessions, quiz attempts,
  * food lookups), so the only thing to record here is the food lookup that has no other history.

@@ -93,7 +93,7 @@ class MascotAndProgressionTest {
             loadout.layers().map { it.first },
         )
         // One item per category: equipping another crown replaces it.
-        val other = ShopCatalog.item("crown_ledena")!!
+        val other = ShopCatalog.item("crown_klasicna")!!
         assertEquals(EquippedSlot(other), loadout.equip(other).slot(CosmeticCategory.CROWN))
         assertEquals(EmptySlot(CosmeticCategory.CROWN), loadout.unequip(CosmeticCategory.CROWN).slot(CosmeticCategory.CROWN))
         // Unknown ids (e.g. removed from the catalogue) degrade to the empty slot.
@@ -101,9 +101,23 @@ class MascotAndProgressionTest {
     }
 
     @Test fun catalogueMatchesSpecTable() {
-        assertEquals(21, ShopCatalog.items.size)
         assertEquals(ShopCatalog.items.size, ShopCatalog.items.map { it.id }.toSet().size)
-        CosmeticCategory.entries.forEach { c -> assertTrue(ShopCatalog.byCategory(c).size >= 4) }
-        assertEquals(10_000, ShopCatalog.item("fx_rainbow_aura")!!.price)
+        val tabs = mapOf(
+            CosmeticCategory.CAPE to 8, CosmeticCategory.CROWN to 9, CosmeticCategory.BRUSH to 7, CosmeticCategory.EFFECT to 7,
+            CosmeticCategory.TIMER to 6, CosmeticCategory.CELEBRATION to 5, CosmeticCategory.FRAME to 6, CosmeticCategory.BELT to 0,
+        )
+        tabs.forEach { (category, size) -> assertEquals(category.name, size, ShopCatalog.byCategory(category).size) }
+        assertEquals(setOf(200, 500, 1_000, 2_000), ShopCatalog.forSale.map { it.price }.toSet())
+        assertEquals(2_000, ShopCatalog.item("crown_dijamantna")!!.price)
+        assertEquals(500, ShopCatalog.item("timer_plak")!!.price)
+        assertEquals(setOf(CosmeticCategory.TIMER, CosmeticCategory.CELEBRATION, CosmeticCategory.FRAME), CosmeticCategory.entries.filterNot { it.wornOnBrushy }.toSet())
+        // Earned by brushed days, never sold.
+        assertEquals(
+            mapOf("belt_zuti" to 7, "belt_zeleni" to 14, "belt_plavi" to 30, "fx_zvjezdana_aura" to 66, "belt_sampionski" to 100),
+            ShopCatalog.earned.associate { it.id to it.earnedAtDays },
+        )
+        // Retired items left the catalogue; a tester's old row resolves to nothing.
+        listOf("belt_broncani", "fx_ledeni_prah", "fx_vatreni_prsten", "fx_rainbow_aura", "cape_vatreni", "crown_ledena", "brush_ledena", "brush_vatrena")
+            .forEach { assertNull(it, ShopCatalog.item(it)) }
     }
 }

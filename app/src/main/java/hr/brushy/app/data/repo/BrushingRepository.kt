@@ -71,6 +71,9 @@ class BrushingRepository(
     /** Days with at least one completed brushing, in total (Put od 66 dana; repairs don't count). */
     val brushedDays: Flow<Int> = dao.observeCompletedDates().map { it.size }
 
+    /** [brushedDays] now; safe inside a transaction. */
+    suspend fun brushedDayCount(): Int = dao.completedDates().size
+
     fun observeSlots(): Flow<BrushingSlots> {
         val now = clock.now()
         val zone = clock.zone()

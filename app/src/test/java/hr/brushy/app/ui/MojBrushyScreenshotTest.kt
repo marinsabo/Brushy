@@ -44,7 +44,7 @@ class MojBrushyScreenshotTest {
         look = MascotLook(3, MascotForm.Level(3), Loadout().equip(cape)),
         lifetimeEarned = 2_100,
         streak = 9,
-        goal = SavingsGoal(ShopCatalog.item("cape_zvjezdani")!!, 620),
+        goal = SavingsGoal(ShopCatalog.item("cape_galakticki")!!, 620),
         owned = listOf(cape, ShopCatalog.item("crown_cvijece")!!),
         journey = Journey.progress(52),
     )

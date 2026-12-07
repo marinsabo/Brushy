@@ -37,6 +37,7 @@ import hr.brushy.app.domain.activity.QuizActivity
 import hr.brushy.app.domain.activity.Transactor
 import hr.brushy.app.domain.activity.WeeklyTaskActivity
 import hr.brushy.app.domain.events.ActivityEventBus
+import hr.brushy.app.domain.events.EarnedRewardsObserver
 import hr.brushy.app.domain.events.ParentAnalyticsObserver
 import hr.brushy.app.domain.events.ProgressionObserver
 import hr.brushy.app.domain.events.StreakObserver
@@ -117,6 +118,7 @@ class AppContainer(
         eventBus.subscribe(WalletObserver(economyRepository))
         eventBus.subscribe(StreakObserver(brushingRepository, economyRepository))
         eventBus.subscribe(WeeklyTasksObserver(weeklyTaskRepository))
+        eventBus.subscribe(EarnedRewardsObserver(::grantEarnedRewards))
         eventBus.subscribe(progression)
     }
 
@@ -144,6 +146,9 @@ class AppContainer(
 
     /** A timer engine bound to [scope] (normally `viewModelScope`). */
     fun timerEngine(scope: CoroutineScope) = TimerEngine(scope, clock, timeSource = timerTimeSource)
+
+    /** Grants the brushed-day rewards (§10); call after a completed brushing and on app start. */
+    suspend fun grantEarnedRewards() = shopRepository.grantEarnedRewards(brushingRepository.brushedDayCount())
 
     /** GDPR wipe: Room + DataStore + alarms. The app then restarts at Welcome. */
     suspend fun clearAllData() {

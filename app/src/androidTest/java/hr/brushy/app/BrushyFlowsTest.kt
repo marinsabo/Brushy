@@ -151,9 +151,9 @@ class BrushyFlowsTest {
         launch()
 
         compose.onNodeWithContentDescription(string(R.string.cd_zubici)).performClick()
-        awaitText(R.string.shop_section_effects)
+        awaitText(R.string.shop_section_capes)
         awaitNode(hasText(startingBalance.toString()), unmerged = true)
-        compose.onNodeWithText(item.name).performClick()
+        compose.onNodeWithText(item.name).performScrollTo().performClick()
         val buy = hasContentDescription(plural(R.plurals.cd_shop_buy, item.price, item.price)) and hasClickAction()
         awaitNode(buy)
         compose.onNode(buy).performClick()
@@ -415,9 +415,9 @@ class BrushyFlowsTest {
     fun childSeesHowManyCoinsAreMissingInTheStore() {
         launch()
         description(R.string.cd_zubici).performClick()
-        awaitText(R.string.shop_section_effects)
+        awaitText(R.string.shop_section_capes)
         val item = container.shopRepository.catalog.single { it.id == "fx_iskrice" }
-        compose.onNodeWithText(item.name).performClick()
+        compose.onNodeWithText(item.name).performScrollTo().performClick()
         awaitText(R.string.shop_need_more, item.price)
         compose.onNodeWithContentDescription(plural(R.plurals.cd_shop_buy, item.price, item.price)).assertIsNotEnabled()
         assertTrue(runBlocking { container.shopRepository.owned.first().isEmpty() })
