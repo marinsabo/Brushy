@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- AssetCatalog resolves these names from content keys and the asset naming contract.
-     The mascot compositor also loads layers, masks, patterns and brush-free patches (nobrush_*) from the mascot rig. -->
+     The mascot compositor also loads layers, masks, patterns and brush-free patches (nobrush_*) from the mascot rig, and JourneyArt loads the trip postcards (journey_*). -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@drawable/ic_*,@drawable/fallback_*,@drawable/mascot_*,@drawable/item_*,@drawable/layer_*,@drawable/mask_*,@drawable/pattern_*,@drawable/teeth_*,@drawable/nobrush_*,@drawable/fx_sparkle" />
+    tools:keep="@drawable/ic_*,@drawable/fallback_*,@drawable/mascot_*,@drawable/item_*,@drawable/layer_*,@drawable/mask_*,@drawable/pattern_*,@drawable/teeth_*,@drawable/nobrush_*,@drawable/fx_sparkle,@drawable/journey_*" />
