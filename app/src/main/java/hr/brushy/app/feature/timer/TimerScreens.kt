@@ -1112,14 +1112,13 @@ private fun Teeth(
         }
         if (highlight != null) {
             // Spotlight: the teeth still to brush and the gums step back so the zone being brushed stands
-            // out with its dirt fully visible while it fades. Clean teeth keep most of their shine; the final
+            // out with its dirt fully visible while it fades. Clean teeth keep their shine; the final
             // bite and tongue zone covers the whole mouth, so nothing dims there.
             if (surface != BrushingSurface.FINISH) {
                 Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
                     val bounds = IntSize(size.width.roundToInt(), size.height.roundToInt())
                     drawImage(art, dstSize = bounds, colorFilter = ColorFilter.tint(SpotlightDim, BlendMode.SrcIn))
-                    sparkled.forEach { drawImage(enamel[it.ordinal], dstSize = bounds, alpha = CleanLift, blendMode = BlendMode.DstOut) }
-                    drawImage(enamel[highlight.ordinal], dstSize = bounds, blendMode = BlendMode.DstOut)
+                    (sparkled + highlight).forEach { drawImage(enamel[it.ordinal], dstSize = bounds, blendMode = BlendMode.DstOut) }
                 }
             }
             // A line around the zone (only its outer or inner side in Pro pranje) with a breathing glow.
@@ -1360,10 +1359,9 @@ private fun Quadrant.zoneRect(surface: BrushingSurface?): FRect {
 
 /**
  * Veil over the teeth still to brush and the gums: a deep sea blue, dark enough that the zone being
- * brushed is the one bright patch from across the bathroom. Clean teeth keep part of their light.
+ * brushed stands out from across the bathroom. Clean teeth are never veiled: clean means shiny.
  */
 private val SpotlightDim = Color(0x80083A5C)
-private const val CleanLift = 0.6f
 
 
 /** How long a new zone's outline takes to draw itself on. */
