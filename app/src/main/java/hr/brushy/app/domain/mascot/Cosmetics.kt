@@ -47,7 +47,7 @@ object ShopCatalog {
         CosmeticItem("crown_pehar", "Pehar", CosmeticCategory.CROWN, Rarity.EPIC),
         CosmeticItem("crown_vrtlog_paste", "Vrtlog paste", CosmeticCategory.CROWN, Rarity.RARE),
         CosmeticItem("brush_elektricna", "Električna", CosmeticCategory.BRUSH, Rarity.COMMON),
-        CosmeticItem("brush_rainbow", "Rainbow", CosmeticCategory.BRUSH, Rarity.EPIC),
+        CosmeticItem("brush_rainbow", "Duga", CosmeticCategory.BRUSH, Rarity.EPIC),
         CosmeticItem("brush_sablja", "Sablja", CosmeticCategory.BRUSH, Rarity.RARE),
         CosmeticItem("brush_kost", "Kost", CosmeticCategory.BRUSH, Rarity.RARE),
         CosmeticItem("brush_raketa", "Raketa", CosmeticCategory.BRUSH, Rarity.EPIC),
