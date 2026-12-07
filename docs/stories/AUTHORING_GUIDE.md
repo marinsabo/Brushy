@@ -58,13 +58,13 @@ Popis likova i njihovih poza je u `app/src/main/assets/content/stories/cast.json
 | `brushy` | Brushy | stand, happy, sad, wink (već postoje u aplikaciji), surprised, thinking, pointing, brave (treba nacrtati) |
 | `vila` | Šećerna vila | stand, sneaky, laugh, angry, surprised, flying, defeated |
 | `flosi` | Flosi | stand, happy, stretch, pointing, worried, cheer |
-| `dr_zubic` | Dr. Zubić | stand, thumbs, worried (zasad Brushyjeva liječnička slika iz aplikacije), cooking, explaining, happy |
+| `dr_zubic` | Dr. Zubić (Brushyjev rođak, zaseban lik) | stand, thumbs, worried, cooking, explaining, happy |
 | `kario` | Kario | stand, sneaky, hiding, laugh, scared, defeated |
 
 Poza se smije dodati ili preimenovati: samo javi, ili dopiši u `cast.json`. Novi lik isto tako.
 
-**Otvoreno pitanje:** je li Dr. Zubić Brushy u bijeloj kuti (onda ne može biti na istoj slici s Brushyjem)
-ili zaseban lik? Zasad koristi Brushyjeve liječničke slike koje već imamo.
+Dr. Zubić je Brushyjev rođak, zaseban lik: smiju biti zajedno na slici. Treba mu vlastiti izgled (ne
+Brushyjeva liječnička slika iz aplikacije), ali neka se vidi da su rod.
 
 ## 5. Slike: pravila za crtanje (AI)
 

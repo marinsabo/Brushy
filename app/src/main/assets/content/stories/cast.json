@@ -39,9 +39,9 @@
     {
       "id": "dr_zubic", "name": "Dr. Zubić", "color": "#2E8B57",
       "poses": {
-        "stand": "res:mascot_doctor",
-        "thumbs": "res:mascot_doctor_thumbs",
-        "worried": "res:mascot_doctor_worried",
+        "stand": "dr_zubic/stand.webp",
+        "thumbs": "dr_zubic/thumbs.webp",
+        "worried": "dr_zubic/worried.webp",
         "cooking": "dr_zubic/cooking.webp",
         "explaining": "dr_zubic/explaining.webp",
         "happy": "dr_zubic/happy.webp"
