@@ -133,15 +133,15 @@ Android drawables live in `app/src/main/res/drawable-nodpi/`. Resource names bel
 | `layer_brush_raketa` | 1024 wide | tools/make_brush_sprites.py | Worn brush, horizontal, drawn along the form's `brush_sprite` axis |
 | `layer_brush_bambus` | 1024 wide | tools/make_brush_sprites.py | Worn brush, horizontal, drawn along the form's `brush_sprite` axis |
 | `layer_brush_kist` | 1024 wide | tools/make_brush_sprites.py | Worn brush, horizontal, drawn along the form's `brush_sprite` axis |
-| `nobrush_level_1` | brush bbox | tools/make_brush_axes.py | Base art with the brush inpainted out (brush pictures) |
-| `nobrush_level_2` | brush bbox | tools/make_brush_axes.py | Base art with the brush inpainted out (brush pictures) |
-| `nobrush_level_3` | brush bbox | tools/make_brush_axes.py | Base art with the brush inpainted out (brush pictures) |
-| `nobrush_level_4` | brush bbox | tools/make_brush_axes.py | Base art with the brush inpainted out (brush pictures) |
-| `nobrush_level_5` | brush bbox | tools/make_brush_axes.py | Base art with the brush inpainted out (brush pictures) |
-| `nobrush_level_6` | brush bbox | tools/make_brush_axes.py | Base art with the brush inpainted out (brush pictures) |
-| `nobrush_level_7` | brush bbox | tools/make_brush_axes.py | Base art with the brush inpainted out (brush pictures) |
-| `nobrush_level_8` | brush bbox | tools/make_brush_axes.py | Base art with the brush inpainted out (brush pictures) |
-| `nobrush_golden` | brush bbox | tools/make_brush_axes.py | Base art with the brush inpainted out (brush pictures) |
+| `nobrush_level_1` | brush bbox | tools/make_brush_axes.py --ai | Base art with the brush removed by ChatGPT, aligned (ECC affine) and used only inside the grown brush mask (brush pictures) |
+| `nobrush_level_2` | brush bbox | tools/make_brush_axes.py --ai | Base art with the brush removed by ChatGPT, aligned (ECC affine) and used only inside the grown brush mask (brush pictures) |
+| `nobrush_level_3` | brush bbox | tools/make_brush_axes.py --ai | Base art with the brush removed by ChatGPT, aligned (ECC affine) and used only inside the grown brush mask (brush pictures) |
+| `nobrush_level_4` | brush bbox | tools/make_brush_axes.py --ai | Base art with the brush removed by ChatGPT, aligned (ECC affine) and used only inside the grown brush mask (brush pictures) |
+| `nobrush_level_5` | brush bbox | tools/make_brush_axes.py --ai | Base art with the brush removed by ChatGPT, aligned (ECC affine) and used only inside the grown brush mask (brush pictures) |
+| `nobrush_level_6` | brush bbox | tools/make_brush_axes.py --ai | Base art with the brush removed by ChatGPT, aligned (ECC affine) and used only inside the grown brush mask (brush pictures) |
+| `nobrush_level_7` | brush bbox | tools/make_brush_axes.py --ai | Base art with the brush removed by ChatGPT, aligned (ECC affine) and used only inside the grown brush mask (brush pictures) |
+| `nobrush_level_8` | brush bbox | tools/make_brush_axes.py --ai | Base art with the brush removed by ChatGPT, aligned (ECC affine) and used only inside the grown brush mask (brush pictures) |
+| `nobrush_golden` | brush bbox | tools/make_brush_axes.py --ai | Base art with the brush removed by ChatGPT, aligned (ECC affine) and used only inside the grown brush mask (brush pictures) |
 | `item_cape_gusarski` | 256 × 256 | tools/make_store_items.py + tools/cosmetics.py | Standalone shop thumbnail |
 | `item_cape_dino` | 256 × 256 | tools/make_store_items.py + tools/cosmetics.py | Standalone shop thumbnail |
 | `item_cape_nindza` | 256 × 256 | tools/make_store_items.py + tools/cosmetics.py | Standalone shop thumbnail |
