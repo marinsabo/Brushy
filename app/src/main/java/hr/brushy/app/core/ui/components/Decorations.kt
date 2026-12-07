@@ -33,10 +33,18 @@ private data class Piece(val x: Float, val y: Float, val kind: PieceKind, val co
 /**
  * Celebration confetti (Streak extended, Quiz end, correct answer): red dots, yellow stars, green
  * squiggles and blue bars, gently floating. Deterministic for a given [seed] (screenshot tests).
- * Fills [modifier]'s bounds; draw it behind or around the mascot.
+ * Fills [modifier]'s bounds; draw it behind or around the mascot. A BRAVO celebration (PRODUCT_SPEC
+ * §10) swaps the pieces through [piece]: piece index, centre and size unit, already rotated.
  */
 @Composable
-fun Confetti(modifier: Modifier = Modifier, count: Int = 26, seed: Int = 7, animate: Boolean = true, burstMillis: Int? = null) {
+fun Confetti(
+    modifier: Modifier = Modifier,
+    count: Int = 26,
+    seed: Int = 7,
+    animate: Boolean = true,
+    burstMillis: Int? = null,
+    piece: (DrawScope.(index: Int, centre: Offset, unit: Float) -> Unit)? = null,
+) {
     val pieces = remember(count, seed) {
         val r = Random(seed)
         val palette = mapOf(
@@ -59,13 +67,13 @@ fun Confetti(modifier: Modifier = Modifier, count: Int = 26, seed: Int = 7, anim
     } else 0f
     Canvas(modifier) {
         val unit = size.minDimension / 22f
-        pieces.forEach { p ->
+        pieces.forEachIndexed { i, p ->
             val dy = sin((t + p.phase) * 2 * PI).toFloat() * unit * 0.6f
             val c = Offset(
                 (0.5f + (p.x - 0.5f) * burst) * size.width,
                 (0.5f + (p.y - 0.5f) * burst) * size.height + dy,
             )
-            rotate(p.angle + t * 40f, c) { drawPiece(p, c, unit * p.size) }
+            rotate(p.angle + t * 40f, c) { if (piece != null) piece(i, c, unit * p.size) else drawPiece(p, c, unit * p.size) }
         }
     }
 }

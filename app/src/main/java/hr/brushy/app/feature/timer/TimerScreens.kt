@@ -108,7 +108,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
@@ -882,6 +881,7 @@ private fun CountdownRing(
     starScale: () -> Float = { 1f },
 ) {
     val running = animate && !paused
+    val styleId = LocalMascotLook.current?.loadout?.slot(CosmeticCategory.TIMER)?.item?.id?.takeIf(TimerStyles::has)
     val finale by rememberUpdatedState(remainingSec <= 10)
     val motion = rememberMotionClock(running) { 1f }
     // The halo breathes once every 4 s, four times as fast in the last ten seconds.
@@ -911,9 +911,12 @@ private fun CountdownRing(
             drawArc(RingTrack, 0f, 360f, false, topLeft, arc, style = Stroke(stroke))
 
             // The arc runs from blue at the start to a head that warms from blue through violet to pink.
+            // A worn timer style (PRODUCT_SPEC §10) draws its own arc, dot, quarter marks and payoff instead.
             val sweep = 360f * progress.coerceIn(0f, 1f)
             val head = arcHead(progress)
-            if (sweep > 0f) {
+            if (styleId != null) {
+                with(TimerStyles) { drawStyledArc(styleId, center, track, stroke, progress, if (animate) motion.value else 0f) }
+            } else if (sweep > 0f) {
                 rotate(-90f) {
                     drawArc(
                         Brush.sweepGradient(0f to BrushyColors.BrushyBlue, sweep / 360f to head, 1f to head, center = center),
@@ -958,20 +961,7 @@ private fun CountdownRing(
             drawPath(star, if (starLit) BrushyColors.Yellow else Color.White)
             drawPath(star, if (starLit) Color.White else BrushyColors.YellowShadow, style = Stroke(2.dp.toPx()))
         }
-        // An equipped timer style plays its story inside the white disc, with the time on a soft plate.
-        val styleId = LocalMascotLook.current?.loadout?.slot(CosmeticCategory.TIMER)?.item?.id?.takeIf(TimerStyles::has)
-        if (styleId == null) {
-            CountdownText(remainingSec, animate)
-        } else {
-            TimerStyleScene(
-                styleId, progress,
-                Modifier.size(TimerDimens.Ring - TimerDimens.RingStroke * 2).clip(CircleShape),
-                animate = running,
-            )
-            Box(Modifier.background(Color.White.copy(alpha = 0.8f), RoundedCornerShape(16.dp)).padding(horizontal = 10.dp)) {
-                CountdownText(remainingSec, animate)
-            }
-        }
+        CountdownText(remainingSec, animate)
         if (paused) Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.3f), CircleShape))
     }
 }

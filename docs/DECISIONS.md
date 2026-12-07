@@ -2,6 +2,7 @@
 
 Settled questions, newest first, so they are not reopened. Details live in the linked docs.
 
+- 2026-12-07 · Shop motion after phone test: timer styles live on the countdown ring (dot + themed arc), never inside the timer; celebrations are only BRAVO confetti styles (Zvjezdice, Srca, Mjehurići od paste, Zlatni pljusak, Navijačke trakice) replacing Škrinja/Vulkan/Puf!/Lansiranje/Stadion; effects toned down, none dropped; no combination may overwhelm ([PRODUCT_SPEC §10](PRODUCT_SPEC.md)).
 - 2026-12-07 · Shop catalogue: six themes (Gusari, Dino, Svemir, Nindža, Navijač, Brushy) across the v1 tabs, prices 200–2 000; karate belts at 7/14/30, champion belt at 100, Zvjezdana aura (66 sparkles) at 66 ([PRODUCT_SPEC §10](PRODUCT_SPEC.md)). Scenes behind Brushy come after v1.
 - 2026-12-07 · Shop: "Put do mora" is dropped; the shop focuses on items. Belts and the Rainbow aura become free rewards for brushing (and get better art). No loot boxes or anything random.
 - 2026-12-07 · Dr. Zubić is Brushy's cousin, a separate character with his own art. The 10 story chapters stay as the writer proposed and change along the way.

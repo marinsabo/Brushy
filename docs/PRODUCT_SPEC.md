@@ -325,12 +325,21 @@ seasonal-only. 🎨 = new AI art worn on Brushy; everything else is drawn in cod
 | Krune i kape | Cvijeće 200, Klasična kruna 500, Dijamantna kruna 2 000 · 🎨 Gusarski šešir 500, Ljuska jajeta 500, Antene 500, Nindža traka 500, Pehar 1 000, Vrtlog paste (toothpaste swirl) 500 |
 | Četkice | Električna 200, Rainbow 1 000 · 🎨 Sablja 500, Kost 500, Raketa 1 000, Bambus 500, Kist 500 |
 | Efekti (code particles) | Iskrice, Zlatnici, Dino tragovi (footprints, ferns), Planeti (orbiting), Latice trešnje, Navijački konfeti, Pjena — 200 each |
-| Timer (code) | Potraga za blagom (ship → chest), Izlijeganje (egg cracks each 30 s, hatches), Let na Mjesec (rocket drops a stage each 30 s, lands), Bambus raste (one segment each 30 s), Utakmica (goal at the end) — 1 000 each; Lov na plak (plaque monsters gone by the end) 500 |
-| Proslave (BRAVO, code) | Škrinja s blagom 500, Vulkan konfeta 500, Puf! (smoke, Brushy reappears) 500, Lansiranje 1 000, Stadion (crowd wave) 1 000 |
+| Timer (code, on the countdown ring) | Potraga za blagom (ship → chest), Izlijeganje (egg cracks each 30 s, hatches), Let na Mjesec (rocket drops a stage each 30 s, lands), Bambus raste (a leaf each 30 s), Utakmica (goal at the end) — 1 000 each; Lov na plak (four plaque blobs wiped off the ring) 500 |
+| Proslave (BRAVO confetti, code) | Zvjezdice 500, Srca 500, Mjehurići od paste 500, Zlatni pljusak (coins and gems) 1 000, Navijačke trakice (two-colour streamers) 1 000 |
 | Okviri (Dom avatar, code) | Uže, Otisci, Portal, Bambus, Kockice, Zubići — 200 each |
 
 - Defaults stay free and unlisted: the plain timer ring, the current BRAVO screen, no frame.
-- Timer styles tell a 4-beat story, one beat per 30-second quadrant, with a payoff at the end.
+- Timer styles change only the countdown ring, never the middle of the timer (owner, 2026-12-07): the arc
+  takes the theme, the dot that leads it becomes a small object, each 30-second quarter leaves a mark on
+  the ring and the end of the ring shows a small payoff (a 4-beat story).
+- Celebrations change only what the BRAVO confetti burst is made of: same size and length as the default
+  confetti (about a second), no scenes or large objects (owner, 2026-12-07).
+- **No combination may overwhelm** (owner, 2026-12-07). One loud thing at a time: while the BRAVO burst
+  plays, Brushy's effect waits; on the timer only the ring's dot moves. Effects are quiet background: about
+  six small pieces, slow (one cycle in about 10 s), semi-transparent, at most one piece in front of Brushy
+  and never over his face; planets stay small and behind him. A screenshot test renders the loudest outfit
+  on BRAVO (`BravoCelebrationsScreenshotTest.loudestOutfitOnBravoStaysCalm`).
 - Motion: effects, timers and celebrations move; reduced motion makes them still. Brushy stays static (§9).
 - **Not sold, earned by brushed days** (§9a): Žuti pojas 7, Zeleni pojas 14, Plavi pojas 30,
   Zvjezdana aura 66 (a glow of 66 sparkles, code), Šampionski pojas 100. Belts are karate belts with a

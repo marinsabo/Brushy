@@ -17,7 +17,9 @@ import kotlin.math.floor
 import kotlin.math.sin
 
 /**
- * Effects drawn in code around Brushy (PRODUCT_SPEC §10: Efekti and Zvjezdana aura). [u] is the
+ * Effects drawn in code around Brushy (PRODUCT_SPEC §10: Efekti and Zvjezdana aura). They are quiet
+ * background: about six small pieces, one slow cycle per loop, at most one piece in front of Brushy
+ * and never over his face, so any outfit plus a timer style or celebration stays calm. [u] is the
  * position in one seamless [LOOP_MS] loop (0..1): every particle moves a whole number of cycles
  * per loop. Under reduced motion the caller passes a fixed [STILL].
  */
@@ -65,14 +67,14 @@ internal object CodeEffects {
         fun fall(i: Int, k: Int) = fract(rnd(i, 1) + u * k)
 
         fun coins(d: DrawScope, front: Boolean) {
-            repeat(12) { i ->
-                if ((i % 3 == 0) != front) return@repeat
-                val p = fall(i, 1 + i % 2)
+            repeat(6) { i ->
+                if ((i == 0) != front) return@repeat
+                val p = fall(i, 1)
                 val x = sideX(rnd(i, 2))
                 val y = area.top + p * area.height
-                val r = px * (.035f + .015f * rnd(i, 3))
-                val flip = abs(cos(tau * (u * (2 + i % 3) + rnd(i, 4))))
-                val a = fade(p)
+                val r = px * (.028f + .012f * rnd(i, 3))
+                val flip = abs(cos(tau * (u + rnd(i, 4))))
+                val a = fade(p) * .85f
                 d.drawOval(GoldDark, Offset(x - r * flip, y - r), Size(2 * r * flip + 1, 2 * r), alpha = a)
                 d.drawOval(Gold, Offset(x - r * .8f * flip, y - r * .8f), Size(1.6f * r * flip + 1, 1.6f * r), alpha = a)
                 d.drawCircle(Color.White, r * .18f, Offset(x - r * .35f * flip, y - r * .35f), alpha = a * .8f)
@@ -80,37 +82,37 @@ internal object CodeEffects {
         }
 
         fun petals(d: DrawScope, front: Boolean) {
-            repeat(14) { i ->
-                if ((i % 4 == 0) != front) return@repeat
+            repeat(7) { i ->
+                if ((i == 0) != front) return@repeat
                 val p = fall(i, 1)
                 val x = area.left + rnd(i, 2) * area.width + sin(tau * (p * 2 + rnd(i, 5))) * w * .05f
                 if (front && x > body.left + w * .25f && x < body.right - w * .25f) return@repeat
                 val y = area.top + p * area.height
                 val r = px * (.022f + .01f * rnd(i, 3))
-                d.rotate(360f * (u * (1 + i % 2) + rnd(i, 4)), Offset(x, y)) {
-                    petal(this, x, y, r, if (i % 2 == 0) PetalLight else PetalDark, fade(p))
+                d.rotate(360f * (u + rnd(i, 4)), Offset(x, y)) {
+                    petal(this, x, y, r, if (i % 2 == 0) PetalLight else PetalDark, fade(p) * .85f)
                 }
             }
         }
 
         fun confetti(d: DrawScope, front: Boolean) {
-            repeat(18) { i ->
-                if ((i % 3 == 0) != front) return@repeat
-                val p = fall(i, 1 + i % 2)
+            repeat(8) { i ->
+                if ((i == 0) != front) return@repeat
+                val p = fall(i, 1)
                 val x = sideX(rnd(i, 2)) + sin(tau * (p + rnd(i, 6))) * w * .03f
                 val y = area.top + p * area.height
                 val s = px * (.018f + .01f * rnd(i, 3))
-                val turn = cos(tau * (u * (3 + i % 2) + rnd(i, 4)))
+                val turn = cos(tau * (u * 2 + rnd(i, 4)))
                 d.rotate(360f * rnd(i, 7) + 90f * u, Offset(x, y)) {
-                    drawRect(Confetti[i % Confetti.size], Offset(x - s, y - s * .5f * abs(turn)), Size(2 * s, s * abs(turn) + 1), alpha = fade(p))
+                    drawRect(Confetti[i % Confetti.size], Offset(x - s, y - s * .5f * abs(turn)), Size(2 * s, s * abs(turn) + 1), alpha = fade(p) * .85f)
                 }
             }
         }
 
         fun foam(d: DrawScope, front: Boolean) {
-            repeat(14) { i ->
-                if ((i % 4 == 0) != front) return@repeat
-                val p = fract(rnd(i, 1) + u * (1 + i % 2))
+            repeat(7) { i ->
+                if ((i == 0) != front) return@repeat
+                val p = fract(rnd(i, 1) + u)
                 val x = sideX(rnd(i, 2)) + sin(tau * (p * 2 + rnd(i, 5))) * w * .025f
                 val y = area.bottom - p * area.height * .85f
                 val r = px * (.02f + .03f * rnd(i, 3)) * (.7f + .3f * p)
@@ -125,11 +127,11 @@ internal object CodeEffects {
             val c = Offset(body.center.x, body.top + h * .56f)
             val a = w * .6f
             val b = h * .13f
-            if (!front) d.drawOval(Orbit, Offset(c.x - a, c.y - b), Size(2 * a, 2 * b), alpha = .35f, style = Stroke(w * .006f))
+            // Behind Brushy only: they show at his sides and pass behind him.
+            if (front) return
             Planets.forEachIndexed { i, planet ->
                 val angle = tau * (u * planet.turns + i / Planets.size.toFloat())
                 val depth = sin(angle)
-                if ((depth > 0) != front) return@forEachIndexed
                 val pos = Offset(c.x + a * cos(angle), c.y + b * depth)
                 val r = px * planet.size * (.85f + .15f * depth)
                 if (planet.ring) d.drawOval(planet.light, Offset(pos.x - r * 1.8f, pos.y - r * .4f), Size(r * 3.6f, r * .8f), style = Stroke(r * .22f))
@@ -147,7 +149,7 @@ internal object CodeEffects {
             // A trail of footprints appears step by step across the ground, then fades.
             repeat(6) { i ->
                 val appear = i / 8f
-                val age = fract(u * 2 - appear)
+                val age = fract(u - appear)
                 val a = when {
                     age < .05f -> age / .05f
                     age < .55f -> 1f
@@ -157,7 +159,7 @@ internal object CodeEffects {
                 if (a <= 0f) return@repeat
                 val x = area.left + area.width * (.12f + i * .15f)
                 val y = ground + h * (if (i % 2 == 0) .015f else -.015f)
-                footprint(d, Offset(x, y), px * .04f, DinoPrint, a * .75f, 90f)
+                footprint(d, Offset(x, y), px * .035f, DinoPrint, a * .5f, 90f)
             }
         }
 
@@ -252,9 +254,8 @@ internal object CodeEffects {
     private class Planet(val light: Color, val dark: Color, val size: Float, val turns: Int, val ring: Boolean = false)
 
     private val Planets = listOf(
-        Planet(Color(0xFFFFCC80), Color(0xFFE65100), .055f, 1, ring = true),
-        Planet(Color(0xFF80DEEA), Color(0xFF1565C0), .045f, 2),
-        Planet(Color(0xFFEF9A9A), Color(0xFFC62828), .03f, 3),
+        Planet(Color(0xFFFFCC80), Color(0xFFE65100), .032f, 1, ring = true),
+        Planet(Color(0xFF80DEEA), Color(0xFF1565C0), .026f, 1),
     )
 
     private val Gold = Color(0xFFFFD54F)
@@ -263,7 +264,6 @@ internal object CodeEffects {
     private val PetalDark = Color(0xFFF48FB1)
     private val Confetti = listOf(Color(0xFF2B72C9), Color(0xFFFFC800), Color(0xFFF96161), Color(0xFF59CC01), Color(0xFF13D5F3), Color.White)
     private val FoamEdge = Color(0xFF81D4FA)
-    private val Orbit = Color(0xFF90CAF9)
     private val DinoPrint = Color(0xFF6D8B3A)
     private val FernLight = Color(0xFF8BC34A)
     private val FernDark = Color(0xFF558B2F)

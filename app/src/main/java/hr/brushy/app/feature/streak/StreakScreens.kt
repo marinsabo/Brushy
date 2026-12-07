@@ -38,6 +38,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -85,6 +86,7 @@ import hr.brushy.app.domain.mascot.MascotMoodResolver
 import hr.brushy.app.domain.streak.DayMark
 import hr.brushy.app.domain.streak.RepairOption
 import java.time.DayOfWeek
+import kotlinx.coroutines.delay
 
 /** Acknowledge the streak break or repair a single missed day, then [onDone]. */
 @Composable
@@ -141,27 +143,30 @@ fun BravoContent(
                 style = BrushyType.Display.copy(fontSize = 44.sp, lineHeight = 52.sp), color = BrushyColors.OnCyan, maxLines = 1,
             )
         }
-        val celebration = LocalMascotLook.current?.loadout?.slot(CosmeticCategory.CELEBRATION)?.item?.id?.takeIf(BravoCelebrations::has)
+        // A worn celebration only changes the burst's pieces (PRODUCT_SPEC §10).
+        val celebration = LocalMascotLook.current?.loadout?.slot(CosmeticCategory.CELEBRATION)?.item?.id
+        // One loud thing at a time: Brushy's effect waits until the burst is over.
+        var burstDone by remember { mutableStateOf(!animate) }
+        LaunchedEffect(Unit) {
+            delay(feedback.durationMillis.toLong())
+            burstDone = true
+        }
         Box(Modifier.fillMaxWidth().height(170.dp), contentAlignment = Alignment.Center) {
-            val mascot: @Composable () -> Unit = {
-                val pop = rememberPopIn(animate)
-                MascotRenderer(
-                    mood = MascotMoodResolver.resolve(MascotContext.REWARD),
-                    modifier = Modifier.fillMaxHeight().graphicsLayer {
-                        val scale = if (feedback.bedtime) 0.9f + 0.1f * pop else 0.65f + 0.35f * pop
-                        scaleX = scale
-                        scaleY = scale
-                        translationY = -size.height * (if (feedback.bedtime) 0.05f else 0.22f) * (pop - 1f)
-                    },
-                    animateEffects = animate && !feedback.bedtime,
-                )
-            }
-            if (celebration != null) {
-                BravoCelebration(celebration, Modifier.fillMaxSize(), animate, feedback.bedtime, mascot)
-            } else {
-                Confetti(Modifier.fillMaxWidth(0.87f).fillMaxHeight(), count = feedback.particles, animate = animate, burstMillis = feedback.durationMillis)
-                mascot()
-            }
+            Confetti(
+                Modifier.fillMaxWidth(0.87f).fillMaxHeight(), count = feedback.particles, animate = animate,
+                burstMillis = feedback.durationMillis, piece = BravoCelebrations.piece(celebration),
+            )
+            val pop = rememberPopIn(animate)
+            MascotRenderer(
+                mood = MascotMoodResolver.resolve(MascotContext.REWARD),
+                modifier = Modifier.fillMaxHeight().graphicsLayer {
+                    val scale = if (feedback.bedtime) 0.9f + 0.1f * pop else 0.65f + 0.35f * pop
+                    scaleX = scale
+                    scaleY = scale
+                    translationY = -size.height * (if (feedback.bedtime) 0.05f else 0.22f) * (pop - 1f)
+                },
+                animateEffects = animate && !feedback.bedtime && burstDone,
+            )
         }
         today()
         Spacer(Modifier.height(14.dp))

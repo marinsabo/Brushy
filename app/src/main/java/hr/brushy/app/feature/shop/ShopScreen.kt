@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -39,8 +40,10 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -66,8 +69,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import hr.brushy.app.core.ui.components.Confetti
 import hr.brushy.app.domain.reward.RewardEvent
 import hr.brushy.app.domain.reward.RewardFeedback
-import hr.brushy.app.feature.streak.BravoCelebration
-import hr.brushy.app.feature.timer.TimerStyleScene
+import hr.brushy.app.feature.streak.BravoCelebrations
+import hr.brushy.app.feature.timer.TimerStylePreview
 import hr.brushy.app.feature.timer.rememberRewardAnimation
 import hr.brushy.app.LocalAppContainer
 import hr.brushy.app.R
@@ -91,6 +94,7 @@ import hr.brushy.app.domain.mascot.CosmeticItem
 import hr.brushy.app.domain.mascot.Rarity
 import hr.brushy.app.domain.mascot.ShopCatalog
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 
 /** Trgovina (DESIGN_SPEC §3.18–3.19, PRODUCT_SPEC §10). */
 @Composable
@@ -250,20 +254,34 @@ private fun PreviewSheet(
                 contentAlignment = Alignment.Center,
             ) { Box(Modifier.size(52.dp, 6.dp).background(Color(0xFF9E9E9E), BrushyShapes.Pill)) }
             if (item.category == CosmeticCategory.TIMER) {
-                // The whole two-minute story, looped in a few seconds.
+                // The countdown ring wearing the style, its two minutes looped in a few seconds.
                 val progress = if (animateEffects) {
                     rememberInfiniteTransition(label = "timer-style-preview").animateFloat(
                         0f, 1f, infiniteRepeatable(tween(6_000, easing = LinearEasing), RepeatMode.Restart), label = "progress",
                     ).value
                 } else {
-                    1f
+                    0.7f
                 }
-                TimerStyleScene(item.id, progress, Modifier.fillMaxWidth().height(246.dp), animate = animateEffects)
+                Box(Modifier.fillMaxWidth().height(246.dp), contentAlignment = Alignment.Center) {
+                    TimerStylePreview(item.id, progress, Modifier.size(230.dp), time = progress * 6f)
+                }
             } else if (item.category == CosmeticCategory.CELEBRATION) {
-                key(item.id) {
-                    BravoCelebration(item.id, Modifier.fillMaxWidth().height(246.dp), animate = animateEffects) {
-                        MascotRenderer(state.form, Modifier.fillMaxSize(), state.loadout, animateEffects = animateEffects)
+                // The BRAVO burst made of the celebration's pieces, replayed.
+                var replay by remember { mutableIntStateOf(0) }
+                LaunchedEffect(item.id, animateEffects) {
+                    while (animateEffects) {
+                        delay(2_600)
+                        replay++
                     }
+                }
+                Box(Modifier.fillMaxWidth().height(246.dp), contentAlignment = Alignment.Center) {
+                    key(replay) {
+                        Confetti(
+                            Modifier.fillMaxWidth(0.87f).fillMaxHeight(), animate = animateEffects, burstMillis = 1_000,
+                            piece = BravoCelebrations.piece(item.id),
+                        )
+                    }
+                    MascotRenderer(state.form, Modifier.fillMaxHeight(), state.loadout, animateEffects = false)
                 }
             } else if (item.category == CosmeticCategory.FRAME) {
                 // Frames are worn by the Dom avatar, so the preview is that circle.
