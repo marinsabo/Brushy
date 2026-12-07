@@ -85,6 +85,8 @@ class StoryProofScreenshotTest {
                     streak = 3, balance = 120,
                     onAnswer = {}, onNext = {}, onPause = {}, onResume = {}, onQuit = {},
                     storyFolder = shot.folder, cast = content.cast,
+                    // Panels with a recording show the ear that plays it again.
+                    onReplay = {},
                 )
             }
         }
@@ -98,5 +100,23 @@ class StoryProofScreenshotTest {
             compose.waitForIdle()
             compose.onRoot().captureRoboImage("build/outputs/roborazzi/stories/${s.name}.png")
         }
+    }
+
+    /** A panel with a recording gets the ear next to DALJE (no chapter has recordings yet). */
+    @Test fun recordedPanelShowsListenButton() {
+        val chapter = content.quiz.chapters.firstOrNull { content.story(it.id) != null } ?: return
+        val panel = content.story(chapter.id)!!.levels.first().intro.first().copy(audio = "proof.ogg")
+        val question = chapter.levels.first().questions
+        compose.setContent {
+            BrushyTheme {
+                QuizSessionContent(
+                    state = QuizSessionUiState(questions = question, panel = panel),
+                    streak = 3, balance = 120,
+                    onAnswer = {}, onNext = {}, onPause = {}, onResume = {}, onQuit = {},
+                    storyFolder = "stories/${chapter.id}", cast = content.cast, onReplay = {},
+                )
+            }
+        }
+        compose.onRoot().captureRoboImage("build/outputs/roborazzi/stories/listen_button.png")
     }
 }

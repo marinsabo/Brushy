@@ -42,6 +42,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -120,8 +121,12 @@ fun QuizSessionScreen(levelId: String, onQuit: () -> Unit, onFinished: (correct:
 
     val haptics = LocalHaptics.current
     val context = LocalContext.current
-    // A panel's recording plays once when it appears; leaving the panel stops it.
-    LaunchedEffect(state.panel) {
+    // A panel's recording plays once when it appears, and again each time the child taps the ear;
+    // leaving the panel stops it.
+    var replays by remember(state.panel) { mutableIntStateOf(0) }
+    val settings by container.settingsRepository.settings.collectAsState(initial = null)
+    val voiceOn = settings?.let { it.brushingSound && it.brushingVoice } == true
+    LaunchedEffect(state.panel, replays) {
         val audio = state.panel?.audio.orEmpty()
         if (audio.isNotBlank()) AudioCuePlayer(context, container.clock, container.settingsRepository, container.uiSounds).sayStory("$storyFolder/$audio")
     }
@@ -158,6 +163,7 @@ fun QuizSessionScreen(levelId: String, onQuit: () -> Unit, onFinished: (correct:
         confirmExit = confirmExit,
         onQuit = { vm.quit(); onQuit() },
         storyFolder = storyFolder,
+        onReplay = { replays += 1 }.takeIf { voiceOn },
         cast = container.quizRepository.cast,
         onStoryNext = vm::nextPanel,
         onPick = vm::pick,
@@ -188,6 +194,8 @@ fun QuizSessionContent(
     onFind: (Int) -> Unit = {},
     onMiss: () -> Unit = {},
     onSkipStory: () -> Unit = {},
+    /** Null when the voice is off: then there is nothing to listen to again. */
+    onReplay: (() -> Unit)? = null,
 ) {
     val question = state.question
     val haptics = LocalHaptics.current
@@ -217,10 +225,17 @@ fun QuizSessionContent(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     FadedRoundButton(onRequestExit, ButtonVariant.Blue, AssetKeys.CLOSE, stringResource(R.string.cd_close))
-                    BrushyButton(
-                        stringResource(R.string.quiz_next), onStoryNext, Modifier.heightIn(min = 48.dp),
-                        size = ButtonSize.Medium, enabled = state.moment.complete(panel),
-                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (onReplay != null && panel.audio.isNotBlank()) {
+                            BrushyRoundButton(onReplay, variant = ButtonVariant.White, diameter = 48.dp) {
+                                BrushyIcon(StoryListenIcon, Modifier.size(28.dp), stringResource(R.string.cd_quiz_story_listen))
+                            }
+                        }
+                        BrushyButton(
+                            stringResource(R.string.quiz_next), onStoryNext, Modifier.heightIn(min = 48.dp),
+                            size = ButtonSize.Medium, enabled = state.moment.complete(panel),
+                        )
+                    }
                     FadedRoundButton(onPause, ButtonVariant.Yellow, AssetKeys.PAUSE, stringResource(R.string.cd_quiz_pause))
                 }
             } else {
@@ -396,6 +411,9 @@ private fun RewardPill(amount: Int) {
 }
 
 /** The quiz's X / pause buttons look muted in the design (they are secondary to the answers). */
+/** 👂: listen to the panel again. */
+private const val StoryListenIcon = "u1f442"
+
 @Composable
 private fun FadedRoundButton(onClick: () -> Unit, variant: ButtonVariant, icon: String, description: String) {
     BrushyRoundButton(onClick, Modifier.alpha(0.6f), variant = variant, diameter = 48.dp) {
